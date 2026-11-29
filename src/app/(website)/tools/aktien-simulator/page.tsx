@@ -9,8 +9,8 @@ import DepotWuerfel from '@/components/aktien-simulator/DepotWuerfel'
 import SimulatorCta from '@/components/aktien-simulator/SimulatorCta'
 import { landingFontVars } from '@/components/landing/landingFonts'
 
-// YOUTUBE_URL: Link zum Video hier eintragen. Solange null, blendet die Seite den Link aus.
-const VIDEO_URL: string | null = null
+// Löweninvest-Video zur Studie. Bei null blendet die Seite den Link aus.
+const VIDEO_URL: string | null = 'https://www.youtube.com/watch?v=7lRMkrEpIa0'
 
 const VANGUARD_URL =
   'https://www.vanguard.co.uk/content/dam/intl/europe/documents/en/the-power-of-diversification-oct-2026.pdf'
