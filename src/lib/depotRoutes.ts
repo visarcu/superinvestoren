@@ -99,7 +99,7 @@ export const MAIN_SITE_SEGMENTS = new Set([
   'depot', 'depot-start', 'developers', 'earnings-calendar', 'economic-calendar', 'features', 'impressum', 'inbox',
   'ipo-calendar', 'kongress', 'lexikon', 'login', 'marktindikatoren', 'news', 'notifications',
   'politiker', 'preise', 'pricing', 'privacy', 'profil', 'profile', 'settings', 'superinvestor',
-  'terminal', 'terms',
+  'terminal', 'terms', 'tools',
 ])
 
 const RESERVED_SLUGS = new Set<string>([

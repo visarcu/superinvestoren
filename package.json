@@ -9,6 +9,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "test:simulator": "tsx --test src/lib/aktienSimulator.test.ts",
     "check:isin": "tsx scripts/checkIsinIntegrity.ts",
     "splits:check": "tsx scripts/applySplits.ts",
     "audit:portfolios": "tsx scripts/auditPortfolios.ts",

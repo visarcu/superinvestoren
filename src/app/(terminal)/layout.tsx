@@ -26,6 +26,7 @@ import {
   EyeIcon,
   CurrencyDollarIcon,
   CalculatorIcon,
+  BeakerIcon,
   BellIcon,
   ArrowTrendingUpIcon,
   ArrowTrendingDownIcon,
@@ -143,6 +144,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'dividends', label: 'Dividenden', icon: CurrencyDollarIcon, href: '/analyse/dividends' },
   { id: 'finder', label: 'Finder', icon: SparklesIcon, href: '/analyse/finder' },
   { id: 'dcf', label: 'DCF', icon: CalculatorIcon, href: '/analyse/dcf', premium: true },
+  { id: 'simulator', label: 'Aktien-Simulator', icon: BeakerIcon, href: '/tools/aktien-simulator', isNew: true },
   { id: 'insider', label: 'Insider', icon: EyeIcon, href: '/analyse/insider' },
   { id: 'ai', label: 'AI', icon: SparklesIcon, href: '/analyse/finclue-ai', premium: true },
 ]
@@ -314,6 +316,7 @@ const CommandPalette = React.memo(({
       { id: 'nav-watchlist', title: 'Watchlist', subtitle: 'Gespeicherte Aktien', icon: BookmarkIcon, href: '/analyse/watchlist', category: 'navigation' },
       { id: 'nav-notifications', title: 'Benachrichtigungen', subtitle: 'E-Mail Einstellungen', icon: BellIcon, href: '/inbox', category: 'settings' },
       { id: 'nav-dcf', title: 'DCF Calculator', subtitle: 'Aktien bewerten', icon: CalculatorIcon, href: '/analyse/dcf', category: 'navigation' },
+      { id: 'nav-simulator', title: 'Aktien-Simulator', subtitle: 'Wie viele Aktien brauchst du?', icon: BeakerIcon, href: '/tools/aktien-simulator', category: 'navigation' },
       { id: 'nav-insider', title: 'Insider Trading', subtitle: 'Aktuelle Insider-Aktivitäten', icon: EyeIcon, href: '/analyse/insider', category: 'navigation' },
       { id: 'nav-earnings', title: 'Earnings Kalender', subtitle: 'Anstehende Termine', icon: CalendarIcon, href: '/analyse/earnings', category: 'navigation' },
       { id: 'nav-dividends', title: 'Dividenden Kalender', subtitle: 'Dividenden-Termine', icon: CurrencyDollarIcon, href: '/analyse/dividends', category: 'navigation' },
