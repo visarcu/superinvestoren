@@ -10,6 +10,7 @@ import NewsletterSignup from '@/components/NewsletterSignup'
 import HeroSearch from '@/components/landing/HeroSearch'
 import FinancialBars from '@/components/landing/FinancialBars'
 import QuarterMark from '@/components/landing/QuarterMark'
+import HeroSkylineLazy from '@/components/landing/skyline/HeroSkylineLazy'
 import { DISPLAY, MONO, landingFontVars } from '@/components/landing/landingFonts'
 import Logo from '@/components/Logo'
 import InvestorQuarterSummary from '@/components/superinvestor/InvestorQuarterSummary'
@@ -353,9 +354,11 @@ export default async function HomePage() {
     <div className={`${landingFontVars} min-h-screen bg-[#0D0E0C] text-[#ECEDE8]`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
-      {/* Hero: Hinweis, Headline, ein Satz, Suche, drei Wege */}
-      <section className="pt-16 lg:pt-24 pb-20 md:pb-28">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Hero: Hinweis, Headline, ein Satz, Suche, drei Wege. Dazu die Skyline (das Depot
+          eines Superinvestors als Stadt): ab lg hinter dem Text, auf dem Handy darunter.
+          Der Textblock liegt über der Szene und lässt die Maus nur an seinen Inhalten greifen. */}
+      <section className="relative overflow-hidden mb-14 lg:mb-20 lg:min-h-[clamp(620px,calc(100vh_-_6.5rem),880px)]">
+        <div className="relative z-[5] max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-6 lg:pt-[clamp(1.5rem,6vh,4.5rem)] lg:pb-[190px] lg:pointer-events-none lg:[&>*]:pointer-events-auto">
           {highlights.reportQuarter && (
             <a href="#superinvestoren-live" className="inline-flex items-center gap-2.5 text-[15px] text-[#9A9C94] hover:text-white transition-colors">
               <QuarterMark only={quarterIndex} />
@@ -363,15 +366,21 @@ export default async function HomePage() {
               <ArrowRightIcon className="w-3.5 h-3.5" />
             </a>
           )}
-          <h1 className="mt-7 text-[2.8rem] sm:text-6xl lg:text-[80px] font-semibold leading-[1.02] tracking-[-0.035em] text-[#ECEDE8]" style={DISPLAY}>
-            Sieh, was die Profis kaufen.
+          {/* Ab lg bricht die Zeile fest um, damit die Überschrift nicht in die Stadt läuft;
+              Größe und Abstände richten sich dort auch nach der Bildschirmhöhe. */}
+          <h1
+            className="mt-7 lg:mt-[clamp(1rem,2.8vh,1.75rem)] lg:max-w-[640px] text-[2.8rem] sm:text-6xl lg:text-[length:clamp(3.25rem,8.6vh,4.5rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-[#ECEDE8]"
+            style={DISPLAY}
+          >
+            Sieh, was die <br className="hidden lg:inline" />
+            Profis kaufen.
             <span className="block text-[#7C7F76]">Entscheide selbst.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg md:text-xl leading-relaxed text-[#B4B6AE]">Superinvestoren, Aktienanalyse und dein Depot. An einem Ort.</p>
-          <div className="mt-10 max-w-xl [&>div]:mx-0">
+          <div className="mt-10 lg:mt-[clamp(1.25rem,3.6vh,2.25rem)] max-w-xl lg:max-w-md xl:max-w-xl [&>div]:mx-0">
             <HeroSearch quickPicks={quickPicks} />
           </div>
-          <nav aria-label="Bereiche" className="mt-5 flex flex-wrap gap-x-7 gap-y-2 text-sm">
+          <nav aria-label="Bereiche" className="mt-5 lg:max-w-2xl flex flex-wrap gap-x-7 gap-y-2 text-sm">
             {pillars.map(p => (
               <Link key={p.href} href={p.href} className="inline-flex items-center gap-2 text-[#C9CBC3] hover:text-white transition-colors">
                 <QuarterMark filled={p.n} />
@@ -380,6 +389,7 @@ export default async function HomePage() {
             ))}
           </nav>
         </div>
+        <HeroSkylineLazy />
       </section>
 
       {/* Live aus der aktuellen 13F-Saison */}
