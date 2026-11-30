@@ -31,7 +31,15 @@ import { getSearchSuggestions, type SearchResult } from '@/lib/searchSuggestions
 import { usePathname } from 'next/navigation'
 
 // Search Bar Component with Light Theme Support
-function SearchBar({ onNavigate, isLightTheme = false }: { onNavigate?: () => void; isLightTheme?: boolean }) {
+function SearchBar({
+  onNavigate,
+  isLightTheme = false,
+  isSignedIn = false,
+}: {
+  onNavigate?: () => void;
+  isLightTheme?: boolean;
+  isSignedIn?: boolean;
+}) {
   const [searchTerm, setSearchTerm] = useState('');
   const [isFocused, setIsFocused] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -39,8 +47,9 @@ function SearchBar({ onNavigate, isLightTheme = false }: { onNavigate?: () => vo
 
   // Vorschläge direkt aus dem Feldinhalt ableiten statt per Effekt in einen State
   // zu schreiben: so hinken sie dem Getippten bei Enter nie einen Schritt hinterher.
+  // Aktien führen ohne Anmeldung auf die öffentliche Aktienseite, sonst in die Analyse.
   const query = searchTerm.trim();
-  const suggestions = useMemo(() => getSearchSuggestions(query), [query]);
+  const suggestions = useMemo(() => getSearchSuggestions(query, { signedIn: isSignedIn }), [query, isSignedIn]);
   const showSuggestions = isFocused && query !== '';
 
   useEffect(() => {
@@ -554,7 +563,7 @@ export default function Navbar() {
         <div className="flex items-center gap-4">
           {/* Search (Desktop) */}
           <div className="hidden md:block w-48">
-            <SearchBar isLightTheme={isLightTheme} />
+            <SearchBar isLightTheme={isLightTheme} isSignedIn={!!user} />
           </div>
 
           {/* User Menu */}
@@ -586,7 +595,7 @@ export default function Navbar() {
                 }`}>
                   <div className="px-6 py-4 space-y-4">
                     {/* Mobile Search */}
-                    <SearchBar onNavigate={close} isLightTheme={isLightTheme} />
+                    <SearchBar onNavigate={close} isLightTheme={isLightTheme} isSignedIn={!!user} />
 
                     {/* Mobile Navigation */}
                     <div className="space-y-1">

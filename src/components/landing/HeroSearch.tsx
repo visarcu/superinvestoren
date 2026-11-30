@@ -8,6 +8,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
 import { getSearchSuggestions, type SearchResult } from '@/lib/searchSuggestions'
+import { useIsSignedIn } from '@/hooks/useIsSignedIn'
 
 export default function HeroSearch({ quickPicks }: { quickPicks: SearchResult[] }) {
   const [term, setTerm] = useState('')
@@ -16,9 +17,13 @@ export default function HeroSearch({ quickPicks }: { quickPicks: SearchResult[] 
   const containerRef = useRef<HTMLDivElement>(null)
   const listId = useId()
   const router = useRouter()
+  // Aktien führen ohne Anmeldung auf die öffentliche Aktienseite, sonst in die Analyse
+  const signedIn = useIsSignedIn()
 
   const isEmpty = term.trim() === ''
-  const items: SearchResult[] = isEmpty ? quickPicks : getSearchSuggestions(term, { stockLimit: 5, investorLimit: 3 })
+  const items: SearchResult[] = isEmpty
+    ? quickPicks
+    : getSearchSuggestions(term, { stockLimit: 5, investorLimit: 3, signedIn })
 
   useEffect(() => {
     setActive(0)
