@@ -3,11 +3,34 @@
 
 import React, { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabaseClient';
-import { usePremiumStatus } from '@/lib/premiumUtils';
+import { usePremiumStatus, type PremiumStatus } from '@/lib/premiumUtils';
 import { formatEur, getPricing } from '@/lib/pricing';
+import { authHeaders } from '@/lib/clientAuth';
+import {
+  formatSubscriptionPrice,
+  parseSubscriptionPrice,
+  type SubscriptionPrice,
+} from '@/lib/subscriptionPrice';
 
 interface StripeConnectButtonProps {
   onStatusChange?: () => void;
+}
+
+// Preis des laufenden Abos des angemeldeten Nutzers. Bei jedem Fehler null:
+// Ohne belegten Betrag zeigt das Profil keine Preiszeile.
+async function loadSubscriptionPrice(): Promise<SubscriptionPrice | null> {
+  try {
+    const response = await fetch('/api/stripe/subscription', {
+      headers: await authHeaders(),
+      cache: 'no-store',
+    });
+    if (!response.ok) return null;
+
+    const body = await response.json();
+    return parseSubscriptionPrice(body?.subscription);
+  } catch {
+    return null;
+  }
 }
 
 export default function StripeConnectButton({ onStatusChange }: StripeConnectButtonProps) {
@@ -19,6 +42,43 @@ export default function StripeConnectButton({ onStatusChange }: StripeConnectBut
   const [isTrialStart, setIsTrialStart] = useState(false);
 
   const { premiumStatus, loading: premiumLoading, refetch } = usePremiumStatus(user?.id);
+
+  // Preis und Intervall des laufenden Abos kommen aus Stripe, nicht aus der
+  // Preisliste: Bestandskunden behalten ihren Preis (Gründerpreis, Jahresabo).
+  // Das Ergebnis hängt am Premium-Status, zu dem es geladen wurde. Nach
+  // "Aktualisieren" gilt es nicht mehr und wird neu geholt.
+  const [planPrice, setPlanPrice] = useState<{ status: PremiumStatus; price: SubscriptionPrice | null } | null>(null);
+
+  // Ohne Stripe-Kunde (kostenloses Konto, manuell vergebenes Premium) gibt es nichts zu laden
+  const hasStripePlan =
+    !!premiumStatus.customerId && (premiumStatus.isPremium || premiumStatus.status === 'trialing');
+
+  useEffect(() => {
+    if (!hasStripePlan) return;
+
+    let cancelled = false;
+    loadSubscriptionPrice().then(price => {
+      if (!cancelled) setPlanPrice({ status: premiumStatus, price });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [premiumStatus, hasStripePlan]);
+
+  const planPriceLoading = hasStripePlan && planPrice?.status !== premiumStatus;
+  const currentPlanPrice = planPrice?.status === premiumStatus ? planPrice.price : null;
+
+  // Wert der Preiszeile: Platzhalter während des Ladens, sonst der Betrag aus
+  // Stripe. null heißt: Zeile weglassen, nie auf den Listenpreis ausweichen.
+  const planPriceValue = planPriceLoading ? (
+    <span
+      role="status"
+      aria-label="Preis wird geladen"
+      className="inline-block h-4 w-24 bg-theme-hover rounded animate-pulse"
+    />
+  ) : currentPlanPrice ? (
+    <span className="text-sm text-theme-primary font-medium">{formatSubscriptionPrice(currentPlanPrice)}</span>
+  ) : null;
 
   useEffect(() => {
     checkAuth();
@@ -240,10 +300,12 @@ export default function StripeConnectButton({ onStatusChange }: StripeConnectBut
               {trialInfo.daysLeft} Tage kostenlos
             </span>
           </div>
-          <div className="flex items-center justify-between py-2 border-b border-theme">
-            <span className="text-sm text-theme-muted">Danach</span>
-            <span className="text-sm text-theme-primary font-medium">{formatEur(getPricing().monthly)}€/Monat</span>
-          </div>
+          {planPriceValue && (
+            <div className="flex items-center justify-between py-2 border-b border-theme">
+              <span className="text-sm text-theme-muted">Danach</span>
+              {planPriceValue}
+            </div>
+          )}
           <div className="flex items-center justify-between py-2">
             <span className="text-sm text-theme-muted">Kündigung</span>
             <span className="text-sm text-theme-secondary">Jederzeit möglich</span>
@@ -273,6 +335,7 @@ export default function StripeConnectButton({ onStatusChange }: StripeConnectBut
   // PREMIUM AKTIV (nach Trial) - Clean Flat Design
   if (premiumStatus.isPremium) {
     const isCanceled = premiumStatus.status === 'canceled';
+    const showDaysRemaining = premiumStatus.daysRemaining !== null && premiumStatus.daysRemaining > 0;
 
     return (
       <div className="space-y-6">
@@ -302,31 +365,35 @@ export default function StripeConnectButton({ onStatusChange }: StripeConnectBut
           </div>
         </div>
 
-        {/* Details Grid */}
-        <div className="space-y-3">
-          {premiumStatus.endDate && (
-            <div className="flex items-center justify-between py-2 border-b border-theme">
-              <span className="text-sm text-theme-muted">
-                {isCanceled ? 'Läuft bis' : 'Nächste Verlängerung'}
-              </span>
-              <span className="text-sm text-theme-primary font-medium">
-                {premiumStatus.endDate.toLocaleDateString('de-DE')}
-              </span>
-            </div>
-          )}
-          {premiumStatus.daysRemaining !== null && premiumStatus.daysRemaining > 0 && (
-            <div className="flex items-center justify-between py-2 border-b border-theme">
-              <span className="text-sm text-theme-muted">Verbleibend</span>
-              <span className="text-sm text-theme-primary font-medium">
-                {premiumStatus.daysRemaining} Tage
-              </span>
-            </div>
-          )}
-          <div className="flex items-center justify-between py-2">
-            <span className="text-sm text-theme-muted">Preis</span>
-            <span className="text-sm text-theme-primary font-medium">{formatEur(getPricing().monthly)}€/Monat</span>
+        {/* Details Grid: Jede Zeile kann fehlen, die Trennlinie endet deshalb an der letzten vorhandenen */}
+        {(premiumStatus.endDate || showDaysRemaining || planPriceValue) && (
+          <div className="space-y-3">
+            {premiumStatus.endDate && (
+              <div className="flex items-center justify-between py-2 border-b border-theme last:border-b-0">
+                <span className="text-sm text-theme-muted">
+                  {isCanceled ? 'Läuft bis' : 'Nächste Verlängerung'}
+                </span>
+                <span className="text-sm text-theme-primary font-medium">
+                  {premiumStatus.endDate.toLocaleDateString('de-DE')}
+                </span>
+              </div>
+            )}
+            {showDaysRemaining && (
+              <div className="flex items-center justify-between py-2 border-b border-theme last:border-b-0">
+                <span className="text-sm text-theme-muted">Verbleibend</span>
+                <span className="text-sm text-theme-primary font-medium">
+                  {premiumStatus.daysRemaining} Tage
+                </span>
+              </div>
+            )}
+            {planPriceValue && (
+              <div className="flex items-center justify-between py-2">
+                <span className="text-sm text-theme-muted">Preis</span>
+                {planPriceValue}
+              </div>
+            )}
           </div>
-        </div>
+        )}
 
         {/* Features - Inline */}
         <div className="pt-2">
