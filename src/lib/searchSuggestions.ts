@@ -6,6 +6,10 @@
 // zuletzt Treffer mitten im Wort. Innerhalb einer Stufe steht vorn, was mehr
 // Superinvestoren halten. So zeigt "apple" Apple vor Apple Hospitality und
 // "tesla" Tesla vor den Hebel-ETFs auf Tesla.
+//
+// Verglichen wird nicht buchstabengenau: Großschreibung, Akzente und
+// Satzzeichen zählen nicht. "nestle" findet Nestlé, "coca cola" Coca-Cola,
+// "mcdonalds" McDonald's und "dr horton" D.R. Horton.
 
 import { stocks } from '@/data/stocks'
 import { stocks as germanStocks } from '@/data/stocks-de'
@@ -33,12 +37,101 @@ const INSIDE = 4 // Begriff steht mitten im Wort ("apple" in "Pineapple")
 // Reihenfolge entscheidet dort die Halterzahl.
 const STAGE = [0, 1, 1, 2, 3]
 
+// — Schreibweisen —
+
+const UMLAUT_SPELLED_OUT: Record<string, string> = { Ä: 'AE', Ö: 'OE', Ü: 'UE' }
+// Buchstaben, die sich nicht in Grundbuchstabe und Akzent zerlegen lassen
+const SPECIAL_LETTERS: Record<string, string> = { Ø: 'O', Æ: 'AE', Œ: 'OE', Ł: 'L', Đ: 'D' }
+
+/** Großbuchstaben ohne Akzente. Umlaute als Grundbuchstabe (Ü → U) oder ausgeschrieben (Ü → UE). */
+function foldLetters(text: string, spellOutUmlauts: boolean): string {
+  let upper = text
+    .normalize('NFC')
+    .replace(/[\u200B-\u200D\uFEFF]/g, '') // unsichtbare Zeichen mitten im Wort
+    .toUpperCase()
+  if (spellOutUmlauts) upper = upper.replace(/[ÄÖÜ]/g, letter => UMLAUT_SPELLED_OUT[letter])
+  // In Grundbuchstabe und Akzent zerlegen, dann die Akzente (U+0300 bis U+036F) entfernen
+  return upper
+    .normalize('NFD')
+    .replace(/[\u0300-\u036F]/g, '')
+    .replace(/[ØÆŒŁĐ]/g, letter => SPECIAL_LETTERS[letter])
+}
+
+/** Nur Wörter aus Buchstaben und Ziffern, getrennt durch je ein Leerzeichen */
+function asWords(upper: string): string {
+  return upper.replace(/[^A-Z0-9]+/g, ' ').trim()
+}
+
+/**
+ * Wie asWords, aber Apostroph, Bindestrich, "&" und der Punkt nach einem
+ * einzelnen Buchstaben verbinden, statt zu trennen: "MCDONALDS", "COCACOLA",
+ * "ATT", "DR HORTON" (D.R. Horton), "JM SMUCKER" (J. M. Smucker), "EON" (E.ON).
+ */
+function asJoinedWords(upper: string): string {
+  // Verbindende Zeichen: Apostrophe (gerade, typografische und Akzentzeichen),
+  // Bindestriche (auch U+2010 und U+2011) und "&"
+  return asWords(
+    upper
+      .replace(/\b([A-Z])\.\s+(?=[A-Z]\.)/g, '$1.') // "J. M." → "J.M."
+      .replace(/\b([A-Z])\.(?=[A-Z0-9])/g, '$1') // "J.M." → "JM.", "E.ON" → "EON"
+      .replace(/(\d)[-\u2010\u2011&](?=\d)/g, '$1 ') // Zahlenbereiche bleiben getrennt: "0-3 Month" wird nicht "03"
+      .replace(/['\u2019\u2018`\u00B4\-\u2010\u2011&]/g, '')
+  )
+}
+
+/** Buchstaben-Varianten eines Textes: ohne Umlaute, bei Bedarf zusätzlich mit ausgeschriebenen */
+function letterVariants(text: string): string[] {
+  if (!/[^\x00-\x7F]/.test(text)) return [text.toUpperCase()]
+  const plain = foldLetters(text, false)
+  const spelledOut = foldLetters(text, true)
+  return spelledOut === plain ? [plain] : [plain, spelledOut]
+}
+
+function unique(values: string[]): string[] {
+  return values.filter((value, index) => value !== '' && values.indexOf(value) === index)
+}
+
+// Nur mit diesen Zeichen gibt es etwas zu verbinden, siehe asJoinedWords
+const JOINABLE = /['\u2019\u2018`\u00B4\-\u2010\u2011&]|\b[A-Z]\./
+
+/**
+ * Alle Schreibweisen, unter denen der Name einer Aktie oder eines Investors
+ * gefunden wird: mit getrennten und mit verbundenen Wörtern ("COCA COLA", "COCACOLA").
+ */
+function knownSpellings(text: string): string[] {
+  const variants = letterVariants(text)
+  // Der häufigste Fall zuerst und ohne Umwege: keine Akzente, nichts zu verbinden
+  if (variants.length === 1 && !JOINABLE.test(variants[0])) return unique([asWords(variants[0])])
+  return unique(
+    variants.flatMap(variant =>
+      JOINABLE.test(variant) ? [asWords(variant), asJoinedWords(variant)] : [asWords(variant)]
+    )
+  )
+}
+
+/** Schreibweisen eines Kürzels: "BRK-B" findet man auch als "BRK B", "BRK.B" und "BRKB" */
+function tickerSpellings(ticker: string): string[] {
+  const upper = ticker.toUpperCase()
+  return unique([asWords(upper), asWords(upper.replace(/-/g, ''))])
+}
+
+/**
+ * Schreibweisen des Suchbegriffs. Nur getrennte Wörter: "s&p" soll S&P finden
+ * und nicht alles, was mit "SP" beginnt.
+ */
+function querySpellings(query: string): string[] {
+  return unique(letterVariants(query).map(asWords))
+}
+
+// — Index —
+
 interface StockEntry {
   ticker: string
   name: string
-  upperName: string
-  /** Hinter einem führenden "The " ("The Coca-Cola Company" zählt als Treffer am Anfang für "coca") */
-  nameStart: number
+  /** Schreibweisen des Namens, siehe knownSpellings */
+  nameSpellings: string[]
+  /** Schreibweisen des Kürzels ("BRK-B" → "BRK B", "BRKB") */
+  tickerSpellings: string[]
   /** Superinvestoren mit dieser Aktie im jüngsten 13F-Filing */
   holders: number
   /** Länge des Kürzels ohne Börsen-Endung ("ALV.DE" → 3) */
@@ -50,8 +143,8 @@ interface StockEntry {
 interface InvestorEntry {
   slug: string
   title: string
-  /** Name und Slug in Großbuchstaben, für den Vergleich */
-  haystack: string
+  /** Schreibweisen von Name und Slug */
+  spellings: string[]
 }
 
 // Erst bei der ersten Suche aufbauen: Die Navbar lädt dieses Modul auf jeder
@@ -70,13 +163,12 @@ function getStockIndex(): StockEntry[] {
     const entries: StockEntry[] = []
     stocks.forEach((stock, order) => {
       if (aliasRows.has(stock)) return
-      const upperName = stock.name.toUpperCase()
       const dot = stock.ticker.indexOf('.')
       entries.push({
         ticker: stock.ticker,
         name: stock.name,
-        upperName,
-        nameStart: upperName.startsWith('THE ') ? 4 : 0,
+        nameSpellings: knownSpellings(stock.name),
+        tickerSpellings: tickerSpellings(stock.ticker),
         holders: counts[stock.ticker] ?? 0,
         baseLength: dot === -1 ? stock.ticker.length : dot,
         order,
@@ -92,51 +184,69 @@ function getInvestorIndex(): InvestorEntry[] {
     investorIndex = investors.map(investor => ({
       slug: investor.slug,
       title: investor.name.split('–')[0].trim(),
-      haystack: `${investor.name} ${investor.slug}`.toUpperCase(),
+      spellings: knownSpellings(`${investor.name} ${investor.slug}`),
     }))
   }
   return investorIndex
 }
 
-/** Buchstabe oder Ziffer (auch Umlaute und Akzente), alles andere trennt Wörter */
-function isWordChar(char: string | undefined): boolean {
-  if (!char) return false
-  return (char >= '0' && char <= '9') || char.toLowerCase() !== char.toUpperCase()
+// — Treffer —
+
+/**
+ * Bester Treffer des Begriffs in einem Text aus Wörtern, null ohne Treffer.
+ * Ein führendes "THE " zählt nicht mit: "The Coca-Cola Company" beginnt mit "coca".
+ */
+function textMatch(text: string, query: string): number | null {
+  if (text.startsWith(query) || (text.startsWith('THE ') && text.startsWith(query, 4))) return START
+  let best: number | null = null
+  for (let at = text.indexOf(query); at !== -1; at = text.indexOf(query, at + 1)) {
+    if (text[at - 1] !== ' ') {
+      best ??= INSIDE
+      continue
+    }
+    const after = text[at + query.length]
+    if (after === undefined || after === ' ') return WORD
+    best = WORD_START
+  }
+  return best
 }
 
-/** Bester Treffer des Begriffs als späteres Wort im Text, null ohne Treffer */
-function wordMatch(text: string, query: string): typeof WORD | typeof WORD_START | typeof INSIDE | null {
-  let best: typeof WORD_START | typeof INSIDE | null = null
-  for (let at = text.indexOf(query); at !== -1; at = text.indexOf(query, at + 1)) {
-    if (isWordChar(text[at - 1])) {
-      best ??= INSIDE
-    } else if (!isWordChar(text[at + query.length])) {
-      return WORD
-    } else {
-      best = WORD_START
+/** Bester Treffer über alle Schreibweisen von Text und Begriff */
+function bestTextMatch(texts: string[], queries: string[]): number | null {
+  let best: number | null = null
+  for (const query of queries) {
+    for (const text of texts) {
+      const match = textMatch(text, query)
+      if (match === START) return START
+      if (match !== null && (best === null || match < best)) best = match
     }
   }
   return best
 }
 
-function stockMatch(entry: StockEntry, query: string): number | null {
-  if (entry.ticker === query) return EXACT
-  if (
-    entry.ticker.startsWith(query) ||
-    entry.upperName.startsWith(query) ||
-    (entry.nameStart > 0 && entry.upperName.startsWith(query, entry.nameStart))
-  ) {
-    return START
+function stockMatch(entry: StockEntry, rawQuery: string, queries: string[]): number | null {
+  // Genau ist nur das Kürzel, wie es an der Börse heißt ("BRK-B", auch "$AAPL").
+  // "brkb" oder "brk.b" zählen als Treffer am Anfang.
+  if (entry.ticker === rawQuery || queries.includes(entry.ticker)) return EXACT
+  for (const query of queries) {
+    for (const ticker of entry.tickerSpellings) {
+      if (ticker.startsWith(query)) return START
+    }
   }
-  return wordMatch(entry.upperName, query)
+  return bestTextMatch(entry.nameSpellings, queries)
 }
 
-function rankStocks(query: string, limit: number): StockEntry[] {
+interface StockCandidate {
+  entry: StockEntry
+  match: number
+}
+
+function rankStocks(rawQuery: string, queries: string[], limit: number): StockCandidate[] {
   // Die Liste führt 188 Kürzel mehrfach (mehrere CUSIPs je Aktie für die
   // 13F-Zuordnung). Je Kürzel bleibt die Zeile mit dem besten Treffer.
-  const best = new Map<string, { entry: StockEntry; match: number }>()
+  const best = new Map<string, StockCandidate>()
   for (const entry of getStockIndex()) {
-    const match = stockMatch(entry, query)
+    const match = stockMatch(entry, rawQuery, queries)
     if (match === null) continue
     const seen = best.get(entry.ticker)
     if (!seen || match < seen.match) best.set(entry.ticker, { entry, match })
@@ -157,15 +267,14 @@ function rankStocks(query: string, limit: number): StockEntry[] {
         a.entry.order - b.entry.order
     )
     .slice(0, limit)
-    .map(candidate => candidate.entry)
 }
 
 /** Investoren, bei denen ein Wort mit dem Begriff beginnt, und solche mit Treffer mitten im Wort */
-function matchInvestors(query: string, limit: number): { strong: InvestorEntry[]; weak: InvestorEntry[] } {
+function matchInvestors(queries: string[], limit: number): { strong: InvestorEntry[]; weak: InvestorEntry[] } {
   const strong: InvestorEntry[] = []
   const weak: InvestorEntry[] = []
   for (const investor of getInvestorIndex()) {
-    const match = wordMatch(investor.haystack, query)
+    const match = bestTextMatch(investor.spellings, queries)
     if (match === null) continue
     if (match === INSIDE) weak.push(investor)
     else strong.push(investor)
@@ -214,27 +323,33 @@ export function getSearchSuggestions(
     signedIn?: boolean
   } = {}
 ): SearchResult[] {
-  const query = term.trim().replace(/\s+/g, ' ').toUpperCase()
-  if (!query) return []
+  const rawQuery = term.trim().replace(/\s+/g, ' ').toUpperCase()
+  if (!rawQuery) return []
 
-  const key = `${signedIn}|${stockLimit}|${investorLimit}|${query}`
+  const key = `${signedIn}|${stockLimit}|${investorLimit}|${rawQuery}`
   if (key === lastKey) return lastResults
 
-  const stockEntries = rankStocks(query, stockLimit)
-  const investorEntries = matchInvestors(query, investorLimit)
+  lastKey = key
+  lastResults = []
+
+  // Ohne Buchstaben oder Ziffern (z. B. nur "&") gibt es nichts zu suchen
+  const queries = querySpellings(rawQuery)
+  if (queries.length === 0) return lastResults
+
+  const stockCandidates = rankStocks(rawQuery, queries, stockLimit)
+  const investorEntries = matchInvestors(queries, investorLimit)
 
   // Reihenfolge: genaues Kürzel → Investoren → übrige Wertpapiere → Investoren,
   // bei denen der Begriff nur mitten im Namen steht ("tes" in "Gates").
   // Investoren stehen vor den übrigen Wertpapieren, sonst rutscht Warren Buffett
   // bei "buff" unter die Buffer-ETFs.
-  const exactTicker = stockEntries.filter(entry => entry.ticker === query)
-  const otherStocks = stockEntries.filter(entry => entry.ticker !== query)
+  const exactTicker = stockCandidates.filter(candidate => candidate.match === EXACT)
+  const otherStocks = stockCandidates.filter(candidate => candidate.match !== EXACT)
 
-  lastKey = key
   lastResults = [
-    ...exactTicker.map(entry => stockResult(entry, signedIn)),
+    ...exactTicker.map(candidate => stockResult(candidate.entry, signedIn)),
     ...investorEntries.strong.map(investorResult),
-    ...otherStocks.map(entry => stockResult(entry, signedIn)),
+    ...otherStocks.map(candidate => stockResult(candidate.entry, signedIn)),
     ...investorEntries.weak.map(investorResult),
   ]
   return lastResults
