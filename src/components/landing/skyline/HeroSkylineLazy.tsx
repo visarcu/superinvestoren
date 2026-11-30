@@ -5,8 +5,8 @@
 // Platzhalter auf dem Handy denselben Platz frei, damit beim Nachladen nichts
 // springt (ab lg liegt die Szene hinter dem Text und braucht keinen Platz).
 
-import { useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
+import { useIdleReady } from './shared'
 
 function Placeholder() {
   return (
@@ -20,17 +20,5 @@ function Placeholder() {
 const HeroSkyline = dynamic(() => import('./HeroSkyline'), { ssr: false, loading: Placeholder })
 
 export default function HeroSkylineLazy() {
-  const [ready, setReady] = useState(false)
-
-  useEffect(() => {
-    if ('requestIdleCallback' in window) {
-      const id = window.requestIdleCallback(() => setReady(true), { timeout: 1500 })
-      return () => window.cancelIdleCallback(id)
-    }
-    // Safari kennt requestIdleCallback nicht
-    const id = setTimeout(() => setReady(true), 250)
-    return () => clearTimeout(id)
-  }, [])
-
-  return ready ? <HeroSkyline /> : <Placeholder />
+  return useIdleReady() ? <HeroSkyline /> : <Placeholder />
 }

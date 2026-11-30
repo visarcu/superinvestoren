@@ -13,8 +13,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import rawData from '@/data/skylineData.json'
 import { MONO } from '@/components/landing/landingFonts'
-import { Skyline, type SkylineHit, type SkylineLabel, type SkylinePointer } from './engine'
+import { Skyline, type SkylineHit } from './engine'
 import { MIN_WEIGHT, cityFor, layoutFor, type SkylineData, type SkylineInvestor } from './plan'
+import { SkylineTip, clip, de, labelFactory, placeTip, type TipContent } from './shared'
 
 const DATA = rawData as unknown as SkylineData
 const LAYOUTS = DATA.investors.map(layoutFor)
@@ -25,32 +26,10 @@ const CYCLE_MS = 10_000
 /** Zeitraffer: ein Quartal je Schritt */
 const LAPSE_MS = 430
 
-const de = (v: number, digits = 1) => v.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 const symbol = (inv: SkylineInvestor, s: number) => inv.syms[s][0] ?? inv.syms[s][1]
-const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1)}…` : text)
-
-interface Tip {
-  title: string
-  tag?: string | null
-  lines: { text: string; mono?: string; tone?: 'up' | 'down' | 'muted' }[]
-}
+const createLabel = labelFactory('dark')
 
 type ShowOptions = { instant?: boolean; fast?: boolean; wave?: boolean; pulse?: boolean }
-
-// Schild an einem Turm: Kürzel und Gewicht, mit einer Linie zum Dach
-function createLabel(): SkylineLabel {
-  const root = document.createElement('div')
-  root.className =
-    'absolute left-0 top-0 whitespace-nowrap rounded-md border border-[#3A3D36] bg-[#0D0E0C]/[0.93] px-[7px] py-1 text-[11px] font-semibold leading-none text-[#ECEDE8] transition-opacity duration-300 will-change-transform'
-  root.style.fontFamily = 'var(--font-mono)'
-  const name = document.createElement('span')
-  const value = document.createElement('span')
-  value.className = 'ml-1.5 font-normal text-[#9A9C94]'
-  const lead = document.createElement('span')
-  lead.className = 'absolute left-1/2 top-full w-px bg-[#3A3D36]'
-  root.append(name, value, lead)
-  return { root, name, value, lead }
-}
 
 export default function HeroSkyline() {
   const router = useRouter()
@@ -67,7 +46,7 @@ export default function HeroSkyline() {
   const selRef = useRef(sel)
   const [playing, setPlaying] = useState(false)
   const playingRef = useRef(false)
-  const [tip, setTip] = useState<Tip | null>(null)
+  const [tip, setTip] = useState<TipContent | null>(null)
   const [unsupported, setUnsupported] = useState(false)
   const lastTouch = useRef(-Infinity)
   const lastSwitch = useRef(0)
@@ -91,7 +70,7 @@ export default function HeroSkyline() {
 
   // — Hinweis unter dem Zeiger —
 
-  const describe = useCallback((hit: SkylineHit, mouse: boolean): Tip | null => {
+  const describe = useCallback((hit: SkylineHit, mouse: boolean): TipContent | null => {
     if (hit.yours) {
       return { title: 'Der vierte Platz ist frei', lines: [{ text: 'Hier ist Raum für deine eigene Entscheidung. Und für dein Depot.' }] }
     }
@@ -123,7 +102,7 @@ export default function HeroSkyline() {
 
     const status = engine.city.status[hit.plot]
     const change = engine.city.change[hit.plot]
-    const lines: Tip['lines'] = [{ mono: `${de(weight, 2)} %`, text: ` des Depots, rund ${de((weight / 100) * quarter.tv)} Mrd. $` }]
+    const lines: TipContent['lines'] = [{ mono: `${de(weight, 2)} %`, text: ` des Depots, rund ${de((weight / 100) * quarter.tv)} Mrd. $` }]
     if (qi === 0) lines.push({ text: 'Erste Meldung in diesem Datensatz.' })
     else if (status === 1) lines.push({ text: `Neu im Depot seit ${quarter.l}`, tone: 'up' })
     else if (status === 2 && change !== null) lines.push({ text: `Aufgestockt: +${de(change)} % Anteile`, tone: 'up' })
@@ -144,17 +123,6 @@ export default function HeroSkyline() {
     const labels = labelsRef.current
     if (!box || !canvas || !labels) return
 
-    const placeTip = (pointer: SkylinePointer | null) => {
-      const el = tipRef.current
-      const stage = box.parentElement
-      if (!el || !stage || !pointer) return
-      const r = stage.getBoundingClientRect()
-      let x = pointer.clientX - r.left + 16
-      let y = pointer.clientY - r.top + 16
-      if (x + el.offsetWidth > r.width - 8) x = pointer.clientX - r.left - el.offsetWidth - 16
-      if (y + el.offsetHeight > r.height - 8) y = pointer.clientY - r.top - el.offsetHeight - 16
-      el.style.transform = `translate(${Math.max(8, x)}px,${Math.max(8, y)}px)`
-    }
     const tickerAt = (hit: SkylineHit) => {
       const s = hit.yours || hit.ground ? -1 : (engineRef.current?.city.symAt[hit.plot] ?? -1)
       return s >= 0 ? DATA.investors[selRef.current.inv].syms[s][0] : null
@@ -171,7 +139,7 @@ export default function HeroSkyline() {
           setTip(hit ? describe(hit, !!pointer?.mouse) : null)
           canvas.style.cursor = hit && (hit.yours || tickerAt(hit)) ? 'pointer' : ''
         }
-        placeTip(pointer)
+        placeTip(tipRef.current, box.parentElement, pointer)
       },
       // Mit der Maus führt ein Turm zur Aktienseite; ein Fingertipp zeigt nur den Hinweis
       onClick: (hit, pointer) => {
@@ -432,40 +400,7 @@ export default function HeroSkyline() {
         </div>
       </div>
 
-      {/* Hinweis unter dem Zeiger */}
-      <div
-        ref={tipRef}
-        hidden={!tip}
-        className="pointer-events-none absolute left-0 top-0 z-[6] min-w-[190px] max-w-[270px] rounded-xl border border-[#3A3D36] bg-[#161814] px-[13px] py-[11px] text-[13px] leading-[1.45] text-[#ECEDE8] shadow-[0_20px_44px_-20px_rgba(0,0,0,0.55)]"
-      >
-        {tip && (
-          <>
-            <div className="flex items-baseline justify-between gap-3.5 text-sm font-semibold">
-              {tip.title}
-              {tip.tag && (
-                <span className="text-[11px] font-medium text-[#9A9C94]" style={MONO}>
-                  {tip.tag}
-                </span>
-              )}
-            </div>
-            {tip.lines.map((line, i) => (
-              <p
-                key={i}
-                className={`mt-1 ${
-                  line.tone === 'up' ? 'text-emerald-400' : line.tone === 'down' ? 'text-red-400' : line.tone === 'muted' ? 'text-xs text-[#7C7F76]' : 'text-[#B4B6AE]'
-                }`}
-              >
-                {line.mono && (
-                  <span className="tabular-nums text-[#ECEDE8]" style={MONO}>
-                    {line.mono}
-                  </span>
-                )}
-                {line.text}
-              </p>
-            ))}
-          </>
-        )}
-      </div>
+      <SkylineTip ref={tipRef} tip={tip} theme="dark" />
     </>
   )
 }

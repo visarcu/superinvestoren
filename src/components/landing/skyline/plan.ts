@@ -134,3 +134,18 @@ export function cityFor(inv: SkylineInvestor, layout: Map<number, number>, qi: n
   c.sold = q.sold.flatMap(s => layout.get(s) ?? [])
   return c
 }
+
+/**
+ * Stadt aus einer einfachen Gewichtsliste (Musterdepot der Depot-Seite), größte Position
+ * zuerst. Die drei größten stehen auf den Feldern des Logos, die übrigen auf Plätzen
+ * dahinter, sodass das freie vierte Feld vorn offen bleibt. symAt ist die Stelle in der Liste.
+ */
+export function cityFromWeights(weights: number[]): City {
+  const c = emptyCity()
+  const back = PLAN.plots.map((_, i) => i).filter(i => i < 3 || PLAN.plots[i].x + PLAN.plots[i].z < 0.5)
+  weights.slice(0, back.length).forEach((weight, k) => {
+    c.symAt[back[k]] = k
+    c.weight[back[k]] = weight
+  })
+  return c
+}

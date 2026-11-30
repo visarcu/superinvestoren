@@ -123,6 +123,37 @@ function buildWealthSeries(
   return series
 }
 
+/** Das Musterdepot ohne Kursdaten: Positionen und Gewichte direkt aus dem 13F-Filing */
+export type ShowcasePortfolio = Pick<DepotShowcase, 'investorName' | 'periodLabel' | 'filingDate' | 'coveragePct' | 'holdings'>
+
+/**
+ * Die zehn größten Positionen mit ihren Gewichten. Braucht keine Kurse und steht
+ * damit auch bei einer FMP-Störung bereit (für die Skyline im Hero der Depot-Seite).
+ */
+export function getShowcasePortfolio(): ShowcasePortfolio | null {
+  const snapshots = (holdingsHistory as Record<string, Snapshot[]>)[SHOWCASE_SLUG]
+  const latest = snapshots?.[snapshots.length - 1]?.data
+  if (!latest?.date) return null
+
+  const { top, total } = topHoldings(latest)
+  const topValue = top.reduce((sum, [, h]) => sum + h.value, 0)
+  if (top.length === 0 || topValue <= 0) return null
+
+  const { q, year } = reportQuarter(latest.date)
+  const stockNames = new Map(stocks.map(s => [s.ticker, s.name]))
+  return {
+    investorName: splitInvestorName(investorNames[SHOWCASE_SLUG] ?? SHOWCASE_SLUG).name,
+    periodLabel: `Q${q} ${year}`,
+    filingDate: latest.date,
+    coveragePct: total > 0 ? (topValue / total) * 100 : 0,
+    holdings: top.map(([ticker, h]) => ({
+      ticker,
+      name: shortCompanyName(stockNames.get(ticker) ?? h.name),
+      weightPct: (h.value / topValue) * 100,
+    })),
+  }
+}
+
 let cached: { data: DepotShowcase | null; at: number } | null = null
 const CACHE_MS = 6 * 60 * 60 * 1000
 
@@ -133,7 +164,7 @@ export async function buildDepotShowcase(): Promise<DepotShowcase | null> {
   const latest = snapshots?.[snapshots.length - 1]?.data
   if (!latest?.date) return null
 
-  const { top, total } = topHoldings(latest)
+  const { top } = topHoldings(latest)
   const topValue = top.reduce((sum, [, h]) => sum + h.value, 0)
   if (top.length === 0 || topValue <= 0) return null
 
@@ -175,19 +206,11 @@ export async function buildDepotShowcase(): Promise<DepotShowcase | null> {
     return computeStressTest(scenario, weights, windowReturns, betaBySymbol, marketReturnPct, SHOWCASE_START_VALUE)
   }).filter((r): r is StressTestResult => r !== null)
 
-  const { q, year } = reportQuarter(latest.date)
-  const stockNames = new Map(stocks.map(s => [s.ticker, s.name]))
+  const portfolio = getShowcasePortfolio()
+  if (!portfolio) return null
 
   const data: DepotShowcase = {
-    investorName: splitInvestorName(investorNames[SHOWCASE_SLUG] ?? SHOWCASE_SLUG).name,
-    periodLabel: `Q${q} ${year}`,
-    filingDate: latest.date,
-    coveragePct: total > 0 ? (topValue / total) * 100 : 0,
-    holdings: top.map(([ticker, h]) => ({
-      ticker,
-      name: shortCompanyName(stockNames.get(ticker) ?? h.name),
-      weightPct: (h.value / topValue) * 100,
-    })),
+    ...portfolio,
     windowFrom,
     windowTo,
     risk: computeRiskMeasures(wealth, riskFreePct, benchmarkWindow),

@@ -3,18 +3,21 @@
 // echte Beispielanalyse am 13F-Portfolio von Warren Buffett, gerechnet mit
 // denselben Funktionen wie im Depot (lib/depotShowcase). Gleiches Design wie
 // die Startseite: warmes Fast-Schwarz, helle Abschnitte, echte Daten statt Bilder.
+// Der Hero ist hell: dort steht das Musterdepot als Stadt bei Tag (Skyline), mit
+// einem freien Bauplatz für das eigene Depot.
 
 import Link from 'next/link'
 import { ArrowRightIcon, CheckIcon } from '@heroicons/react/24/outline'
 import DepotCta from '@/components/depot/DepotCta'
 import MonteCarloFanChart from '@/components/depot/MonteCarloFanChart'
 import QuarterMark from '@/components/landing/QuarterMark'
+import DepotSkylineLazy from '@/components/landing/skyline/DepotSkylineLazy'
 import { DISPLAY, MONO, landingFontVars } from '@/components/landing/landingFonts'
 import { WORKSPACE_PATH } from '@/lib/depotRoutes'
 import { IMPORT_BROKERS } from '@/lib/importBrokerConfig'
 import { PREMIUM_TRIAL_DAYS, formatEur, getPricing } from '@/lib/pricing'
 import { formatIsoDate, formatSignedPercent, joinGerman } from '@/lib/displayFormat'
-import { buildDepotShowcase, SHOWCASE_START_VALUE, type DepotShowcase } from '@/lib/depotShowcase'
+import { buildDepotShowcase, getShowcasePortfolio, SHOWCASE_START_VALUE, type DepotShowcase } from '@/lib/depotShowcase'
 
 // Reguläre Preise für Neukunden (die Black-Friday-Aktion steht nur auf /pricing).
 // Auf Modulebene berechnet: nach der Preisumstellung am 1.1.2027 einmal neu deployen.
@@ -151,10 +154,6 @@ function FeatureGrid({ items, light = false }: { items: { title: string; text: s
     </div>
   )
 }
-
-// Drei Beträge nebeneinander in der schmalen Hero-Karte: Schriftgröße folgt der Kartenbreite
-// (Handy und 1024 px kleiner, sonst wie text-xl), damit auch sechsstellige Werte in eine Zeile passen.
-const HERO_VALUE = 'text-[clamp(0.875rem,5.4cqi,1.25rem)] leading-7'
 
 function Kpi({
   label,
@@ -365,8 +364,8 @@ export default async function DepotLanding({
   siteHref?: (path: string) => string
 }) {
   const showcase = await buildDepotShowcase()
-  const mc = showcase?.monteCarlo
-  const lastBand = mc?.bands[mc.bands.length - 1]
+  // Positionen und Gewichte für die Skyline kommen direkt aus dem 13F (auch bei einer FMP-Störung)
+  const portfolio = getShowcasePortfolio()
 
   const faqJsonLd = {
     '@context': 'https://schema.org',
@@ -378,58 +377,55 @@ export default async function DepotLanding({
     <div className={`${landingFontVars} min-h-screen bg-[#0D0E0C] text-[#ECEDE8]`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
-      {/* Hero: Text links, echte Monte-Carlo-Projektion rechts */}
-      <section className="pt-16 lg:pt-24 pb-24 md:pb-28">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-7">
-            <div className="flex items-center gap-2.5 text-[15px] text-[#9A9C94]">
-              <QuarterMark filled={3} />
-              Finclue Depot
-            </div>
-            <h1 className="mt-7 text-[2.8rem] sm:text-6xl lg:text-[72px] font-semibold leading-[1.02] tracking-[-0.035em] text-[#ECEDE8]" style={DISPLAY}>
-              Dein Depot.
-              <span className="block text-[#7C7F76]">Analysiert wie von Profis.</span>
-            </h1>
-            <p className="mt-6 max-w-xl text-lg md:text-xl leading-relaxed text-[#B4B6AE]">
-              Importiere dein Depot und sieh, was wirklich drinsteckt. Mit echter Rendite, ETF-Durchblick und Risiko-Analysen, die sonst
-              Vermögensverwalter nutzen: Monte Carlo, Stresstests und Faktoranalyse.
-            </p>
-            <div className="mt-9 flex flex-wrap items-center gap-3">
-              <DepotCta
-                signupHref={signupHref}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#ECEDE8] text-[#0D0E0C] font-medium hover:bg-white transition-colors"
-              />
-              {showcase && (
-                <a href="#beispiel" className="px-6 py-3 rounded-xl border border-[#3A3D36] text-[#ECEDE8] hover:bg-[#1A1C18] transition-colors">
-                  Beispielanalyse ansehen
-                </a>
-              )}
-            </div>
-            <p className="mt-7 text-sm text-[#9A9C94]">Import von {joinGerman(brokers)}</p>
+      {/* Hero (hell): Text links, dazu das Musterdepot als Stadt bei Tag. Ab lg liegt die
+          Skyline hinter dem Text, auf dem Handy darunter. Der Textblock lässt die Maus nur
+          an seinen Inhalten greifen. Die Monte-Carlo-Projektion steht im Live-Beispiel. */}
+      <section className="relative overflow-hidden bg-[#EDEEE8] text-[#111210] lg:min-h-[clamp(600px,calc(100vh_-_6.5rem),820px)]">
+        <div className="relative z-[5] max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-6 lg:pt-[clamp(1.5rem,6vh,4.5rem)] lg:pb-[130px] lg:pointer-events-none lg:[&>*]:pointer-events-auto">
+          <div className="flex w-fit items-center gap-2.5 text-[15px] text-[#4B4D46]">
+            <QuarterMark filled={3} light />
+            Finclue Depot
           </div>
-
-          {showcase && mc && lastBand && (
-            <figure className={`${card} lg:col-span-5 p-6 m-0`}>
-              <div className="flex items-baseline justify-between gap-4">
-                <span className="text-sm font-medium">Monte Carlo, 10 Jahre</span>
-                <span className="text-xs text-[#9A9C94]">Musterdepot {showcase.investorName}</span>
-              </div>
-              <div className="mt-4">
-                <MonteCarloFanChart bands={mc.bands} startValue={SHOWCASE_START_VALUE} />
-              </div>
-              <dl className="mt-4 grid grid-cols-[repeat(3,minmax(max-content,1fr))] gap-3 border-t border-[#23261F] pt-4 [container-type:inline-size]">
-                <Kpi label="Ungünstig" value={usd(lastBand.p5)} valueClassName={HERO_VALUE} />
-                <Kpi label="Mittel" value={usd(lastBand.p50)} valueClassName={HERO_VALUE} />
-                <Kpi label="Günstig" value={usd(lastBand.p95)} valueClassName={HERO_VALUE} />
-              </dl>
-              <figcaption className="mt-3 text-xs text-[#9A9C94]">Start mit {usd(SHOWCASE_START_VALUE)}, aus echten Kursen. Keine Prognose.</figcaption>
-            </figure>
-          )}
+          <h1
+            className="mt-7 lg:mt-[clamp(1rem,2.8vh,1.75rem)] lg:max-w-[640px] text-[2.8rem] sm:text-6xl lg:text-[length:clamp(3.25rem,8.6vh,4.5rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-[#111210]"
+            style={DISPLAY}
+          >
+            Dein Depot.
+            <span className="block text-[#8A8C84]">
+              Analysiert wie <br className="hidden lg:inline" />
+              von Profis.
+            </span>
+          </h1>
+          <p className="mt-6 lg:mt-[clamp(0.9rem,2.6vh,1.5rem)] max-w-xl lg:max-w-[30rem] xl:max-w-xl text-lg md:text-xl lg:text-[length:clamp(1.02rem,2.5vh,1.25rem)] leading-relaxed text-[#3A3C36]">
+            Importiere dein Depot und sieh, was wirklich drinsteckt. Mit echter Rendite, ETF-Durchblick und Risiko-Analysen, die sonst
+            Vermögensverwalter nutzen: Monte Carlo, Stresstests und Faktoranalyse.
+          </p>
+          <div className="mt-9 lg:mt-[clamp(1.1rem,3.6vh,2.25rem)] flex max-w-xl flex-wrap items-center gap-3">
+            <DepotCta
+              signupHref={signupHref}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#111210] text-[#EDEEE8] font-medium hover:bg-black transition-colors"
+            />
+            {showcase && (
+              <a href="#beispiel" className="px-6 py-3 rounded-xl border border-[#BFC1B7] text-[#111210] hover:bg-[#E4E5DE] transition-colors">
+                Beispielanalyse ansehen
+              </a>
+            )}
+          </div>
+          <p className="mt-7 lg:mt-[clamp(0.9rem,2.8vh,1.75rem)] max-w-xl lg:max-w-[30rem] xl:max-w-xl text-sm text-[#4B4D46]">Import von {joinGerman(brokers)}</p>
         </div>
+        {portfolio && (
+          <DepotSkylineLazy
+            holdings={portfolio.holdings}
+            investorName={portfolio.investorName}
+            filingDate={formatIsoDate(portfolio.filingDate)}
+            signupHref={signupHref}
+            stockHrefBase={siteHref('/aktie/')}
+          />
+        )}
       </section>
 
-      {/* Das Fundament (hell) */}
-      <section className="bg-[#EDEEE8] text-[#111210]">
+      {/* Das Fundament (hell, schließt an den hellen Hero an) */}
+      <section className="bg-[#EDEEE8] text-[#111210] border-t border-[#D9DBD2]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-28">
           <SectionHead
             mark={1}

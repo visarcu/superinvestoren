@@ -12,7 +12,8 @@ import { supabase } from '@/lib/supabaseClient'
 import { WORKSPACE_PATH } from '@/lib/depotRoutes'
 import { enterDepotHref, isOnDepotHost } from '@/lib/siteHosts'
 
-export default function DepotCta({ signupHref, className }: { signupHref: string; className: string }) {
+/** Ziel des Einstiegs: abgemeldet die Registrierung, angemeldet direkt das eigene Depot */
+export function useDepotEntry(signupHref: string): { href: string; loggedIn: boolean } {
   // null = abgemeldet (auch beim Server-Rendering)
   const [depotLink, setDepotLink] = useState<string | null>(null)
 
@@ -25,9 +26,15 @@ export default function DepotCta({ signupHref, className }: { signupHref: string
     return () => subscription.unsubscribe()
   }, [])
 
+  return { href: depotLink ?? signupHref, loggedIn: depotLink !== null }
+}
+
+export default function DepotCta({ signupHref, className }: { signupHref: string; className: string }) {
+  const { href, loggedIn } = useDepotEntry(signupHref)
+
   return (
-    <Link href={depotLink ?? signupHref} className={className}>
-      {depotLink ? 'Zu deinem Depot' : 'Depot kostenlos anlegen'}
+    <Link href={href} className={className}>
+      {loggedIn ? 'Zu deinem Depot' : 'Depot kostenlos anlegen'}
       <ArrowRightIcon className="w-4 h-4" />
     </Link>
   )
