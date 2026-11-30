@@ -5,12 +5,22 @@ export type TourPosition = 'top' | 'bottom' | 'left' | 'right'
 
 export interface TourStep {
   id: string
-  route: string                 // Route auf der dieser Schritt angezeigt wird
+  /**
+   * Seite, auf die die Tour bei diesem Schritt wechselt. Ohne Angabe bleibt
+   * sie auf der aktuellen Seite. Nur reine Pfade innerhalb des Terminals:
+   * kein "?" (verglichen wird mit usePathname) und nichts unter
+   * /analyse/portfolio. Das Depot liegt auf depot.finclue.de und hat keine
+   * Tour, ein Schritt dorthin wäre eine Sackgasse (siehe tourConfig.test.ts).
+   */
+  route?: string
   selector: string              // CSS-Selector des zu highlightenden Elements
   title: string
   description: string
   position: TourPosition        // Wo der Tooltip erscheint
 }
+
+/** Die Tour startet von selbst nur auf der Startseite des Terminals */
+export const TOUR_START_PATH = '/analyse'
 
 export const TOUR_STEPS: TourStep[] = [
   {
@@ -70,11 +80,12 @@ export const TOUR_STEPS: TourStep[] = [
     position: 'right',
   },
   {
+    // Ohne route: Der Menüpunkt wird auf der aktuellen Seite gezeigt. Das
+    // Depot selbst liegt auf depot.finclue.de, dorthin wechselt die Tour nicht.
     id: 'portfolio',
-    route: '/analyse/portfolio/workspace?depot=all',
     selector: '[data-tour="nav-portfolio"]',
     title: 'Dein Portfolio',
-    description: 'Tracke deine Investments, sieh deine Gesamtperformance und verfolge deine Dividenden-Einnahmen — alles an einem Ort.',
+    description: 'Tracke deine Investments, sieh deine Gesamtperformance und verfolge deine Dividenden-Einnahmen. Ein Klick auf „Portfolio“ öffnet dein Depot.',
     position: 'right',
   },
   {
@@ -98,3 +109,18 @@ export const TOUR_STEPS: TourStep[] = [
 export const TOUR_LS_COMPLETED = 'finclue_tour_completed'
 export const TOUR_LS_STEP     = 'finclue_tour_step'
 export const TOUR_LS_ACTIVE   = 'finclue_tour_active'
+
+/** Gespeicherter Schritt aus dem localStorage, bei Unsinn Schritt 0 */
+export function savedTourStep(raw: string | null | undefined): number {
+  const index = Number.parseInt(raw ?? '', 10)
+  return Number.isInteger(index) && index >= 0 && index < TOUR_STEPS.length ? index : 0
+}
+
+/**
+ * Wohin ein Klick in der Tour-Karte führt: die Seite des Schritts, oder null,
+ * wenn der Schritt keine eigene Seite hat oder man schon dort ist.
+ */
+export function tourStepTarget(stepIndex: number, pathname: string): string | null {
+  const route = TOUR_STEPS[stepIndex]?.route
+  return route && route !== pathname ? route : null
+}

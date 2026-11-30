@@ -1,19 +1,32 @@
 'use client'
 
 // src/components/tour/ProductTour.tsx
-// Interaktive Onboarding-Tour — navigiert den User durch alle Key-Features
+// Interaktive Onboarding-Tour durch die wichtigsten Funktionen des Terminals.
 // Status wird in Supabase (profiles.tour_completed) gespeichert.
 // localStorage dient als schneller Cache um Supabase-Calls bei jedem Laden zu vermeiden.
+//
+// Die Tour wechselt die Seite nur nach einem Klick in der Tour-Karte (Weiter,
+// Zurück, Punkt) und einmal beim allerersten Start von der Terminal-Startseite
+// aus. Beim Laden einer Seite navigiert sie nie. Früher sprang sie dabei jedes
+// Mal zum gespeicherten Schritt: Am Schritt "Portfolio" führte das nach
+// depot.finclue.de, wo es keine Tour gibt, und von da an landete jede
+// Terminal-Seite (auch /profile direkt nach der Zahlung) wieder im Depot.
 
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 import { supabase } from '@/lib/supabaseClient'
-import { TOUR_STEPS, TOUR_LS_COMPLETED, TOUR_LS_STEP, TOUR_LS_ACTIVE } from '@/lib/tourConfig'
+import {
+  TOUR_STEPS, TOUR_LS_COMPLETED, TOUR_LS_STEP, TOUR_LS_ACTIVE, TOUR_START_PATH,
+  savedTourStep, tourStepTarget,
+} from '@/lib/tourConfig'
 
 const TOOLTIP_W = 320
 const TOOLTIP_H = 200
 const GAP = 14
+// Wie lange nach dem Ziel-Element gesucht wird (30 × 300 ms), z. B. während
+// die Aktienseite noch lädt. Danach ruht die Tour bis zum nächsten Seitenwechsel.
+const MAX_FIND_TRIES = 30
 
 interface SpotlightRect { top: number; left: number; width: number; height: number }
 interface TooltipPos    { top: number; left: number }
@@ -22,6 +35,8 @@ export function ProductTour() {
   const router   = useRouter()
   const pathname = usePathname()
 
+  // open: Tour laut Supabase noch nicht abgeschlossen
+  const [open, setOpen]           = useState(false)
   const [active, setActive]       = useState(false)
   const [stepIdx, setStepIdx]     = useState(0)
   const [spotlight, setSpotlight] = useState<SpotlightRect | null>(null)
@@ -29,64 +44,89 @@ export function ProductTour() {
   const [visible, setVisible]     = useState(false)
   const rafRef   = useRef<number | null>(null)
   const retryRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const pathnameRef  = useRef(pathname)
+  // Seite, auf die die Tour gerade selbst wechselt (nach einem Klick)
+  const pendingRoute = useRef<string | null>(null)
 
   const step = TOUR_STEPS[stepIdx]
 
+  // Muss vor dem Positionieren laufen: Ein abgeschlossener Seitenwechsel
+  // beendet das Warten auf die eigene Navigation, egal wo er gelandet ist.
+  useEffect(() => {
+    pathnameRef.current = pathname
+    pendingRoute.current = null
+  }, [pathname])
+
   // ── Init: Supabase prüfen ob Tour bereits abgeschlossen ────────────────────
   useEffect(() => {
-    if (typeof window === 'undefined') return
-
     // Schneller Cache-Check — kein Supabase-Call nötig
     if (localStorage.getItem(TOUR_LS_COMPLETED)) return
+
+    let cancelled = false
 
     const init = async () => {
       // Eingeloggten User laden
       const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
+      if (!user || cancelled) return
 
-      // Supabase-Status prüfen
-      const { data: profile } = await supabase
+      // Supabase-Status prüfen. Ohne Antwort lieber keine Tour als eine,
+      // die sich nicht abschließen lässt.
+      const { data: profile, error } = await supabase
         .from('profiles')
         .select('tour_completed')
         .eq('user_id', user.id)
         .single()
+      if (cancelled || error || !profile) return
 
-      if (profile?.tour_completed) {
+      if (profile.tour_completed) {
         // Tour schon abgeschlossen → localStorage cachen, nie wieder zeigen
         localStorage.setItem(TOUR_LS_COMPLETED, '1')
         return
       }
 
-      // Tour noch nicht abgeschlossen → starten oder fortsetzen
-      const isActive  = localStorage.getItem(TOUR_LS_ACTIVE)
-      const savedStep = localStorage.getItem(TOUR_LS_STEP)
-
-      if (isActive) {
-        setStepIdx(savedStep ? parseInt(savedStep, 10) : 0)
+      // Begonnene Tour am gespeicherten Schritt weiterzeigen, ohne die Seite
+      // zu wechseln. Die Karte erscheint, sobald ihr Ziel auf der Seite ist.
+      if (localStorage.getItem(TOUR_LS_ACTIVE)) {
+        setStepIdx(savedTourStep(localStorage.getItem(TOUR_LS_STEP)))
         setActive(true)
-      } else {
-        setTimeout(() => {
-          localStorage.setItem(TOUR_LS_ACTIVE, '1')
-          localStorage.setItem(TOUR_LS_STEP, '0')
-          setActive(true)
-          setStepIdx(0)
-        }, 1200)
       }
+      setOpen(true)
     }
 
     init()
+    return () => { cancelled = true }
   }, [])
 
-  // ── Zur richtigen Route navigieren wenn Step sich ändert ───────────────────
-  useEffect(() => {
-    if (!active || !step) return
-    if (pathname !== step.route) {
-      setVisible(false)
-      setSpotlight(null)
-      setTooltip(null)
-      router.push(step.route)
+  // ── Schritt zeigen; die Seite wechselt nur hier ────────────────────────────
+  const showStep = useCallback((next: number) => {
+    if (!TOUR_STEPS[next]) return
+    setVisible(false)
+    setSpotlight(null)
+    setTooltip(null)
+    localStorage.setItem(TOUR_LS_STEP, String(next))
+    setStepIdx(next)
+
+    const target = tourStepTarget(next, pathnameRef.current)
+    if (target) {
+      pendingRoute.current = target
+      router.push(target)
     }
-  }, [active, stepIdx]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [router])
+
+  // ── Erster Start: nur auf der Startseite des Terminals ─────────────────────
+  // Wer woanders ankommt (Profil nach der Zahlung, eine Aktie, Einstellungen),
+  // bleibt dort.
+  useEffect(() => {
+    if (!open || active || pathname !== TOUR_START_PATH) return
+    if (localStorage.getItem(TOUR_LS_ACTIVE) || localStorage.getItem(TOUR_LS_COMPLETED)) return
+
+    const timer = setTimeout(() => {
+      localStorage.setItem(TOUR_LS_ACTIVE, '1')
+      setActive(true)
+      showStep(0)
+    }, 1200)
+    return () => clearTimeout(timer)
+  }, [open, active, pathname, showStep])
 
   // ── Element messen und Spotlight/Tooltip positionieren ────────────────────
   const measureAndPosition = useCallback(() => {
@@ -96,6 +136,17 @@ export function ProductTour() {
 
     const rect    = el.getBoundingClientRect()
     const PADDING = 6
+
+    // Ziel ist ausgeblendet (Seitenleiste am Handy): Karte mittig, ohne Spotlight
+    if (rect.width === 0 && rect.height === 0) {
+      setSpotlight(null)
+      setTooltip({
+        top:  Math.max(16, (window.innerHeight - TOOLTIP_H) / 2),
+        left: Math.max(16, (window.innerWidth  - TOOLTIP_W) / 2),
+      })
+      setVisible(true)
+      return
+    }
 
     const spot: SpotlightRect = {
       top:    rect.top    - PADDING,
@@ -128,16 +179,23 @@ export function ProductTour() {
   }, [step, active])
 
   // ── Element suchen mit Retry falls Seite noch lädt ────────────────────────
+  // Die Karte hängt am Ziel-Element, nicht an einer bestimmten Adresse: Ist es
+  // auf der aktuellen Seite nicht vorhanden, bleibt die Tour unsichtbar und
+  // wechselt die Seite nicht.
   useEffect(() => {
-    if (!active || !step || pathname !== step.route) return
+    if (!active || !step) return
 
     setVisible(false)
     setSpotlight(null)
 
+    // Eigener Seitenwechsel läuft noch: erst auf der neuen Seite zeigen
+    if (pendingRoute.current) return
+
+    let tries = 0
     const tryFind = () => {
       if (document.querySelector(step.selector)) {
         measureAndPosition()
-      } else {
+      } else if (++tries < MAX_FIND_TRIES) {
         retryRef.current = setTimeout(tryFind, 300)
       }
     }
@@ -159,16 +217,18 @@ export function ProductTour() {
 
   // ── Tour abschließen — in Supabase + localStorage speichern ───────────────
   const completeTour = useCallback(async () => {
-    // Sofort UI schließen
-    if (rafRef.current) cancelAnimationFrame(rafRef.current)
-    setActive(false)
-    setSpotlight(null)
-    setTooltip(null)
-
     // localStorage-Cache setzen
     localStorage.setItem(TOUR_LS_COMPLETED, '1')
     localStorage.removeItem(TOUR_LS_ACTIVE)
     localStorage.removeItem(TOUR_LS_STEP)
+
+    // Sofort UI schließen
+    if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    pendingRoute.current = null
+    setOpen(false)
+    setActive(false)
+    setSpotlight(null)
+    setTooltip(null)
 
     // In Supabase persistieren
     const { data: { user } } = await supabase.auth.getUser()
@@ -180,22 +240,14 @@ export function ProductTour() {
     }
   }, [])
 
-  const goToStep = useCallback((next: number) => {
-    setVisible(false)
-    setSpotlight(null)
-    setTooltip(null)
-    localStorage.setItem(TOUR_LS_STEP, String(next))
-    setStepIdx(next)
-  }, [])
-
   const handleNext = useCallback(() => {
     if (stepIdx >= TOUR_STEPS.length - 1) completeTour()
-    else goToStep(stepIdx + 1)
-  }, [stepIdx, completeTour, goToStep])
+    else showStep(stepIdx + 1)
+  }, [stepIdx, completeTour, showStep])
 
   const handlePrev = useCallback(() => {
-    if (stepIdx > 0) goToStep(stepIdx - 1)
-  }, [stepIdx, goToStep])
+    if (stepIdx > 0) showStep(stepIdx - 1)
+  }, [stepIdx, showStep])
 
   if (!active || !step) return null
 
@@ -245,7 +297,7 @@ export function ProductTour() {
               {TOUR_STEPS.map((_, i) => (
                 <button
                   key={i}
-                  onClick={() => goToStep(i)}
+                  onClick={() => showStep(i)}
                   className="rounded-full transition-all duration-200 focus:outline-none"
                   style={{
                     width:      i === stepIdx ? 16 : 6,
