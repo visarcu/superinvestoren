@@ -49,12 +49,16 @@ export default function HeroSearch({ quickPicks }: { quickPicks: SearchResult[] 
       setOpen(false)
     } else if (e.key === 'Enter') {
       e.preventDefault()
-      if (items[active]) go(items[active].href)
-      else if (!isEmpty) go(`/search?q=${encodeURIComponent(term.trim())}`)
+      // Ohne Treffer bleibt die Seite stehen: Eine Ergebnisseite gibt es nicht,
+      // unter dem Feld steht dann der Hinweis "Keine Ergebnisse".
+      const target = items[active] ?? items[0]
+      if (target) go(target.href)
+      else setOpen(true)
     }
   }
 
   const showList = open && items.length > 0
+  const showNoResults = open && !isEmpty && items.length === 0
 
   return (
     <div ref={containerRef} className="relative w-full max-w-xl mx-auto text-left">
@@ -109,6 +113,15 @@ export default function HeroSearch({ quickPicks }: { quickPicks: SearchResult[] 
             ))}
           </ul>
         </div>
+      )}
+
+      {showNoResults && (
+        <p
+          role="status"
+          className="absolute z-30 top-full left-0 right-0 mt-2 px-4 py-3 rounded-xl bg-neutral-900 border border-neutral-800 shadow-2xl text-sm text-neutral-400 break-words"
+        >
+          Keine Ergebnisse für &quot;{term.trim()}&quot;
+        </p>
       )}
     </div>
   )

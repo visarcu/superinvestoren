@@ -1,7 +1,7 @@
 // src/components/Navbar.tsx - QUARTR/LINEAR STYLE with Light Theme for Blog
 'use client'
 import { hasPremiumAccess } from '@/lib/premiumAccess'
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Disclosure } from '@headlessui/react'
@@ -34,27 +34,18 @@ import { usePathname } from 'next/navigation'
 function SearchBar({ onNavigate, isLightTheme = false }: { onNavigate?: () => void; isLightTheme?: boolean }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [isFocused, setIsFocused] = useState(false);
-  const [suggestions, setSuggestions] = useState<SearchResult[]>([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  useEffect(() => {
-    if (searchTerm.trim() === '') {
-      setSuggestions([]);
-      setShowSuggestions(false);
-      return;
-    }
-
-    const results = getSearchSuggestions(searchTerm);
-    setSuggestions(results);
-    setShowSuggestions(results.length > 0 && isFocused);
-  }, [searchTerm, isFocused]);
+  // Vorschläge direkt aus dem Feldinhalt ableiten statt per Effekt in einen State
+  // zu schreiben: so hinken sie dem Getippten bei Enter nie einen Schritt hinterher.
+  const query = searchTerm.trim();
+  const suggestions = useMemo(() => getSearchSuggestions(query), [query]);
+  const showSuggestions = isFocused && query !== '';
 
   useEffect(() => {
     function handleClickOutside(event: Event) {
       if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
-        setShowSuggestions(false);
         setIsFocused(false);
       }
     }
@@ -64,8 +55,6 @@ function SearchBar({ onNavigate, isLightTheme = false }: { onNavigate?: () => vo
 
   const handleSelectResult = (result: SearchResult) => {
     setSearchTerm('');
-    setSuggestions([]);
-    setShowSuggestions(false);
     setIsFocused(false);
     onNavigate?.();
     router.push(result.href);
@@ -74,12 +63,10 @@ function SearchBar({ onNavigate, isLightTheme = false }: { onNavigate?: () => vo
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      if (suggestions.length > 0) {
-        handleSelectResult(suggestions[0]);
-      } else if (searchTerm.trim()) {
-        onNavigate?.();
-        router.push(`/search?q=${encodeURIComponent(searchTerm.trim())}`);
-      }
+      // Ohne Treffer bleibt die Seite stehen: Eine Ergebnisseite gibt es nicht,
+      // unter dem Feld steht dann der Hinweis "Keine Ergebnisse".
+      if (suggestions.length > 0) handleSelectResult(suggestions[0]);
+      else setIsFocused(true);
     }
   };
 
@@ -91,11 +78,11 @@ function SearchBar({ onNavigate, isLightTheme = false }: { onNavigate?: () => vo
           type="text"
           placeholder="Suche..."
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          onFocus={() => {
+          onChange={(e) => {
+            setSearchTerm(e.target.value);
             setIsFocused(true);
-            if (suggestions.length > 0) setShowSuggestions(true);
           }}
+          onFocus={() => setIsFocused(true)}
           onKeyDown={handleKeyDown}
           className={`w-full pl-9 pr-4 py-2 text-sm rounded-lg transition-colors focus:outline-none ${
             isLightTheme
@@ -137,6 +124,17 @@ function SearchBar({ onNavigate, isLightTheme = false }: { onNavigate?: () => vo
             ))}
           </div>
         </div>
+      )}
+
+      {showSuggestions && suggestions.length === 0 && (
+        <p
+          role="status"
+          className={`absolute top-full left-0 right-0 mt-2 px-3 py-2.5 rounded-xl shadow-2xl z-50 text-sm break-words ${
+            isLightTheme ? 'bg-white border border-gray-200 text-gray-500' : 'bg-neutral-900 border border-neutral-800 text-neutral-400'
+          }`}
+        >
+          Keine Ergebnisse für &quot;{query}&quot;
+        </p>
       )}
     </div>
   );
