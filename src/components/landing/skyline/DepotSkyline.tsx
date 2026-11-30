@@ -123,12 +123,14 @@ export default function DepotSkyline({ holdings, investorName, filingDate, signu
           aria-label={`Musterdepot aus den zehn größten Positionen von ${investorName} als Stadt: jede Position ist ein Turm, ein Stockwerk steht für ein Prozent. Ein Bauplatz in der Mitte ist frei.`}
           className="absolute inset-0 block h-full w-full touch-pan-y"
         />
-        <div ref={labelsRef} className="pointer-events-none absolute inset-0 overflow-hidden">
+        {/* Schilder liegen über dem Verlauf am Rand (sonst wirkt das Schild des höchsten Turms
+            auf dem Handy blass), das Schild "Dein Depot" über den Linien der Turm-Schilder */}
+        <div ref={labelsRef} className="pointer-events-none absolute inset-0 z-[1] overflow-hidden">
           <Link
             ref={markerRef}
             href={entry.href}
             style={{ opacity: 0 }}
-            className="pointer-events-auto absolute left-0 top-0 inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#111210] px-2.5 py-1.5 text-[13px] font-semibold text-[#EDEEE8] transition-colors will-change-transform hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111210]"
+            className="pointer-events-auto absolute left-0 top-0 z-[1] inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#111210] px-2.5 py-1.5 text-[13px] font-semibold text-[#EDEEE8] transition-colors will-change-transform hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111210]"
           >
             {entry.loggedIn ? 'Zu deinem Depot' : '+ Dein Depot'}
             <span aria-hidden className="absolute left-1/2 top-full h-[22px] w-px bg-[#111210]" />
