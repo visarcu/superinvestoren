@@ -9,81 +9,81 @@
       "name": "ALPHABET INC",
       "cusip": "02079K305",
       "shares": 7750,
-      "value": 22452
+      "value": 22452000
     },
     {
       "name": "DASEKE INC",
       "cusip": "23753F107",
       "shares": 1450659,
-      "value": 14565
+      "value": 14565000
     },
     {
       "name": "XPEL INC",
       "cusip": "98379L100",
       "shares": 174441,
-      "value": 11911
+      "value": 11911000
     },
     {
       "name": "IDT CORP",
       "cusip": "448947507",
       "shares": 235692,
-      "value": 10408
+      "value": 10408000
     },
     {
       "name": "RED VIOLET INC",
       "cusip": "75704L104",
       "shares": 245207,
-      "value": 9732
+      "value": 9732000
     },
     {
       "name": "CALLAWAY GOLF CO",
       "cusip": "131193104",
       "shares": 347800,
-      "value": 9544
+      "value": 9544000
     },
     {
       "name": "SYLVAMO CORP",
       "cusip": "871332102",
       "shares": 300000,
-      "value": 8367
+      "value": 8367000
     },
     {
       "name": "EMBRAER S.A.",
       "cusip": "29082A107",
       "shares": 460502,
-      "value": 8174
+      "value": 8174000
     },
     {
       "name": "AMAZON COM INC",
       "cusip": "023135106",
       "shares": 1775,
-      "value": 5918
+      "value": 5918000
     },
     {
       "name": "KNIGHT-SWIFT TRANSN HLDGS IN",
       "cusip": "499049104",
       "shares": 79556,
-      "value": 4848
+      "value": 4848000
     },
     {
       "name": "NEOGAMES S A",
       "cusip": "L6673X107",
       "shares": 132314,
-      "value": 3676
+      "value": 3676000
     },
     {
       "name": "MAMAMANCINI S HLDGS INC",
       "cusip": "56146T103",
       "shares": 1686799,
-      "value": 3390
+      "value": 3390000
     },
     {
       "name": "XPONENTIAL FITNESS INC",
       "cusip": "98422X101",
       "shares": 124522,
-      "value": 2545
+      "value": 2545000
     }
   ],
-  "totalValue": 115530,
+  "totalValue": 115530000,
   "positionsCount": 13
 }

@@ -9,189 +9,189 @@
       "name": "BERKSHIRE HATHAWAY-B-NEW",
       "cusip": "084670702",
       "shares": 707604,
-      "value": 129718
+      "value": 129718000
     },
     {
       "name": "CARMAX INC",
       "cusip": "143130102",
       "shares": 935147,
-      "value": 70893
+      "value": 70893000
     },
     {
       "name": "BANK OF THE OZARKS INC",
       "cusip": "063904106",
       "shares": 1222142,
-      "value": 58724
+      "value": 58724000
     },
     {
       "name": "AMETEK INC",
       "cusip": "031100100",
       "shares": 688266,
-      "value": 45453
+      "value": 45453000
     },
     {
       "name": "LKQ CORP",
       "cusip": "501889208",
       "shares": 1099718,
-      "value": 39579
+      "value": 39579000
     },
     {
       "name": "VISA INC",
       "cusip": "92826C839",
       "shares": 338992,
-      "value": 35676
+      "value": 35676000
     },
     {
       "name": "DISNEY WALT COMPANY",
       "cusip": "254687106",
       "shares": 351633,
-      "value": 34660
+      "value": 34660000
     },
     {
       "name": "MARKEL CORP HOLDING",
       "cusip": "570535104",
       "shares": 30457,
-      "value": 32527
+      "value": 32527000
     },
     {
       "name": "UNION PACIFIC CORP",
       "cusip": "907818108",
       "shares": 269683,
-      "value": 31275
+      "value": 31275000
     },
     {
       "name": "WELLS FARGO CO",
       "cusip": "949746101",
       "shares": 531629,
-      "value": 29319
+      "value": 29319000
     },
     {
       "name": "MOHAWK INDS INC",
       "cusip": "608190104",
       "shares": 106627,
-      "value": 26391
+      "value": 26391000
     },
     {
       "name": "M & T BANK CORP",
       "cusip": "55261F104",
       "shares": 155586,
-      "value": 25056
+      "value": 25056000
     },
     {
       "name": "LIBERTY MEDIA-C LIB FORM",
       "cusip": "531229854",
       "shares": 636941,
-      "value": 24261
+      "value": 24261000
     },
     {
       "name": "ALPHABET INC CL-C",
       "cusip": "02079K107",
       "shares": 24367,
-      "value": 23371
+      "value": 23371000
     },
     {
       "name": "HEICO CORP CLASS A",
       "cusip": "422806208",
       "shares": 301957,
-      "value": 23009
+      "value": 23009000
     },
     {
       "name": "FORTUNE BRANDS HOME & SEC",
       "cusip": "34964C106",
       "shares": 317101,
-      "value": 21319
+      "value": 21319000
     },
     {
       "name": "O'REILLY AUTOMOTIVE",
       "cusip": "67103H107",
       "shares": 93276,
-      "value": 20089
+      "value": 20089000
     },
     {
       "name": "ALPHABET INC CL-A",
       "cusip": "02079K305",
       "shares": 6022,
-      "value": 5864
+      "value": 5864000
     },
     {
       "name": "JP MORGAN CHASE & CO",
       "cusip": "46625H100",
       "shares": 14736,
-      "value": 1407
+      "value": 1407000
     },
     {
       "name": "SPDR S&P 500 ETF TR",
       "cusip": "78462F103",
       "shares": 5344,
-      "value": 1343
+      "value": 1343000
     },
     {
       "name": "BERKSHIRE HATHAWAY-A-NEW",
       "cusip": "084670108",
       "shares": 3,
-      "value": 824
+      "value": 824000
     },
     {
       "name": "FIVE BELOW INC",
       "cusip": "33829M101",
       "shares": 11009,
-      "value": 604
+      "value": 604000
     },
     {
       "name": "STANTEC INC",
       "cusip": "85472N109",
       "shares": 21454,
-      "value": 595
+      "value": 595000
     },
     {
       "name": "BROOKFIELD ASSET MGT-A LV",
       "cusip": "112585104",
       "shares": 12938,
-      "value": 534
+      "value": 534000
     },
     {
       "name": "MASTERCARD INC",
       "cusip": "57636Q104",
       "shares": 3204,
-      "value": 452
+      "value": 452000
     },
     {
       "name": "TJX COMPANIES INC",
       "cusip": "872540109",
       "shares": 4197,
-      "value": 309
+      "value": 309000
     },
     {
       "name": "HANESBRANDS INC",
       "cusip": "410345102",
       "shares": 12264,
-      "value": 302
+      "value": 302000
     },
     {
       "name": "LULULEMON ATHLETICA INC CO",
       "cusip": "550021109",
       "shares": 4600,
-      "value": 286
+      "value": 286000
     },
     {
       "name": "SOUTHWEST AIRLINES CO",
       "cusip": "844741108",
       "shares": 3961,
-      "value": 222
+      "value": 222000
     },
     {
       "name": "FASTENAL CO",
       "cusip": "311900104",
       "shares": 4077,
-      "value": 186
+      "value": 186000
     },
     {
       "name": "BALCHEM CORP",
       "cusip": "057665200",
       "shares": 2266,
-      "value": 184
+      "value": 184000
     }
   ],
-  "totalValue": 684432,
+  "totalValue": 684432000,
   "positionsCount": 31
 }

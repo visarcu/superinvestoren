@@ -9,7 +9,7 @@
       "name": "BK OF AMERICA CORP",
       "cusip": "060505104",
       "shares": 18081133,
-      "value": 608792,
+      "value": 608792000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -23,7 +23,7 @@
       "name": "ALPHABET INC",
       "cusip": "02079K107",
       "shares": 3044000,
-      "value": 428991,
+      "value": 428991000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -37,7 +37,7 @@
       "name": "ALPHABET INC",
       "cusip": "02079K305",
       "shares": 2543300,
-      "value": 355274,
+      "value": 355274000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -51,7 +51,7 @@
       "name": "BERKSHIRE HATHAWAY INC DEL",
       "cusip": "084670702",
       "shares": 897749,
-      "value": 320191,
+      "value": 320191000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -65,7 +65,7 @@
       "name": "EAST WEST BANCORP INC",
       "cusip": "27579R104",
       "shares": 2776351,
-      "value": 199758,
+      "value": 199758000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -79,7 +79,7 @@
       "name": "APPLE INC",
       "cusip": "037833100",
       "shares": 759600,
-      "value": 146246,
+      "value": 146246000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -90,11 +90,11 @@
       "putCall": null
     }
   ],
-  "totalValue": 2059252,
+  "totalValue": 2059252000,
   "positionsCount": 6,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 2059252
+      "STOCK": 2059252000
     },
     "percentages": {
       "STOCK": "100.0%"

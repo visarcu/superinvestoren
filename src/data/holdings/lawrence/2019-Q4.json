@@ -9,69 +9,69 @@
       "name": "CHARTER COMMUNICATIONS INC N",
       "cusip": "16119P108",
       "shares": 61500,
-      "value": 25345
+      "value": 25345000
     },
     {
       "name": "INTERACTIVE BROKERS GROUP IN",
       "cusip": "45841N107",
       "shares": 343955,
-      "value": 18498
+      "value": 18498000
     },
     {
       "name": "TRANSDIGM GROUP INC",
       "cusip": "893641100",
       "shares": 34273,
-      "value": 17845
+      "value": 17845000
     },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K107",
       "shares": 14600,
-      "value": 17797
+      "value": 17797000
     },
     {
       "name": "STAR GROUP L P",
       "cusip": "85512C105",
       "shares": 1654387,
-      "value": 15667
+      "value": 15667000
     },
     {
       "name": "CARVANA CO",
       "cusip": "146869102",
       "shares": 235729,
-      "value": 15558
+      "value": 15558000
     },
     {
       "name": "APPIAN CORP",
       "cusip": "03782L101",
       "shares": 217138,
-      "value": 10314
+      "value": 10314000
     },
     {
       "name": "CARDLYTICS INC",
       "cusip": "14161W105",
       "shares": 281064,
-      "value": 9421
+      "value": 9421000
     },
     {
       "name": "CARMAX INC",
       "cusip": "143130102",
       "shares": 104540,
-      "value": 9200
+      "value": 9200000
     },
     {
       "name": "CARGURUS INC",
       "cusip": "141788109",
       "shares": 199046,
-      "value": 6160
+      "value": 6160000
     },
     {
       "name": "HALLADOR ENERGY COMPANY",
       "cusip": "40609P105",
       "shares": 557189,
-      "value": 2017
+      "value": 2017000
     }
   ],
-  "totalValue": 147822,
+  "totalValue": 147822000,
   "positionsCount": 11
 }

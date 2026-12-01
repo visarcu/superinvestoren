@@ -9,21 +9,21 @@
       "name": "BAIDU INC",
       "cusip": "056752108",
       "shares": 546179,
-      "value": 94227
+      "value": 94227000
     },
     {
       "name": "BERKSHIRE HATHAWAY INC DEL",
       "cusip": "084670108",
       "shares": 373,
-      "value": 93194
+      "value": 93194000
     },
     {
       "name": "WELLS FARGO & CO NEW",
       "cusip": "949746119",
       "shares": 982224,
-      "value": 21796
+      "value": 21796000
     }
   ],
-  "totalValue": 209217,
+  "totalValue": 209217000,
   "positionsCount": 3
 }

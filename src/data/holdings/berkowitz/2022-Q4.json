@@ -9,81 +9,81 @@
       "name": "ST JOE CO",
       "cusip": "790148100",
       "shares": 24469790,
-      "value": 783767
+      "value": 783767000
     },
     {
       "name": "ENTERPRISE PRODS PARTNERS L",
       "cusip": "293792107",
       "shares": 3882800,
-      "value": 92333
+      "value": 92333000
     },
     {
       "name": "COMMERCIAL METALS CO",
       "cusip": "201723103",
       "shares": 2377800,
-      "value": 84364
+      "value": 84364000
     },
     {
       "name": "BERKSHIRE HATHAWAY INC DEL",
       "cusip": "084670702",
       "shares": 97525,
-      "value": 26041
+      "value": 26041000
     },
     {
       "name": "INTEL CORP",
       "cusip": "458140100",
       "shares": 585300,
-      "value": 15083
+      "value": 15083000
     },
     {
       "name": "CITIGROUP INC",
       "cusip": "172967424",
       "shares": 174100,
-      "value": 7255
+      "value": 7255000
     },
     {
       "name": "OLD REP INTL CORP",
       "cusip": "680223104",
       "shares": 316100,
-      "value": 6616
+      "value": 6616000
     },
     {
       "name": "KINDER MORGAN INC DEL",
       "cusip": "49456B101",
       "shares": 355200,
-      "value": 5911
+      "value": 5911000
     },
     {
       "name": "ENERGY TRANSFER L P",
       "cusip": "29273V100",
       "shares": 268700,
-      "value": 2964
+      "value": 2964000
     },
     {
       "name": "WALGREENS BOOTS ALLIANCE INC",
       "cusip": "931427108",
       "shares": 74000,
-      "value": 2324
+      "value": 2324000
     },
     {
       "name": "ALIBABA GROUP HLDG LTD",
       "cusip": "01609W102",
       "shares": 15500,
-      "value": 1240
+      "value": 1240000
     },
     {
       "name": "APPLE INC",
       "cusip": "037833100",
       "shares": 4260,
-      "value": 589
+      "value": 589000
     },
     {
       "name": "BERKSHIRE HATHAWAY INC DEL",
       "cusip": "084670108",
       "shares": 1,
-      "value": 406
+      "value": 406000
     }
   ],
-  "totalValue": 1028893,
+  "totalValue": 1028893000,
   "positionsCount": 13
 }

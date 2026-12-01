@@ -9,147 +9,147 @@
       "name": "BERKSHIRE HATHAWAY",
       "cusip": "084670702",
       "shares": 494074,
-      "value": 71304
+      "value": 71304000
     },
     {
       "name": "CARMAX INC",
       "cusip": "143130102",
       "shares": 506751,
-      "value": 34971
+      "value": 34971000
     },
     {
       "name": "DISNEY WALT COMPANY",
       "cusip": "254687106",
       "shares": 326079,
-      "value": 34202
+      "value": 34202000
     },
     {
       "name": "WELLS FARGO CO",
       "cusip": "949746101",
       "shares": 616282,
-      "value": 33526
+      "value": 33526000
     },
     {
       "name": "BANK OF THE OZARKS INC",
       "cusip": "063904106",
       "shares": 848010,
-      "value": 31317
+      "value": 31317000
     },
     {
       "name": "VALEANT PHARMA INTL",
       "cusip": "91911K102",
       "shares": 154080,
-      "value": 30604
+      "value": 30604000
     },
     {
       "name": "LKQ CORP",
       "cusip": "501889208",
       "shares": 1049659,
-      "value": 26829
+      "value": 26829000
     },
     {
       "name": "M & T BANK CORP",
       "cusip": "55261F104",
       "shares": 166386,
-      "value": 21131
+      "value": 21131000
     },
     {
       "name": "VISA INC",
       "cusip": "92826C839",
       "shares": 286353,
-      "value": 18730
+      "value": 18730000
     },
     {
       "name": "MARKEL CORP HOLDING",
       "cusip": "570535104",
       "shares": 23646,
-      "value": 18183
+      "value": 18183000
     },
     {
       "name": "O'REILLY AUTOMOTIVE",
       "cusip": "67103H107",
       "shares": 80801,
-      "value": 17473
+      "value": 17473000
     },
     {
       "name": "PRECISION CASTPARTS CORP",
       "cusip": "740189105",
       "shares": 81075,
-      "value": 17026
+      "value": 17026000
     },
     {
       "name": "UNION PACIFIC CORP",
       "cusip": "907818108",
       "shares": 149720,
-      "value": 16216
+      "value": 16216000
     },
     {
       "name": "INTL BUSINESS MACHINES",
       "cusip": "459200101",
       "shares": 92587,
-      "value": 14860
+      "value": 14860000
     },
     {
       "name": "MOHAWK INDS INC",
       "cusip": "608190104",
       "shares": 78763,
-      "value": 14630
+      "value": 14630000
     },
     {
       "name": "CABELAS INC",
       "cusip": "126804301",
       "shares": 224787,
-      "value": 12584
+      "value": 12584000
     },
     {
       "name": "BUFFALO WILD WINGS INC",
       "cusip": "119848109",
       "shares": 67029,
-      "value": 12148
+      "value": 12148000
     },
     {
       "name": "FASTENAL CO",
       "cusip": "311900104",
       "shares": 242490,
-      "value": 10048
+      "value": 10048000
     },
     {
       "name": "PRA GROUP INC",
       "cusip": "69354N106",
       "shares": 166648,
-      "value": 9052
+      "value": 9052000
     },
     {
       "name": "GOOGLE INC",
       "cusip": "38259P706",
       "shares": 11889,
-      "value": 6515
+      "value": 6515000
     },
     {
       "name": "GOOGLE INC",
       "cusip": "38259P508",
       "shares": 6399,
-      "value": 3549
+      "value": 3549000
     },
     {
       "name": "STANTEC INC",
       "cusip": "85472N109",
       "shares": 40394,
-      "value": 965
+      "value": 965000
     },
     {
       "name": "BROOKFIELD ASSET MGT",
       "cusip": "112585104",
       "shares": 9255,
-      "value": 496
+      "value": 496000
     },
     {
       "name": "MASTERCARD INC",
       "cusip": "57636Q104",
       "shares": 4180,
-      "value": 361
+      "value": 361000
     }
   ],
-  "totalValue": 456720,
+  "totalValue": 456720000,
   "positionsCount": 24
 }

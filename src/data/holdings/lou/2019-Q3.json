@@ -9,21 +9,21 @@
       "name": "BERKSHIRE HATHAWAY INC DEL",
       "cusip": "084670108",
       "shares": 373,
-      "value": 118745
+      "value": 118745000
     },
     {
       "name": "WINNEBAGO INDS INC",
       "cusip": "974637100",
       "shares": 1391550,
-      "value": 53783
+      "value": 53783000
     },
     {
       "name": "BAIDU INC",
       "cusip": "056752108",
       "shares": 316295,
-      "value": 37120
+      "value": 37120000
     }
   ],
-  "totalValue": 209648,
+  "totalValue": 209648000,
   "positionsCount": 3
 }

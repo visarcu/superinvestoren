@@ -9,7 +9,7 @@
       "name": "Icahn Enterprises LP",
       "cusip": "451100101",
       "shares": 170569779,
-      "value": 4951641,
+      "value": 4951641000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -23,7 +23,7 @@
       "name": "CVR Energy Inc",
       "cusip": "12662P108",
       "shares": 71198718,
-      "value": 2133114,
+      "value": 2133114000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -37,7 +37,7 @@
       "name": "Icahn Enterprises LP",
       "cusip": "451100101",
       "shares": 68097593,
-      "value": 1976873,
+      "value": 1976873000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -51,7 +51,7 @@
       "name": "Icahn Enterprises LP",
       "cusip": "451100101",
       "shares": 45900167,
-      "value": 1332482,
+      "value": 1332482000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -65,7 +65,7 @@
       "name": "Icahn Enterprises LP",
       "cusip": "451100101",
       "shares": 37462287,
-      "value": 1087530,
+      "value": 1087530000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -79,7 +79,7 @@
       "name": "Southwest Gas Holdings Inc",
       "cusip": "844895102",
       "shares": 10844681,
-      "value": 690264,
+      "value": 690264000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -93,7 +93,7 @@
       "name": "Occidental Petroleum Corp Wts",
       "cusip": "674599162",
       "shares": 16485432,
-      "value": 615236,
+      "value": 615236000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -107,7 +107,7 @@
       "name": "FirstEnergy Corp",
       "cusip": "337932107",
       "shares": 14090778,
-      "value": 547849,
+      "value": 547849000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -121,7 +121,7 @@
       "name": "Xerox Holdings Corp",
       "cusip": "98421M106",
       "shares": 34245314,
-      "value": 509913,
+      "value": 509913000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -135,7 +135,7 @@
       "name": "Icahn Enterprises LP",
       "cusip": "451100101",
       "shares": 12464751,
-      "value": 361852,
+      "value": 361852000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -149,7 +149,7 @@
       "name": "Bausch Health Companies Inc",
       "cusip": "071734107",
       "shares": 34721118,
-      "value": 277769,
+      "value": 277769000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -163,7 +163,7 @@
       "name": "Newell Brands, Inc",
       "cusip": "651229106",
       "shares": 29985763,
-      "value": 260876,
+      "value": 260876000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -177,7 +177,7 @@
       "name": "Dana Inc",
       "cusip": "235825205",
       "shares": 14286505,
-      "value": 242871,
+      "value": 242871000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -191,7 +191,7 @@
       "name": "Conduent Inc",
       "cusip": "206787103",
       "shares": 38149336,
-      "value": 129708,
+      "value": 129708000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -205,7 +205,7 @@
       "name": "Crown Holdings Inc",
       "cusip": "228368106",
       "shares": 1040100,
-      "value": 90353,
+      "value": 90353000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -219,7 +219,7 @@
       "name": "Illumina Inc",
       "cusip": "452327109",
       "shares": 430000,
-      "value": 80621,
+      "value": 80621000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -233,7 +233,7 @@
       "name": "SandRidge Energy, Inc",
       "cusip": "80007P869",
       "shares": 4818832,
-      "value": 73487,
+      "value": 73487000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -247,7 +247,7 @@
       "name": "Bausch Plus Lomb Corp",
       "cusip": "071705107",
       "shares": 3500000,
-      "value": 70245,
+      "value": 70245000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -261,7 +261,7 @@
       "name": "International Flavors and Fragrances Inc",
       "cusip": "459506101",
       "shares": 644510,
-      "value": 51297,
+      "value": 51297000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -272,11 +272,11 @@
       "putCall": null
     }
   ],
-  "totalValue": 15483981,
+  "totalValue": 15483981000,
   "positionsCount": 19,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 15483981
+      "STOCK": 15483981000
     },
     "percentages": {
       "STOCK": "100.0%"

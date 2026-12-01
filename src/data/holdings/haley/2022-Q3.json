@@ -9,99 +9,99 @@
       "name": "HASBRO INC",
       "cusip": "418056107",
       "shares": 3142133,
-      "value": 257278
+      "value": 257278000
     },
     {
       "name": "IDT CORP",
       "cusip": "448947507",
       "shares": 330018,
-      "value": 83000
+      "value": 83000000
     },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K305",
       "shares": 8250,
-      "value": 17979
+      "value": 17979000
     },
     {
       "name": "FUNKO INC",
       "cusip": "361008105",
       "shares": 759421,
-      "value": 16950
+      "value": 16950000
     },
     {
       "name": "XPEL INC",
       "cusip": "98379L100",
       "shares": 368833,
-      "value": 16940
+      "value": 16940000
     },
     {
       "name": "NEOGAMES S A",
       "cusip": "L6673X107",
       "shares": 1224314,
-      "value": 16418
+      "value": 16418000
     },
     {
       "name": "DASEKE INC",
       "cusip": "23753F107",
       "shares": 2228664,
-      "value": 14241
+      "value": 14241000
     },
     {
       "name": "CALLAWAY GOLF CO",
       "cusip": "131193104",
       "shares": 678612,
-      "value": 13844
+      "value": 13844000
     },
     {
       "name": "EVERBRIDGE INC",
       "cusip": "29978A104",
       "shares": 425000,
-      "value": 11853
+      "value": 11853000
     },
     {
       "name": "XPONENTIAL FITNESS INC",
       "cusip": "98422X101",
       "shares": 678509,
-      "value": 8522
+      "value": 8522000
     },
     {
       "name": "FRANKLIN COVEY CO",
       "cusip": "353469109",
       "shares": 175558,
-      "value": 8107
+      "value": 8107000
     },
     {
       "name": "PURE CYCLE CORP",
       "cusip": "746228303",
       "shares": 290547,
-      "value": 3062
+      "value": 3062000
     },
     {
       "name": "BUILDERS FIRSTSOURCE INC",
       "cusip": "12008R107",
       "shares": 55000,
-      "value": 2954
+      "value": 2954000
     },
     {
       "name": "MAMAMANCINI S HLDGS INC",
       "cusip": "56146T103",
       "shares": 1686799,
-      "value": 2362
+      "value": 2362000
     },
     {
       "name": "JOINT CORP",
       "cusip": "47973J102",
       "shares": 111500,
-      "value": 1707
+      "value": 1707000
     },
     {
       "name": "LIQUIDITY SVCS INC",
       "cusip": "53635B107",
       "shares": 59300,
-      "value": 797
+      "value": 797000
     }
   ],
-  "totalValue": 476014,
+  "totalValue": 476014000,
   "positionsCount": 16
 }

@@ -9,753 +9,753 @@
       "name": "UPSTART HLDGS INC",
       "cusip": "91680M107",
       "shares": 13381222,
-      "value": 1688860
+      "value": 1688860000
     },
     {
       "name": "PG&E CORP",
       "cusip": "69331C108",
       "shares": 82935257,
-      "value": 971172
+      "value": 971172000
     },
     {
       "name": "DISNEY WALT CO",
       "cusip": "254687106",
       "shares": 4200000,
-      "value": 774984
+      "value": 774984000
     },
     {
       "name": "DANAHER CORPORATION",
       "cusip": "235851102",
       "shares": 2900000,
-      "value": 652732
+      "value": 652732000
     },
     {
       "name": "PAYSAFE LIMITED",
       "cusip": "G6964L107",
       "shares": 41500000,
-      "value": 560250
+      "value": 560250000
     },
     {
       "name": "IAA INC",
       "cusip": "449253103",
       "shares": 8698694,
-      "value": 479646
+      "value": 479646000
     },
     {
       "name": "INTUIT",
       "cusip": "461202103",
       "shares": 1200000,
-      "value": 459672
+      "value": 459672000
     },
     {
       "name": "COSTAR GROUP INC",
       "cusip": "22160N109",
       "shares": 550000,
-      "value": 452040
+      "value": 452040000
     },
     {
       "name": "BURLINGTON STORES INC",
       "cusip": "122017106",
       "shares": 1500000,
-      "value": 448200
+      "value": 448200000
     },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K305",
       "shares": 210000,
-      "value": 433129
+      "value": 433129000
     },
     {
       "name": "CHARTER COMMUNICATIONS INC N",
       "cusip": "16119P108",
       "shares": 650000,
-      "value": 401063
+      "value": 401063000
     },
     {
       "name": "MICROSOFT CORP",
       "cusip": "594918104",
       "shares": 1600000,
-      "value": 377232
+      "value": 377232000
     },
     {
       "name": "UBER TECHNOLOGIES INC",
       "cusip": "90353T100",
       "shares": 6750000,
-      "value": 367942
+      "value": 367942000
     },
     {
       "name": "S&P GLOBAL INC",
       "cusip": "78409V104",
       "shares": 1000000,
-      "value": 352870
+      "value": 352870000
     },
     {
       "name": "AMAZON COM INC",
       "cusip": "023135106",
       "shares": 114000,
-      "value": 352725
+      "value": 352725000
     },
     {
       "name": "IQVIA HLDGS INC",
       "cusip": "46266C105",
       "shares": 1810400,
-      "value": 349661
+      "value": 349661000
     },
     {
       "name": "AVANTOR INC",
       "cusip": "05352A100",
       "shares": 11000000,
-      "value": 318230
+      "value": 318230000
     },
     {
       "name": "VISA INC",
       "cusip": "92826C839",
       "shares": 1500000,
-      "value": 317595
+      "value": 317595000
     },
     {
       "name": "FACEBOOK INC",
       "cusip": "30303M102",
       "shares": 1000000,
-      "value": 294530
+      "value": 294530000
     },
     {
       "name": "TRANSDIGM GROUP INC",
       "cusip": "893641100",
       "shares": 485000,
-      "value": 285141
+      "value": 285141000
     },
     {
       "name": "LAUDER ESTEE COS INC",
       "cusip": "518439104",
       "shares": 965000,
-      "value": 280670
+      "value": 280670000
     },
     {
       "name": "JD.COM INC",
       "cusip": "47215P106",
       "shares": 3300000,
-      "value": 278289
+      "value": 278289000
     },
     {
       "name": "UNITEDHEALTH GROUP INC",
       "cusip": "91324P102",
       "shares": 600000,
-      "value": 223242
+      "value": 223242000
     },
     {
       "name": "APTIV PLC",
       "cusip": "G6095L109",
       "shares": 1550000,
-      "value": 213745
+      "value": 213745000
     },
     {
       "name": "DUPONT DE NEMOURS INC",
       "cusip": "26614N102",
       "shares": 2675000,
-      "value": 206724
+      "value": 206724000
     },
     {
       "name": "FERRARI N V",
       "cusip": "N3167Y103",
       "shares": 985000,
-      "value": 206141
+      "value": 206141000
     },
     {
       "name": "TE CONNECTIVITY LTD",
       "cusip": "H84989104",
       "shares": 1550000,
-      "value": 200120
+      "value": 200120000
     },
     {
       "name": "DELL TECHNOLOGIES INC",
       "cusip": "24703L202",
       "shares": 2000000,
-      "value": 176300
+      "value": 176300000
     },
     {
       "name": "RH",
       "cusip": "74967X103",
       "shares": 277541,
-      "value": 165581
+      "value": 165581000
     },
     {
       "name": "LESLIES INC",
       "cusip": "527064109",
       "shares": 6150000,
-      "value": 150614
+      "value": 150614000
     },
     {
       "name": "CARMAX INC",
       "cusip": "143130102",
       "shares": 1100000,
-      "value": 145926
+      "value": 145926000
     },
     {
       "name": "ZILLOW GROUP INC",
       "cusip": "98954M200",
       "shares": 1085000,
-      "value": 140659
+      "value": 140659000
     },
     {
       "name": "SHOPIFY INC",
       "cusip": "82509L107",
       "shares": 120000,
-      "value": 132780
+      "value": 132780000
     },
     {
       "name": "CATALENT INC",
       "cusip": "148806102",
       "shares": 1225000,
-      "value": 129005
+      "value": 129005000
     },
     {
       "name": "BLACK KNIGHT INC",
       "cusip": "09215C105",
       "shares": 1700000,
-      "value": 125783
+      "value": 125783000
     },
     {
       "name": "SUNCOR ENERGY INC NEW",
       "cusip": "867224107",
       "shares": 6000000,
-      "value": 125404
+      "value": 125404000
     },
     {
       "name": "GLOBAL BLUE GROUP HOLDING AG",
       "cusip": "H33700107",
       "shares": 9117625,
-      "value": 111053
+      "value": 111053000
     },
     {
       "name": "CARVANA CO",
       "cusip": "146869102",
       "shares": 400000,
-      "value": 104960
+      "value": 104960000
     },
     {
       "name": "PG&E CORP",
       "cusip": "69331C140",
       "shares": 800000,
-      "value": 91280
+      "value": 91280000
     },
     {
       "name": "EQUITRANS MIDSTREAM CORP",
       "cusip": "294600101",
       "shares": 9000000,
-      "value": 73440
+      "value": 73440000
     },
     {
       "name": "RADIUS GLOBAL INFRASTRCTRE I",
       "cusip": "750481103",
       "shares": 4495473,
-      "value": 66083
+      "value": 66083000
     },
     {
       "name": "INTEL CORP",
       "cusip": "458140100",
       "shares": 1000000,
-      "value": 64000
+      "value": 64000000
     },
     {
       "name": "NEW YORK TIMES CO",
       "cusip": "650111107",
       "shares": 1260713,
-      "value": 63817
+      "value": 63817000
     },
     {
       "name": "CONTEXTLOGIC INC",
       "cusip": "21077C107",
       "shares": 3853050,
-      "value": 59627
+      "value": 59627000
     },
     {
       "name": "AES CORP",
       "cusip": "00130H204",
       "shares": 500000,
-      "value": 51650
+      "value": 51650000
     },
     {
       "name": "AES CORP",
       "cusip": "00130H105",
       "shares": 1850000,
-      "value": 49598
+      "value": 49598000
     },
     {
       "name": "ISHARES SILVER TR",
       "cusip": "46428Q109",
       "shares": 2000000,
-      "value": 45400
+      "value": 45400000
     },
     {
       "name": "JAWS MUSTANG ACQUISITION COR",
       "cusip": "G50737116",
       "shares": 4000000,
-      "value": 40600
+      "value": 40600000
     },
     {
       "name": "REINVENT TECHNOLOGY PARTNERS",
       "cusip": "G7484L114",
       "shares": 4000000,
-      "value": 40160
+      "value": 40160000
     },
     {
       "name": "AUSTERLITZ ACQUISITION CORP",
       "cusip": "G0633U119",
       "shares": 4000000,
-      "value": 40120
+      "value": 40120000
     },
     {
       "name": "ROCKET COS INC",
       "cusip": "77311W101",
       "shares": 1500000,
-      "value": 34635
+      "value": 34635000
     },
     {
       "name": "FINTECH ACQUISITION CORP V",
       "cusip": "31810Q107",
       "shares": 3000000,
-      "value": 33630
+      "value": 33630000
     },
     {
       "name": "KADMON HLDGS INC",
       "cusip": "48283N106",
       "shares": 7601115,
-      "value": 29568
+      "value": 29568000
     },
     {
       "name": "GO ACQUISITION CORP",
       "cusip": "362019101",
       "shares": 3000000,
-      "value": 29550
+      "value": 29550000
     },
     {
       "name": "AVANTI ACQUISITION CORP",
       "cusip": "G0682V109",
       "shares": 3000000,
-      "value": 29310
+      "value": 29310000
     },
     {
       "name": "JAWS ACQUISITION CORP",
       "cusip": "G50744104",
       "shares": 2084192,
-      "value": 27616
+      "value": 27616000
     },
     {
       "name": "KHOSLA VENTURES ACQUT CO III",
       "cusip": "482506102",
       "shares": 2500000,
-      "value": 24900
+      "value": 24900000
     },
     {
       "name": "COMPUTE HEALTH ACQUISITIN CO",
       "cusip": "204833107",
       "shares": 2500000,
-      "value": 24650
+      "value": 24650000
     },
     {
       "name": "KHOSLA VENTURES ACQUSTN CO I",
       "cusip": "482505104",
       "shares": 2250000,
-      "value": 22680
+      "value": 22680000
     },
     {
       "name": "VY GLOBAL GROWTH",
       "cusip": "G9444H100",
       "shares": 2000000,
-      "value": 20240
+      "value": 20240000
     },
     {
       "name": "BLUESCAPE OPPORTUNITIES ACQU",
       "cusip": "G1195N105",
       "shares": 2000000,
-      "value": 19900
+      "value": 19900000
     },
     {
       "name": "FAR PEAK ACQUISITION CORP",
       "cusip": "G3312L103",
       "shares": 2000000,
-      "value": 19540
+      "value": 19540000
     },
     {
       "name": "CM LIFE SCIENCES INC",
       "cusip": "18978W109",
       "shares": 1295000,
-      "value": 19283
+      "value": 19283000
     },
     {
       "name": "ALTIMETER GROWTH CORP",
       "cusip": "G0370L108",
       "shares": 1600000,
-      "value": 18720
+      "value": 18720000
     },
     {
       "name": "COHN ROBBINS HOLDINGS CORP",
       "cusip": "G23726105",
       "shares": 1900000,
-      "value": 18677
+      "value": 18677000
     },
     {
       "name": "FIRSTMARK HORIZON ACQUISITIO",
       "cusip": "33765Y101",
       "shares": 1658761,
-      "value": 16588
+      "value": 16588000
     },
     {
       "name": "VECTOR ACQUISITION CORP II",
       "cusip": "G9460A104",
       "shares": 1500000,
-      "value": 14850
+      "value": 14850000
     },
     {
       "name": "TLG ACQUISITION ONE CORP",
       "cusip": "87257M108",
       "shares": 1500000,
-      "value": 14520
+      "value": 14520000
     },
     {
       "name": "MARQUEE RAINE ACQUISITION CO",
       "cusip": "G58442107",
       "shares": 1400000,
-      "value": 13832
+      "value": 13832000
     },
     {
       "name": "ALTIMETER GROWTH CORP 2",
       "cusip": "G0371B109",
       "shares": 1285000,
-      "value": 13338
+      "value": 13338000
     },
     {
       "name": "AUSTERLITZ ACQUISITION CORP",
       "cusip": "G0633D117",
       "shares": 1300000,
-      "value": 13052
+      "value": 13052000
     },
     {
       "name": "LERER HIPPEAU ACQUISITION CO",
       "cusip": "526749106",
       "shares": 1250000,
-      "value": 12375
+      "value": 12375000
     },
     {
       "name": "DRAGONEER GROWTH OPT CORP II",
       "cusip": "G28315102",
       "shares": 1200000,
-      "value": 12132
+      "value": 12132000
     },
     {
       "name": "REINVENT TECHNOLOGY PARTNERS",
       "cusip": "G74847107",
       "shares": 1200000,
-      "value": 12012
+      "value": 12012000
     },
     {
       "name": "ION ACQUISITION CORP 2 LTD",
       "cusip": "G49393120",
       "shares": 1000000,
-      "value": 10160
+      "value": 10160000
     },
     {
       "name": "RICE ACQUISITION CORP",
       "cusip": "762594109",
       "shares": 1000000,
-      "value": 10110
+      "value": 10110000
     },
     {
       "name": "KHOSLA VENTURES ACQUISITION",
       "cusip": "482504107",
       "shares": 1000000,
-      "value": 10100
+      "value": 10100000
     },
     {
       "name": "ARCLIGHT CLEAN TRANSITION II",
       "cusip": "G0R21B120",
       "shares": 1000000,
-      "value": 10000
+      "value": 10000000
     },
     {
       "name": "HUMANCO ACQUISITION CORP",
       "cusip": "44487N109",
       "shares": 1000000,
-      "value": 9950
+      "value": 9950000
     },
     {
       "name": "SOCIAL LEVERAGE ACQUISN CORP",
       "cusip": "83363K201",
       "shares": 1000000,
-      "value": 9950
+      "value": 9950000
     },
     {
       "name": "DISRUPTIVE ACQUISITION CORP",
       "cusip": "G2770Y110",
       "shares": 1000000,
-      "value": 9880
+      "value": 9880000
     },
     {
       "name": "NIGHTDRAGON ACQUISITION CORP",
       "cusip": "65413D204",
       "shares": 800000,
-      "value": 8160
+      "value": 8160000
     },
     {
       "name": "SVF INVESTMENT CORP 3",
       "cusip": "G8601N108",
       "shares": 800000,
-      "value": 8080
+      "value": 8080000
     },
     {
       "name": "DRAGONEER GROWTH OPPTY CORP",
       "cusip": "G28314105",
       "shares": 780000,
-      "value": 8018
+      "value": 8018000
     },
     {
       "name": "LEVERE HOLDINGS CORP",
       "cusip": "G5462L114",
       "shares": 800000,
-      "value": 7968
+      "value": 7968000
     },
     {
       "name": "MEDICUS SCIENCES ACQUISITION",
       "cusip": "G5960S116",
       "shares": 790000,
-      "value": 7782
+      "value": 7782000
     },
     {
       "name": "TISHMAN SPEYER INNOVATION CO",
       "cusip": "88825H209",
       "shares": 750000,
-      "value": 7500
+      "value": 7500000
     },
     {
       "name": "PAYSAFE LIMITED",
       "cusip": "G6964L115",
       "shares": 1666666,
-      "value": 7217
+      "value": 7217000
     },
     {
       "name": "ISHARES TR",
       "cusip": "464287457",
       "shares": 63645,
-      "value": 5489
+      "value": 5489000
     },
     {
       "name": "LDH GROWTH CORP I",
       "cusip": "G54094118",
       "shares": 500000,
-      "value": 5060
+      "value": 5060000
     },
     {
       "name": "CC NEUBERGER PRINCIPAL HOLDN",
       "cusip": "G1992N118",
       "shares": 500000,
-      "value": 4995
+      "value": 4995000
     },
     {
       "name": "THE MUSIC ACQUISITION CORP",
       "cusip": "62752R209",
       "shares": 500000,
-      "value": 4990
+      "value": 4990000
     },
     {
       "name": "HAMILTON LANE ALLIANCE HLDGS",
       "cusip": "40749M202",
       "shares": 500000,
-      "value": 4978
+      "value": 4978000
     },
     {
       "name": "SLAM CORP",
       "cusip": "G8210L113",
       "shares": 500000,
-      "value": 4960
+      "value": 4960000
     },
     {
       "name": "FIGURE ACQUISITION CORP I",
       "cusip": "302438205",
       "shares": 350000,
-      "value": 3542
+      "value": 3542000
     },
     {
       "name": "GORES HOLDINGS VI INC",
       "cusip": "38286R105",
       "shares": 250000,
-      "value": 3425
+      "value": 3425000
     },
     {
       "name": "PROSHARES TR",
       "cusip": "74347G861",
       "shares": 250000,
-      "value": 3280
+      "value": 3280000
     },
     {
       "name": "HH&L ACQUISITION CO",
       "cusip": "G39714111",
       "shares": 300000,
-      "value": 3030
+      "value": 3030000
     },
     {
       "name": "SVF INVESTMENT CORP 2",
       "cusip": "G8601M100",
       "shares": 300000,
-      "value": 3030
+      "value": 3030000
     },
     {
       "name": "FIFTH WALL ACQUISITION CORP",
       "cusip": "316790104",
       "shares": 250000,
-      "value": 2500
+      "value": 2500000
     },
     {
       "name": "STAR PEAK CORP II",
       "cusip": "855179206",
       "shares": 200000,
-      "value": 2093
+      "value": 2093000
     },
     {
       "name": "SOCIAL CAPITAL HEDOSOPHA HLD",
       "cusip": "G8251L113",
       "shares": 687500,
-      "value": 1808
+      "value": 1808000
     },
     {
       "name": "BRIDGETOWN 2 HOLDINGS LTD",
       "cusip": "G1355V103",
       "shares": 175000,
-      "value": 1792
+      "value": 1792000
     },
     {
       "name": "CLIMATE REAL IMPACT SLUTINS",
       "cusip": "187171202",
       "shares": 175000,
-      "value": 1750
+      "value": 1750000
     },
     {
       "name": "DECARBONIZATION PLUS ACQU II",
       "cusip": "242794204",
       "shares": 165000,
-      "value": 1660
+      "value": 1660000
     },
     {
       "name": "GLOBAL BLUE GROUP HOLDING AG",
       "cusip": "H33700115",
       "shares": 1333333,
-      "value": 1613
+      "value": 1613000
     },
     {
       "name": "AVANTI ACQUISITION CORP",
       "cusip": "G0682V125",
       "shares": 1500000,
-      "value": 1575
+      "value": 1575000
     },
     {
       "name": "REINVENT TECHNOLOGY PARTNERS",
       "cusip": "G7483N103",
       "shares": 750000,
-      "value": 1515
+      "value": 1515000
     },
     {
       "name": "BLUESCAPE OPPORTUNITIES ACQU",
       "cusip": "G1195N113",
       "shares": 1000000,
-      "value": 1510
+      "value": 1510000
     },
     {
       "name": "SUMO LOGIC INC",
       "cusip": "86646P103",
       "shares": 75000,
-      "value": 1414
+      "value": 1414000
     },
     {
       "name": "DIVERSEY HLDGS LTD",
       "cusip": "G28923103",
       "shares": 94173,
-      "value": 1385
+      "value": 1385000
     },
     {
       "name": "COHN ROBBINS HOLDINGS CORP",
       "cusip": "G23726113",
       "shares": 833332,
-      "value": 1000
+      "value": 1000000
     },
     {
       "name": "ALTIMETER GROWTH CORP",
       "cusip": "G0370L116",
       "shares": 300000,
-      "value": 933
+      "value": 933000
     },
     {
       "name": "GO ACQUISITION CORP",
       "cusip": "362019119",
       "shares": 1000000,
-      "value": 900
+      "value": 900000
     },
     {
       "name": "FIRSTMARK HORIZON ACQUISITIO",
       "cusip": "33765Y119",
       "shares": 505000,
-      "value": 783
+      "value": 783000
     },
     {
       "name": "COMPUTE HEALTH ACQUISITIN CO",
       "cusip": "204833115",
       "shares": 625000,
-      "value": 781
+      "value": 781000
     },
     {
       "name": "RICE ACQUISITION CORP",
       "cusip": "762594117",
       "shares": 510000,
-      "value": 755
+      "value": 755000
     },
     {
       "name": "FAR PEAK ACQUISITION CORP",
       "cusip": "G3312L111",
       "shares": 666666,
-      "value": 733
+      "value": 733000
     },
     {
       "name": "SOCIAL CAPITAL HEDOSOPHA HLD",
       "cusip": "G82514111",
       "shares": 287500,
-      "value": 700
+      "value": 700000
     },
     {
       "name": "HUMANCO ACQUISITION CORP",
       "cusip": "44487N117",
       "shares": 500000,
-      "value": 650
+      "value": 650000
     },
     {
       "name": "SUSTAINABLE OPPORTNTS ACQ CO",
       "cusip": "G8598Y117",
       "shares": 500000,
-      "value": 450
+      "value": 450000
     },
     {
       "name": "MARQUEE RAINE ACQUISITION CO",
       "cusip": "G58442123",
       "shares": 350000,
-      "value": 434
+      "value": 434000
     },
     {
       "name": "REINVENT TECHNOLOGY PARTNERS",
       "cusip": "G74847115",
       "shares": 240000,
-      "value": 379
+      "value": 379000
     },
     {
       "name": "TLG ACQUISITION ONE CORP",
       "cusip": "87257M116",
       "shares": 500000,
-      "value": 285
+      "value": 285000
     },
     {
       "name": "JAWS SPITFIRE ACQUISITION CO",
       "cusip": "G50740110",
       "shares": 98333,
-      "value": 193
+      "value": 193000
     }
   ],
-  "totalValue": 14837288,
+  "totalValue": 14837288000,
   "positionsCount": 125
 }

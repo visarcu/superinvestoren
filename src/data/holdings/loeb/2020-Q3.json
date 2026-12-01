@@ -9,219 +9,219 @@
       "name": "DISNEY WALT CO",
       "cusip": "254687106",
       "shares": 5500000,
-      "value": 613305
+      "value": 613305000
     },
     {
       "name": "AMAZON COM INC",
       "cusip": "023135106",
       "shares": 210000,
-      "value": 579352
+      "value": 579352000
     },
     {
       "name": "DANAHER CORPORATION",
       "cusip": "235851102",
       "shares": 3000000,
-      "value": 530490
+      "value": 530490000
     },
     {
       "name": "ALIBABA GROUP HLDG LTD",
       "cusip": "01609W102",
       "shares": 2000000,
-      "value": 431400
+      "value": 431400000
     },
     {
       "name": "FIDELITY NATL INFORMATION SV",
       "cusip": "31620M106",
       "shares": 3200000,
-      "value": 429088
+      "value": 429088000
     },
     {
       "name": "IAA INC",
       "cusip": "449253103",
       "shares": 10585000,
-      "value": 408263
+      "value": 408263000
     },
     {
       "name": "CHARTER COMMUNICATIONS INC N",
       "cusip": "16119P108",
       "shares": 750000,
-      "value": 382530
+      "value": 382530000
     },
     {
       "name": "BAXTER INTL INC",
       "cusip": "071813109",
       "shares": 4000000,
-      "value": 344400
+      "value": 344400000
     },
     {
       "name": "RAYTHEON TECHNOLOGIES CORP",
       "cusip": "75513E101",
       "shares": 5265000,
-      "value": 324429
+      "value": 324429000
     },
     {
       "name": "ADOBE INC",
       "cusip": "00724F101",
       "shares": 665000,
-      "value": 289481
+      "value": 289481000
     },
     {
       "name": "BURLINGTON STORES INC",
       "cusip": "122017106",
       "shares": 1400000,
-      "value": 275702
+      "value": 275702000
     },
     {
       "name": "IQVIA HLDGS INC",
       "cusip": "46266C105",
       "shares": 1900000,
-      "value": 269572
+      "value": 269572000
     },
     {
       "name": "SALESFORCE COM INC",
       "cusip": "79466L302",
       "shares": 1425000,
-      "value": 266945
+      "value": 266945000
     },
     {
       "name": "S&P GLOBAL INC",
       "cusip": "78409V104",
       "shares": 775000,
-      "value": 255347
+      "value": 255347000
     },
     {
       "name": "VISA INC",
       "cusip": "92826C839",
       "shares": 1250000,
-      "value": 241462
+      "value": 241462000
     },
     {
       "name": "JD.COM INC",
       "cusip": "47215P106",
       "shares": 3250000,
-      "value": 195585
+      "value": 195585000
     },
     {
       "name": "FACEBOOK INC",
       "cusip": "30303M102",
       "shares": 850000,
-      "value": 193010
+      "value": 193010000
     },
     {
       "name": "FERRARI N V",
       "cusip": "N3167Y103",
       "shares": 1085000,
-      "value": 185546
+      "value": 185546000
     },
     {
       "name": "FAR PT ACQUISITION CORP",
       "cusip": "30734W109",
       "shares": 15692500,
-      "value": 160691
+      "value": 160691000
     },
     {
       "name": "NIKE INC",
       "cusip": "654106103",
       "shares": 1250000,
-      "value": 122562
+      "value": 122562000
     },
     {
       "name": "TE CONNECTIVITY LTD",
       "cusip": "H84989104",
       "shares": 1450000,
-      "value": 118248
+      "value": 118248000
     },
     {
       "name": "EVERGY INC",
       "cusip": "30034W106",
       "shares": 1500000,
-      "value": 88935
+      "value": 88935000
     },
     {
       "name": "ACTIVISION BLIZZARD INC",
       "cusip": "00507V109",
       "shares": 1125429,
-      "value": 85420
+      "value": 85420000
     },
     {
       "name": "SQUARE INC",
       "cusip": "852234103",
       "shares": 800000,
-      "value": 83952
+      "value": 83952000
     },
     {
       "name": "EQUITRANS MIDSTREAM CORP",
       "cusip": "294600101",
       "shares": 10000000,
-      "value": 83100
+      "value": 83100000
     },
     {
       "name": "TAKE-TWO INTERACTIVE SOFTWAR",
       "cusip": "874054109",
       "shares": 500000,
-      "value": 69785
+      "value": 69785000
     },
     {
       "name": "INTUIT",
       "cusip": "461202103",
       "shares": 200000,
-      "value": 59238
+      "value": 59238000
     },
     {
       "name": "FAR PT ACQUISITION CORP",
       "cusip": "30734W208",
       "shares": 4000000,
-      "value": 41800
+      "value": 41800000
     },
     {
       "name": "KADMON HLDGS INC",
       "cusip": "48283N106",
       "shares": 7601115,
-      "value": 38918
+      "value": 38918000
     },
     {
       "name": "GAP INC",
       "cusip": "364760108",
       "shares": 3000000,
-      "value": 37860
+      "value": 37860000
     },
     {
       "name": "BLACK KNIGHT INC",
       "cusip": "09215C105",
       "shares": 444482,
-      "value": 32252
+      "value": 32252000
     },
     {
       "name": "DISH NETWORK CORPORATION",
       "cusip": "25470MAB5",
       "shares": 25000000,
-      "value": 23027
+      "value": 23027000
     },
     {
       "name": "BRISTOL-MYERS SQUIBB CO",
       "cusip": "110122157",
       "shares": 6000000,
-      "value": 21480
+      "value": 21480000
     },
     {
       "name": "REPLAY ACQUISITION CORP",
       "cusip": "G75130123",
       "shares": 1000000,
-      "value": 10631
+      "value": 10631000
     },
     {
       "name": "CANNAE HLDGS INC",
       "cusip": "13765N107",
       "shares": 181000,
-      "value": 7439
+      "value": 7439000
     },
     {
       "name": "ISHARES TR",
       "cusip": "464287457",
       "shares": 38744,
-      "value": 3356
+      "value": 3356000
     }
   ],
-  "totalValue": 7304601,
+  "totalValue": 7304601000,
   "positionsCount": 36
 }

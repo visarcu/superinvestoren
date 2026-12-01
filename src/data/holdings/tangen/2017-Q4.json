@@ -9,111 +9,111 @@
       "name": "FERRARI N V",
       "cusip": "N3167Y103",
       "shares": 4187765,
-      "value": 451354
+      "value": 451354000
     },
     {
       "name": "VISA INC",
       "cusip": "92826C839",
       "shares": 739854,
-      "value": 77862
+      "value": 77862000
     },
     {
       "name": "LAUDER ESTEE COS INC",
       "cusip": "518439104",
       "shares": 705640,
-      "value": 76096
+      "value": 76096000
     },
     {
       "name": "ALLEGION PUB LTD CO",
       "cusip": "G0176J109",
       "shares": 744777,
-      "value": 64401
+      "value": 64401000
     },
     {
       "name": "COGNIZANT TECHNOLOGY SOLUTIO",
       "cusip": "192446102",
       "shares": 819187,
-      "value": 59424
+      "value": 59424000
     },
     {
       "name": "PRAXAIR INC",
       "cusip": "74005P104",
       "shares": 423495,
-      "value": 59179
+      "value": 59179000
     },
     {
       "name": "US BANCORP DEL",
       "cusip": "902973304",
       "shares": 1101655,
-      "value": 59038
+      "value": 59038000
     },
     {
       "name": "MARRIOTT INTL INC NEW",
       "cusip": "571903202",
       "shares": 497912,
-      "value": 54900
+      "value": 54900000
     },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K107",
       "shares": 56289,
-      "value": 53987
+      "value": 53987000
     },
     {
       "name": "FAIR ISAAC CORP",
       "cusip": "303250104",
       "shares": 361353,
-      "value": 50770
+      "value": 50770000
     },
     {
       "name": "MOODYS CORP",
       "cusip": "615369105",
       "shares": 355453,
-      "value": 49483
+      "value": 49483000
     },
     {
       "name": "ANSYS INC",
       "cusip": "03662Q105",
       "shares": 341047,
-      "value": 41857
+      "value": 41857000
     },
     {
       "name": "COLGATE PALMOLIVE CO",
       "cusip": "194162103",
       "shares": 515080,
-      "value": 37524
+      "value": 37524000
     },
     {
       "name": "MONSANTO CO NEW",
       "cusip": "61166W101",
       "shares": 248452,
-      "value": 29770
+      "value": 29770000
     },
     {
       "name": "NIKE INC",
       "cusip": "654106103",
       "shares": 480192,
-      "value": 24898
+      "value": 24898000
     },
     {
       "name": "ECOLAB INC",
       "cusip": "278865100",
       "shares": 148305,
-      "value": 19074
+      "value": 19074000
     },
     {
       "name": "GRIFOLS S A",
       "cusip": "398438408",
       "shares": 11464560,
-      "value": 8902
+      "value": 8902000
     },
     {
       "name": "AMBEV SA",
       "cusip": "02319V103",
       "shares": 4544467,
-      "value": 1023
+      "value": 1023000
     }
   ],
-  "totalValue": 1219542,
+  "totalValue": 1219542000,
   "positionsCount": 18
 }

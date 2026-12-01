@@ -9,45 +9,45 @@
       "name": "ALIBABA GROUP HLDG LTD",
       "cusip": "01609W102",
       "shares": 890637,
-      "value": 163468
+      "value": 163468000
     },
     {
       "name": "COGNEX CORP",
       "cusip": "192422103",
       "shares": 2473666,
-      "value": 128606
+      "value": 128606000
     },
     {
       "name": "FLOOR & DECOR HLDGS INC",
       "cusip": "339750101",
       "shares": 923278,
-      "value": 48121
+      "value": 48121000
     },
     {
       "name": "HEXCEL CORP NEW",
       "cusip": "428291108",
       "shares": 715966,
-      "value": 46244
+      "value": 46244000
     },
     {
       "name": "FOUR SEASONS ED CAYMAN INC",
       "cusip": "35101A101",
       "shares": 1900148,
-      "value": 12598
+      "value": 12598000
     },
     {
       "name": "STARBUCKS CORP",
       "cusip": "855244109",
       "shares": 30550,
-      "value": 1769
+      "value": 1769000
     },
     {
       "name": "LAUDER ESTEE COS INC",
       "cusip": "518439104",
       "shares": 10800,
-      "value": 1617
+      "value": 1617000
     }
   ],
-  "totalValue": 402423,
+  "totalValue": 402423000,
   "positionsCount": 7
 }

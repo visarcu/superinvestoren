@@ -9,129 +9,129 @@
       "name": "LINDE PLC",
       "cusip": "G5494J103",
       "shares": 2618845,
-      "value": 559817
+      "value": 559817000
     },
     {
       "name": "FERRARI N V",
       "cusip": "N3167Y103",
       "shares": 2451075,
-      "value": 406535
+      "value": 406535000
     },
     {
       "name": "GRIFOLS S A",
       "cusip": "398438408",
       "shares": 12406546,
-      "value": 288948
+      "value": 288948000
     },
     {
       "name": "UNITED TECHNOLOGIES CORP",
       "cusip": "913017109",
       "shares": 1849238,
-      "value": 276942
+      "value": 276942000
     },
     {
       "name": "NIKE INC",
       "cusip": "654106103",
       "shares": 2545308,
-      "value": 257865
+      "value": 257865000
     },
     {
       "name": "VISA INC",
       "cusip": "92826C839",
       "shares": 1366044,
-      "value": 256680
+      "value": 256680000
     },
     {
       "name": "ALLEGION PLC",
       "cusip": "G0176J109",
       "shares": 1961829,
-      "value": 244326
+      "value": 244326000
     },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K107",
       "shares": 182168,
-      "value": 243562
+      "value": 243562000
     },
     {
       "name": "ANSYS INC",
       "cusip": "03662Q105",
       "shares": 855748,
-      "value": 220278
+      "value": 220278000
     },
     {
       "name": "PROCTER AND GAMBLE CO",
       "cusip": "742718109",
       "shares": 1609115,
-      "value": 200978
+      "value": 200978000
     },
     {
       "name": "LAUDER ESTEE COS INC",
       "cusip": "518439104",
       "shares": 939113,
-      "value": 193964
+      "value": 193964000
     },
     {
       "name": "EDWARDS LIFESCIENCES CORP",
       "cusip": "28176E108",
       "shares": 828423,
-      "value": 193263
+      "value": 193263000
     },
     {
       "name": "AMBEV SA",
       "cusip": "02319V103",
       "shares": 39091941,
-      "value": 182168
+      "value": 182168000
     },
     {
       "name": "ZOETIS INC",
       "cusip": "98978V103",
       "shares": 1207618,
-      "value": 159828
+      "value": 159828000
     },
     {
       "name": "ALCON INC",
       "cusip": "H01301128",
       "shares": 2808902,
-      "value": 158994
+      "value": 158994000
     },
     {
       "name": "AMERICAN EXPRESS CO",
       "cusip": "025816109",
       "shares": 1266793,
-      "value": 157703
+      "value": 157703000
     },
     {
       "name": "FAIR ISAAC CORP",
       "cusip": "303250104",
       "shares": 409508,
-      "value": 153434
+      "value": 153434000
     },
     {
       "name": "CME GROUP INV",
       "cusip": "12572Q105",
       "shares": 735840,
-      "value": 147698
+      "value": 147698000
     },
     {
       "name": "VERISK ANALYTICS INC",
       "cusip": "92345Y106",
       "shares": 974198,
-      "value": 145487
+      "value": 145487000
     },
     {
       "name": "MOODYS CORP",
       "cusip": "615369105",
       "shares": 478322,
-      "value": 113558
+      "value": 113558000
     },
     {
       "name": "CHECK POINT SOFTWARE TECH LT",
       "cusip": "M22465104",
       "shares": 781478,
-      "value": 86713
+      "value": 86713000
     }
   ],
-  "totalValue": 4648741,
+  "totalValue": 4648741000,
   "positionsCount": 21
 }

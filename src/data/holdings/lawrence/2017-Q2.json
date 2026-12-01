@@ -9,63 +9,63 @@
       "name": "INTERACTIVE BROKERS GROUP IN",
       "cusip": "45841N107",
       "shares": 484354,
-      "value": 16817
+      "value": 16817000
     },
     {
       "name": "STAR GAS PARTNERS L P",
       "cusip": "85512C105",
       "shares": 1654387,
-      "value": 15220
+      "value": 15220000
     },
     {
       "name": "EXPRESS SCRIPTS HLDG CO",
       "cusip": "30219G108",
       "shares": 207637,
-      "value": 13685
+      "value": 13685000
     },
     {
       "name": "AXALTA COATING SYS LTD",
       "cusip": "G0750C108",
       "shares": 374049,
-      "value": 12044
+      "value": 12044000
     },
     {
       "name": "TRANSDIGM GROUP INC",
       "cusip": "893641100",
       "shares": 49727,
-      "value": 10948
+      "value": 10948000
     },
     {
       "name": "CARMAX INC",
       "cusip": "143130102",
       "shares": 170000,
-      "value": 10067
+      "value": 10067000
     },
     {
       "name": "BAIDU INC",
       "cusip": "056752108",
       "shares": 53200,
-      "value": 9178
+      "value": 9178000
     },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K107",
       "shares": 10000,
-      "value": 8296
+      "value": 8296000
     },
     {
       "name": "ALLIANCE HOLDINGS GP LP",
       "cusip": "01861G100",
       "shares": 224850,
-      "value": 6168
+      "value": 6168000
     },
     {
       "name": "HALLADOR ENERGY COMPANY",
       "cusip": "40609P105",
       "shares": 260578,
-      "value": 2087
+      "value": 2087000
     }
   ],
-  "totalValue": 104510,
+  "totalValue": 104510000,
   "positionsCount": 10
 }

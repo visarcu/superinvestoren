@@ -5,17 +5,25 @@ import fs from 'fs/promises'
 import path from 'path'
 import { investorCiks } from '../src/lib/cikMapping.js'
 
-// Investoren die kleinere Zahlen in den SEC Filings haben (brauchen extra Multiplikator)
-const extraMultiplierSlugs = [''];
+// Einheit der Werte im 13F: Bis Ende 2022 verlangte die SEC Tausend Dollar, seit dem
+// 3. Januar 2023 Dollar. Daran halten sich nicht alle Verwalter: Triple Frond meldete
+// bis August 2026 in Tausend, Greenbrier und Vulcan Value bis Februar 2026, Himalaya
+// bis Mai 2024. Die Einheit hängt also an der einzelnen Meldung, nicht am Investor.
+// Früher entschied hier eine von Hand gepflegte Liste von Investoren. Das hat 953
+// Dateien um den Faktor 1000 verfälscht, in beide Richtungen (Chou 211,9 Mrd. $ statt
+// 211,9 Mio. $, Buffett 2022 mit 296 Mio. $ statt 296 Mrd. $). Jetzt entscheidet
+// detect13fValueFactor() je Meldung.
+const DOLLAR_SEIT = '2023-01-03'
+
+// Nur für Meldungen, bei denen die Erkennung von Hand übersteuert werden muss.
+// Schlüssel: Accession-Nummer der Meldung. Wert: 1 (Dollar) oder 1000 (Tausend Dollar).
+const valueFactorOverrides = {}
 
 // Investoren mit CIK-Wechsel: neue CIK liefert erst ab diesem Quartal das volle Portfolio.
 // Ältere Quartals-Dateien stammen von der alten CIK und dürfen nicht überschrieben werden.
 const minQuarterBySlug = {
   ackman: '2026-Q3', // Pershing Square Inc. (CIK 2026053) meldet erst ab Periode Q2/2026 alles; davor nur Howard Hughes
 };
-
-// ✅ NEU: Investoren die bereits Dollar-Werte haben (KEIN Multiplikator)
-const noMultiplierSlugs = ['greenhaven', 'bares', 'vulcanvalue', 'donaldsmith', 'aschenbrenner', 'check', 'karr', 'cunniff', 'martin', 'munger', 'ellenbogen', 'meritage', 'muhlenkamp', 'greenbrier', 'wyden', 'brenton' ,'buffett', 'ark_investment_management', 'einhorn', 'duan','rolfe', 'cunniff_sequoia', 'welling','roepers', 'thiel', 'ackman', 'ubben', 'lou', 'makaira', 'berkowitz', 'bloomstran', 'mandel', 'sosin', 'marks', 'greenberg', 'ainslie', 'lilu', 'icahn', 'tepper', 'loeb', 'gates', 'dalio', ,'whitman', 'rochon', 'miller', 'coleman', 'kahn', 'hong', 'hohn', 'dorsey', 'lawrence', 'watsa', 'smith', 'ketterer', 'train', 'patientcapital', 'viking', 'makaira', 'russo', 'akre', 'tarasoff', 'polen', 'firsteagle', 'jensen', 'abrams', 'burn', 'cantillon', 'armitage', 'yacktman','torray', 'vinall', 'katz', 'gayner', 'weitz', 'meridiancontrarian', 'mairspower', 'dodgecox','altarockpartners', 'davis', 'pzena', 'hawkins', 'rogers', 'peltz', 'gregalexander', 'miller', 'burry', 'pabrai', 'kantesaria', 'greenblatt', 'fisher','soros', 'haley','vandenberg'];
 
 async function fetchUrl(url) {
   const res = await fetch(url, {
@@ -55,33 +63,120 @@ function extractNportPeriod(rawXml) {
   }
 }
 
-// ✅ KORRIGIERT: Wert normalisieren - mit slug-spezifischer Behandlung
-function normalizeValue(rawValue, form, slug) {
-  let value = Number(rawValue.replace(/,/g, ''))
-  
-  if (form === '13F-HR') {
-    if (noMultiplierSlugs.includes(slug)) {
-      // Dieser Investor hat bereits Dollar-Werte - KEIN Multiplikator
-      console.log(`    13F-HR Wert (${slug} - bereits USD): ${rawValue} -> $${(value/1000000).toFixed(1)}M`)
-    } else {
-      // Standard 13F-HR: Werte sind in Tausend Dollar -> *1000 für USD
-      value = value * 1000
-      
-      // Spezielle extraMultiplierSlugs: zusätzlicher *1000 Multiplikator
-      if (extraMultiplierSlugs.includes(slug)) {
-        value = value * 1000  // Total: *1,000,000
-        console.log(`    13F-HR Wert (extraMultiplier): ${rawValue} -> $${(value/1000000).toFixed(1)}M`)
-      } else {
-        console.log(`    13F-HR Wert: ${rawValue} -> $${(value/1000000).toFixed(1)}M`)
-      }
-    }
-    
-  } else if (form.startsWith('NPORT')) {
+// Wert einer Position in Dollar. factor kommt bei 13F-HR aus detect13fValueFactor().
+function normalizeValue(rawValue, form, factor = 1) {
+  const value = Number(String(rawValue).replace(/,/g, ''))
+
+  if (form === '13F-HR') return value * factor
+
+  if (form.startsWith('NPORT')) {
     // NPORT Werte sind bereits in USD - KEIN Multiplikator
     console.log(`    ${form} Wert: ${rawValue} -> $${(value/1000000).toFixed(1)}M`)
   }
-  
+
   return value
+}
+
+function isOptionRow(titleOfClass, putCall) {
+  return detectOptionType(titleOfClass, putCall) !== 'STOCK'
+}
+
+// Unterer Median: bei vier Positionen mit Berkshire A und NVR soll nicht NVR entscheiden
+function lowerMedian(values) {
+  const sorted = [...values].sort((a, b) => a - b)
+  return sorted.length ? sorted[Math.floor((sorted.length - 1) / 2)] : null
+}
+
+/**
+ * Faktor für die Rohwerte einer 13F-Meldung: 1 (Dollar) oder 1000 (Tausend Dollar).
+ *
+ * Zwei Proben, die sich nicht widersprechen dürfen:
+ *  1. Wert je Stück über die Aktienzeilen. Unter 1 heißt Tausend Dollar, ab 5 Dollar
+ *     (in Tausend wären das über 5.000 $ je Aktie). Dazwischen gilt die Regel der SEC
+ *     nach Meldedatum.
+ *  2. Dieselben Titel in der Datei des Vorquartals, die schon in Dollar vorliegt. Ein
+ *     Sprung des Werts je Stück um rund 1000 ist ein Einheitenbruch, kein Kursverlauf.
+ *
+ * @param rows     [{ cusip, shares, rawValue, isStock }], isStock = Aktien in Stück, keine Option
+ * @param previous Positionen der Vorquartals-Datei oder null
+ * @returns { factor, note } oder { error }
+ */
+function detect13fValueFactor(rows, filingDate, previous, accession) {
+  if (valueFactorOverrides[accession]) {
+    return { factor: valueFactorOverrides[accession], note: 'von Hand festgelegt' }
+  }
+
+  const stock = rows.filter(r => r.isStock && r.shares > 0 && r.rawValue > 0)
+  const median = lowerMedian(stock.map(r => r.rawValue / r.shares))
+  const byDate = filingDate < DOLLAR_SEIT ? 1000 : 1
+
+  let byMedian = byDate
+  if (median !== null && median < 1) byMedian = 1000
+  else if (median !== null && median >= 5) byMedian = 1
+
+  let byPrevious = null
+  let commonTitles = 0
+  if (previous) {
+    const before = new Map()
+    for (const p of previous) {
+      if ((p.optionType && p.optionType !== 'STOCK') || !(p.shares > 0) || !(p.value > 0)) continue
+      const e = before.get(p.cusip) || { shares: 0, value: 0 }
+      e.shares += p.shares
+      e.value += p.value
+      before.set(p.cusip, e)
+    }
+    const now = new Map()
+    for (const r of stock) {
+      const e = now.get(r.cusip) || { shares: 0, value: 0 }
+      e.shares += r.shares
+      e.value += r.rawValue
+      now.set(r.cusip, e)
+    }
+    const logs = []
+    for (const [cusip, e] of now) {
+      const b = before.get(cusip)
+      if (b) logs.push(Math.log10(e.value / e.shares / (b.value / b.shares)))
+    }
+    commonTitles = logs.length
+    const shift = lowerMedian(logs)
+    if (shift !== null && Math.abs(shift) < 1.2) byPrevious = 1
+    else if (shift !== null && Math.abs(shift + 3) < 1.2) byPrevious = 1000
+  }
+
+  const medianText = median === null ? 'keine Aktienzeilen' : `${median.toPrecision(3)} je Stück roh`
+  if (byPrevious !== null && byPrevious !== byMedian) {
+    return {
+      error: `Einheit unklar: Wert je Stück (${medianText}) spricht für Faktor ${byMedian}, das Vorquartal (${commonTitles} gemeinsame Titel) für Faktor ${byPrevious}. Meldung und Vorquartals-Datei prüfen, dann in valueFactorOverrides festlegen.`,
+    }
+  }
+
+  const factor = byPrevious ?? byMedian
+  if (median !== null && (median * factor < 0.5 || median * factor > 20000)) {
+    return {
+      error: `Einheit unklar: ${(median * factor).toPrecision(3)} $ je Stück im Mittel ist nicht plausibel. Meldung prüfen, dann in valueFactorOverrides festlegen.`,
+    }
+  }
+
+  const unit = factor === 1000 ? 'Tausend Dollar' : 'Dollar'
+  const checks = byPrevious !== null ? `, vom Vorquartal bestätigt (${commonTitles} Titel)` : ''
+  const offRule = factor !== byDate ? ' ⚠ weicht von der SEC-Regel für dieses Meldedatum ab' : ''
+  return { factor, note: `${unit} (${medianText}${checks})${offRule}` }
+}
+
+// Positionen der letzten vorhandenen Datei vor quarterKey, sonst null
+async function readPreviousPositions(invDir, quarterKey) {
+  try {
+    const earlier = (await fs.readdir(invDir))
+      .filter(f => /^\d{4}-Q\d\.json$/.test(f) && f.replace('.json', '') < quarterKey)
+      .sort()
+    for (const file of earlier.reverse()) {
+      const data = JSON.parse(await fs.readFile(path.join(invDir, file), 'utf-8'))
+      if (Array.isArray(data.positions) && data.positions.length > 0) return data.positions
+    }
+  } catch {
+    // kein Vorquartal lesbar: dann entscheidet der Wert je Stück allein
+  }
+  return null
 }
 
 // ✅ PROFESSIONELLE Option Type Detection (ohne Emojis)
@@ -371,17 +466,36 @@ async function run() {
             const arr = Array.isArray(table) ? table : [table]
             
             console.log(`  📊 13F-HR Positionen gefunden: ${arr.length}`)
-            
+
+            // Einheit der Werte für diese Meldung bestimmen (Dollar oder Tausend Dollar)
+            const unitRows = arr.map(pos => {
+              const name = normalizeCompanyName(pos.nameOfIssuer)
+              const isShares = (pos.shrsOrPrnAmt?.sshPrnamtType || 'SH').trim().toUpperCase() === 'SH'
+              return {
+                cusip: normalizeCusip(pos.cusip, name),
+                shares: Number(pos.shrsOrPrnAmt?.sshPrnamt?.replace(/,/g, '') || 0),
+                rawValue: Number(pos.value?.replace(/,/g, '') || 0),
+                isStock: isShares && !isOptionRow(pos.titleOfClass || '', pos.putCall || ''),
+              }
+            })
+            const previousPositions = await readPreviousPositions(invDir, quarterKey)
+            const unit = detect13fValueFactor(unitRows, filing.date, previousPositions, filing.rawAccession)
+            if (unit.error) {
+              console.error(`  ❌ ${slug} ${quarterKey} nicht geschrieben. ${unit.error}`)
+              continue
+            }
+            console.log(`  💱 Einheit der Meldung: ${unit.note}`)
+
             // ✅ ERWEITERT: Option Type Detection
             let stockCount = 0, callCount = 0, putCount = 0, optionCount = 0
-            
+
             positions = arr.map(pos => {
               try {
                 const name = normalizeCompanyName(pos.nameOfIssuer)
                 const cusip = normalizeCusip(pos.cusip, name)
                 const shares = Number(pos.shrsOrPrnAmt?.sshPrnamt?.replace(/,/g, '') || 0)
                 const rawValue = pos.value?.replace(/,/g, '') || '0'
-                const value = normalizeValue(rawValue, filing.form, slug)
+                const value = normalizeValue(rawValue, filing.form, unit.factor)
                 
                 // ✅ NEU: Option Type Detection
                 const titleOfClass = pos.titleOfClass || ''
@@ -452,8 +566,8 @@ async function run() {
                 const cusip = normalizeCusip(p.cusip, name)
                 const shares = Number(p.balance?.replace(/,/g, '') || 0)
                 const rawValue = p.valUSD?.replace(/,/g, '') || '0'
-                const value = normalizeValue(rawValue, filing.form, slug)
-                
+                const value = normalizeValue(rawValue, filing.form)
+
                 // Basis-Filterung: Nur echte Werte
                 if (value <= 0 || value < 100000) { // Minimum $100k für große Positionen
                   return null

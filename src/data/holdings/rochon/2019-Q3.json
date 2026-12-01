@@ -9,237 +9,237 @@
       "name": "BERKSHIRE HATHAWAY-B-NEW",
       "cusip": "084670702",
       "shares": 864443,
-      "value": 184273
+      "value": 184273000
     },
     {
       "name": "CARMAX INC",
       "cusip": "143130102",
       "shares": 1220105,
-      "value": 105942
+      "value": 105942000
     },
     {
       "name": "AMETEK INC",
       "cusip": "031100100",
       "shares": 792865,
-      "value": 72024
+      "value": 72024000
     },
     {
       "name": "VISA INC CLASS-A",
       "cusip": "92826C839",
       "shares": 309767,
-      "value": 53760
+      "value": 53760000
     },
     {
       "name": "HEICO CORP CLASS A",
       "cusip": "422806208",
       "shares": 486432,
-      "value": 50282
+      "value": 50282000
     },
     {
       "name": "NVR INC",
       "cusip": "62944T105",
       "shares": 14312,
-      "value": 48235
+      "value": 48235000
     },
     {
       "name": "MARKEL CORP HOLDING",
       "cusip": "570535104",
       "shares": 37894,
-      "value": 41289
+      "value": 41289000
     },
     {
       "name": "ALPHABET INC CL-C",
       "cusip": "02079K107",
       "shares": 35110,
-      "value": 37951
+      "value": 37951000
     },
     {
       "name": "JP MORGAN CHASE & CO",
       "cusip": "46625H100",
       "shares": 334011,
-      "value": 37342
+      "value": 37342000
     },
     {
       "name": "SCHWAB CHARLES CORP",
       "cusip": "808513105",
       "shares": 928197,
-      "value": 37304
+      "value": 37304000
     },
     {
       "name": "FORTUNE BRNDS HME&SEC",
       "cusip": "34964C106",
       "shares": 619083,
-      "value": 35368
+      "value": 35368000
     },
     {
       "name": "FACEBOOK INC CL-A",
       "cusip": "30303M102",
       "shares": 173316,
-      "value": 33450
+      "value": 33450000
     },
     {
       "name": "DISNEY WALT COMPANY",
       "cusip": "254687106",
       "shares": 196672,
-      "value": 27463
+      "value": 27463000
     },
     {
       "name": "UNION PACIFIC CORP",
       "cusip": "907818108",
       "shares": 159239,
-      "value": 26929
+      "value": 26929000
     },
     {
       "name": "BANK OF AMERICA",
       "cusip": "060505104",
       "shares": 881006,
-      "value": 25549
+      "value": 25549000
     },
     {
       "name": "KEYSIGHT TECHNOLOGIES INC",
       "cusip": "49338L103",
       "shares": 283501,
-      "value": 25461
+      "value": 25461000
     },
     {
       "name": "MOHAWK INDS INC",
       "cusip": "608190104",
       "shares": 168409,
-      "value": 24835
+      "value": 24835000
     },
     {
       "name": "EDWARDS LIFESCIENCES CORP",
       "cusip": "28176E108",
       "shares": 126990,
-      "value": 23460
+      "value": 23460000
     },
     {
       "name": "M & T BANK CORP",
       "cusip": "55261F104",
       "shares": 135586,
-      "value": 23059
+      "value": 23059000
     },
     {
       "name": "BANK OZK",
       "cusip": "06417N103",
       "shares": 730979,
-      "value": 21995
+      "value": 21995000
     },
     {
       "name": "LITTELFUSE INC",
       "cusip": "537008104",
       "shares": 114120,
-      "value": 20189
+      "value": 20189000
     },
     {
       "name": "O'REILLY AUTOMOTIVE",
       "cusip": "67103H107",
       "shares": 27297,
-      "value": 10081
+      "value": 10081000
     },
     {
       "name": "HEALTH CARE SERVICES GRP",
       "cusip": "421906108",
       "shares": 313678,
-      "value": 9511
+      "value": 9511000
     },
     {
       "name": "ALPHABET INC CL-A",
       "cusip": "02079K305",
       "shares": 5863,
-      "value": 6348
+      "value": 6348000
     },
     {
       "name": "SPDR S&P 500 ETF",
       "cusip": "78462F103",
       "shares": 5295,
-      "value": 1551
+      "value": 1551000
     },
     {
       "name": "BERKSHIRE HATHAWAY-A-NEW",
       "cusip": "084670108",
       "shares": 3,
-      "value": 955
+      "value": 955000
     },
     {
       "name": "LULULEMON ATHLETICA INC",
       "cusip": "550021109",
       "shares": 4645,
-      "value": 837
+      "value": 837000
     },
     {
       "name": "BROOKFIELD ASSET MGT-A LV",
       "cusip": "112585104",
       "shares": 12938,
-      "value": 618
+      "value": 618000
     },
     {
       "name": "MASTERCARD INC CL-A",
       "cusip": "57636Q104",
       "shares": 2039,
-      "value": 539
+      "value": 539000
     },
     {
       "name": "TJX COMPANIES INC",
       "cusip": "872540109",
       "shares": 9341,
-      "value": 494
+      "value": 494000
     },
     {
       "name": "ROPER TECHNOLOGIES INC",
       "cusip": "776696106",
       "shares": 1245,
-      "value": 456
+      "value": 456000
     },
     {
       "name": "FIVE BELOW INC",
       "cusip": "33829M101",
       "shares": 3596,
-      "value": 432
+      "value": 432000
     },
     {
       "name": "APPLE INC",
       "cusip": "037833100",
       "shares": 2127,
-      "value": 421
+      "value": 421000
     },
     {
       "name": "OLD DOMINION FREIGHT LINE",
       "cusip": "679580100",
       "shares": 2712,
-      "value": 405
+      "value": 405000
     },
     {
       "name": "LIBERTY MEDIA-C LIB FORM",
       "cusip": "531229854",
       "shares": 10630,
-      "value": 398
+      "value": 398000
     },
     {
       "name": "FASTENAL CO",
       "cusip": "311900104",
       "shares": 8154,
-      "value": 266
+      "value": 266000
     },
     {
       "name": "KNIGHT-SWIFT TRANSPORT-A",
       "cusip": "499049104",
       "shares": 8046,
-      "value": 264
+      "value": 264000
     },
     {
       "name": "SOUTHWEST AIRLINES CO",
       "cusip": "844741108",
       "shares": 4334,
-      "value": 220
+      "value": 220000
     },
     {
       "name": "LKQ CORP",
       "cusip": "501889208",
       "shares": 220,
-      "value": 6
+      "value": 6000
     }
   ],
-  "totalValue": 989962,
+  "totalValue": 989962000,
   "positionsCount": 39
 }

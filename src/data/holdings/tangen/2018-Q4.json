@@ -9,117 +9,117 @@
       "name": "FERRARI N V",
       "cusip": "N3167Y103",
       "shares": 3353761,
-      "value": 461382
+      "value": 461382000
     },
     {
       "name": "GRIFOLS S A",
       "cusip": "398438408",
       "shares": 9846971,
-      "value": 210430
+      "value": 210430000
     },
     {
       "name": "LAUDER ESTEE COS INC",
       "cusip": "518439104",
       "shares": 761419,
-      "value": 110649
+      "value": 110649000
     },
     {
       "name": "VISA INC",
       "cusip": "92826C839",
       "shares": 684413,
-      "value": 102724
+      "value": 102724000
     },
     {
       "name": "ALLEGION PUB LTD CO",
       "cusip": "G0176J109",
       "shares": 1105911,
-      "value": 100162
+      "value": 100162000
     },
     {
       "name": "UNITED TECHNOLOGIES CORP",
       "cusip": "913017109",
       "shares": 691534,
-      "value": 96683
+      "value": 96683000
     },
     {
       "name": "MARRIOTT INTL INC NEW",
       "cusip": "571903202",
       "shares": 695525,
-      "value": 91830
+      "value": 91830000
     },
     {
       "name": "NIKE INC",
       "cusip": "654106103",
       "shares": 1081864,
-      "value": 91656
+      "value": 91656000
     },
     {
       "name": "PRAXAIR INC",
       "cusip": "74005P104",
       "shares": 553146,
-      "value": 88907
+      "value": 88907000
     },
     {
       "name": "FAIR ISAAC CORP",
       "cusip": "303250104",
       "shares": 380541,
-      "value": 86973
+      "value": 86973000
     },
     {
       "name": "CME GROUP INV",
       "cusip": "12572Q105",
       "shares": 453284,
-      "value": 77153
+      "value": 77153000
     },
     {
       "name": "AMERICAN EXPRESS CO",
       "cusip": "025816109",
       "shares": 698237,
-      "value": 74355
+      "value": 74355000
     },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K107",
       "shares": 60729,
-      "value": 72478
+      "value": 72478000
     },
     {
       "name": "ANSYS INC",
       "cusip": "03662Q105",
       "shares": 339674,
-      "value": 63410
+      "value": 63410000
     },
     {
       "name": "COLGATE PALMOLIVE CO",
       "cusip": "194162103",
       "shares": 879383,
-      "value": 58875
+      "value": 58875000
     },
     {
       "name": "MOODYS CORP",
       "cusip": "615369105",
       "shares": 306782,
-      "value": 51294
+      "value": 51294000
     },
     {
       "name": "COGNIZANT TECHNOLOGY SOLUTIO",
       "cusip": "192446102",
       "shares": 538263,
-      "value": 41527
+      "value": 41527000
     },
     {
       "name": "AMBEV SA",
       "cusip": "02319V103",
       "shares": 9027683,
-      "value": 41257
+      "value": 41257000
     },
     {
       "name": "EDWARDS LIFESCIENCES CORP",
       "cusip": "28176E108",
       "shares": 217812,
-      "value": 37921
+      "value": 37921000
     }
   ],
-  "totalValue": 1959666,
+  "totalValue": 1959666000,
   "positionsCount": 19
 }

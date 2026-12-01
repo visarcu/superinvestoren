@@ -9,117 +9,117 @@
       "name": "FERRARI N V",
       "cusip": "N3167Y103",
       "shares": 3187667,
-      "value": 427150
+      "value": 427150000
     },
     {
       "name": "LINDE PLC",
       "cusip": "G5494J103",
       "shares": 2025606,
-      "value": 355314
+      "value": 355314000
     },
     {
       "name": "GRIFOLS S A",
       "cusip": "398438408",
       "shares": 11908426,
-      "value": 239478
+      "value": 239478000
     },
     {
       "name": "LAUDER ESTEE COS INC",
       "cusip": "518439104",
       "shares": 1199779,
-      "value": 198623
+      "value": 198623000
     },
     {
       "name": "VISA INC",
       "cusip": "92826C839",
       "shares": 1209722,
-      "value": 188946
+      "value": 188946000
     },
     {
       "name": "UNITED TECHNOLOGIES CORP",
       "cusip": "913017109",
       "shares": 1391979,
-      "value": 179412
+      "value": 179412000
     },
     {
       "name": "ANSYS INC",
       "cusip": "03662Q105",
       "shares": 941150,
-      "value": 171958
+      "value": 171958000
     },
     {
       "name": "NIKE INC",
       "cusip": "654106103",
       "shares": 1957855,
-      "value": 164871
+      "value": 164871000
     },
     {
       "name": "FAIR ISAAC CORP",
       "cusip": "303250104",
       "shares": 591536,
-      "value": 160679
+      "value": 160679000
     },
     {
       "name": "ALLEGION PUB LTD CO",
       "cusip": "G0176J109",
       "shares": 1754663,
-      "value": 159165
+      "value": 159165000
     },
     {
       "name": "AMERICAN EXPRESS CO",
       "cusip": "025816109",
       "shares": 1430186,
-      "value": 156319
+      "value": 156319000
     },
     {
       "name": "MARRIOTT INTL INC NEW",
       "cusip": "571903202",
       "shares": 1213779,
-      "value": 151832
+      "value": 151832000
     },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K107",
       "shares": 122370,
-      "value": 143578
+      "value": 143578000
     },
     {
       "name": "PROCTER AND GAMBLE CO",
       "cusip": "742718109",
       "shares": 1207884,
-      "value": 125680
+      "value": 125680000
     },
     {
       "name": "AMBEV SA",
       "cusip": "02319V103",
       "shares": 26478623,
-      "value": 113858
+      "value": 113858000
     },
     {
       "name": "CME GROUP INV",
       "cusip": "12572Q105",
       "shares": 604959,
-      "value": 99564
+      "value": 99564000
     },
     {
       "name": "MOODYS CORP",
       "cusip": "615369105",
       "shares": 520178,
-      "value": 94199
+      "value": 94199000
     },
     {
       "name": "VERISK ANALYTICS INC",
       "cusip": "92345Y106",
       "shares": 704506,
-      "value": 93699
+      "value": 93699000
     },
     {
       "name": "EDWARDS LIFESCIENCES CORP",
       "cusip": "28176E108",
       "shares": 458351,
-      "value": 87696
+      "value": 87696000
     }
   ],
-  "totalValue": 3312021,
+  "totalValue": 3312021000,
   "positionsCount": 19
 }

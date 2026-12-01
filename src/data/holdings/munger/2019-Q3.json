@@ -9,27 +9,27 @@
       "name": "Wells Fargo &amp; Co",
       "cusip": "949746101",
       "shares": 159180000,
-      "value": 75324
+      "value": 75324000
     },
     {
       "name": "Bank of America Corp",
       "cusip": "060505104",
       "shares": 230000000,
-      "value": 66700
+      "value": 66700000
     },
     {
       "name": "US Bancorp",
       "cusip": "902973304",
       "shares": 14000000,
-      "value": 7336
+      "value": 7336000
     },
     {
       "name": "Posco ADR",
       "cusip": "693483109",
       "shares": 974500,
-      "value": 517
+      "value": 517000
     }
   ],
-  "totalValue": 149877,
+  "totalValue": 149877000,
   "positionsCount": 4
 }

@@ -130,9 +130,10 @@ export function buildSkylineInvestor(slug: string, filings: SkylineFiling[], sho
     return {
       l: `Q${rq.q} ${rq.year}`,
       d: cur.date,
-      // 13F-Meldungen vor 2023 nennen Werte in Tausend US-Dollar
+      // Die Holdings-Dateien liegen durchgehend in US-Dollar vor, auch Meldungen vor 2023
+      // (die SEC verlangte damals Tausend Dollar, fetch13f.js rechnet das je Meldung um).
       // Mrd. USD, auf eine Million genau (kleine Depots liegen weit unter einer Milliarde)
-      tv: Math.round((cur.date < '2023-01-01' ? cur.total * 1000 : cur.total) / 1e6) / 1000,
+      tv: Math.round(cur.total / 1e6) / 1000,
       n: cur.merged.size,
       p,
       sold,

@@ -9,153 +9,153 @@
       "name": "LINDE PLC",
       "cusip": "G5494J103",
       "shares": 3803347,
-      "value": 1122985
+      "value": 1122985000
     },
     {
       "name": "BOOKING HLDGS INC",
       "cusip": "09857L108",
       "shares": 383420,
-      "value": 910189
+      "value": 910189000
     },
     {
       "name": "ACCENTURE PLC IRELAND",
       "cusip": "G1151C101",
       "shares": 2246800,
-      "value": 718796
+      "value": 718796000
     },
     {
       "name": "THERMO FISHER SCIENTIFIC INC",
       "cusip": "883556102",
       "shares": 1142461,
-      "value": 652722
+      "value": 652722000
     },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K107",
       "shares": 216343,
-      "value": 576621
+      "value": 576621000
     },
     {
       "name": "EBAY INC",
       "cusip": "278642103",
       "shares": 7356250,
-      "value": 512510
+      "value": 512510000
     },
     {
       "name": "ALCON INC",
       "cusip": "H01301128",
       "shares": 5545418,
-      "value": 448918
+      "value": 448918000
     },
     {
       "name": "ZOETIS INC",
       "cusip": "98978V103",
       "shares": 2156300,
-      "value": 418624
+      "value": 418624000
     },
     {
       "name": "OTIS WORLDWIDE CORP",
       "cusip": "68902V107",
       "shares": 4795441,
-      "value": 394569
+      "value": 394569000
     },
     {
       "name": "EQUIFAX INC",
       "cusip": "294429105",
       "shares": 1542628,
-      "value": 390933
+      "value": 390933000
     },
     {
       "name": "NIKE INC",
       "cusip": "654106103",
       "shares": 2662625,
-      "value": 386693
+      "value": 386693000
     },
     {
       "name": "LAUDER ESTEE COS INC",
       "cusip": "518439104",
       "shares": 1203075,
-      "value": 360838
+      "value": 360838000
     },
     {
       "name": "MOODYS CORP",
       "cusip": "615369105",
       "shares": 950897,
-      "value": 337673
+      "value": 337673000
     },
     {
       "name": "INTERCONTINENTAL EXCHANGE INC",
       "cusip": "45866F104",
       "shares": 2834777,
-      "value": 325489
+      "value": 325489000
     },
     {
       "name": "VISA INC",
       "cusip": "92826C839",
       "shares": 1285516,
-      "value": 286349
+      "value": 286349000
     },
     {
       "name": "DIAGEO PLC",
       "cusip": "25243Q205",
       "shares": 1431895,
-      "value": 276356
+      "value": 276356000
     },
     {
       "name": "PROCTER AND GAMBLE CO",
       "cusip": "742718109",
       "shares": 1947105,
-      "value": 272205
+      "value": 272205000
     },
     {
       "name": "ALLEGION PLC",
       "cusip": "G0176J109",
       "shares": 1990730,
-      "value": 263135
+      "value": 263135000
     },
     {
       "name": "ADOBE INC",
       "cusip": "00724F101",
       "shares": 359812,
-      "value": 207151
+      "value": 207151000
     },
     {
       "name": "FERRARI N V",
       "cusip": "N3167Y103",
       "shares": 986839,
-      "value": 206642
+      "value": 206642000
     },
     {
       "name": "CHARTER COMMUNICATIONS INC N",
       "cusip": "16119P108",
       "shares": 249743,
-      "value": 181703
+      "value": 181703000
     },
     {
       "name": "MARRIOTT INTL INC NEW",
       "cusip": "571903202",
       "shares": 799021,
-      "value": 118327
+      "value": 118327000
     },
     {
       "name": "ANSYS INC",
       "cusip": "03662Q105",
       "shares": 296549,
-      "value": 100960
+      "value": 100960000
     },
     {
       "name": "FAIR ISAAC CORP",
       "cusip": "303250104",
       "shares": 244257,
-      "value": 97197
+      "value": 97197000
     },
     {
       "name": "PINTEREST INC",
       "cusip": "72352L106",
       "shares": 1595883,
-      "value": 81310
+      "value": 81310000
     }
   ],
-  "totalValue": 9648895,
+  "totalValue": 9648895000,
   "positionsCount": 25
 }

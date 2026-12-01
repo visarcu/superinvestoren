@@ -9,21 +9,21 @@
       "name": "ALLY FINL INC",
       "cusip": "02005N100",
       "shares": 3290300,
-      "value": 163989
+      "value": 163989000
     },
     {
       "name": "BERKSHIRE HATHAWAY INC DEL",
       "cusip": "084670108",
       "shares": 349,
-      "value": 146092
+      "value": 146092000
     },
     {
       "name": "WINNEBAGO INDS INC",
       "cusip": "974637100",
       "shares": 1022953,
-      "value": 69520
+      "value": 69520000
     }
   ],
-  "totalValue": 379601,
+  "totalValue": 379601000,
   "positionsCount": 3
 }

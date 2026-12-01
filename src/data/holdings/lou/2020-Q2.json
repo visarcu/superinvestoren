@@ -9,27 +9,27 @@
       "name": "BERKSHIRE HATHAWAY INC DEL",
       "cusip": "084670108",
       "shares": 367,
-      "value": 99824
+      "value": 99824000
     },
     {
       "name": "WINNEBAGO INDS INC",
       "cusip": "974637100",
       "shares": 2385740,
-      "value": 66347
+      "value": 66347000
     },
     {
       "name": "ALLY FINL INC",
       "cusip": "02005N100",
       "shares": 1783553,
-      "value": 25737
+      "value": 25737000
     },
     {
       "name": "NVR INC",
       "cusip": "62944T105",
       "shares": 2531,
-      "value": 6502
+      "value": 6502000
     }
   ],
-  "totalValue": 198410,
+  "totalValue": 198410000,
   "positionsCount": 4
 }

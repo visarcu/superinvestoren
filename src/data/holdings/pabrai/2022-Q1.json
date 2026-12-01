@@ -9,21 +9,21 @@
       "name": "MICRON TECHNOLOGY INC",
       "cusip": "595112103",
       "shares": 1593384,
-      "value": 148424
+      "value": 148424000
     },
     {
       "name": "SERITAGE GROWTH PPTYS",
       "cusip": "81752R100",
       "shares": 3522118,
-      "value": 46739
+      "value": 46739000
     },
     {
       "name": "MICRON TECHNOLOGY INC",
       "cusip": "595112103",
       "shares": 230428,
-      "value": 21464
+      "value": 21464000
     }
   ],
-  "totalValue": 216627,
+  "totalValue": 216627000,
   "positionsCount": 3
 }

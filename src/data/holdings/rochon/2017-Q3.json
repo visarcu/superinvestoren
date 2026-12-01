@@ -9,165 +9,165 @@
       "name": "BERKSHIRE HATHAWAY",
       "cusip": "084670702",
       "shares": 691361,
-      "value": 117096
+      "value": 117096000
     },
     {
       "name": "CARMAX INC",
       "cusip": "143130102",
       "shares": 900309,
-      "value": 56773
+      "value": 56773000
     },
     {
       "name": "BANK OF THE OZARKS INC",
       "cusip": "063904106",
       "shares": 1173272,
-      "value": 54991
+      "value": 54991000
     },
     {
       "name": "AMETEK INC",
       "cusip": "031100100",
       "shares": 675716,
-      "value": 40928
+      "value": 40928000
     },
     {
       "name": "DISNEY WALT COMPANY",
       "cusip": "254687106",
       "shares": 347176,
-      "value": 36887
+      "value": 36887000
     },
     {
       "name": "LKQ CORP",
       "cusip": "501889208",
       "shares": 1079555,
-      "value": 35571
+      "value": 35571000
     },
     {
       "name": "VISA INC",
       "cusip": "92826C839",
       "shares": 337801,
-      "value": 31679
+      "value": 31679000
     },
     {
       "name": "MARKEL CORP HOLDING",
       "cusip": "570535104",
       "shares": 29904,
-      "value": 29182
+      "value": 29182000
     },
     {
       "name": "WELLS FARGO CO",
       "cusip": "949746101",
       "shares": 523628,
-      "value": 29014
+      "value": 29014000
     },
     {
       "name": "UNION PACIFIC CORP",
       "cusip": "907818108",
       "shares": 250151,
-      "value": 27244
+      "value": 27244000
     },
     {
       "name": "MOHAWK INDS INC",
       "cusip": "608190104",
       "shares": 104910,
-      "value": 25356
+      "value": 25356000
     },
     {
       "name": "M & T BANK CORP",
       "cusip": "55261F104",
       "shares": 153224,
-      "value": 24815
+      "value": 24815000
     },
     {
       "name": "LIBERTY MEDIA-C LIB FORM",
       "cusip": "531229854",
       "shares": 594065,
-      "value": 21755
+      "value": 21755000
     },
     {
       "name": "ALPHABET INC CL-C",
       "cusip": "02079K107",
       "shares": 22936,
-      "value": 20843
+      "value": 20843000
     },
     {
       "name": "FORTUNE BRANDS HOME & SEC",
       "cusip": "34964C106",
       "shares": 312550,
-      "value": 20391
+      "value": 20391000
     },
     {
       "name": "O'REILLY AUTOMOTIVE",
       "cusip": "67103H107",
       "shares": 89872,
-      "value": 19659
+      "value": 19659000
     },
     {
       "name": "HEICO CORP CLASS A",
       "cusip": "422806208",
       "shares": 280875,
-      "value": 17428
+      "value": 17428000
     },
     {
       "name": "ALPHABET INC CL-A",
       "cusip": "02079K305",
       "shares": 5901,
-      "value": 5486
+      "value": 5486000
     },
     {
       "name": "JP MORGAN CHASE & CO",
       "cusip": "46625H100",
       "shares": 12379,
-      "value": 1131
+      "value": 1131000
     },
     {
       "name": "STANTEC INC",
       "cusip": "85472N109",
       "shares": 21329,
-      "value": 535
+      "value": 535000
     },
     {
       "name": "BROOKFIELD ASSET MGT",
       "cusip": "112585104",
       "shares": 12938,
-      "value": 507
+      "value": 507000
     },
     {
       "name": "FIVE BELOW INC",
       "cusip": "33829M101",
       "shares": 5939,
-      "value": 293
+      "value": 293000
     },
     {
       "name": "HANESBRANDS INC",
       "cusip": "410345102",
       "shares": 12264,
-      "value": 284
+      "value": 284000
     },
     {
       "name": "SOUTHWEST AIRLINES CO",
       "cusip": "844741108",
       "shares": 3961,
-      "value": 246
+      "value": 246000
     },
     {
       "name": "MASTERCARD INC",
       "cusip": "57636Q104",
       "shares": 1504,
-      "value": 183
+      "value": 183000
     },
     {
       "name": "FASTENAL CO",
       "cusip": "311900104",
       "shares": 4077,
-      "value": 177
+      "value": 177000
     },
     {
       "name": "BALCHEM CORP",
       "cusip": "057665200",
       "shares": 2266,
-      "value": 176
+      "value": 176000
     }
   ],
-  "totalValue": 618630,
+  "totalValue": 618630000,
   "positionsCount": 27
 }

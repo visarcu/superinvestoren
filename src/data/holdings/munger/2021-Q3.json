@@ -9,33 +9,33 @@
       "name": "Bank of America Corp",
       "cusip": "060505104",
       "shares": 2300000,
-      "value": 94829
+      "value": 94829000
     },
     {
       "name": "Wells Fargo & Co",
       "cusip": "949746101",
       "shares": 1591800,
-      "value": 72093
+      "value": 72093000
     },
     {
       "name": "Alibaba Group Holding Ltd",
       "cusip": "01609W102",
       "shares": 165320,
-      "value": 37491
+      "value": 37491000
     },
     {
       "name": "US Bancorp",
       "cusip": "902973304",
       "shares": 140000,
-      "value": 7976
+      "value": 7976000
     },
     {
       "name": "Posco ADR",
       "cusip": "693483109",
       "shares": 9745,
-      "value": 748
+      "value": 748000
     }
   ],
-  "totalValue": 213137,
+  "totalValue": 213137000,
   "positionsCount": 5
 }

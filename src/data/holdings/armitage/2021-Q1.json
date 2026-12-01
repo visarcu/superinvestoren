@@ -9,207 +9,207 @@
       "name": "ALPHABET INC",
       "cusip": "02079K107",
       "shares": 675668,
-      "value": 1183689
+      "value": 1183689000
     },
     {
       "name": "CHARTER COMMUNICATIONS INC N",
       "cusip": "16119P108",
       "shares": 1729752,
-      "value": 1144317
+      "value": 1144317000
     },
     {
       "name": "CANADIAN PAC RY LTD",
       "cusip": "13645T100",
       "shares": 3198063,
-      "value": 1108736
+      "value": 1108736000
     },
     {
       "name": "MICROSOFT CORP",
       "cusip": "594918104",
       "shares": 4960604,
-      "value": 1103338
+      "value": 1103338000
     },
     {
       "name": "T-MOBILE US INC",
       "cusip": "872590104",
       "shares": 7430187,
-      "value": 1001961
+      "value": 1001961000
     },
     {
       "name": "VISA INC",
       "cusip": "92826C839",
       "shares": 4194576,
-      "value": 917480
+      "value": 917480000
     },
     {
       "name": "NETFLIX INC",
       "cusip": "64110L106",
       "shares": 1513056,
-      "value": 818155
+      "value": 818155000
     },
     {
       "name": "GLOBAL PMTS INC",
       "cusip": "37940X102",
       "shares": 3689194,
-      "value": 794726
+      "value": 794726000
     },
     {
       "name": "AMAZON COM INC",
       "cusip": "023135106",
       "shares": 242897,
-      "value": 791099
+      "value": 791099000
     },
     {
       "name": "LINDE PLC",
       "cusip": "G5494J103",
       "shares": 2867696,
-      "value": 755667
+      "value": 755667000
     },
     {
       "name": "FACEBOOK INC",
       "cusip": "30303M102",
       "shares": 2723375,
-      "value": 743917
+      "value": 743917000
     },
     {
       "name": "D R HORTON INC",
       "cusip": "23331A109",
       "shares": 10562410,
-      "value": 727961
+      "value": 727961000
     },
     {
       "name": "PAYPAL HLDGS INC",
       "cusip": "70450Y103",
       "shares": 2943394,
-      "value": 689343
+      "value": 689343000
     },
     {
       "name": "UNITEDHEALTH GROUP INC",
       "cusip": "91324P102",
       "shares": 1798110,
-      "value": 630561
+      "value": 630561000
     },
     {
       "name": "CSX CORP",
       "cusip": "126408103",
       "shares": 6545374,
-      "value": 593993
+      "value": 593993000
     },
     {
       "name": "L BRANDS INC",
       "cusip": "501797104",
       "shares": 15819746,
-      "value": 588336
+      "value": 588336000
     },
     {
       "name": "COMCAST CORP NEW",
       "cusip": "20030N101",
       "shares": 10618001,
-      "value": 556383
+      "value": 556383000
     },
     {
       "name": "MATCH GROUP INC NEW",
       "cusip": "57667L107",
       "shares": 3252451,
-      "value": 491738
+      "value": 491738000
     },
     {
       "name": "YANDEX N V",
       "cusip": "N97284108",
       "shares": 4701472,
-      "value": 327128
+      "value": 327128000
     },
     {
       "name": "KKR & CO INC",
       "cusip": "48251W104",
       "shares": 7499395,
-      "value": 303651
+      "value": 303651000
     },
     {
       "name": "PROGRESSIVE CORP",
       "cusip": "743315103",
       "shares": 3015521,
-      "value": 298175
+      "value": 298175000
     },
     {
       "name": "STONECO LTD",
       "cusip": "G85158106",
       "shares": 3504985,
-      "value": 294138
+      "value": 294138000
     },
     {
       "name": "ALTICE USA INC",
       "cusip": "02156K103",
       "shares": 7251731,
-      "value": 274623
+      "value": 274623000
     },
     {
       "name": "VULCAN MATLS CO",
       "cusip": "929160109",
       "shares": 1686639,
-      "value": 250145
+      "value": 250145000
     },
     {
       "name": "NVR INC",
       "cusip": "62944T105",
       "shares": 56278,
-      "value": 229606
+      "value": 229606000
     },
     {
       "name": "SHOPIFY INC",
       "cusip": "82509L107",
       "shares": 171150,
-      "value": 193733
+      "value": 193733000
     },
     {
       "name": "MASTERCARD INCORPORATED",
       "cusip": "57636Q104",
       "shares": 499350,
-      "value": 178238
+      "value": 178238000
     },
     {
       "name": "ANALOG DEVICES INC",
       "cusip": "032654105",
       "shares": 786400,
-      "value": 116175
+      "value": 116175000
     },
     {
       "name": "HOWMET AEROSPACE INC",
       "cusip": "443201108",
       "shares": 3970624,
-      "value": 113322
+      "value": 113322000
     },
     {
       "name": "MARTIN MARIETTA MATLS INC",
       "cusip": "573284106",
       "shares": 373200,
-      "value": 105978
+      "value": 105978000
     },
     {
       "name": "BLACKSTONE MTG TR INC",
       "cusip": "09257W100",
       "shares": 3816708,
-      "value": 105074
+      "value": 105074000
     },
     {
       "name": "BLACKSTONE GROUP INC",
       "cusip": "09260D107",
       "shares": 1450021,
-      "value": 93976
+      "value": 93976000
     },
     {
       "name": "CME GROUP INC",
       "cusip": "12572Q105",
       "shares": 450249,
-      "value": 81968
+      "value": 81968000
     },
     {
       "name": "AVERY DENNISON CORP",
       "cusip": "053611109",
       "shares": 371651,
-      "value": 57647
+      "value": 57647000
     }
   ],
-  "totalValue": 17664977,
+  "totalValue": 17664977000,
   "positionsCount": 34
 }

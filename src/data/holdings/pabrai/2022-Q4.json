@@ -9,27 +9,27 @@
       "name": "MICRON TECHNOLOGY INC",
       "cusip": "595112103",
       "shares": 1593384,
-      "value": 79829
+      "value": 79829000
     },
     {
       "name": "MICRON TECHNOLOGY INC",
       "cusip": "595112103",
       "shares": 230428,
-      "value": 11544
+      "value": 11544000
     },
     {
       "name": "BROOKFIELD ASSET MGMT INC",
       "cusip": "112585104",
       "shares": 180303,
-      "value": 7373
+      "value": 7373000
     },
     {
       "name": "SERITAGE GROWTH PPTYS",
       "cusip": "81752R100",
       "shares": 3375,
-      "value": 30
+      "value": 30000
     }
   ],
-  "totalValue": 98776,
+  "totalValue": 98776000,
   "positionsCount": 4
 }

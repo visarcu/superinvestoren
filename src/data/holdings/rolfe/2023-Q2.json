@@ -9,339 +9,339 @@
       "name": "APPLE INC",
       "cusip": "037833100",
       "shares": 344580,
-      "value": 56821
+      "value": 56821000
     },
     {
       "name": "MOTOROLA SOLUTIONS",
       "cusip": "620076307",
       "shares": 150599,
-      "value": 43091
+      "value": 43091000
     },
     {
       "name": "VISA INC CLASS A",
       "cusip": "92826839",
       "shares": 179127,
-      "value": 40385
+      "value": 40385000
     },
     {
       "name": "TRACTOR SUPPLY COMP",
       "cusip": "892356106",
       "shares": 162815,
-      "value": 38268
+      "value": 38268000
     },
     {
       "name": "META PLATFORMS INC CLASS A",
       "cusip": "30303102",
       "shares": 175975,
-      "value": 37296
+      "value": 37296000
     },
     {
       "name": "ALPHABET INC CLASS A",
       "cusip": "02079305",
       "shares": 336401,
-      "value": 34894
+      "value": 34894000
     },
     {
       "name": "UNITEDHEALTH GRP INC",
       "cusip": "91324102",
       "shares": 72555,
-      "value": 34288
+      "value": 34288000
     },
     {
       "name": "MICROSOFT CORP",
       "cusip": "594918104",
       "shares": 113615,
-      "value": 32755
+      "value": 32755000
     },
     {
       "name": "CDW CORP",
       "cusip": "12514108",
       "shares": 167080,
-      "value": 32562
+      "value": 32562000
     },
     {
       "name": "TAIWAN SEMICONDUCTR F SPONSORE",
       "cusip": "874039100",
       "shares": 323919,
-      "value": 30130
+      "value": 30130000
     },
     {
       "name": "COPART INC",
       "cusip": "217204106",
       "shares": 357926,
-      "value": 26919
+      "value": 26919000
     },
     {
       "name": "EDWARDS LIFESCIENCES",
       "cusip": "28176108",
       "shares": 316720,
-      "value": 26202
+      "value": 26202000
     },
     {
       "name": "PAYPAL HOLDINGS INCORPOR",
       "cusip": "70450103",
       "shares": 314516,
-      "value": 23884
+      "value": 23884000
     },
     {
       "name": "BOOKING HOLDINGS INC",
       "cusip": "09857108",
       "shares": 8463,
-      "value": 22447
+      "value": 22447000
     },
     {
       "name": "OLD DOMINION FREIGHT",
       "cusip": "679580100",
       "shares": 52097,
-      "value": 17757
+      "value": 17757000
     },
     {
       "name": "POOL CORP",
       "cusip": "73278105",
       "shares": 42175,
-      "value": 14442
+      "value": 14442000
     },
     {
       "name": "S&P GLOBAL INC",
       "cusip": "78409104",
       "shares": 36924,
-      "value": 12730
+      "value": 12730000
     },
     {
       "name": "TEXAS PACIFIC LAND CORP",
       "cusip": "88262102",
       "shares": 6775,
-      "value": 11525
+      "value": 11525000
     },
     {
       "name": "ALPHABET INC CLASS C",
       "cusip": "02079107",
       "shares": 82177,
-      "value": 8546
+      "value": 8546000
     },
     {
       "name": "BERKSHIRE HATHAWAY CL B",
       "cusip": "084670702",
       "shares": 19975,
-      "value": 6167
+      "value": 6167000
     },
     {
       "name": "FIRST REPUBLIC BANK",
       "cusip": "33616100",
       "shares": 191901,
-      "value": 2684
+      "value": 2684000
     },
     {
       "name": "META PLATFORMS INC CLASS A",
       "cusip": "30303102",
       "shares": 10264,
-      "value": 2175
+      "value": 2175000
     },
     {
       "name": "MOTOROLA SOLUTIONS",
       "cusip": "620076307",
       "shares": 7114,
-      "value": 2035
+      "value": 2035000
     },
     {
       "name": "APPLE INC",
       "cusip": "037833100",
       "shares": 12305,
-      "value": 2029
+      "value": 2029000
     },
     {
       "name": "ALPHABET INC CLASS A",
       "cusip": "02079305",
       "shares": 18723,
-      "value": 1942
+      "value": 1942000
     },
     {
       "name": "US BANCORP DEL COM NEW",
       "cusip": "902973304",
       "shares": 50450,
-      "value": 1818
+      "value": 1818000
     },
     {
       "name": "VISA INC CLASS A",
       "cusip": "92826839",
       "shares": 7931,
-      "value": 1788
+      "value": 1788000
     },
     {
       "name": "CDW CORP",
       "cusip": "12514108",
       "shares": 8846,
-      "value": 1723
+      "value": 1723000
     },
     {
       "name": "TRACTOR SUPPLY COMP",
       "cusip": "892356106",
       "shares": 7184,
-      "value": 1688
+      "value": 1688000
     },
     {
       "name": "AT&T INC COM",
       "cusip": "00206R102",
       "shares": 76875,
-      "value": 1479
+      "value": 1479000
     },
     {
       "name": "COPART INC",
       "cusip": "217204106",
       "shares": 19276,
-      "value": 1449
+      "value": 1449000
     },
     {
       "name": "MICROSOFT CORP",
       "cusip": "594918104",
       "shares": 5000,
-      "value": 1441
+      "value": 1441000
     },
     {
       "name": "BLACKSTONE INC COM",
       "cusip": "09260D107",
       "shares": 16000,
-      "value": 1405
+      "value": 1405000
     },
     {
       "name": "TAIWAN SEMICONDUCTR F SPONSORE",
       "cusip": "874039100",
       "shares": 14191,
-      "value": 1320
+      "value": 1320000
     },
     {
       "name": "UNITEDHEALTH GRP INC",
       "cusip": "91324102",
       "shares": 2673,
-      "value": 1263
+      "value": 1263000
     },
     {
       "name": "PAYPAL HOLDINGS INCORPOR",
       "cusip": "70450103",
       "shares": 15920,
-      "value": 1208
+      "value": 1208000
     },
     {
       "name": "BOOKING HOLDINGS INC",
       "cusip": "09857108",
       "shares": 441,
-      "value": 1169
+      "value": 1169000
     },
     {
       "name": "OLD DOMINION FREIGHT",
       "cusip": "679580100",
       "shares": 3307,
-      "value": 1127
+      "value": 1127000
     },
     {
       "name": "EDWARDS LIFESCIENCES",
       "cusip": "28176108",
       "shares": 13350,
-      "value": 1104
+      "value": 1104000
     },
     {
       "name": "POOL CORP",
       "cusip": "73278105",
       "shares": 2456,
-      "value": 841
+      "value": 841000
     },
     {
       "name": "VERIZON COMMUNICATIONS INC COM",
       "cusip": "92343V104",
       "shares": 21175,
-      "value": 823
+      "value": 823000
     },
     {
       "name": "JOHNSON & JOHNSON COM",
       "cusip": "478160104",
       "shares": 4875,
-      "value": 755
+      "value": 755000
     },
     {
       "name": "S&amp;P GLOBAL INC",
       "cusip": "78409104",
       "shares": 1790,
-      "value": 617
+      "value": 617000
     },
     {
       "name": "AMEREN CORP COM",
       "cusip": "023608102",
       "shares": 6900,
-      "value": 596
+      "value": 596000
     },
     {
       "name": "BOEING CO",
       "cusip": "097023105",
       "shares": 2775,
-      "value": 589
+      "value": 589000
     },
     {
       "name": "TEXAS PACIFIC LAND CORP",
       "cusip": "88262102",
       "shares": 334,
-      "value": 568
+      "value": 568000
     },
     {
       "name": "PROGRESSIVE CO OHIO",
       "cusip": "743315103",
       "shares": 3500,
-      "value": 500
+      "value": 500000
     },
     {
       "name": "CONSOLIDATED EDISON INC COM",
       "cusip": "209115104",
       "shares": 4000,
-      "value": 382
+      "value": 382000
     },
     {
       "name": "BP PLC SPONSORED ADR",
       "cusip": "055622104",
       "shares": 8375,
-      "value": 317
+      "value": 317000
     },
     {
       "name": "KRAFT HEINZ CO COM",
       "cusip": "500754106",
       "shares": 8000,
-      "value": 309
+      "value": 309000
     },
     {
       "name": "DISNEY WALT CO COM",
       "cusip": "254687106",
       "shares": 3050,
-      "value": 305
+      "value": 305000
     },
     {
       "name": "ANNALY CAPITAL MANAGEMENT INC",
       "cusip": "035710839",
       "shares": 15687,
-      "value": 299
+      "value": 299000
     },
     {
       "name": "WARNER BROS DISCOVERY INC COM",
       "cusip": "934423104",
       "shares": 16353,
-      "value": 246
+      "value": 246000
     },
     {
       "name": "PAYCHEX INC COM",
       "cusip": "704326107",
       "shares": 2000,
-      "value": 229
+      "value": 229000
     },
     {
       "name": "FORD MTR CO DEL COM",
       "cusip": "345370860",
       "shares": 15625,
-      "value": 196
+      "value": 196000
     },
     {
       "name": "FIRST REPUBLIC BANK",
       "cusip": "33616100",
       "shares": 9933,
-      "value": 138
+      "value": 138000
     }
   ],
-  "totalValue": 589666,
+  "totalValue": 589666000,
   "positionsCount": 56
 }

@@ -9,81 +9,81 @@
       "name": "HASBRO INC",
       "cusip": "418056107",
       "shares": 3612133,
-      "value": 295906
+      "value": 295906000
     },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K305",
       "shares": 8750,
-      "value": 24337
+      "value": 24337000
     },
     {
       "name": "DASEKE INC",
       "cusip": "23753F107",
       "shares": 1871911,
-      "value": 18850
+      "value": 18850000
     },
     {
       "name": "HOUGHTON MIFFLIN HARCOURT CO",
       "cusip": "44157R109",
       "shares": 725000,
-      "value": 15232
+      "value": 15232000
     },
     {
       "name": "NEOGAMES S A",
       "cusip": "L6673X107",
       "shares": 698526,
-      "value": 10778
+      "value": 10778000
     },
     {
       "name": "FUNKO INC",
       "cusip": "361008105",
       "shares": 610000,
-      "value": 10523
+      "value": 10523000
     },
     {
       "name": "IDT CORP",
       "cusip": "448947507",
       "shares": 288605,
-      "value": 9839
+      "value": 9839000
     },
     {
       "name": "XPEL INC",
       "cusip": "98379L100",
       "shares": 152620,
-      "value": 8029
+      "value": 8029000
     },
     {
       "name": "EVERBRIDGE INC",
       "cusip": "29978A104",
       "shares": 125000,
-      "value": 5455
+      "value": 5455000
     },
     {
       "name": "JOINT CORP",
       "cusip": "47973J102",
       "shares": 100000,
-      "value": 3539
+      "value": 3539000
     },
     {
       "name": "AMAZON COM INC",
       "cusip": "023135106",
       "shares": 875,
-      "value": 2852
+      "value": 2852000
     },
     {
       "name": "MAMAMANCINI S HLDGS INC",
       "cusip": "56146T103",
       "shares": 1686799,
-      "value": 2817
+      "value": 2817000
     },
     {
       "name": "CALLAWAY GOLF CO",
       "cusip": "131193104",
       "shares": 53612,
-      "value": 1256
+      "value": 1256000
     }
   ],
-  "totalValue": 409413,
+  "totalValue": 409413000,
   "positionsCount": 13
 }

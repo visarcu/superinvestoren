@@ -9,183 +9,183 @@
       "name": "Berkshire Hathaway Class B",
       "cusip": "084670702",
       "shares": 150766,
-      "value": 40257
+      "value": 40257000
     },
     {
       "name": "Wells Fargo & Co",
       "cusip": "949746101",
       "shares": 269860,
-      "value": 10853
+      "value": 10853000
     },
     {
       "name": "Progressive Co",
       "cusip": "743315103",
       "shares": 91777,
-      "value": 10665
+      "value": 10665000
     },
     {
       "name": "Applied Materials",
       "cusip": "038222105",
       "shares": 114677,
-      "value": 9395
+      "value": 9395000
     },
     {
       "name": "Brown & Brown Inc",
       "cusip": "115236101",
       "shares": 145946,
-      "value": 8826
+      "value": 8826000
     },
     {
       "name": "U S Bancorp",
       "cusip": "902973304",
       "shares": 200815,
-      "value": 8193
+      "value": 8193000
     },
     {
       "name": "Zoetis Inc Class A",
       "cusip": "98978V103",
       "shares": 51636,
-      "value": 7657
+      "value": 7657000
     },
     {
       "name": "Pepsico Inc",
       "cusip": "713448108",
       "shares": 40716,
-      "value": 6647
+      "value": 6647000
     },
     {
       "name": "UnitedHealth Group Inc",
       "cusip": "91324P102",
       "shares": 11642,
-      "value": 5879
+      "value": 5879000
     },
     {
       "name": "KKR & Co Inc",
       "cusip": "48251W104",
       "shares": 112465,
-      "value": 4835
+      "value": 4835000
     },
     {
       "name": "Alphabet Inc Class A",
       "cusip": "02079K305",
       "shares": 49244,
-      "value": 4710
+      "value": 4710000
     },
     {
       "name": "Avalara Inc",
       "cusip": "05338G106",
       "shares": 47522,
-      "value": 4362
+      "value": 4362000
     },
     {
       "name": "Martin Marietta Matr",
       "cusip": "573284106",
       "shares": 12474,
-      "value": 4017
+      "value": 4017000
     },
     {
       "name": "Oracle Corp",
       "cusip": "68389X105",
       "shares": 65001,
-      "value": 3969
+      "value": 3969000
     },
     {
       "name": "Lowes Companies Inc",
       "cusip": "548661107",
       "shares": 17936,
-      "value": 3368
+      "value": 3368000
     },
     {
       "name": "Splunk Inc",
       "cusip": "848637104",
       "shares": 36998,
-      "value": 2782
+      "value": 2782000
     },
     {
       "name": "Bank Of NY Mellon Co",
       "cusip": "064058100",
       "shares": 66355,
-      "value": 2556
+      "value": 2556000
     },
     {
       "name": "Lab Co Of Amer HLDG",
       "cusip": "50540R409",
       "shares": 10031,
-      "value": 2054
+      "value": 2054000
     },
     {
       "name": "W S F S Finl Co",
       "cusip": "929328102",
       "shares": 19000,
-      "value": 882
+      "value": 882000
     },
     {
       "name": "Abbott Laboratories",
       "cusip": "002824100",
       "shares": 8625,
-      "value": 834
+      "value": 834000
     },
     {
       "name": "Mohawk Industries",
       "cusip": "608190104",
       "shares": 9106,
-      "value": 830
+      "value": 830000
     },
     {
       "name": "Exxon Mobil Corp",
       "cusip": "30231G102",
       "shares": 7633,
-      "value": 666
+      "value": 666000
     },
     {
       "name": "Yum Brands Inc",
       "cusip": "988498101",
       "shares": 5616,
-      "value": 597
+      "value": 597000
     },
     {
       "name": "Aon PLC F Class A",
       "cusip": "G0403H108",
       "shares": 1900,
-      "value": 509
+      "value": 509000
     },
     {
       "name": "Abbvie Inc",
       "cusip": "00287Y109",
       "shares": 3300,
-      "value": 442
+      "value": 442000
     },
     {
       "name": "Berkshire Hathaway Class A 1/100",
       "cusip": "084990175",
       "shares": 100,
-      "value": 406
+      "value": 406000
     },
     {
       "name": "Greif Inc Class A",
       "cusip": "397624107",
       "shares": 6400,
-      "value": 384
+      "value": 384000
     },
     {
       "name": "Fairfax Finl HL F",
       "cusip": "303901102",
       "shares": 738,
-      "value": 336
+      "value": 336000
     },
     {
       "name": "Microsoft Corp",
       "cusip": "594918104",
       "shares": 963,
-      "value": 224
+      "value": 224000
     },
     {
       "name": "Yum China Holdings Inc",
       "cusip": "98850P109",
       "shares": 4590,
-      "value": 217
+      "value": 217000
     }
   ],
-  "totalValue": 147352,
+  "totalValue": 147352000,
   "positionsCount": 30
 }

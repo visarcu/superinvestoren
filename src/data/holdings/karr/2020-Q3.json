@@ -9,51 +9,51 @@
       "name": "ALIBABA GROUP HLDG LTD",
       "cusip": "01609W102",
       "shares": 768471,
-      "value": 165759
+      "value": 165759000
     },
     {
       "name": "MICROSOFT CORP",
       "cusip": "594918104",
       "shares": 738000,
-      "value": 150190
+      "value": 150190000
     },
     {
       "name": "LIVENT CORP",
       "cusip": "53814L108",
       "shares": 2255475,
-      "value": 13894
+      "value": 13894000
     },
     {
       "name": "FLOOR & DECOR HLDGS INC",
       "cusip": "339750101",
       "shares": 163903,
-      "value": 9449
+      "value": 9449000
     },
     {
       "name": "GLOBAL PMTS INC",
       "cusip": "37940X102",
       "shares": 37960,
-      "value": 6439
+      "value": 6439000
     },
     {
       "name": "CERIDIAN HCM HLDG INC",
       "cusip": "15677J108",
       "shares": 25537,
-      "value": 2024
+      "value": 2024000
     },
     {
       "name": "LAUDER ESTEE COS INC",
       "cusip": "518439104",
       "shares": 6522,
-      "value": 1231
+      "value": 1231000
     },
     {
       "name": "FOUR SEASONS ED CAYMAN INC",
       "cusip": "35101A101",
       "shares": 434887,
-      "value": 504
+      "value": 504000
     }
   ],
-  "totalValue": 349490,
+  "totalValue": 349490000,
   "positionsCount": 8
 }

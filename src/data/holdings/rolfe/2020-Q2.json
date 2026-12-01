@@ -9,375 +9,375 @@
       "name": "APPLE",
       "cusip": "037833100",
       "shares": 190403,
-      "value": 48417
+      "value": 48417000
     },
     {
       "name": "EDWARDS LIFESCIENCES",
       "cusip": "28176E108",
       "shares": 213930,
-      "value": 40351
+      "value": 40351000
     },
     {
       "name": "FACEBOOK",
       "cusip": "30303M102",
       "shares": 227541,
-      "value": 37953
+      "value": 37953000
     },
     {
       "name": "VISA",
       "cusip": "92826C839",
       "shares": 217894,
-      "value": 35107
+      "value": 35107000
     },
     {
       "name": "ALPHABET INC CL A",
       "cusip": "02079K305",
       "shares": 28115,
-      "value": 32668
+      "value": 32668000
     },
     {
       "name": "TRACTOR SUPPLY COMP",
       "cusip": "892356106",
       "shares": 350372,
-      "value": 29623
+      "value": 29623000
     },
     {
       "name": "ELECTRONIC ARTS INC",
       "cusip": "285512109",
       "shares": 238012,
-      "value": 23841
+      "value": 23841000
     },
     {
       "name": "PAYPAL HOLDINGS",
       "cusip": "70450Y103",
       "shares": 236307,
-      "value": 22624
+      "value": 22624000
     },
     {
       "name": "MOTOROLA SOLUTIONS",
       "cusip": "620076307",
       "shares": 164390,
-      "value": 21850
+      "value": 21850000
     },
     {
       "name": "STARBUCKS CORP",
       "cusip": "855244109",
       "shares": 320742,
-      "value": 21085
+      "value": 21085000
     },
     {
       "name": "NVIDIA CORP",
       "cusip": "67066104",
       "shares": 75777,
-      "value": 19974
+      "value": 19974000
     },
     {
       "name": "BOOKING HOLDINGS",
       "cusip": "09857L108",
       "shares": 12355,
-      "value": 16621
+      "value": 16621000
     },
     {
       "name": "ALCON INC F",
       "cusip": "01301128",
       "shares": 309236,
-      "value": 15715
+      "value": 15715000
     },
     {
       "name": "KEYSIGHT TECH INC",
       "cusip": "49338103",
       "shares": 181996,
-      "value": 15229
+      "value": 15229000
     },
     {
       "name": "CDW CORP",
       "cusip": "12514108",
       "shares": 161418,
-      "value": 15055
+      "value": 15055000
     },
     {
       "name": "BRISTOL-MYERS SQUIBB",
       "cusip": "110122108",
       "shares": 231746,
-      "value": 12917
+      "value": 12917000
     },
     {
       "name": "S&P GLOBAL INC",
       "cusip": "78409104",
       "shares": 50123,
-      "value": 12282
+      "value": 12282000
     },
     {
       "name": "MICROSOFT CORP",
       "cusip": "594918104",
       "shares": 72490,
-      "value": 11432
+      "value": 11432000
     },
     {
       "name": "COPART INC",
       "cusip": "217204106",
       "shares": 126950,
-      "value": 8698
+      "value": 8698000
     },
     {
       "name": "FLEETCOR TECHNOLOGIESINC COM U",
       "cusip": "339041105",
       "shares": 35656,
-      "value": 6651
+      "value": 6651000
     },
     {
       "name": "BERKSHIRE HATHAWAY CL B",
       "cusip": "084670702",
       "shares": 31200,
-      "value": 5704
+      "value": 5704000
     },
     {
       "name": "FASTENAL CO COM",
       "cusip": "311900104",
       "shares": 166760,
-      "value": 5211
+      "value": 5211000
     },
     {
       "name": "FACEBOOK",
       "cusip": "30303M102",
       "shares": 30022,
-      "value": 5007
+      "value": 5007000
     },
     {
       "name": "ALPHABET INC CL C",
       "cusip": "02079K107",
       "shares": 4281,
-      "value": 4978
+      "value": 4978000
     },
     {
       "name": "APPLE",
       "cusip": "037833100",
       "shares": 19017,
-      "value": 4835
+      "value": 4835000
     },
     {
       "name": "ALPHABET INC CL A",
       "cusip": "02079K305",
       "shares": 3927,
-      "value": 4562
+      "value": 4562000
     },
     {
       "name": "EDWARDS LIFESCIENCES",
       "cusip": "28176E108",
       "shares": 23270,
-      "value": 4389
+      "value": 4389000
     },
     {
       "name": "VISA",
       "cusip": "92826C839",
       "shares": 23665,
-      "value": 3812
+      "value": 3812000
     },
     {
       "name": "TRACTOR SUPPLY COMP",
       "cusip": "892356106",
       "shares": 39806,
-      "value": 3365
+      "value": 3365000
     },
     {
       "name": "ELECTRONIC ARTS INC",
       "cusip": "285512109",
       "shares": 28000,
-      "value": 2804
+      "value": 2804000
     },
     {
       "name": "ROSS STORES",
       "cusip": "778296103",
       "shares": 31125,
-      "value": 2706
+      "value": 2706000
     },
     {
       "name": "MOTOROLA SOLUTIONS",
       "cusip": "620076307",
       "shares": 19271,
-      "value": 2561
+      "value": 2561000
     },
     {
       "name": "PAYPAL HOLDINGS",
       "cusip": "70450Y103",
       "shares": 25225,
-      "value": 2415
+      "value": 2415000
     },
     {
       "name": "STARBUCKS CORP",
       "cusip": "855244109",
       "shares": 36184,
-      "value": 2378
+      "value": 2378000
     },
     {
       "name": "NVIDIA CORP",
       "cusip": "67066104",
       "shares": 7477,
-      "value": 1970
+      "value": 1970000
     },
     {
       "name": "KEYSIGHT TECH INC",
       "cusip": "49338103",
       "shares": 23483,
-      "value": 1965
+      "value": 1965000
     },
     {
       "name": "US BANCORP DEL COMNEW",
       "cusip": "902973304",
       "shares": 52543,
-      "value": 1810
+      "value": 1810000
     },
     {
       "name": "MICROSOFT CORP",
       "cusip": "594918104",
       "shares": 11459,
-      "value": 1807
+      "value": 1807000
     },
     {
       "name": "ALCON INC F",
       "cusip": "01301128",
       "shares": 34006,
-      "value": 1728
+      "value": 1728000
     },
     {
       "name": "CDW CORP",
       "cusip": "12514108",
       "shares": 17541,
-      "value": 1636
+      "value": 1636000
     },
     {
       "name": "BOOKING HOLDINGS",
       "cusip": "09857L108",
       "shares": 1192,
-      "value": 1603
+      "value": 1603000
     },
     {
       "name": "BRISTOL-MYERS SQUIBB",
       "cusip": "110122108",
       "shares": 27434,
-      "value": 1529
+      "value": 1529000
     },
     {
       "name": "S&amp;P GLOBAL INC",
       "cusip": "78409104",
       "shares": 5845,
-      "value": 1432
+      "value": 1432000
     },
     {
       "name": "COPART INC",
       "cusip": "217204106",
       "shares": 13340,
-      "value": 914
+      "value": 914000
     },
     {
       "name": "BLACKSTONE GROUP INC COMCL A",
       "cusip": "09260107",
       "shares": 19750,
-      "value": 900
+      "value": 900000
     },
     {
       "name": "VERIZON COMMUNICATIONS",
       "cusip": "92343104",
       "shares": 16000,
-      "value": 859
+      "value": 859000
     },
     {
       "name": "JOHNSON &JOHNSON COM USD1.00",
       "cusip": "478160104",
       "shares": 6300,
-      "value": 826
+      "value": 826000
     },
     {
       "name": "FLEETCOR TECHNOLOGIESINC COM U",
       "cusip": "339041105",
       "shares": 4310,
-      "value": 803
+      "value": 803000
     },
     {
       "name": "AT&T INC COM USD1",
       "cusip": "00206102",
       "shares": 20500,
-      "value": 597
+      "value": 597000
     },
     {
       "name": "BP PLC SPONSORED ADR",
       "cusip": "055622104",
       "shares": 21925,
-      "value": 534
+      "value": 534000
     },
     {
       "name": "AMEREN CORP COM USD0.01",
       "cusip": "023608102",
       "shares": 6900,
-      "value": 502
+      "value": 502000
     },
     {
       "name": "BRISTOL-MYERS SQUIBB RTS RIGHT",
       "cusip": "110122157",
       "shares": 131992,
-      "value": 501
+      "value": 501000
     },
     {
       "name": "ANNALY CAPITAL MANAGEMENTINC C",
       "cusip": "035710409",
       "shares": 98500,
-      "value": 499
+      "value": 499000
     },
     {
       "name": "CONSOLIDATED EDISON INCCOM USD",
       "cusip": "209115104",
       "shares": 5250,
-      "value": 409
+      "value": 409000
     },
     {
       "name": "ECOLAB INC",
       "cusip": "278865100",
       "shares": 2500,
-      "value": 389
+      "value": 389000
     },
     {
       "name": "QUALCOMM",
       "cusip": "747525103",
       "shares": 4400,
-      "value": 297
+      "value": 297000
     },
     {
       "name": "SCHLUMBERGER",
       "cusip": "806857108",
       "shares": 20950,
-      "value": 282
+      "value": 282000
     },
     {
       "name": "TORONTO DOMINION BK ONT COM NE",
       "cusip": "891160509",
       "shares": 6225,
-      "value": 263
+      "value": 263000
     },
     {
       "name": "TAPESTRY INC COM",
       "cusip": "876030107",
       "shares": 18750,
-      "value": 242
+      "value": 242000
     },
     {
       "name": "PAYCHEX INC COM USD0.01",
       "cusip": "704326107",
       "shares": 3650,
-      "value": 229
+      "value": 229000
     },
     {
       "name": "BRISTOL-MYERS SQUIBB RTS RIGHT",
       "cusip": "110122157",
       "shares": 16909,
-      "value": 64
+      "value": 64000
     },
     {
       "name": "MANNING &NAPIER INC CLA",
       "cusip": "56382102",
       "shares": 20500,
-      "value": 25
+      "value": 25000
     }
   ],
-  "totalValue": 527435,
+  "totalValue": 527435000,
   "positionsCount": 62
 }

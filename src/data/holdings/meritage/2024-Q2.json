@@ -9,7 +9,7 @@
       "name": "GENERAL ELECTRIC CO",
       "cusip": "369604301",
       "shares": 3184709,
-      "value": 559012,
+      "value": 559012000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -23,7 +23,7 @@
       "name": "TRANSUNION",
       "cusip": "89400J107",
       "shares": 5147510,
-      "value": 410771,
+      "value": 410771000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -37,7 +37,7 @@
       "name": "WORKDAY INC",
       "cusip": "98138H101",
       "shares": 1277359,
-      "value": 348400,
+      "value": 348400000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -51,7 +51,7 @@
       "name": "CHARLES RIV LABS INTL INC",
       "cusip": "159864107",
       "shares": 1182268,
-      "value": 320336,
+      "value": 320336000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -65,7 +65,7 @@
       "name": "AGILENT TECHNOLOGIES INC",
       "cusip": "00846U101",
       "shares": 2166134,
-      "value": 315194,
+      "value": 315194000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -79,7 +79,7 @@
       "name": "AMAZON COM INC",
       "cusip": "023135106",
       "shares": 1636984,
-      "value": 295279,
+      "value": 295279000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -93,7 +93,7 @@
       "name": "UNION PAC CORP",
       "cusip": "907818108",
       "shares": 1157320,
-      "value": 284620,
+      "value": 284620000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -107,7 +107,7 @@
       "name": "AON PLC",
       "cusip": "G0403H108",
       "shares": 774514,
-      "value": 258471,
+      "value": 258471000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -121,7 +121,7 @@
       "name": "CANADIAN PACIFIC KANSAS CITY",
       "cusip": "13646K108",
       "shares": 2685672,
-      "value": 236891,
+      "value": 236891000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -135,7 +135,7 @@
       "name": "ANALOG DEVICES INC",
       "cusip": "032654105",
       "shares": 1144247,
-      "value": 226321,
+      "value": 226321000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -149,7 +149,7 @@
       "name": "AUTODESK INC",
       "cusip": "052769106",
       "shares": 849593,
-      "value": 221251,
+      "value": 221251000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -163,7 +163,7 @@
       "name": "TRANSDIGM GROUP INC",
       "cusip": "893641100",
       "shares": 144915,
-      "value": 178477,
+      "value": 178477000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -177,7 +177,7 @@
       "name": "CRH PLC",
       "cusip": "G25508105",
       "shares": 1615664,
-      "value": 139367,
+      "value": 139367000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -191,7 +191,7 @@
       "name": "TOAST INC",
       "cusip": "888787108",
       "shares": 5284811,
-      "value": 131697,
+      "value": 131697000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -205,7 +205,7 @@
       "name": "PROCORE TECHNOLOGIES INC",
       "cusip": "74275K108",
       "shares": 1298985,
-      "value": 106738,
+      "value": 106738000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -219,7 +219,7 @@
       "name": "NCINO INC",
       "cusip": "63947X101",
       "shares": 1750954,
-      "value": 65451,
+      "value": 65451000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -233,7 +233,7 @@
       "name": "PERIMETER SOLUTIONS SA",
       "cusip": "L7579L106",
       "shares": 8000000,
-      "value": 59360,
+      "value": 59360000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -247,7 +247,7 @@
       "name": "DOLLAR TREE INC",
       "cusip": "256746108",
       "shares": 325241,
-      "value": 43306,
+      "value": 43306000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -261,7 +261,7 @@
       "name": "SALESFORCE INC",
       "cusip": "79466L302",
       "shares": 87337,
-      "value": 26304,
+      "value": 26304000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -275,7 +275,7 @@
       "name": "SPDR S&P 500 ETF TR",
       "cusip": "78462F103",
       "shares": 16555,
-      "value": 8659,
+      "value": 8659000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -289,7 +289,7 @@
       "name": "C H ROBINSON WORLDWIDE INC",
       "cusip": "12541W209",
       "shares": 4327,
-      "value": 329,
+      "value": 329000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -303,7 +303,7 @@
       "name": "MGM RESORTS INTERNATIONAL",
       "cusip": "552953101",
       "shares": 6930,
-      "value": 327,
+      "value": 327000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -317,7 +317,7 @@
       "name": "NORTHERN TR CORP",
       "cusip": "665859104",
       "shares": 3678,
-      "value": 327,
+      "value": 327000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -331,7 +331,7 @@
       "name": "VERISK ANALYTICS INC",
       "cusip": "92345Y106",
       "shares": 1387,
-      "value": 327,
+      "value": 327000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -345,7 +345,7 @@
       "name": "ATMOS ENERGY CORP",
       "cusip": "049560105",
       "shares": 2740,
-      "value": 326,
+      "value": 326000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -359,7 +359,7 @@
       "name": "MCCORMICK & CO INC",
       "cusip": "579780206",
       "shares": 4237,
-      "value": 325,
+      "value": 325000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -373,7 +373,7 @@
       "name": "CHURCH & DWIGHT CO INC",
       "cusip": "171340102",
       "shares": 3107,
-      "value": 324,
+      "value": 324000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -387,7 +387,7 @@
       "name": "STANLEY BLACK & DECKER INC",
       "cusip": "854502101",
       "shares": 3312,
-      "value": 324,
+      "value": 324000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -401,7 +401,7 @@
       "name": "EXPEDITORS INTL WASH INC",
       "cusip": "302130109",
       "shares": 2601,
-      "value": 316,
+      "value": 316000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -415,7 +415,7 @@
       "name": "VERISIGN INC",
       "cusip": "92343E102",
       "shares": 1615,
-      "value": 306,
+      "value": 306000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -429,7 +429,7 @@
       "name": "XCEL ENERGY INC",
       "cusip": "98389B100",
       "shares": 5666,
-      "value": 305,
+      "value": 305000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -443,7 +443,7 @@
       "name": "NEWMONT CORP",
       "cusip": "651639106",
       "shares": 8408,
-      "value": 301,
+      "value": 301000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -457,7 +457,7 @@
       "name": "HUMANA INC",
       "cusip": "444859102",
       "shares": 860,
-      "value": 298,
+      "value": 298000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -471,7 +471,7 @@
       "name": "INTEL CORP",
       "cusip": "458140100",
       "shares": 6703,
-      "value": 296,
+      "value": 296000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -485,7 +485,7 @@
       "name": "CINCINNATI FINL CORP",
       "cusip": "172062101",
       "shares": 2280,
-      "value": 283,
+      "value": 283000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -499,7 +499,7 @@
       "name": "TYSON FOODS INC",
       "cusip": "902494103",
       "shares": 4811,
-      "value": 283,
+      "value": 283000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -513,7 +513,7 @@
       "name": "ROYAL CARIBBEAN GROUP",
       "cusip": "V7780T103",
       "shares": 2027,
-      "value": 282,
+      "value": 282000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -527,7 +527,7 @@
       "name": "MERCK & CO INC",
       "cusip": "58933Y105",
       "shares": 2133,
-      "value": 281,
+      "value": 281000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -541,7 +541,7 @@
       "name": "TYLER TECHNOLOGIES INC",
       "cusip": "902252105",
       "shares": 655,
-      "value": 278,
+      "value": 278000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -555,7 +555,7 @@
       "name": "DAVITA INC",
       "cusip": "23918K108",
       "shares": 2007,
-      "value": 277,
+      "value": 277000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -569,7 +569,7 @@
       "name": "GARTNER INC",
       "cusip": "366651107",
       "shares": 579,
-      "value": 276,
+      "value": 276000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -583,7 +583,7 @@
       "name": "ALLSTATE CORP",
       "cusip": "020002101",
       "shares": 1580,
-      "value": 273,
+      "value": 273000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -597,7 +597,7 @@
       "name": "KIMBERLY-CLARK CORP",
       "cusip": "494368103",
       "shares": 2113,
-      "value": 273,
+      "value": 273000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -611,7 +611,7 @@
       "name": "BANK NEW YORK MELLON CORP",
       "cusip": "064058100",
       "shares": 4726,
-      "value": 272,
+      "value": 272000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -625,7 +625,7 @@
       "name": "KIMCO RLTY CORP",
       "cusip": "49446R109",
       "shares": 13752,
-      "value": 270,
+      "value": 270000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -639,7 +639,7 @@
       "name": "DOW INC",
       "cusip": "260557103",
       "shares": 4636,
-      "value": 269,
+      "value": 269000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -653,7 +653,7 @@
       "name": "BIO RAD LABS INC",
       "cusip": "090572207",
       "shares": 756,
-      "value": 261,
+      "value": 261000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -667,7 +667,7 @@
       "name": "QORVO INC",
       "cusip": "74736K101",
       "shares": 2244,
-      "value": 258,
+      "value": 258000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -681,7 +681,7 @@
       "name": "TAKE-TWO INTERACTIVE SOFTWAR",
       "cusip": "874054109",
       "shares": 1646,
-      "value": 244,
+      "value": 244000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -695,7 +695,7 @@
       "name": "HEALTHPEAK PROPERTIES INC",
       "cusip": "42250P103",
       "shares": 12949,
-      "value": 243,
+      "value": 243000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -709,7 +709,7 @@
       "name": "SOUTHWEST AIRLS CO",
       "cusip": "844741108",
       "shares": 8106,
-      "value": 237,
+      "value": 237000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -723,7 +723,7 @@
       "name": "ALPHABET INC",
       "cusip": "02079K107",
       "shares": 1427,
-      "value": 217,
+      "value": 217000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -737,7 +737,7 @@
       "name": "MSCI INC",
       "cusip": "55354G100",
       "shares": 379,
-      "value": 212,
+      "value": 212000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -751,7 +751,7 @@
       "name": "HERSHEY CO",
       "cusip": "427866108",
       "shares": 1081,
-      "value": 210,
+      "value": 210000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -765,7 +765,7 @@
       "name": "INVESCO LTD",
       "cusip": "G491BT108",
       "shares": 10601,
-      "value": 176,
+      "value": 176000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -779,7 +779,7 @@
       "name": "WARNER BROS DISCOVERY INC",
       "cusip": "934423104",
       "shares": 12911,
-      "value": 113,
+      "value": 113000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -793,7 +793,7 @@
       "name": "ALPHABET INC",
       "cusip": "02079K305",
       "shares": 607,
-      "value": 92,
+      "value": 92000,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -804,11 +804,11 @@
       "putCall": null
     }
   ],
-  "totalValue": 4245916,
+  "totalValue": 4245916000,
   "positionsCount": 57,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 4245916
+      "STOCK": 4245916000
     },
     "percentages": {
       "STOCK": "100.0%"

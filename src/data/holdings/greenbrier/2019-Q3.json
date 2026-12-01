@@ -9,93 +9,93 @@
       "name": "FACEBOOK INC",
       "cusip": "30303M102",
       "shares": 450000,
-      "value": 86850
+      "value": 86850000
     },
     {
       "name": "APPLE INC",
       "cusip": "037833100",
       "shares": 400000,
-      "value": 79168
+      "value": 79168000
     },
     {
       "name": "AMAZON COM INC",
       "cusip": "023135106",
       "shares": 35000,
-      "value": 66277
+      "value": 66277000
     },
     {
       "name": "COSTCO WHSL CORP NEW",
       "cusip": "22160K105",
       "shares": 250000,
-      "value": 66065
+      "value": 66065000
     },
     {
       "name": "SOUTHWEST AIRLS CO",
       "cusip": "844741108",
       "shares": 1260000,
-      "value": 63983
+      "value": 63983000
     },
     {
       "name": "PAYPAL HLDGS INC",
       "cusip": "70450Y103",
       "shares": 500000,
-      "value": 57230
+      "value": 57230000
     },
     {
       "name": "MARKEL CORP",
       "cusip": "570535104",
       "shares": 32285,
-      "value": 35178
+      "value": 35178000
     },
     {
       "name": "PULTE GROUP INC",
       "cusip": "745867101",
       "shares": 1000000,
-      "value": 31620
+      "value": 31620000
     },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K305",
       "shares": 26000,
-      "value": 28153
+      "value": 28153000
     },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K107",
       "shares": 26000,
-      "value": 28104
+      "value": 28104000
     },
     {
       "name": "BERKSHIRE HATHAWAY INC DEL",
       "cusip": "084670702",
       "shares": 100000,
-      "value": 21317
+      "value": 21317000
     },
     {
       "name": "DISNEY WALT CO",
       "cusip": "254687106",
       "shares": 100000,
-      "value": 13964
+      "value": 13964000
     },
     {
       "name": "MICROSOFT CORP",
       "cusip": "594918104",
       "shares": 80000,
-      "value": 10717
+      "value": 10717000
     },
     {
       "name": "SPOTIFY TECHNOLOGY S A",
       "cusip": "L8681T102",
       "shares": 50000,
-      "value": 7311
+      "value": 7311000
     },
     {
       "name": "VALHI INC NEW",
       "cusip": "918905100",
       "shares": 344790,
-      "value": 1024
+      "value": 1024000
     }
   ],
-  "totalValue": 596961,
+  "totalValue": 596961000,
   "positionsCount": 15
 }

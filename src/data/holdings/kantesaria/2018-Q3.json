@@ -9,63 +9,63 @@
       "name": "FAIR ISAAC CORP",
       "cusip": "303250104",
       "shares": 319078,
-      "value": 61684
+      "value": 61684000
     },
     {
       "name": "S&P GLOBAL INC",
       "cusip": "78409V104",
       "shares": 302232,
-      "value": 61622
+      "value": 61622000
     },
     {
       "name": "MOODYS CORP",
       "cusip": "615369105",
       "shares": 351415,
-      "value": 59937
+      "value": 59937000
     },
     {
       "name": "MONSTER BEVERAGE CORP NEW",
       "cusip": "61174X109",
       "shares": 608230,
-      "value": 34852
+      "value": 34852000
     },
     {
       "name": "INTUIT",
       "cusip": "461202103",
       "shares": 58500,
-      "value": 11952
+      "value": 11952000
     },
     {
       "name": "VISA INC",
       "cusip": "92826C839",
       "shares": 82000,
-      "value": 10861
+      "value": 10861000
     },
     {
       "name": "MASTERCARD INCORPORATED",
       "cusip": "57636Q104",
       "shares": 34750,
-      "value": 6829
+      "value": 6829000
     },
     {
       "name": "FACEBOOK INC",
       "cusip": "30303M102",
       "shares": 25000,
-      "value": 4858
+      "value": 4858000
     },
     {
       "name": "ASPEN TECHNOLOGY INC",
       "cusip": "045327103",
       "shares": 31713,
-      "value": 2941
+      "value": 2941000
     },
     {
       "name": "AMAZON COM INC",
       "cusip": "023135106",
       "shares": 1000,
-      "value": 1700
+      "value": 1700000
     }
   ],
-  "totalValue": 257236,
+  "totalValue": 257236000,
   "positionsCount": 10
 }

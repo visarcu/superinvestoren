@@ -9,105 +9,105 @@
       "name": "FACEBOOK INC",
       "cusip": "30303M102",
       "shares": 580000,
-      "value": 66178
+      "value": 66178000
     },
     {
       "name": "SOUTHWEST AIRLS CO",
       "cusip": "844741108",
       "shares": 1260000,
-      "value": 56448
+      "value": 56448000
     },
     {
       "name": "APPLE INC",
       "cusip": "037833100",
       "shares": 400000,
-      "value": 43596
+      "value": 43596000
     },
     {
       "name": "COSTCO WHSL CORP NEW",
       "cusip": "22160K105",
       "shares": 225000,
-      "value": 35456
+      "value": 35456000
     },
     {
       "name": "MARKEL CORP",
       "cusip": "570535104",
       "shares": 32285,
-      "value": 28784
+      "value": 28784000
     },
     {
       "name": "PULTE GROUP INC",
       "cusip": "745867101",
       "shares": 1200000,
-      "value": 22452
+      "value": 22452000
     },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K305",
       "shares": 25828,
-      "value": 19704
+      "value": 19704000
     },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K107",
       "shares": 25898,
-      "value": 19293
+      "value": 19293000
     },
     {
       "name": "PAYPAL HLDGS INC",
       "cusip": "70450Y103",
       "shares": 400000,
-      "value": 15440
+      "value": 15440000
     },
     {
       "name": "STARBUCKS CORP",
       "cusip": "855244109",
       "shares": 250000,
-      "value": 14925
+      "value": 14925000
     },
     {
       "name": "BERKSHIRE HATHAWAY INC DEL",
       "cusip": "084670702",
       "shares": 100000,
-      "value": 14188
+      "value": 14188000
     },
     {
       "name": "DISNEY WALT CO",
       "cusip": "254687106",
       "shares": 100000,
-      "value": 9931
+      "value": 9931000
     },
     {
       "name": "WPP PLC NEW",
       "cusip": "92937A102",
       "shares": 80000,
-      "value": 9314
+      "value": 9314000
     },
     {
       "name": "INFINERA CORPORATION",
       "cusip": "45667G103",
       "shares": 500000,
-      "value": 8030
+      "value": 8030000
     },
     {
       "name": "CARMAX INC",
       "cusip": "143130102",
       "shares": 150000,
-      "value": 7665
+      "value": 7665000
     },
     {
       "name": "EBAY INC",
       "cusip": "278642103",
       "shares": 200000,
-      "value": 4772
+      "value": 4772000
     },
     {
       "name": "VALHI INC NEW",
       "cusip": "918905100",
       "shares": 344790,
-      "value": 407
+      "value": 407000
     }
   ],
-  "totalValue": 376583,
+  "totalValue": 376583000,
   "positionsCount": 17
 }

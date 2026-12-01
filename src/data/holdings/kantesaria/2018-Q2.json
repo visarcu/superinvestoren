@@ -9,57 +9,57 @@
       "name": "S&P GLOBAL INC",
       "cusip": "78409V104",
       "shares": 302232,
-      "value": 57744
+      "value": 57744000
     },
     {
       "name": "MOODYS CORP",
       "cusip": "615369105",
       "shares": 351415,
-      "value": 56683
+      "value": 56683000
     },
     {
       "name": "MONSTER BEVERAGE CORP NEW",
       "cusip": "61174X109",
       "shares": 608230,
-      "value": 34797
+      "value": 34797000
     },
     {
       "name": "EQUIFAX INC",
       "cusip": "294429105",
       "shares": 270003,
-      "value": 31809
+      "value": 31809000
     },
     {
       "name": "INTUIT",
       "cusip": "461202103",
       "shares": 58500,
-      "value": 10141
+      "value": 10141000
     },
     {
       "name": "VISA INC",
       "cusip": "92826C839",
       "shares": 82000,
-      "value": 9809
+      "value": 9809000
     },
     {
       "name": "MASTERCARD INCORPORATED",
       "cusip": "57636Q104",
       "shares": 34750,
-      "value": 6087
+      "value": 6087000
     },
     {
       "name": "FACEBOOK INC",
       "cusip": "30303M102",
       "shares": 25000,
-      "value": 3995
+      "value": 3995000
     },
     {
       "name": "ASPEN TECHNOLOGY INC",
       "cusip": "045327103",
       "shares": 31713,
-      "value": 2502
+      "value": 2502000
     }
   ],
-  "totalValue": 213567,
+  "totalValue": 213567000,
   "positionsCount": 9
 }

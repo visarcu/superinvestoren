@@ -9,69 +9,69 @@
       "name": "WESTROCK CO",
       "cusip": "96145D105",
       "shares": 1000635,
-      "value": 39865
+      "value": 39865000
     },
     {
       "name": "AVNET INC",
       "cusip": "053807103",
       "shares": 875950,
-      "value": 37561
+      "value": 37561000
     },
     {
       "name": "RALPH LAUREN CORP",
       "cusip": "751212101",
       "shares": 370875,
-      "value": 33249
+      "value": 33249000
     },
     {
       "name": "TIMKEN CO",
       "cusip": "887389104",
       "shares": 611340,
-      "value": 32432
+      "value": 32432000
     },
     {
       "name": "UNIVAR SOLUTIONS INC",
       "cusip": "91336L107",
       "shares": 1193118,
-      "value": 29673
+      "value": 29673000
     },
     {
       "name": "EASTMAN CHEM CO",
       "cusip": "277432100",
       "shares": 324807,
-      "value": 29158
+      "value": 29158000
     },
     {
       "name": "LEAR CORP",
       "cusip": "521865204",
       "shares": 174668,
-      "value": 21989
+      "value": 21989000
     },
     {
       "name": "HUNTSMAN CORP",
       "cusip": "447011107",
       "shares": 628313,
-      "value": 17813
+      "value": 17813000
     },
     {
       "name": "GOODYEAR TIRE & RUBR CO",
       "cusip": "382550101",
       "shares": 1027172,
-      "value": 11001
+      "value": 11001000
     },
     {
       "name": "O-I GLASS INC",
       "cusip": "67098H104",
       "shares": 655000,
-      "value": 9170
+      "value": 9170000
     },
     {
       "name": "NOMAD FOODS LTD",
       "cusip": "G6564A105",
       "shares": 100000,
-      "value": 1999
+      "value": 1999000
     }
   ],
-  "totalValue": 263910,
+  "totalValue": 263910000,
   "positionsCount": 11
 }

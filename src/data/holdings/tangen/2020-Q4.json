@@ -9,153 +9,153 @@
       "name": "LINDE PLC",
       "cusip": "G5494J103",
       "shares": 3710988,
-      "value": 879413
+      "value": 879413000
     },
     {
       "name": "EBAY INC",
       "cusip": "278642103",
       "shares": 9047389,
-      "value": 471369
+      "value": 471369000
     },
     {
       "name": "VISA INC",
       "cusip": "92826C839",
       "shares": 2095062,
-      "value": 418950
+      "value": 418950000
     },
     {
       "name": "LAUDER ESTEE COS INC",
       "cusip": "518439104",
       "shares": 1622834,
-      "value": 354184
+      "value": 354184000
     },
     {
       "name": "FERRARI N V",
       "cusip": "N3167Y103",
       "shares": 1806853,
-      "value": 331991
+      "value": 331991000
     },
     {
       "name": "PROCTER AND GAMBLE CO",
       "cusip": "742718109",
       "shares": 2150144,
-      "value": 298849
+      "value": 298849000
     },
     {
       "name": "NIKE INC",
       "cusip": "654106103",
       "shares": 2361535,
-      "value": 296467
+      "value": 296467000
     },
     {
       "name": "OTIS WORLDWIDE CORP",
       "cusip": "68902V107",
       "shares": 4539922,
-      "value": 283382
+      "value": 283382000
     },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K107",
       "shares": 188817,
-      "value": 277485
+      "value": 277485000
     },
     {
       "name": "ZOETIS INC",
       "cusip": "98978V103",
       "shares": 1549534,
-      "value": 256246
+      "value": 256246000
     },
     {
       "name": "CHECK POINT SOFTWARE TECH LT",
       "cusip": "M22465104",
       "shares": 1903996,
-      "value": 229127
+      "value": 229127000
     },
     {
       "name": "ADOBE INC",
       "cusip": "00724F101",
       "shares": 449390,
-      "value": 220394
+      "value": 220394000
     },
     {
       "name": "ANSYS INC",
       "cusip": "03662Q105",
       "shares": 620518,
-      "value": 203052
+      "value": 203052000
     },
     {
       "name": "ALLEGION PLC",
       "cusip": "G0176J109",
       "shares": 2016118,
-      "value": 199414
+      "value": 199414000
     },
     {
       "name": "MARRIOTT INTL INC NEW",
       "cusip": "571903202",
       "shares": 2142372,
-      "value": 198341
+      "value": 198341000
     },
     {
       "name": "THERMO FISHER SCIENTIFIC INC",
       "cusip": "883556102",
       "shares": 435377,
-      "value": 192228
+      "value": 192228000
     },
     {
       "name": "BOOKING HLDGS INC",
       "cusip": "09857L108",
       "shares": 107470,
-      "value": 183847
+      "value": 183847000
     },
     {
       "name": "ALCON INC",
       "cusip": "H01301128",
       "shares": 3212557,
-      "value": 182744
+      "value": 182744000
     },
     {
       "name": "VERISK ANALYTICS INC",
       "cusip": "92345Y106",
       "shares": 974606,
-      "value": 180604
+      "value": 180604000
     },
     {
       "name": "MOODYS CORP",
       "cusip": "615369105",
       "shares": 572594,
-      "value": 165966
+      "value": 165966000
     },
     {
       "name": "FAIR ISAAC CORP",
       "cusip": "303250104",
       "shares": 361713,
-      "value": 153865
+      "value": 153865000
     },
     {
       "name": "INTERCONTINENTAL EXCHANGE INC",
       "cusip": "45866F104",
       "shares": 1472385,
-      "value": 147312
+      "value": 147312000
     },
     {
       "name": "UNDER ARMOUR INC",
       "cusip": "904311107",
       "shares": 10112291,
-      "value": 113561
+      "value": 113561000
     },
     {
       "name": "AMBEV SA",
       "cusip": "02319V103",
       "shares": 49493482,
-      "value": 111855
+      "value": 111855000
     },
     {
       "name": "CORE LABORATORIES N V",
       "cusip": "N22717107",
       "shares": 1470753,
-      "value": 22444
+      "value": 22444000
     }
   ],
-  "totalValue": 6373090,
+  "totalValue": 6373090000,
   "positionsCount": 25
 }
