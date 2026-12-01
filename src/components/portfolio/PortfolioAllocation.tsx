@@ -1,6 +1,6 @@
 // src/components/portfolio/PortfolioAllocation.tsx
-// Allokation des Depots: oben das Depot als Stadt (ein Turm je Position, ein Stockwerk
-// je Prozent), darunter die Liste mit einem Balken je Position. Optional mit Cash.
+// Allokation des Depots: oben das Depot als Stadt (ein Turm je Position, in der Regel ein
+// Stockwerk je Prozent), darunter die Liste mit einem Balken je Position. Optional mit Cash.
 'use client'
 
 import React, { useMemo, useState } from 'react'
@@ -29,6 +29,9 @@ const DepotCity = dynamic(() => import('@/components/portfolio/DepotCity'), {
   loading: () => <div aria-hidden className="h-[250px] sm:h-[300px]" />,
 })
 
+/** Legende zum Maßstab der Stadt (Prozent je Stockwerk, siehe floorScale in DepotCity) */
+const floorLegend = (scale: number) => (scale >= 1 ? `1 Stockwerk = ${scale} %` : `${Math.round(1 / scale)} Stockwerke = 1 %`)
+
 interface Row {
   name: string
   symbol: string
@@ -43,6 +46,8 @@ export default function PortfolioAllocation({ holdings, cashPosition, formatCurr
   const [hoveredSymbol, setHoveredSymbol] = useState<string | null>(null)
   // "Alle anzeigen" klappt die gebündelten Positionen in der Liste auf
   const [showAll, setShowAll] = useState(false)
+  // Maßstab, den die Stadt gewählt hat. null, solange sie nicht gezeichnet ist.
+  const [scale, setScale] = useState<number | null>(null)
   const positionCount = holdings.filter(h => h.value > 0).length
 
   const { rows, restRows, towers, total } = useMemo(() => {
@@ -86,7 +91,12 @@ export default function PortfolioAllocation({ holdings, cashPosition, formatCurr
   return (
     <div>
       {towers.length > 0 && (
-        <DepotCity towers={towers} formatCurrency={formatCurrency} onHover={index => setHoveredSymbol(index === null ? null : (towers[index]?.symbol ?? null))} />
+        <DepotCity
+          towers={towers}
+          formatCurrency={formatCurrency}
+          onHover={index => setHoveredSymbol(index === null ? null : (towers[index]?.symbol ?? null))}
+          onScale={setScale}
+        />
       )}
 
       <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-2 text-[11px] text-theme-muted">
@@ -96,7 +106,7 @@ export default function PortfolioAllocation({ holdings, cashPosition, formatCurr
           {' · '}
           {positionCount} {positionCount === 1 ? 'Position' : 'Positionen'}
         </span>
-        {towers.length > 0 && <span>1 Stockwerk = 1 %</span>}
+        {towers.length > 0 && scale !== null && <span>{floorLegend(scale)}</span>}
       </div>
 
       <div className="mt-3 min-w-0">

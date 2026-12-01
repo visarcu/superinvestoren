@@ -519,6 +519,12 @@ export interface SkylineOptions {
   ghost?: boolean
   /** Ab dieser Breite steht die Szene neben dem Text statt darunter */
   wideQuery?: string
+  /**
+   * Kleiner Kasten statt Hero (Karte im Depot), gilt für die mittige Ansicht: Die Kamera rückt so
+   * nah heran, wie Höhe und Breite der Stadt es erlauben, und setzt die Stadt mittig in die Höhe.
+   * Über dem höchsten Turm bleiben labelRoom Pixel frei, damit sein Schild Platz hat.
+   */
+  fitBox?: { labelRoom: number }
   createLabel: () => SkylineLabel
   labelText: (city: City, plot: number) => [string, string]
   onHover?: (hit: SkylineHit | null, pointer: SkylinePointer | null, changed: boolean) => void
@@ -537,7 +543,7 @@ export class Skyline {
   /** Oberkante des Umriss-Turms auf dem freien Feld */
   ghostTop = 0
 
-  private o: Required<Omit<SkylineOptions, 'onHover' | 'onClick' | 'onInteract'>> & Pick<SkylineOptions, 'onHover' | 'onClick' | 'onInteract'>
+  private o: Required<Omit<SkylineOptions, 'onHover' | 'onClick' | 'onInteract' | 'fitBox'>> & Pick<SkylineOptions, 'onHover' | 'onClick' | 'onInteract' | 'fitBox'>
   private gl!: WebGL2RenderingContext
   private abort = new AbortController()
   private observers: { disconnect(): void }[] = []
@@ -565,6 +571,8 @@ export class Skyline {
   private pal = mixPal(1)
   private cam = { dist: 36, px: 0, py: 0 }
   private fitDist = 36
+  /** Senkrechte Lage der Stadtmitte mit fitBox (geglättet, NaN = noch nicht gesetzt) */
+  private fitShift = NaN
   private cityR = 6
   private gridAmt = 1
   private labelAmt = 1
@@ -909,10 +917,35 @@ export class Skyline {
     this.tall += (smooth(8, 15, hMax) - this.tall) * (1 - Math.exp(-dt * 2))
     // Auf schmalen Laptops rückt die Stadt etwas weiter nach rechts, weg vom Text
     const sX = this.wide ? this.o.shiftX + 0.06 * smooth(1.75, 1.45, asp) : 0
-    const sY = (this.wide ? this.o.shiftY : -0.3) - 0.2 * this.tall
+    let sY = (this.wide ? this.o.shiftY : -0.3) - 0.2 * this.tall
     const above = (1 - sY) / 2 - (this.wide ? lerp(0.17, 0.13, this.tall) : 0.1)
     const availW = this.wide ? 1 - Math.abs(sX) * 1.15 : 0.94
-    const viewH = Math.max((0.94 * hMax + 0.6) / above, (2.75 * rMax) / (availW * asp), 9)
+    let viewH = Math.max((0.94 * hMax + 0.6) / above, (2.75 * rMax) / (availW * asp), 9)
+    if (this.o.fitBox && !this.wide) {
+      // Kleiner Kasten: Die Stadt soll ihn füllen. Gerechnet wird in Einheiten der Szene auf Höhe der
+      // Stadtmitte: top = Dach des höchsten Turms über der Mitte, bottom = vorderer Rand der Stadt darunter.
+      const k = 2 * Math.tan(fov / 2)
+      const sinP = Math.sin(this.o.pitch)
+      const cosP = Math.cos(this.o.pitch)
+      const roof = hMax + 0.3
+      const bottom = 0.25 * (rMax + 1.2)
+      const head = clamp(this.o.fitBox.labelRoom / this.cssH, 0.08, 0.4)
+      const room = 1 - head - 0.04
+      // Das Dach liegt näher an der Kamera als die Stadtmitte und erscheint deshalb größer: bei einem
+      // Ausschnitt der Höhe V reicht es roof·cos·V / (V − near) über die Mitte. Gesucht ist das V,
+      // bei dem Dach und vorderer Rand genau in den Kasten passen (größere Lösung der Gleichung).
+      const near = k * roof * sinP
+      const b = room * near + bottom + roof * cosP
+      const fitH = (b + Math.sqrt(Math.max(0, b * b - 4 * room * bottom * near))) / (2 * room)
+      viewH = Math.max(fitH, (2.75 * rMax) / (availW * asp), 9)
+      const top = (roof * cosP * viewH) / (viewH - near)
+      // Bleibt in der Höhe Luft, steht die Stadt mittig. Sonst sitzt das Dach direkt unter dem
+      // Streifen, der für das Schild frei bleibt.
+      const mid = Math.max(head + top / viewH, (viewH + top - bottom) / (2 * viewH))
+      const target = 1 - 2 * mid
+      this.fitShift = Number.isNaN(this.fitShift) ? target : this.fitShift + (target - this.fitShift) * (1 - Math.exp(-dt * 2))
+      sY = this.fitShift
+    }
     const want = viewH / (2 * Math.tan(fov / 2))
     this.fitDist += (want - this.fitDist) * (1 - Math.exp(-dt * 2))
     this.cityR += (rMax - this.cityR) * (1 - Math.exp(-dt * 3))

@@ -14,6 +14,7 @@ import { ArchiveBoxXMarkIcon, ArrowRightIcon, EllipsisHorizontalIcon, PencilIcon
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid'
 import { DepotIcon, SampleBadge, sortDepots } from '@/components/portfolio/DepotList'
 import type { DepotSummary, Portfolio } from '@/hooks/usePortfolio'
+import { getBrokerDisplayName } from '@/lib/brokerConfig'
 import { countedDepots, depotLabel, isSampleDepot } from '@/lib/sampleDepotShared'
 import { supabase } from '@/lib/supabaseClient'
 import { perfColor } from '@/utils/formatters'
@@ -133,7 +134,7 @@ export default function DepotManager({ depots, summaries, onOpen, onChanged, for
   const sampleExcluded = counted.length < depots.length
 
   const signed = (value: number) => `${value > 0 ? '+' : ''}${formatCurrency(value)}`
-  const cols = 'sm:grid sm:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.7fr)_minmax(0,1.2fr)_2rem] sm:items-center sm:gap-x-4'
+  const cols = 'sm:grid sm:grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.65fr)_minmax(0,1.15fr)_2rem] sm:items-center sm:gap-x-3 lg:gap-x-4'
   const menuItem = 'flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] transition-colors'
 
   return (
@@ -169,20 +170,22 @@ export default function DepotManager({ depots, summaries, onOpen, onChanged, for
         const cash = depot.cash_position || 0
         const value = summary ? summary.stockValue + cash : undefined
         const busy = busyId === depot.id
+        // Derselbe Brokername wie in der Seitenleiste (aus dem Brokertyp, nicht nur aus dem freien Namensfeld)
+        const broker = getBrokerDisplayName(depot.broker_type, depot.broker_name)
         return (
           <div key={depot.id} className={`relative border-t border-theme py-3 ${cols} ${busy ? 'opacity-50' : ''}`}>
             <div className="flex min-w-0 items-center gap-3 pr-10 sm:pr-0">
               <DepotIcon depot={depot} size={32} />
               <div className="min-w-0">
                 <button type="button" onClick={() => onOpen(depot.id)} className="group flex max-w-full items-center gap-2 text-left">
-                  <span className="truncate text-[13px] font-medium text-theme-primary underline-offset-4 group-hover:underline">{depotLabel(depot)}</span>
+                  <span className="line-clamp-2 text-[13px] font-medium leading-snug text-theme-primary underline-offset-4 group-hover:underline">{depotLabel(depot)}</span>
                   {depot.is_default && !sample && (
                     <StarIconSolid className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-label="Hauptdepot" />
                   )}
                   {sample && <SampleBadge />}
                 </button>
                 <p className="truncate text-[11px] text-theme-muted">
-                  {sample ? 'Zählt in den Summen nicht mit' : depot.is_default ? `${depot.broker_name || 'Manuelles Depot'} · Hauptdepot` : depot.broker_name || 'Manuelles Depot'}
+                  {sample ? 'Zählt in den Summen nicht mit' : depot.is_default ? `${broker} · Hauptdepot` : broker}
                 </p>
               </div>
             </div>
