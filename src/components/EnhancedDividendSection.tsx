@@ -37,10 +37,54 @@ interface FinancialHealthMetrics {
   roe: number
 }
 
+// Kennzeichen der Route: was geladen wurde und welche Abrufe an einer Störung der
+// Quelle scheiterten. Ältere Antworten aus dem Zwischenspeicher tragen sie nicht.
+interface DividendStatus {
+  historyLoaded?: boolean
+  priceAvailable?: boolean
+  temporaryFailures?: string[]
+}
+
 interface EnhancedDividendSectionProps {
   ticker: string
   stockName?: string
   isPremium?: boolean
+}
+
+// Deckung der Dividende durch den freien Cashflow, Stufen wie in der FAQ weiter unten.
+// Die Route liefert 0, wenn nichts ausgeschüttet wurde, und einen negativen Wert bei
+// negativem Cashflow: Das ist dann keine "fehlende Ausschüttung".
+const coverageLabel = (coverage: number): string =>
+  coverage < 0 ? 'Freier Cashflow negativ' :
+  coverage === 0 ? 'Keine Ausschüttung im letzten Jahr' :
+  coverage >= 2 ? 'Gut abgesichert' :
+  coverage >= 1.5 ? 'Solide gedeckt' :
+  coverage >= 1 ? 'Knapp gedeckt' : 'Nicht vollständig gedeckt'
+
+// Hinweis über den Kennzahlen: sagt, warum Werte fehlen, statt nur Striche zu zeigen
+function DataNotice({ title, lines, onRetry }: { title: string; lines: string[]; onRetry?: () => void }) {
+  return (
+    <div
+      role="status"
+      className="mb-8 flex flex-col gap-3 rounded-lg border border-neutral-800 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div className="min-w-0">
+        <p className="text-sm font-medium text-white">{title}</p>
+        {lines.map((line) => (
+          <p key={line} className="mt-1 text-sm text-neutral-500">{line}</p>
+        ))}
+      </div>
+      {onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="self-start whitespace-nowrap text-sm text-emerald-400 transition-colors hover:text-emerald-300 sm:self-center"
+        >
+          Erneut versuchen
+        </button>
+      )}
+    </div>
+  )
 }
 
 export default function EnhancedDividendSection({
@@ -55,6 +99,8 @@ export default function EnhancedDividendSection({
   const [quarterlyHistory, setQuarterlyHistory] = useState<QuarterlyDividend[]>([])
   const [cagrAnalysis, setCagrAnalysis] = useState<DividendCAGR[]>([])
   const [financialHealth, setFinancialHealth] = useState<FinancialHealthMetrics | null>(null)
+  const [status, setStatus] = useState<DividendStatus | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
   const [historyTab, setHistoryTab] = useState<'yearly' | 'quarterly'>('yearly')
 
   const { formatStockPrice, formatPercentage } = useCurrency()
@@ -73,7 +119,13 @@ export default function EnhancedDividendSection({
 
         const data = await response.json()
 
-        const historical = data.historical || {}
+        // Ohne die Splits liefert die Route unbereinigte Jahreswerte (bei Apple vor
+        // 2020 das Vierfache). Dann lieber keine Jahreswerte als falsche. Die
+        // Einzelzahlungen und die TTM-Dividende hängen nicht an diesem Abruf.
+        const failures: string[] = Array.isArray(data.status?.temporaryFailures) ? data.status.temporaryFailures : []
+        const yearlyReliable = !failures.includes('splits')
+
+        const historical = yearlyReliable ? (data.historical || {}) : {}
         const processedData: DividendData[] = Object.entries(historical)
           .map(([year, amount]) => ({
             year: parseInt(year),
@@ -94,8 +146,13 @@ export default function EnhancedDividendSection({
         setDividendData(processedData)
         setCurrentInfo(data.currentInfo)
         setQuarterlyHistory(data.quarterlyHistory || [])
-        setCagrAnalysis(data.cagrAnalysis || [])
+        // Ohne Jahreswerte gleich die Einzelzahlungen zeigen statt einer leeren Tabelle
+        if (processedData.length === 0 && (data.quarterlyHistory || []).length > 0) {
+          setHistoryTab('quarterly')
+        }
+        setCagrAnalysis(yearlyReliable ? (data.cagrAnalysis || []) : [])
         setFinancialHealth(data.financialHealth)
+        setStatus(data.status ?? null)
 
       } catch (error) {
         console.error('Error loading dividend data:', error)
@@ -108,7 +165,7 @@ export default function EnhancedDividendSection({
     if (ticker) {
       loadEnhancedDividendData()
     }
-  }, [ticker])
+  }, [ticker, reloadKey])
 
   const formatCurrencyDE = (value: number): string => {
     if (!value && value !== 0) return '–'
@@ -180,6 +237,34 @@ export default function EnhancedDividendSection({
     quartersPerYear === 1 ? 'jährlich' : 'regelmäßig'
   const cagr5y = cagrAnalysis.find(c => c.period === '5Y')
 
+  // Was die Route geladen hat. Ein Strich heißt "unbekannt", "keine" heißt: Die
+  // Zahlungen wurden geladen und es kam nichts. Fehlt ein Kennzeichen (ältere
+  // Antwort aus dem Zwischenspeicher), gilt der Teil als geladen.
+  const failures: string[] = Array.isArray(status?.temporaryFailures) ? status.temporaryFailures : []
+  const historyMissing = status?.historyLoaded === false
+  const splitsMissing = !historyMissing && failures.includes('splits')
+  const ttm: number = currentInfo?.dividendPerShareTTM > 0 ? currentInfo.dividendPerShareTTM : 0
+  const currentYield: number = currentInfo?.currentYield > 0 ? currentInfo.currentYield : 0
+  const paysNothing = !historyMissing && currentInfo != null && ttm === 0
+  const priceMissing = !historyMissing && ttm > 0 && status?.priceAvailable === false
+  const growthRate: number = !splitsMissing && currentInfo?.dividendGrowthRate ? currentInfo.dividendGrowthRate : 0
+  const hasHistory = dividendData.length > 0 || quarterlyHistory.length > 0
+  const retry = () => setReloadKey(key => key + 1)
+
+  const partialNotes: string[] = []
+  if (splitsMissing) {
+    partialNotes.push('Die Aktiensplits konnten nicht geladen werden. Jahreswerte, Wachstum und CAGR bleiben deshalb aus, sie wären sonst nicht bereinigt.')
+  }
+  if (priceMissing) {
+    partialNotes.push('Der Kurs ist nicht verfügbar, die Rendite lässt sich nicht berechnen.')
+  }
+  if (!historyMissing && currentInfo == null) {
+    partialNotes.push('Rendite und TTM-Dividende konnten nicht berechnet werden.')
+  }
+  if (failures.includes('statements') && !financialHealth) {
+    partialNotes.push('Die Kennzahlen zur finanziellen Gesundheit konnten nicht geladen werden.')
+  }
+
   return (
     <div className="w-full px-6 lg:px-8 py-8">
 
@@ -191,32 +276,74 @@ export default function EnhancedDividendSection({
         </p>
       </div>
 
+      {/* ===== HINWEISE: FEHLENDE DATEN, KEINE ZAHLUNGEN ===== */}
+      {historyMissing && failures.includes('history') && (
+        <DataNotice
+          title="Dividendendaten gerade nicht abrufbar"
+          lines={[`Die Zahlungen von ${name} konnten gerade nicht geladen werden. Ob und wie viel ausgeschüttet wird, lässt sich im Moment nicht sagen.`]}
+          onRetry={retry}
+        />
+      )}
+      {historyMissing && !failures.includes('history') && (
+        <DataNotice
+          title="Keine Dividendendaten vorhanden"
+          lines={[`Für ${ticker} liefert unsere Datenquelle keine Dividendenhistorie. Ob ${name} ausschüttet, lässt sich hier nicht sagen.`]}
+          onRetry={failures.length > 0 ? retry : undefined}
+        />
+      )}
+      {paysNothing && !hasHistory && (
+        <DataNotice
+          title="Keine Dividendenzahlungen verzeichnet"
+          lines={[`Für ${name} sind bei unserer Datenquelle keine Ausschüttungen erfasst.`]}
+        />
+      )}
+      {paysNothing && hasHistory && (
+        <DataNotice
+          title="Keine Dividende in den letzten zwölf Monaten"
+          lines={[lastQuarterly
+            ? `Die letzte Zahlung von ${name} war am ${new Date(lastQuarterly.date).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}.`
+            : `${name} hat zuletzt nichts ausgeschüttet.`]}
+        />
+      )}
+      {!historyMissing && partialNotes.length > 0 && (
+        <DataNotice
+          title="Ein Teil der Daten fehlt"
+          lines={partialNotes}
+          onRetry={failures.length > 0 ? retry : undefined}
+        />
+      )}
+
       {/* ===== KEY METRICS - FLAT GRID ===== */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8 pb-8 border-b border-neutral-800">
         <div>
           <p className="text-sm text-neutral-500 mb-1">Aktuelle Rendite</p>
-          <p className="text-2xl font-bold text-emerald-400">
-            {currentInfo?.currentYield ? formatPercentDE(currentInfo.currentYield * 100) : '–'}
+          <p className={`text-2xl font-bold ${currentYield > 0 ? 'text-emerald-400' : 'text-neutral-400'}`}>
+            {currentYield > 0 ? formatPercentDE(currentYield * 100) : paysNothing ? 'keine' : '–'}
           </p>
+          {priceMissing && (
+            <p className="text-xs text-neutral-600 mt-1">Kurs nicht verfügbar</p>
+          )}
         </div>
         <div>
           <p className="text-sm text-neutral-500 mb-1">TTM Dividende</p>
-          <p className="text-2xl font-bold text-white">
-            {currentInfo?.dividendPerShareTTM ? formatCurrencyDE(currentInfo.dividendPerShareTTM) : '–'}
+          <p className={`text-2xl font-bold ${ttm > 0 ? 'text-white' : 'text-neutral-400'}`}>
+            {ttm > 0 ? formatCurrencyDE(ttm) : paysNothing ? 'keine' : '–'}
           </p>
         </div>
         <div>
           <p className="text-sm text-neutral-500 mb-1">Ø Wachstum (5J)</p>
           <p className={`text-2xl font-bold ${
-            currentInfo?.dividendGrowthRate > 0 ? 'text-emerald-400' :
-            currentInfo?.dividendGrowthRate < 0 ? 'text-red-400' : 'text-white'
+            growthRate > 0 ? 'text-emerald-400' :
+            growthRate < 0 ? 'text-red-400' : 'text-neutral-400'
           }`}>
-            {currentInfo?.dividendGrowthRate ? formatPercentDE(currentInfo.dividendGrowthRate) : '–'}
+            {growthRate ? formatPercentDE(growthRate) : '–'}
           </p>
         </div>
         <div>
           <p className="text-sm text-neutral-500 mb-1">Jahre Historie</p>
-          <p className="text-2xl font-bold text-white">{dividendData.length || '–'}</p>
+          <p className={`text-2xl font-bold ${dividendData.length > 0 ? 'text-white' : 'text-neutral-400'}`}>
+            {dividendData.length || '–'}
+          </p>
         </div>
       </div>
 
@@ -310,9 +437,7 @@ export default function EnhancedDividendSection({
                 {financialHealth.freeCashFlowCoverage > 0 ? formatRatioDE(financialHealth.freeCashFlowCoverage) : '–'}
               </p>
               <p className="text-xs text-neutral-600 mt-1">
-                {financialHealth.freeCashFlowCoverage <= 0 ? 'Keine Ausschüttung im letzten Jahr' :
-                 financialHealth.freeCashFlowCoverage >= 2 ? 'Gut abgesichert' :
-                 financialHealth.freeCashFlowCoverage >= 1 ? 'Solide gedeckt' : 'Knapp gedeckt'}
+                {coverageLabel(financialHealth.freeCashFlowCoverage)}
               </p>
             </div>
             <div>
@@ -330,6 +455,7 @@ export default function EnhancedDividendSection({
       )}
 
       {/* ===== HISTORY TABLE ===== */}
+      {hasHistory && (
       <div className="mb-12">
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-neutral-800">
           <h2 className="text-sm font-medium text-neutral-400 uppercase tracking-wider">
@@ -355,7 +481,11 @@ export default function EnhancedDividendSection({
           </div>
         </div>
 
-        {historyTab === 'yearly' ? (
+        {historyTab === 'yearly' && dividendData.length === 0 ? (
+          <div className="text-center py-8">
+            <p className="text-sm text-neutral-500">Keine Jahreswerte verfügbar</p>
+          </div>
+        ) : historyTab === 'yearly' ? (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
@@ -420,6 +550,7 @@ export default function EnhancedDividendSection({
           </div>
         )}
       </div>
+      )}
 
       {/* ===== UPGRADE BANNER FOR FREE USERS ===== */}
       {!isPremium && (
@@ -495,7 +626,7 @@ export default function EnhancedDividendSection({
             answer: `Die Dividende ist in den letzten 5 Jahren um durchschnittlich ${formatPercentDE(cagr5y.cagr)} pro Jahr gewachsen (CAGR).`
           })
         }
-        if (financialHealth?.freeCashFlowCoverage) {
+        if (financialHealth && financialHealth.freeCashFlowCoverage > 0 && !paysNothing) {
           const coverage = financialHealth.freeCashFlowCoverage
           const safetyText = coverage >= 2 ? 'gut abgesichert' :
             coverage >= 1.5 ? 'solide gedeckt' :
@@ -503,6 +634,11 @@ export default function EnhancedDividendSection({
           faqs.push({
             question: `Ist die Dividende von ${name} sicher?`,
             answer: `Mit einer FCF-Coverage von ${formatRatioDE(coverage)} ist die Dividende ${safetyText} durch den freien Cashflow.`
+          })
+        } else if (financialHealth && financialHealth.freeCashFlowCoverage < 0 && !paysNothing) {
+          faqs.push({
+            question: `Ist die Dividende von ${name} sicher?`,
+            answer: `Der freie Cashflow war im letzten Geschäftsjahr negativ. Die Ausschüttung war daraus nicht gedeckt.`
           })
         }
 
