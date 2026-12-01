@@ -30,9 +30,9 @@ interface NavSection {
 
 const navSections: NavSection[] = [
   {
-    label: 'Übersicht',
+    label: 'Superinvestoren',
     items: [
-      { href: '/superinvestor', label: 'Dashboard', icon: HomeIcon },
+      { href: '/superinvestor', label: 'Übersicht', icon: HomeIcon },
       { href: '/superinvestor/investors', label: 'Alle Investoren', icon: UsersIcon },
     ],
   },
@@ -154,7 +154,7 @@ export default function SuperinvestorSidebar() {
       </button>
 
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex flex-col fixed left-0 top-0 h-screen w-60 bg-[#0F0F11] border-r border-neutral-800/50 p-4 z-40">
+      <aside className="hidden lg:flex flex-col fixed left-0 top-0 h-screen w-60 bg-[#0D0E0C] border-r border-neutral-800/50 p-4 z-40">
         <SidebarContent />
       </aside>
 
@@ -168,7 +168,7 @@ export default function SuperinvestorSidebar() {
 
       {/* Mobile Sidebar */}
       <aside
-        className={`lg:hidden fixed left-0 top-0 h-screen w-60 bg-[#0F0F11] border-r border-neutral-800/50 p-4 z-50 transform transition-transform duration-300 ease-in-out ${
+        className={`lg:hidden fixed left-0 top-0 h-screen w-60 bg-[#0D0E0C] border-r border-neutral-800/50 p-4 z-50 transform transition-transform duration-300 ease-in-out ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >

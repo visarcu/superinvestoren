@@ -5,7 +5,7 @@ import type { Metadata } from 'next'
 import highlights from '@/data/homepageHighlights.json'
 import { investors } from '@/data/investors'
 import { buildOverviewData } from '@/lib/superinvestorOverview'
-import SuperinvestorOverviewClient from './OverviewClient'
+import SuperinvestorOverviewClient, { type SeasonHighlights } from './OverviewClient'
 
 export const revalidate = 3600
 
@@ -17,6 +17,17 @@ export const metadata: Metadata = {
   alternates: { canonical: '/superinvestor' },
 }
 
+// Die laufende 13F-Saison, dieselben Auswertungen wie auf der Startseite. Nur die Felder,
+// die die Seite zeigt (die Datei enthält je Aktie auch die Liste der Investoren).
+const season: SeasonHighlights = {
+  reportQuarter: highlights.reportQuarter ?? '',
+  reportedInvestors: highlights.reportedInvestors,
+  latestFilingDate: highlights.latestFilingDate ?? null,
+  mostBought: highlights.mostBought.slice(0, 5).map(({ ticker, name, logo, investorCount }) => ({ ticker, name, logo, investorCount })),
+  mostSold: highlights.mostSold.slice(0, 5).map(({ ticker, name, logo, investorCount }) => ({ ticker, name, logo, investorCount })),
+  biggestNewPositions: highlights.biggestNewPositions.slice(0, 5).map(({ ticker, name, logo, value, investor }) => ({ ticker, name, logo, value, investor })),
+}
+
 export default function SuperinvestorOverviewPage() {
-  return <SuperinvestorOverviewClient data={buildOverviewData()} latestQuarter={quarter} />
+  return <SuperinvestorOverviewClient data={buildOverviewData()} season={season} />
 }

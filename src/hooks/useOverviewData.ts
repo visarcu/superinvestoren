@@ -13,6 +13,10 @@ export interface OverviewData {
       value: number
     }>
     portfolioValue: number
+    /** Gewichte der größten Positionen in Prozent, größte zuerst (kleine Skyline auf der Karte) */
+    bars?: number[]
+    /** Anzahl der Positionen der jüngsten Meldung */
+    positions?: number
   }>
   pulseData: {
     netBuyers: number
@@ -40,6 +44,21 @@ export interface OverviewData {
     color: string
     value: number
   }>
+  /** Aktien, die die meisten Superinvestoren halten (Skyline im Hero der Übersicht) */
+  consensus?: {
+    /** Investoren mit aktuellem Filing: die Basis für "x von y" */
+    tracked: number
+    stocks: Array<{
+      ticker: string
+      name: string
+      /** Investoren, die die Aktie halten */
+      holders: number
+      /** davon im letzten Quartal neu eingestiegen oder aufgestockt */
+      buying: number
+      /** davon im letzten Quartal reduziert */
+      selling: number
+    }>
+  }
   totalInvestors: number
   lastUpdated: string
 }

@@ -16,6 +16,10 @@ export interface TipContent {
   lines: { text: string; mono?: string; tone?: 'up' | 'down' | 'muted' }[]
 }
 
+/** Höhe der Legende unter der Szene auf schmalen Bildschirmen: fest, damit beim Nachladen nichts springt.
+ *  multi = mit Investorenwahl (Startseite), single = ein Investor (Investor-Seite). */
+export const HUD_HEIGHT = { multi: 'h-[276px]', single: 'h-[226px]' }
+
 export const de = (v: number, digits = 1) => v.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 export const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1)}…` : text)
 

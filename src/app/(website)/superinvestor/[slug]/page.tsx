@@ -8,6 +8,7 @@ import holdingsHistory from '@/data/holdings'
 import { investorNames, splitInvestorName } from '@/data/investorNames'
 import { formatIsoDate, formatUsdCompact } from '@/lib/displayFormat'
 import { buildInvestorQuarterSummary } from '@/lib/investorQuarterSummary'
+import { buildSkylineInvestor } from '@/lib/skylineInvestor'
 import InvestorQuarterSummary from '@/components/superinvestor/InvestorQuarterSummary'
 import InvestorPageClient from './InvestorPageClient'
 
@@ -64,6 +65,7 @@ export default function InvestorPage({ params }: Props) {
       params={params}
       snapshots={snapshots}
       summary={summary ? <InvestorQuarterSummary name={name} summary={summary} /> : null}
+      skyline={buildSkylineInvestor(params.slug, snapshots.map(s => s.data))}
     />
   )
 }

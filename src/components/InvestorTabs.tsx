@@ -286,14 +286,14 @@ export default function InvestorTabs({
   return (
     <div>
       {/* Tab Navigation - Fey/Quartr Pill Style */}
-      <div className="flex items-center gap-1 p-1 bg-theme-secondary/30 rounded-lg w-fit">
+      <div className="flex items-center gap-1 p-1 bg-theme-secondary/30 rounded-lg w-fit max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {availableTabs.map(({ key, label, icon: Icon, description }) => {
           const isActive = tab === key
           return (
             <button
               key={key}
               onClick={() => onTabChange(key)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all ${
+              className={`flex shrink-0 items-center gap-2 px-4 py-2 rounded-md text-sm font-medium whitespace-nowrap transition-all ${
                 isActive
                   ? 'bg-theme-card text-theme-primary shadow-sm'
                   : 'text-theme-muted hover:text-theme-secondary'

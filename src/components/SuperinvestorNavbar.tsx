@@ -490,14 +490,15 @@ export default function SuperinvestorNavbar() {
         onNavigate={handleNavigate}
       />
 
-      <nav className="h-14 border-b border-neutral-800/50 bg-[#0F0F11] flex items-center justify-between px-6 lg:ml-60">
+      <nav className="h-14 border-b border-neutral-800/50 bg-[#0D0E0C] flex items-center justify-between gap-3 pl-16 pr-4 sm:pr-6 lg:pl-6 lg:ml-60">
         {/* Left: Breadcrumb */}
         <div className="flex items-center gap-2 min-w-0">
           {/* Superinvestoren Link */}
           <Link
             href="/superinvestor"
-            className={`text-sm font-medium transition-colors ${
-              isSubpage ? 'text-neutral-500 hover:text-neutral-300' : 'text-white'
+            className={`truncate text-sm font-medium transition-colors ${
+              // Auf dem Handy zeigt eine Unterseite nur ihren eigenen Titel, sonst läuft der Pfad in die Knöpfe rechts
+              isSubpage ? 'hidden sm:block text-neutral-500 hover:text-neutral-300' : 'text-white'
             }`}
           >
             Superinvestoren
@@ -506,14 +507,14 @@ export default function SuperinvestorNavbar() {
           {/* Breadcrumb for subpages */}
           {isSubpage && (
             <>
-              <ChevronRightIcon className="w-4 h-4 text-neutral-600 flex-shrink-0" />
+              <ChevronRightIcon className="hidden sm:block w-4 h-4 text-neutral-600 flex-shrink-0" />
               <span className="text-sm font-medium text-white truncate">{title}</span>
             </>
           )}
         </div>
 
         {/* Right: Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-3">
           {/* Search Button */}
           <button
             onClick={() => setShowSearch(true)}

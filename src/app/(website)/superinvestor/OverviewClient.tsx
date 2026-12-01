@@ -1,343 +1,301 @@
 'use client'
 // Superinvestoren-Übersicht (Client-Teil). Die Daten rechnet die Server-Seite
 // page.tsx vor – kein Ladebildschirm mehr, Inhalt steht direkt im HTML.
+//
+// Aufbau wie die Startseite: Hero mit Skyline (hier die Aktien, die die meisten
+// Superinvestoren halten), danach dunkle und helle Abschnitte im Wechsel. Alle Zahlen
+// kommen aus den 13F-Daten: lib/superinvestorOverview und homepageHighlights.json.
 
 import React from 'react'
 import Link from 'next/link'
-import {
-  UserGroupIcon,
-  ArrowRightIcon,
-  ChartBarIcon,
-  ArrowTrendingUpIcon,
-  SignalIcon,
-  BuildingOfficeIcon,
-  CircleStackIcon,
-  CalendarIcon,
-} from '@heroicons/react/24/outline'
+import { ArrowRightIcon } from '@heroicons/react/24/outline'
 import type { OverviewData } from '@/hooks/useOverviewData'
 import InvestorAvatar from '@/components/InvestorAvatar'
 import NewsletterSignup from '@/components/NewsletterSignup'
-import SuperinvestorInfo from '@/components/SuperinvestorInfo'
 import Logo from '@/components/Logo'
+import QuarterMark from '@/components/landing/QuarterMark'
+import { DISPLAY, MONO } from '@/components/landing/landingFonts'
+import ConsensusSkylineLazy from '@/components/landing/skyline/ConsensusSkylineLazy'
+import { investorNames, splitInvestorName } from '@/data/investorNames'
 import { CurrencyProvider, useCurrency } from '@/lib/CurrencyContext'
+import { formatIsoDate, formatUsdCompact, shortCompanyName } from '@/lib/displayFormat'
 
-function SuperinvestorOverviewContent({ overviewData, latestQuarter }: { overviewData: OverviewData; latestQuarter: string }) {
-  // Currency formatting
-  const { formatCurrency } = useCurrency()
+type RankedStock = { ticker: string; name: string; logo: string | null; investorCount: number }
+type NewPosition = { ticker: string; name: string; logo: string | null; value: number; investor: { slug: string; name: string } }
 
-  // Helper to convert American formatted strings to German
-  const toGermanFormat = (str: string): string => {
-    return str.replace(/([0-9]+)\.([0-9]+)/g, '$1,$2')
-  }
+/** Die laufende 13F-Saison (aus src/data/homepageHighlights.json, wie auf der Startseite) */
+export interface SeasonHighlights {
+  /** Berichtsquartal, z. B. "Q3 2026" */
+  reportQuarter: string
+  /** Investoren, die für dieses Quartal schon gemeldet haben */
+  reportedInvestors: number
+  latestFilingDate: string | null
+  mostBought: RankedStock[]
+  mostSold: RankedStock[]
+  biggestNewPositions: NewPosition[]
+}
 
-  const { featuredInvestors, pulseData, trendingStocks, biggestTrades, totalInvestors } = overviewData
+const de1 = (v: number) => v.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
+function SectionTitle({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (
-    <div className="max-w-7xl mx-auto px-6 lg:px-8 pb-16 pt-8">
+    <h2 className={`text-3xl font-semibold leading-[1.05] tracking-[-0.025em] md:text-5xl ${light ? 'text-[#111210]' : 'text-[#ECEDE8]'}`} style={DISPLAY}>
+      {children}
+    </h2>
+  )
+}
 
-      {/* Hero Section */}
-      <div className="mb-16">
-        <div className="text-center mb-10">
-          <h1 className="text-3xl md:text-4xl font-semibold text-white mb-3">
-            Super-Investoren
-          </h1>
-          <p className="text-gray-400 max-w-xl mx-auto">
-            Verfolge die Portfolios und Strategien der besten Investoren der Welt
-          </p>
-        </div>
-
-        {/* Key Metrics */}
-        <div className="flex flex-col sm:flex-row justify-center items-center gap-8 sm:gap-12">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/5 rounded-lg">
-              <UserGroupIcon className="w-5 h-5 text-gray-400" />
-            </div>
-            <div className="text-left">
-              <div className="text-xl font-semibold text-white">{totalInvestors}+</div>
-              <div className="text-sm text-gray-500">Top Investoren</div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/5 rounded-lg">
-              <CircleStackIcon className="w-5 h-5 text-gray-400" />
-            </div>
-            <div className="text-left">
-              <div className="text-xl font-semibold text-white">2,5 Bio. $</div>
-              <div className="text-sm text-gray-500">Verwaltetes Vermögen</div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/5 rounded-lg">
-              <CalendarIcon className="w-5 h-5 text-gray-400" />
-            </div>
-            <div className="text-left">
-              <div className="text-xl font-semibold text-white">{latestQuarter}</div>
-              <div className="text-sm text-gray-500">Letztes Update</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Top Investors Section */}
-      <div className="mb-16">
-        <div className="mb-8 pb-4 border-b border-neutral-800">
-          <h2 className="text-xl font-medium text-white mb-1">Top Performer</h2>
-          <p className="text-sm text-gray-500">
-            Die erfolgreichsten Investoren mit ihren aktuellen Portfolios
-          </p>
-        </div>
-
-        {/* Investor Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          {featuredInvestors.map((inv) => (
-            <Link
-              key={inv.slug}
-              href={`/superinvestor/${inv.slug}`}
-              className="group bg-[#111113] rounded-2xl p-6 hover:bg-[#161618] transition-all duration-200 border border-white/[0.06] hover:border-white/[0.1]"
-            >
-              <div className="flex items-center gap-4 mb-4">
-                <InvestorAvatar
-                  name={inv.name}
-                  imageUrl={inv.imageUrl}
-                  size="lg"
-                  className="ring-2 ring-white/10 group-hover:ring-white/20 transition-all duration-200"
-                />
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-base font-medium text-white group-hover:text-neutral-200 transition-colors truncate">
-                    {inv.name.split('–')[0].trim()}
-                  </h3>
-                  <p className="text-sm text-gray-500">
-                    {formatCurrency(inv.portfolioValue)}
-                  </p>
-                </div>
-                <ArrowRightIcon className="w-4 h-4 text-gray-600 group-hover:text-gray-400 transition-colors flex-shrink-0" />
-              </div>
-
-              {inv.peek.length > 0 && (
-                <div className="space-y-2">
-                  <p className="text-xs text-gray-500 mb-2">Top Holdings:</p>
-                  {inv.peek.slice(0, 3).map((p, idx) => (
-                    <div key={p.ticker} className="flex justify-between items-center text-sm">
-                      <span className="text-gray-400">{idx + 1}. {p.ticker}</span>
-                      <span className="text-gray-600 truncate ml-2 text-xs">{p.name.slice(0, 20)}...</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </Link>
-          ))}
-        </div>
-
-        {/* CTA */}
-        <div className="text-center">
-          <Link
-            href="/superinvestor/investors"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-brand hover:bg-green-400 text-black font-medium rounded-lg transition-colors duration-200"
-          >
-            Alle {totalInvestors} Investoren ansehen
-            <ArrowRightIcon className="w-4 h-4" />
-          </Link>
-        </div>
-      </div>
-
-      {/* Market Activity */}
-      <div className="mb-16">
-        <div className="mb-8 pb-4 border-b border-neutral-800">
-          <h2 className="text-xl font-medium text-white mb-1">Marktaktivitäten</h2>
-          <p className="text-sm text-gray-500">
-            Aktuelle Trends und größte Portfolio-Bewegungen
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          {/* Trending Stocks */}
-          <div className="bg-[#111113] rounded-2xl p-6 border border-white/[0.06]">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-white/5 rounded-lg">
-                <ArrowTrendingUpIcon className="w-4 h-4 text-gray-400" />
-              </div>
-              <h3 className="text-base font-medium text-white">Beliebte Aktien</h3>
-            </div>
-
-            {trendingStocks.topBuys.length > 0 && (
-              <div className="grid grid-cols-4 gap-2">
-                {trendingStocks.topBuys.slice(0, 8).map(([ticker, count]) => (
-                  <Link
-                    key={ticker}
-                    href={`/aktie/${ticker.toLowerCase()}`}
-                    className="bg-white/5 hover:bg-white/[0.08] rounded-lg p-3 text-center transition-colors"
-                    title={`${ticker}: ${count} Käufe`}
-                  >
-                    <div className="font-medium text-white text-xs mb-1">{ticker}</div>
-                    <div className="text-xs text-green-400">+{count}</div>
-                  </Link>
-                ))}
-              </div>
-            )}
-
-            <Link
-              href="/superinvestor/insights"
-              className="block text-center mt-4 text-gray-400 hover:text-white text-sm transition-colors"
-            >
-              Vollständige Analyse →
-            </Link>
-          </div>
-
-          {/* Recent Trades */}
-          <div className="bg-[#111113] rounded-2xl p-6 border border-white/[0.06]">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-white/5 rounded-lg">
-                <ChartBarIcon className="w-4 h-4 text-gray-400" />
-              </div>
-              <h3 className="text-base font-medium text-white">Größte Trades</h3>
-            </div>
-
-            <div className="space-y-3">
-              {biggestTrades.slice(0, 4).map((trade, index) => (
-                <div key={`${trade.investorSlug}-${trade.ticker}-${index}`} className="flex items-center justify-between p-3 bg-white/5 rounded-lg hover:bg-white/[0.08] transition-colors">
-                  <div className="flex items-center gap-3">
-                    <div className="w-6 h-6">
-                      <Logo
-                        ticker={trade.ticker}
-                        alt={`${trade.ticker} Logo`}
-                        className="w-full h-full"
-                        padding="none"
-                      />
-                    </div>
-                    <div>
-                      <div className="text-white font-medium text-sm">{trade.ticker}</div>
-                      <div className="text-gray-500 text-xs">{trade.investor}</div>
-                    </div>
-                  </div>
-                  <div className={`font-medium text-sm ${trade.color}`}>
-                    {toGermanFormat(trade.change)}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <Link
-              href="/superinvestor/insights"
-              className="block text-center mt-4 text-gray-400 hover:text-white text-sm transition-colors"
-            >
-              Alle Trades →
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Market Sentiment */}
-      <div className="mb-16">
-        <div className="mb-8 pb-4 border-b border-neutral-800">
-          <h2 className="text-xl font-medium text-white mb-1">Markt-Sentiment</h2>
-          <p className="text-sm text-gray-500">
-            Aktuelle Stimmung und Aktivitäten der Super-Investoren
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-[#111113] rounded-2xl p-6 border border-white/[0.06] text-center">
-            <div className="flex items-center justify-center mb-4">
-              <div className="p-2 bg-white/5 rounded-lg">
-                <ChartBarIcon className="w-5 h-5 text-gray-400" />
-              </div>
-            </div>
-            <div className={`text-3xl font-semibold mb-2 ${
-              pulseData.sentimentPercentage >= 60 ? 'text-green-400' :
-              pulseData.sentimentPercentage >= 40 ? 'text-gray-300' : 'text-red-400'
-            }`}>
-              {pulseData.sentimentPercentage}%
-            </div>
-            <div className="text-gray-500 text-sm">
-              {pulseData.sentimentPercentage >= 60 ? 'Kaufstimmung' :
-               pulseData.sentimentPercentage >= 40 ? 'Neutral' : 'Verkaufsstimmung'}
-            </div>
-          </div>
-
-          <div className="bg-[#111113] rounded-2xl p-6 border border-white/[0.06] text-center">
-            <div className="flex items-center justify-center mb-4">
-              <div className="p-2 bg-white/5 rounded-lg">
-                <BuildingOfficeIcon className="w-5 h-5 text-gray-400" />
-              </div>
-            </div>
-            <div className="text-3xl font-semibold text-white mb-2">
-              {pulseData.hotSectors.length}
-            </div>
-            <div className="text-gray-500 text-sm">Aktive Sektoren</div>
-          </div>
-
-          <div className="bg-[#111113] rounded-2xl p-6 border border-white/[0.06] text-center">
-            <div className="flex items-center justify-center mb-4">
-              <div className="p-2 bg-white/5 rounded-lg">
-                <SignalIcon className="w-5 h-5 text-gray-400" />
-              </div>
-            </div>
-            <div className="text-3xl font-semibold text-white mb-2">
-              {pulseData.totalInvestorsActive}
-            </div>
-            <div className="text-gray-500 text-sm">Aktive Investoren</div>
-          </div>
-        </div>
-
-        <div className="text-center">
-          <Link
-            href="/superinvestor/insights"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white rounded-lg transition-all duration-200 border border-white/[0.06] hover:border-white/[0.1]"
-          >
-            Detaillierte Analyse
-            <ArrowRightIcon className="w-4 h-4" />
-          </Link>
-        </div>
-      </div>
-
-      {/* SuperinvestorInfo Integration */}
-      <div className="mb-16">
-        <SuperinvestorInfo />
-      </div>
-
-      {/* Newsletter Section */}
-      <div className="mb-16">
-        <div className="bg-[#111113] rounded-2xl p-8 border border-white/[0.06]">
-          <div className="text-center mb-6">
-            <h2 className="text-xl font-medium text-white mb-2">
-              Newsletter abonnieren
-            </h2>
-            <p className="text-gray-500 text-sm max-w-lg mx-auto">
-              Erhalte quartalsweise Updates über die Portfolio-Bewegungen der Top-Investoren
-            </p>
-          </div>
-
-          <div className="max-w-md mx-auto">
-            <NewsletterSignup />
-
-            <div className="flex items-center justify-center gap-6 text-xs text-gray-600 mt-4">
-              <span className="flex items-center gap-1">
-                <div className="w-1 h-1 bg-gray-600 rounded-full"></div>
-                Kostenlos
-              </span>
-              <span className="flex items-center gap-1">
-                <div className="w-1 h-1 bg-gray-600 rounded-full"></div>
-                Kein Spam
-              </span>
-              <span className="flex items-center gap-1">
-                <div className="w-1 h-1 bg-gray-600 rounded-full"></div>
-                Jederzeit abmeldbar
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
+/**
+ * Das Depot als kleine Skyline: ein Balken je Position, Höhe nach Gewicht. Fester
+ * Maßstab (voll = 40 % des Depots), damit man zwischen den Karten sieht, wer sich
+ * auf wenige Aktien festlegt und wer breit streut.
+ */
+function MiniSkyline({ bars }: { bars: number[] }) {
+  if (bars.length === 0) return null
+  return (
+    <div aria-hidden className="flex h-11 shrink-0 items-end gap-[3px]">
+      {bars.map((weight, i) => (
+        <span
+          key={i}
+          className={`w-[5px] rounded-[1px] ${i < 3 ? 'bg-[#ECEDE8]' : 'bg-[#4B4E46]'}`}
+          style={{ height: `${Math.max(5, Math.min(100, (weight / 40) * 100))}%` }}
+        />
+      ))}
     </div>
   )
 }
 
-export default function SuperinvestorOverviewClient({ data, latestQuarter }: { data: OverviewData; latestQuarter: string }) {
+function MoveList({ title, unit, items }: { title: string; unit: string; items: RankedStock[] }) {
+  return (
+    <div className="border-t border-[#BFC1B7] pt-4">
+      <h3 className="text-sm font-medium text-[#111210]">{title}</h3>
+      <ol className="mt-2 divide-y divide-[#D9DBD2]">
+        {items.map(s => (
+          <li key={s.ticker}>
+            <Link href={`/aktie/${s.ticker.toLowerCase()}`} className="group flex items-center gap-3 py-3">
+              <Logo ticker={s.ticker} src={s.logo ?? undefined} alt={s.name} className="h-8 w-8 rounded-lg" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm text-[#111210] underline-offset-4 group-hover:underline">{shortCompanyName(s.name)}</span>
+                <span className="block text-xs text-[#6B6D65]" style={MONO}>
+                  {s.ticker}
+                </span>
+              </span>
+              <span className="whitespace-nowrap text-sm tabular-nums text-[#4B4D46]">
+                {s.investorCount} {unit}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+function SuperinvestorOverviewContent({
+  overviewData,
+  season,
+}: {
+  overviewData: OverviewData
+  season: SeasonHighlights
+}) {
+  const { formatCurrency } = useCurrency()
+  const { featuredInvestors, consensus, totalInvestors } = overviewData
+  const city = consensus && consensus.stocks.length > 0 ? consensus : null
+  // Quartal der Meldungen (1 bis 4) für das Vierfeld-Zeichen
+  const quarterNumber = Number(season.reportQuarter.match(/Q([1-4])/)?.[1]) || undefined
+  const filed = formatIsoDate(season.latestFilingDate)
+
+  return (
+    <div className="bg-[#0D0E0C] text-[#ECEDE8]">
+      {/* Hero: Text links, dazu die Stadt der meistgehaltenen Aktien. Ab xl liegt die Szene
+          hinter dem Text, darunter folgt sie als eigener Block. Der Textblock lässt die Maus
+          nur an seinen Inhalten greifen, damit die Türme dahinter erreichbar bleiben. */}
+      <section className={`relative overflow-hidden border-b border-[#1F211D] ${city ? 'xl:min-h-[clamp(600px,calc(100vh_-_3.5rem),800px)]' : ''}`}>
+        <div
+          className={`relative z-[5] mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8 xl:pt-[clamp(2rem,7vh,4.5rem)] xl:pointer-events-none xl:[&>*]:pointer-events-auto ${
+            city ? 'pb-6 xl:pb-[150px]' : 'pb-14'
+          }`}
+        >
+          <div className="flex w-fit items-center gap-2.5 text-[15px] text-[#9A9C94]">
+            <QuarterMark only={quarterNumber} />
+            {season.reportedInvestors} neue 13F-Meldungen für {season.reportQuarter}
+          </div>
+          <h1
+            className="mt-7 max-w-[660px] text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.035em] text-[#ECEDE8] sm:text-6xl xl:text-[length:clamp(3rem,8vh,4.25rem)]"
+            style={DISPLAY}
+          >
+            Was die besten Investoren halten.
+            <span className="block text-[#7C7F76]">Und was sie ändern.</span>
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#B4B6AE] xl:max-w-[31rem]">
+            Die Depots von {totalInvestors} Superinvestoren, von Warren Buffett bis Bill Ackman. Aus ihren Pflichtmeldungen an die
+            US-Börsenaufsicht, jedes Quartal neu.
+          </p>
+          <div className="mt-8 flex w-fit max-w-full flex-wrap items-center gap-3">
+            <Link
+              href="/superinvestor/investors"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#ECEDE8] px-6 py-3 font-medium text-[#0D0E0C] transition-colors hover:bg-white"
+            >
+              Alle {totalInvestors} Investoren
+              <ArrowRightIcon className="h-4 w-4" />
+            </Link>
+            <Link href="/superinvestor/activity" className="rounded-xl border border-[#3A3D36] px-6 py-3 text-[#ECEDE8] transition-colors hover:bg-[#1A1C18]">
+              Käufe und Verkäufe
+            </Link>
+          </div>
+        </div>
+
+        {city && <ConsensusSkylineLazy stocks={city.stocks} tracked={city.tracked} quarter={season.reportQuarter} />}
+      </section>
+
+      {/* Depots zum Einstieg: keine Kästen, eine Linie und das Depot als kleine Skyline */}
+      <section className="py-20 md:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <SectionTitle>Depots zum Einstieg.</SectionTitle>
+              <p className="mt-4 max-w-xl text-base text-[#9A9C94]">
+                Bekannte Investoren und ihre größten Positionen. Die Balken zeigen, wer sich auf wenige Aktien festlegt und wer breit streut.
+              </p>
+            </div>
+            <Link href="/superinvestor/investors" className="inline-flex items-center gap-1 text-[15px] text-[#C9CBC3] hover:text-white">
+              Alle {totalInvestors} Investoren <ArrowRightIcon className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
+            {featuredInvestors.map(inv => {
+              // Name und Firma wie auf der Investor-Seite (investorNames kennt die Firma auch dort, wo die Liste sie nicht nennt)
+              const { name, subtitle } = splitInvestorName(investorNames[inv.slug] ?? inv.name)
+              return (
+                <Link key={inv.slug} href={`/superinvestor/${inv.slug}`} className="group block border-t border-[#3A3D36] pt-5">
+                  <div className="flex items-center gap-3.5">
+                    <InvestorAvatar name={name} imageUrl={inv.imageUrl} size="md" className="shrink-0 ring-1 ring-[#3A3D36]" />
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate text-lg font-semibold tracking-[-0.01em] text-[#ECEDE8] underline-offset-4 group-hover:underline" style={DISPLAY}>
+                        {name}
+                      </h3>
+                      {subtitle && <p className="truncate text-sm text-[#9A9C94]">{subtitle}</p>}
+                    </div>
+                    <MiniSkyline bars={inv.bars ?? []} />
+                  </div>
+                  <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-[#9A9C94]" style={MONO}>
+                    {inv.peek.slice(0, 3).map(p => (
+                      <li key={p.ticker} className="whitespace-nowrap">
+                        <span className="font-medium text-[#ECEDE8]">{p.ticker}</span>{' '}
+                        {inv.portfolioValue > 0 ? `${de1((p.value / inv.portfolioValue) * 100)} %` : ''}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-2 text-sm text-[#9A9C94]">
+                    {formatCurrency(inv.portfolioValue)}
+                    {inv.positions ? ` in ${inv.positions} Positionen` : ''}
+                  </p>
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Das Quartal (hell): dieselben Auswertungen wie auf der Startseite */}
+      {season.mostBought.length > 0 && (
+        <section className="bg-[#EDEEE8] text-[#111210]">
+          <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-24 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <SectionTitle light>Das Quartal im Überblick.</SectionTitle>
+                <p className="mt-4 text-base text-[#4B4D46]">
+                  Aus {season.reportedInvestors} eingereichten 13F-Meldungen für {season.reportQuarter}
+                  {filed ? `, Stand ${filed}` : ''}
+                </p>
+              </div>
+              <Link href="/superinvestor/activity" className="inline-flex items-center gap-1 text-[15px] text-[#3A3C36] hover:text-black">
+                Alle Käufe und Verkäufe <ArrowRightIcon className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
+              <MoveList title="Am häufigsten gekauft" unit="Käufer" items={season.mostBought} />
+              <MoveList title="Am häufigsten verkauft" unit="Verkäufer" items={season.mostSold} />
+              {season.biggestNewPositions.length > 0 && (
+                <div className="border-t border-[#BFC1B7] pt-4">
+                  <h3 className="text-sm font-medium text-[#111210]">Größte neue Positionen</h3>
+                  <ol className="mt-2 divide-y divide-[#D9DBD2]">
+                    {season.biggestNewPositions.map(p => (
+                      <li key={`${p.investor.slug}-${p.ticker}`}>
+                        <Link href={`/superinvestor/${p.investor.slug}`} className="group flex items-center gap-3 py-3">
+                          <Logo ticker={p.ticker} src={p.logo ?? undefined} alt={p.name} className="h-8 w-8 rounded-lg" />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm text-[#111210] underline-offset-4 group-hover:underline">{shortCompanyName(p.name)}</span>
+                            <span className="block truncate text-xs text-[#6B6D65]">{p.investor.name}</span>
+                          </span>
+                          <span className="whitespace-nowrap text-sm tabular-nums text-[#4B4D46]">{formatUsdCompact(p.value)}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Was ein 13F ist und was nicht */}
+      <section className="py-20 md:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionTitle>So liest du die Meldungen.</SectionTitle>
+          <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-10 md:grid-cols-3">
+            {[
+              {
+                title: 'Wer meldet',
+                text: 'Vermögensverwalter, die US-Aktien für mehr als 100 Mio. $ halten, müssen ihre Positionen offenlegen. Die Meldung an die Börsenaufsicht SEC heißt Formular 13F.',
+              },
+              {
+                title: 'Wann',
+                text: 'Spätestens 45 Tage nach Quartalsende. Was du hier siehst, ist also ein Blick zurück und kein Depot von heute.',
+              },
+              {
+                title: 'Was fehlt',
+                text: 'Leerverkäufe, Anleihen, Bargeld und die meisten Aktien außerhalb der USA stehen nicht drin. Ein 13F zeigt nur einen Teil des Vermögens.',
+              },
+            ].map((item, i) => (
+              <div key={item.title} className="border-t border-[#3A3D36] pt-5">
+                <div className="flex items-center gap-2.5 text-[15px] font-medium text-[#ECEDE8]">
+                  <QuarterMark filled={i + 1} />
+                  {item.title}
+                </div>
+                <p className="mt-3 text-[15px] leading-relaxed text-[#9A9C94]">{item.text}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-10 max-w-2xl text-sm text-[#7C7F76]">
+            Keine Anlageberatung. Nimm die Meldungen als Quelle für Ideen und prüfe jede Aktie selbst, bevor du kaufst.
+          </p>
+        </div>
+      </section>
+
+      {/* Newsletter */}
+      <section className="border-t border-[#1F211D] py-20 md:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-xl">
+            <SectionTitle>Jedes Quartal das Wichtigste.</SectionTitle>
+            <p className="mt-4 text-base text-[#9A9C94]">Die größten Käufe und Verkäufe der Superinvestoren per E-Mail. Kostenlos, jederzeit abmeldbar.</p>
+            <div className="mt-8 max-w-md">
+              <NewsletterSignup />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+export default function SuperinvestorOverviewClient({ data, season }: { data: OverviewData; season: SeasonHighlights }) {
   return (
     <CurrencyProvider>
-      <SuperinvestorOverviewContent overviewData={data} latestQuarter={latestQuarter} />
+      <SuperinvestorOverviewContent overviewData={data} season={season} />
     </CurrencyProvider>
   )
 }

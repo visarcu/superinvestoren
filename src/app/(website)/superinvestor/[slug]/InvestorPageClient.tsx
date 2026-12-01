@@ -50,6 +50,10 @@ import articlesGates from '@/data/articles/gates.json'
 import ArticleList from '@/components/ArticleList'
 import type { Article } from '@/components/ArticleList'
 import PublicInvestorFollowButton from '@/components/PublicInvestorFollowButton'
+import QuarterMark from '@/components/landing/QuarterMark'
+import { DISPLAY, MONO } from '@/components/landing/landingFonts'
+import InvestorSkylineLazy from '@/components/landing/skyline/InvestorSkylineLazy'
+import type { SkylineInvestor } from '@/components/landing/skyline/plan'
 import AISneakPeak from '@/components/ai/AISneakPeak'
 import FinclueAI from '@/components/ai/FinclueAI'
 
@@ -610,10 +614,12 @@ type InvestorPageProps = {
   snapshots: Snapshot[]
   /** Serverseitig gerenderte Quartals-Zusammenfassung (SEO + Einstieg) */
   summary?: React.ReactNode
+  /** Das Depot als Stadt über alle Meldungen (Skyline im Hero); null ohne Aktienpositionen */
+  skyline: SkylineInvestor | null
 }
 
 // Main Component
-function InvestorPageContent({ params: { slug }, snapshots, summary }: InvestorPageProps) {
+function InvestorPageContent({ params: { slug }, snapshots, summary, skyline }: InvestorPageProps) {
   const router = useRouter()
   const { formatCurrency } = useCurrency()
   const titleFull = investorNames[slug] ?? slug
@@ -814,6 +820,9 @@ function InvestorPageContent({ params: { slug }, snapshots, summary }: InvestorP
 
   const holdings = mergedHoldings.sort((a, b) => b.value - a.value)
   const totalVal = holdings.reduce((s, p) => s + p.value, 0)
+  const top3Value = holdings.slice(0, 3).reduce((sum, h) => sum + h.value, 0)
+  // Quartal der Meldung (1 bis 4) für das Vierfeld-Zeichen im Hero
+  const quarterNumber = Number(period.match(/Q([1-4])/)?.[1]) || undefined
 
   // Value history
   const valueHistory = snapshots.map(snap => {
@@ -840,91 +849,69 @@ function InvestorPageContent({ params: { slug }, snapshots, summary }: InvestorP
   return (
     <div className="min-h-screen bg-theme-primary">
 
-      {/* Hero Section */}
-      <section className="relative bg-theme-primary pt-8 pb-10">
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Hero: Name und Eckdaten, dazu das Depot als Stadt (Skyline). Ab xl liegt die Szene
+          hinter dem Text, darunter folgt sie als eigener Block. Der Textblock lässt die Maus
+          nur an seinen Inhalten greifen, damit die Türme dahinter erreichbar bleiben. */}
+      <section
+        className={`relative overflow-hidden border-b border-[#1F211D] bg-[#0D0E0C] text-[#ECEDE8] ${
+          skyline ? 'xl:min-h-[clamp(580px,calc(100vh_-_3.5rem),760px)]' : ''
+        }`}
+      >
+        <div
+          className={`relative z-[5] mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8 xl:pt-[clamp(2rem,6vh,4rem)] xl:pointer-events-none xl:[&>*]:pointer-events-auto ${
+            skyline ? 'pb-6 xl:pb-[200px]' : 'pb-10'
+          }`}
+        >
+          <Link href="/superinvestor" className="inline-flex w-fit items-center gap-2.5 text-[15px] text-[#9A9C94] transition-colors hover:text-white">
+            <QuarterMark only={quarterNumber} />
+            Superinvestoren
+          </Link>
 
-          {/* Main Hero Card - Fey/Quartr Style */}
-          <div className="bg-theme-card border border-theme-light rounded-xl p-6 lg:p-8">
-
-            {/* Top Row: Avatar, Name, Follow Button */}
-            <div className="flex items-start justify-between gap-6 mb-6">
-
-              {/* Left: Avatar & Name */}
-              <div className="flex items-center gap-4">
-                <div className="relative">
-                  <InvestorAvatar
-                    name={mainName}
-                    imageUrl={`/images/${slug}.png`}
-                    size="lg"
-                    className="ring-1 ring-theme-light"
-                  />
-                  {slug === 'buffett' && (
-                    <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-amber-500/20 rounded-full flex items-center justify-center border border-amber-500/30">
-                      <span className="text-[10px]">👑</span>
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-theme-primary">
-                    {mainName}
-                  </h1>
-                  {subtitle && (
-                    <p className="text-theme-muted text-sm mt-0.5">
-                      {subtitle}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Right: Compact Follow Button */}
-              <PublicInvestorFollowButton
-                investorSlug={slug}
-                investorName={mainName}
-                compact={true}
-              />
-            </div>
-
-            {/* Meta Row: Period & Update Date */}
-            <div className="flex items-center gap-3 mb-6">
-              <span className="px-2.5 py-1 bg-emerald-500/10 text-emerald-400 text-xs font-medium rounded-md">
-                {period}
-              </span>
-              <span className="text-theme-muted text-xs flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span>
-                Aktualisiert {formattedDate}
-              </span>
-            </div>
-
-            {/* Stats Row - Clean Inline Design */}
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-5 border-t border-theme-light">
-              <div>
-                <p className="text-xs text-theme-muted uppercase tracking-wider mb-0.5">Portfolio-Wert</p>
-                <p className="text-lg font-semibold text-theme-primary">{formatCurrency(totalVal)}</p>
-              </div>
-
-              <div className="w-px h-8 bg-theme-light hidden sm:block"></div>
-
-              <div>
-                <p className="text-xs text-theme-muted uppercase tracking-wider mb-0.5">Positionen</p>
-                <p className="text-lg font-semibold text-theme-primary">{holdings.length}</p>
-              </div>
-
-              <div className="w-px h-8 bg-theme-light hidden sm:block"></div>
-
-              <div>
-                <p className="text-xs text-theme-muted uppercase tracking-wider mb-0.5">Top 3 Anteil</p>
-                <p className="text-lg font-semibold text-theme-primary">
-                  {formatCurrency((holdings.slice(0, 3).reduce((sum, h) => sum + h.value, 0) / totalVal) * 100, 'number')}%
-                </p>
-              </div>
+          <div className="mt-7 flex w-fit max-w-full items-center gap-4 sm:gap-5">
+            <InvestorAvatar name={mainName} imageUrl={`/images/${slug}.png`} size="lg" className="shrink-0 ring-1 ring-[#3A3D36]" />
+            <div className="min-w-0">
+              <h1
+                className="text-[2.1rem] font-semibold leading-[1.04] tracking-[-0.03em] text-[#ECEDE8] sm:text-5xl xl:text-[length:clamp(2.75rem,7vh,3.75rem)]"
+                style={DISPLAY}
+              >
+                {mainName}
+              </h1>
+              {subtitle && <p className="mt-1.5 text-[15px] text-[#9A9C94] sm:text-base">{subtitle}</p>}
             </div>
           </div>
 
-          {summary}
+          <dl className="mt-8 grid w-fit max-w-full grid-cols-[repeat(3,auto)] gap-x-5 sm:gap-x-10">
+            {[
+              ['Depotwert', formatCurrency(totalVal)],
+              ['Positionen', String(holdings.length)],
+              ['Top 3', `${formatCurrency((top3Value / totalVal) * 100, 'number')} %`],
+            ].map(([label, value]) => (
+              <div key={label} className="border-t border-[#3A3D36] pt-3">
+                <dt className="text-[11px] uppercase tracking-[0.08em] text-[#9A9C94]" style={MONO}>
+                  {label}
+                </dt>
+                <dd className="mt-1 whitespace-nowrap text-base tabular-nums text-[#ECEDE8] sm:text-2xl" style={MONO}>
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="mt-7 flex min-h-[46px] w-fit max-w-full flex-wrap items-center gap-x-4 gap-y-2">
+            <PublicInvestorFollowButton investorSlug={slug} investorName={mainName} compact={true} />
+            <span className="text-sm text-[#9A9C94]">
+              {period}, gemeldet am {formattedDate}
+            </span>
+          </div>
         </div>
+
+        {skyline && <InvestorSkylineLazy key={slug} investor={skyline} />}
       </section>
+
+      {/* Quartal in Worten und Zahlen (vom Server gerendert) */}
+      <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+          {summary}
+      </div>
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -1054,14 +1041,14 @@ function InvestorPageContent({ params: { slug }, snapshots, summary }: InvestorP
 
               <div className="space-y-2">
                 {holdings.slice(0, 10).map((holding, index) => (
-                  <div key={holding.cusip} className="group flex items-center justify-between py-4 px-5 bg-theme-secondary/20 rounded-xl border border-white/[0.04] hover:bg-theme-hover hover:border-white/[0.1] hover:shadow-lg hover:shadow-black/20 transition-all duration-300">
-                    <div className="flex items-center gap-4">
+                  <div key={holding.cusip} className="group flex items-center justify-between gap-3 py-4 px-5 bg-theme-secondary/20 rounded-xl border border-white/[0.04] hover:bg-theme-hover hover:border-white/[0.1] hover:shadow-lg hover:shadow-black/20 transition-all duration-300">
+                    <div className="flex min-w-0 items-center gap-4 overflow-hidden">
                       <div className="flex items-center justify-center w-8 h-8 text-xs font-bold text-brand-light/70 bg-brand/10 rounded-lg group-hover:bg-brand/20 transition-all duration-300">
                         {index + 1}
                       </div>
                       <CompanyNameWithOptions position={holding} />
                     </div>
-                    <div className="text-right">
+                    <div className="shrink-0 whitespace-nowrap text-right">
                       <div className="text-theme-primary font-semibold text-lg group-hover:text-brand-light transition-colors">
                         {formatCurrency(holding.value)}
                       </div>

@@ -5,6 +5,9 @@
 import holdingsHistory from '@/data/holdings'
 import { investors } from '@/data/investors'
 import { stocks } from '@/data/stocks'
+import holderCounts from '@/data/stockHolderCounts.json'
+import { brandName } from '@/lib/displayFormat'
+import { getStockSuperinvestors } from '@/lib/stockSuperinvestors'
 import { getSectorFromPosition, translateSector } from '@/utils/sectorUtils'
 import type { OverviewData } from '@/hooks/useOverviewData'
 
@@ -339,6 +342,74 @@ function calculateBiggestTrades() {
   return bigTrades.sort((a, b) => b.value - a.value).slice(0, 6)
 }
 
+/**
+ * Gewichte der größten Positionen in Prozent (für die kleine Skyline auf den
+ * Investor-Karten) und die Zahl der Positionen der jüngsten Meldung.
+ */
+function depotProfile(slug: string, bars = 12): { bars: number[]; positions: number } {
+  const snaps = holdingsHistory[slug]
+  const latest = Array.isArray(snaps) && snaps.length > 0 ? snaps[snaps.length - 1].data : null
+  if (!latest?.positions) return { bars: [], positions: 0 }
+
+  const byTitle = new Map<string, number>()
+  latest.positions.forEach(p => {
+    const key = getTicker(p) || p.cusip
+    byTitle.set(key, (byTitle.get(key) ?? 0) + p.value)
+  })
+  const values = [...byTitle.values()].sort((a, b) => b - a)
+  const total = values.reduce((sum, v) => sum + v, 0)
+  return {
+    bars: total > 0 ? values.slice(0, bars).map(v => Math.round((v / total) * 1000) / 10) : [],
+    positions: byTitle.size,
+  }
+}
+
+// Aktienklassen desselben Unternehmens zählen als ein Titel
+const SHARE_CLASS_OF: Record<string, string> = { GOOG: 'GOOGL', 'BRK-A': 'BRK-B' }
+
+/**
+ * Die Aktien, die die meisten Superinvestoren halten (Skyline im Hero der Übersicht).
+ * Zählweise wie auf den Aktienseiten (lib/stockSuperinvestors): nur Aktienpositionen,
+ * nur Investoren mit aktuellem Filing. Wer beide Klassen eines Unternehmens hält, zählt einmal.
+ */
+function calculateConsensus(limit = 14): NonNullable<OverviewData['consensus']> {
+  const candidates = Object.entries(holderCounts as Record<string, number>)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit * 2)
+    .map(([ticker]) => ticker)
+
+  const groups = new Map<string, { holders: Set<string>; buying: Set<string>; selling: Set<string> }>()
+  let tracked = 0
+  for (const ticker of candidates) {
+    const data = getStockSuperinvestors(ticker)
+    tracked = data.trackedInvestors
+    const key = SHARE_CLASS_OF[ticker] ?? ticker
+    const group = groups.get(key) ?? { holders: new Set<string>(), buying: new Set<string>(), selling: new Set<string>() }
+    for (const h of data.holders) {
+      group.holders.add(h.slug)
+      if (h.change === 'new' || h.change === 'increased') group.buying.add(h.slug)
+      if (h.change === 'reduced') group.selling.add(h.slug)
+    }
+    groups.set(key, group)
+  }
+
+  const nameOf = new Map(stocks.map(s => [s.ticker, s.name]))
+  return {
+    tracked,
+    stocks: [...groups.entries()]
+      .sort((a, b) => b[1].holders.size - a[1].holders.size)
+      .slice(0, limit)
+      .map(([ticker, g]) => ({
+        ticker,
+        // Reste der Rechtsform, die brandName stehen lässt ("JPMorgan Chase &", "Mastercard Incorporated")
+        name: brandName(nameOf.get(ticker) ?? ticker).replace(/\s+(Incorporated|Mnf|&)$/, ''),
+        holders: g.holders.size,
+        buying: g.buying.size,
+        selling: g.selling.size,
+      })),
+  }
+}
+
 const FEATURED_SLUGS = ['buffett', 'ackman', 'smith', 'marks', 'tepper', 'klarman']
 
 let cached: { data: OverviewData; at: number } | null = null
@@ -365,6 +436,7 @@ export function buildOverviewData(): OverviewData {
       imageUrl: inv.imageUrl ?? '',
       peek: peekPositions(inv.slug),
       portfolioValue: portfolioValue[inv.slug] || 0,
+      ...depotProfile(inv.slug),
     }))
 
   const data: OverviewData = {
@@ -373,6 +445,7 @@ export function buildOverviewData(): OverviewData {
     pulseData: calculateInvestmentPulse(),
     trendingStocks: calculateTrendingStocks(),
     biggestTrades: calculateBiggestTrades(),
+    consensus: calculateConsensus(),
     totalInvestors: investors.length,
     lastUpdated: new Date().toISOString(),
   }
