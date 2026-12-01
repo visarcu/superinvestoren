@@ -102,7 +102,10 @@ export default function StockTabBar({ tabs, trailing }: StockTabBarProps) {
           onScroll={updateHidden}
           className="overflow-x-auto overscroll-x-contain scrollbar-none"
         >
-          <nav ref={listRef} className="flex w-max min-w-full items-center justify-between gap-1.5 sm:justify-start sm:gap-0" aria-label="Bereiche der Aktie">
+          {/* Am Handy wächst die Schrift mit der Breite (11 px bei 344 px, 12,5 px ab
+              390 px), damit die sechs Gruppen ab rund 335 px ohne Wischen ganz zu sehen
+              sind. Bei fester Größe war "News" unter 384 px angeschnitten. */}
+          <nav ref={listRef} className="flex w-max min-w-full items-center justify-between gap-1 sm:justify-start sm:gap-0" aria-label="Bereiche der Aktie">
             {tabs.map(tab => (
               <Link
                 key={tab.id}
@@ -112,7 +115,7 @@ export default function StockTabBar({ tabs, trailing }: StockTabBarProps) {
                 aria-current={tab.active ? 'page' : undefined}
                 style={{ fontFamily: 'var(--font-display, inherit), inherit' }}
                 className={`
-                  flex-shrink-0 whitespace-nowrap text-[12.5px] font-medium transition-colors sm:pr-[22px] sm:text-[13.5px]
+                  flex-shrink-0 whitespace-nowrap text-[length:clamp(11px,3.2vw,12.5px)] font-medium transition-colors sm:pr-[22px] sm:text-[13.5px]
                   ${tab.active
                     ? 'text-theme-primary'
                     : tab.locked
