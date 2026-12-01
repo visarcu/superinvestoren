@@ -42,7 +42,13 @@ import {
   isFreedom24CashReport,
   type Freedom24ReportFile,
 } from '@/lib/freedom24TradeReportParser'
-import { parseIngPDFText, isIngPDF, type IngParsedTransaction } from '@/lib/ingPDFParser'
+import { parseIngPDFText, isIngPDF } from '@/lib/ingPDFParser'
+import {
+  countSkippedDocuments,
+  dropRepeatedDocuments,
+  MAX_UPLOAD_FILE_BYTES,
+  type SkippedDocumentKind,
+} from '@/lib/importUpload'
 import { parseTrading212PDFText, isTrading212PDF } from '@/lib/trading212PDFParser'
 
 export const maxDuration = 60
@@ -423,10 +429,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Höchstens 200 Dateien je Import.' }, { status: 400 })
     }
 
-    // Max-Größe: 10MB pro Datei
+    // Größer kommt live ohnehin nicht an: Vercel lehnt Anfragen über 4,5 MB ab,
+    // bevor die Route läuft. Viele PDFs schickt das Modal deshalb in Paketen
+    // (lib/importUpload.ts).
     for (const f of files) {
-      if (f.size > 10 * 1024 * 1024) {
-        return NextResponse.json({ error: `"${f.name}" ist zu groß (max. 10MB).` }, { status: 400 })
+      if (f.size > MAX_UPLOAD_FILE_BYTES) {
+        return NextResponse.json({ error: `"${f.name}" ist zu groß (max. 4 MB je Datei).` }, { status: 400 })
       }
     }
 
@@ -528,6 +536,9 @@ export async function POST(request: Request) {
       const allErrors: string[] = []
       let parsedCount = 0
       const brokersSeen = new Set<string>()
+      // Dokumente ohne Buchung (ING: Depotauszug, Kostenaufstellung, …). Als
+      // Zahl je Art gemeldet statt als eine Zeile je Datei.
+      const skippedKinds: SkippedDocumentKind[] = []
 
       for (const file of files) {
         if (!file.name.toLowerCase().endsWith('.pdf')) {
@@ -570,6 +581,7 @@ export async function POST(request: Request) {
           } else if (broker === 'ing') {
             const r = parseIngPDFText(text, file.name)
             allErrors.push(...r.errors)
+            if (r.skipped) skippedKinds.push(r.skipped)
             // ING hat zusätzlich 'transfer_in' / 'transfer_out', die FlatexParsedTransaction
             // nicht im Type hat — aber JSON-serialized geht das durch den Client-Mapper
             allTransactions.push(...(r.transactions as unknown as FlatexParsedTransaction[]))
@@ -603,14 +615,20 @@ export async function POST(request: Request) {
       }
       const mainBroker = [...brokersSeen].filter(b => b !== 'unknown')[0] ?? 'unknown'
 
+      // Derselbe Beleg, zweimal aus der Postbox geladen, zählt nur einmal
+      const unique = dropRepeatedDocuments(allTransactions as (FlatexParsedTransaction & { externalId?: string; sourceFile?: string })[])
+      allErrors.push(...unique.repeated)
+      const skippedDocuments = countSkippedDocuments(skippedKinds)
+
       return respond({
         format: `pdf_${mainBroker}`,
         formatLabel: brokerLabel[mainBroker] ?? 'Broker PDF',
-        transactions: allTransactions,
+        transactions: unique.transactions,
         errors: allErrors,
+        skippedDocuments,
         totalFiles: files.length,
         parsedFiles: parsedCount,
-      }, { files: files.length, brokers: [...brokersSeen] })
+      }, { files: files.length, brokers: [...brokersSeen], skipped: skippedDocuments.map(d => `${d.count} ${d.kind}`) })
     }
 
     // ===== XLSX → Freedom24 Steuerbericht oder Auftragshistorie =====

@@ -54,6 +54,13 @@ import {
   type ImportBrokerId,
   type ImportBrokerInfo,
 } from '@/lib/importBrokerConfig'
+import {
+  describeSkippedDocuments,
+  describeUploadFailure,
+  mergeImportResponses,
+  planUploadBatches,
+  type ImportAutoResponse,
+} from '@/lib/importUpload'
 import { BrokerLogo } from './BrokerLogo'
 import {
   XMarkIcon,
@@ -196,6 +203,8 @@ export default function CSVImportModal({
   const [storedTransactions, setStoredTransactions] = useState<StoredTransaction[] | null>(null)
   const [detectedFormat, setDetectedFormat] = useState<string | null>(null)
   const [pdfParsing, setPdfParsing] = useState(false)
+  // Viele PDFs gehen in mehreren Paketen an den Server: wie viele Dateien schon gelesen sind
+  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null)
   const [pdfErrors, setPdfErrors] = useState<string[]>([])
   // Was die Datei nicht hergibt (z.B. Ausschüttungsbeträge bei Flatex)
   const [importNotices, setImportNotices] = useState<string[]>([])
@@ -453,6 +462,7 @@ export default function CSVImportModal({
     setShowSkippedDetails(false)
     setShowDuplicateDetails(false)
     setPdfParsing(false)
+    setUploadProgress(null)
     setPdfErrors([])
     setImportNotices([])
     setImportWarnings([])
@@ -747,22 +757,44 @@ export default function CSVImportModal({
         return
       }
 
-      const formData = new FormData()
-      fileArr.forEach(f => formData.append('files', f))
-
-      const response = await fetch('/api/portfolio/import-auto', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${session.access_token}` },
-        body: formData,
-      })
-
-      if (!response.ok) {
-        const err = await response.json().catch(() => ({ error: 'Unbekannter Fehler' }))
-        setImportError(err.error || 'Import fehlgeschlagen')
+      // Der Server nimmt je Anfrage höchstens 4,5 MB an. Viele PDFs (ING: eine
+      // Datei je Abrechnung) gehen deshalb in Paketen hoch, die Antworten werden
+      // wieder zu einer zusammengeführt.
+      const plan = planUploadBatches(fileArr)
+      if (plan.error) {
+        setImportError(plan.error)
         return
       }
 
-      const data = await response.json()
+      const responses: ImportAutoResponse[] = []
+      let filesDone = 0
+      for (const batch of plan.batches) {
+        if (plan.batches.length > 1) setUploadProgress({ done: filesDone, total: fileArr.length })
+
+        const formData = new FormData()
+        batch.forEach(f => formData.append('files', f))
+
+        const response = await fetch('/api/portfolio/import-auto', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${session.access_token}` },
+          body: formData,
+        })
+
+        if (!response.ok) {
+          // Lehnt schon die Plattform ab (413, 504), ist die Antwort kein JSON
+          const body = await response.json().catch(() => null)
+          setImportError(describeUploadFailure(response.status, body))
+          return
+        }
+
+        responses.push(await response.json())
+        filesDone += batch.length
+      }
+
+      const data = mergeImportResponses(responses)
+      // Dokumente ohne Buchung (Depotauszug, Kostenaufstellung, …) als eine Zeile
+      const skippedLine = describeSkippedDocuments(data.skippedDocuments ?? [])
+      if (skippedLine) data.errors = [skippedLine, ...(data.errors ?? [])]
 
       // Unbekanntes Format, aber eine lesbare Tabelle: Der Nutzer ordnet die
       // Spalten selbst zu (Spalten-Import), danach läuft alles wie gewohnt.
@@ -777,6 +809,7 @@ export default function CSVImportModal({
       setImportError(`Upload fehlgeschlagen: ${msg}`)
     } finally {
       setPdfParsing(false)
+      setUploadProgress(null)
       if (autoInputRef.current) autoInputRef.current.value = ''
     }
   }, [adoptServerResult, startColumnMapping])
@@ -1837,7 +1870,11 @@ export default function CSVImportModal({
                 {pdfParsing ? (
                   <>
                     <ArrowPathIcon className="w-8 h-8 text-neutral-400 animate-spin" />
-                    <p className="text-[13px] text-neutral-400">Datei wird verarbeitet…</p>
+                    <p className="text-[13px] text-neutral-400">
+                      {uploadProgress
+                        ? `Dateien werden gelesen… ${uploadProgress.done} von ${uploadProgress.total}`
+                        : 'Datei wird verarbeitet…'}
+                    </p>
                   </>
                 ) : (
                   <>
@@ -1847,7 +1884,7 @@ export default function CSVImportModal({
                     <div className="text-center">
                       <p className="text-[13px] font-medium text-white">Datei hier ablegen oder klicken</p>
                       <p className="text-[11px] text-neutral-500 mt-1">
-                        {selectedBroker.formats.join(' · ')} · max. 10 MB
+                        {selectedBroker.formats.join(' · ')} · max. 4 MB je Datei
                       </p>
                     </div>
                   </>

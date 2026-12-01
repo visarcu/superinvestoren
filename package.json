@@ -11,6 +11,7 @@
     "lint": "next lint",
     "test:simulator": "tsx --test src/lib/aktienSimulator.test.ts",
     "test:tour": "tsx --test src/lib/tourConfig.test.ts",
+    "test:ing": "tsx --test src/lib/ingPDFParser.test.ts",
     "check:isin": "tsx scripts/checkIsinIntegrity.ts",
     "splits:check": "tsx scripts/applySplits.ts",
     "audit:portfolios": "tsx scripts/auditPortfolios.ts",
