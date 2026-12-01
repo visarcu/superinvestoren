@@ -97,10 +97,13 @@ export default function StockTabBar({ tabs, trailing }: StockTabBarProps) {
           </button>
         )}
 
+        {/* st-tabs (stock.css): Ab 640 px steht die Seitenleiste daneben. Reicht die
+            eigene Breite dann nicht für die Desktop-Abstände, verteilen sich die Tabs
+            wie am Handy über die Breite. */}
         <div
           ref={scrollerRef}
           onScroll={updateHidden}
-          className="overflow-x-auto overscroll-x-contain scrollbar-none"
+          className="st-tabs overflow-x-auto overscroll-x-contain scrollbar-none"
         >
           {/* Am Handy wächst die Schrift mit der Breite (11 px bei 344 px, 12,5 px ab
               390 px), damit die sechs Gruppen ab rund 335 px ohne Wischen ganz zu sehen

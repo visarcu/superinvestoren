@@ -226,6 +226,21 @@ table.st-nums th, table.st-nums td { padding: 7px 12px; text-align: right; white
 table.st-nums thead th { border-top: 0; font-weight: 500; color: var(--color-text-muted); }
 table.st-nums th:first-child, table.st-nums td:first-child { position: sticky; left: 0; text-align: left; font-family: var(--font-sans, inherit); word-spacing: normal; color: var(--color-text-secondary); background: var(--color-bg-card); }
 
+/* Tab-Leiste im Kopf der Aktienseite (StockTabBar). Ab 640 px steht die Seitenleiste
+   daneben, der freie Platz hängt dann von ihr ab und nicht vom Fenster. Deshalb richtet
+   sich die Leiste dort nach der eigenen Breite: Die sechs Gruppen brauchen mit den
+   Desktop-Abständen 482 px. Ist weniger frei, verteilen sie sich wie am Handy über die
+   Breite, und die Schrift gibt von 13,5 bis auf 12,5 px nach. So bleiben alle sechs ab
+   345 px eigener Breite ohne Pfeil sichtbar (kleinster Fall: Fenster 640 px mit
+   ausgeklappter Seitenleiste, 355 px). Unter 640 px regeln die Klassen am Baustein. */
+.st-tabs { container-type: inline-size; container-name: stocktabs; }
+@media (min-width: 640px) {
+  @container stocktabs (max-width: 482px) {
+    .st-tabs > nav { justify-content: space-between; gap: 4px; }
+    .st-tabs > nav > a { padding-right: 0; font-size: clamp(12.5px, 3.3cqw, 13.5px); }
+  }
+}
+
 /* Abschnittskopf */
 .st-sechead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .st-sechead h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--color-text-primary); }
