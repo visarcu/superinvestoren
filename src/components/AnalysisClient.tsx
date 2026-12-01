@@ -79,6 +79,9 @@ interface EnhancedDividendData {
   yieldClassification?: string
   growthTrend?: string
   payoutSafety?: PayoutSafetyData
+  /** Aus status der Dividenden-Route: false heißt, die Nullen oben stehen für fehlende Daten */
+  historyLoaded?: boolean
+  priceAvailable?: boolean
 }
 
 // ─── Komponente: AnalysisClient ───────────────────────────────────────────────
@@ -348,7 +351,15 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
         try {
           console.log(`🔍 [AnalysisClient] Loading enhanced dividend data...`)
           const dividendData = await apiCalls[3].value.json()
-          setEnhancedDividendData(dividendData.currentInfo)
+          // Die Kennzeichen aus status mitnehmen: Ohne sie sähe ein fehlgeschlagener
+          // Abruf (Rendite 0, Dividende 0) genauso aus wie eine Aktie ohne Dividende.
+          setEnhancedDividendData(dividendData.currentInfo
+            ? {
+                ...dividendData.currentInfo,
+                historyLoaded: dividendData.status?.historyLoaded,
+                priceAvailable: dividendData.status?.priceAvailable,
+              }
+            : null)
           console.log(`✅ [AnalysisClient] Enhanced dividend data loaded:`, dividendData)
         } catch (error) {
           console.warn(`⚠️ [AnalysisClient] Enhanced dividend data failed for ${ticker}:`, error)
@@ -586,8 +597,14 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
   // KGV ohne Sondereffekte: gleiche Regel wie bisher in der Übersicht
   const cleanPe = earningsQuality && affectsPe(earningsQuality, peTTM) ? cleanPeFor(earningsQuality, peTTM) : null
   const peNote = earningsQuality && affectsPe(earningsQuality, peTTM) ? describeEarnings(earningsQuality) : null
+  // Dividende in drei Zuständen: Rendite bekannt, sicher keine Dividende, unbekannt.
+  // Die Route liefert bei fehlendem Kurs oder fehlgeschlagenem Abruf Nullen. "keine"
+  // steht deshalb nur da, wenn die Historie geladen wurde und nichts gezahlt wird.
   const dividendYield = enhancedDividendData?.currentYield ?? null
+  const dividendPerShare = enhancedDividendData?.dividendPerShareTTM ?? null
   const hasDividend = dividendYield != null && dividendYield > 0
+  const paysDividend = hasDividend || (dividendPerShare != null && dividendPerShare > 0)
+  const noDividend = enhancedDividendData != null && !paysDividend && enhancedDividendData.historyLoaded !== false
   const rangePosition = livePrice != null && week52Low != null && week52High != null && week52High > week52Low
     ? (livePrice - week52Low) / (week52High - week52Low)
     : null
@@ -608,8 +625,8 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
     },
     {
       key: 'div', label: 'Dividende',
-      value: enhancedDividendData ? (hasDividend ? pct((dividendYield as number) * 100, 2) : 'keine') : null,
-      sub: hasDividend && enhancedDividendData?.dividendPerShareTTM ? `${money(enhancedDividendData.dividendPerShareTTM, symbol)} je Aktie` : null,
+      value: hasDividend ? pct((dividendYield as number) * 100, 2) : noDividend ? 'keine' : null,
+      sub: paysDividend && dividendPerShare ? `${money(dividendPerShare, symbol)} je Aktie` : null,
     },
     { key: 'gm', label: 'Bruttomarge', locked: !premium, value: grossMargin != null ? pct(grossMargin * 100, 1) : null, sub: previousGross != null ? `Vorjahr ${pct(previousGross, 1)}` : null },
     { key: 'nm', label: 'Nettomarge', locked: !premium, value: profitMargin != null ? pct(profitMargin * 100, 1) : null, sub: previousNet != null ? `Vorjahr ${pct(previousNet, 1)}` : null },
@@ -642,7 +659,8 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
     {
       title: 'Dividende', href: `${base}/dividends`,
       rows: rows([
-        enhancedDividendData?.payoutRatio != null && { label: 'Ausschüttungsquote', value: pct(enhancedDividendData.payoutRatio * 100, 1) },
+        // 0 heißt hier "nicht berechenbar" (kein Gewinn je Aktie oder keine Dividende), kein Wert von 0 %
+        enhancedDividendData?.payoutRatio != null && enhancedDividendData.payoutRatio > 0 && { label: 'Ausschüttungsquote', value: pct(enhancedDividendData.payoutRatio * 100, 1) },
         enhancedDividendData?.payoutSafety && { label: 'Einschätzung', value: enhancedDividendData.payoutSafety.text },
         enhancedDividendData?.lastDividendDate ? { label: 'Letzte Zahlung', value: dateDE(String(enhancedDividendData.lastDividendDate).slice(0, 10)) } : null,
       ]),
@@ -721,7 +739,8 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
         isPremium={premium}
         financialData={{
           peRatio: peTTM,
-          dividendYield: enhancedDividendData?.currentYield,
+          // Unbekannt bleibt leer, damit der AI-Check keine 0 % als Tatsache liest
+          dividendYield: hasDividend ? dividendYield : noDividend ? 0 : undefined,
           beta: profileData?.beta,
           mktCap: liveMarketCap,
         }}

@@ -610,6 +610,8 @@ async function getFinancialContextModern(ticker: string, modernDividends: Record
     
     return {
       dividendYield: currentYield,
+      // Ohne Kurs bleibt die Rendite oben bei 0, obwohl sie nur unbekannt ist
+      priceAvailable: typeof reliablePrice === 'number' && reliablePrice > 0,
       payoutRatio: Math.min(Math.max(payoutRatio, 0), 2.0),
       exDividendDate: null,
       dividendPerShareTTM: fallbackTTM,
@@ -659,9 +661,14 @@ export async function GET(
     
     // ✅ Direct FMP API Calls (no recursive dataService)
     let dividendHistorical: FmpDividendRow[] = []
+    // Schlägt der Abruf fehl, ist offen, ob die Aktie Dividenden zahlt. Die Antwort
+    // sagt das unten in status.historyLoaded, damit die Oberfläche in dem Fall
+    // nicht "keine Dividende" behauptet.
+    let historyLoaded = true
     try {
       dividendHistorical = await fetchDividendHistorical(ticker, apiKey)
     } catch (fetchError) {
+      historyLoaded = false
       console.warn(`⚠️ Dividend history fetch failed for ${ticker}:`, fetchError)
     }
     
@@ -797,6 +804,10 @@ export async function GET(
         yearsOfData: Object.keys(modernDividends).length,
         ttmCalculationSuccess: (financial?.dividendPerShareTTM ?? 0) > 0,
         yieldCalculationSuccess: (financial?.dividendYield ?? 0) > 0,
+        // Unterscheiden "nichts gezahlt" von "nicht geladen": Bei false stehen die
+        // Nullen in currentInfo für fehlende Daten, nicht für einen Wert von null.
+        historyLoaded,
+        priceAvailable: financial?.priceAvailable ?? false,
         modernDataFilter: true,
         splitAdjusted: true,
         dataRange: `2005-${new Date().getFullYear()-1}`,
