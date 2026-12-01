@@ -23,8 +23,8 @@ interface BrokerLogoProps {
 const LOGO_FILES: Partial<Record<ImportBrokerId, { src: string; bg: string; padding?: string }>> = {
   // Scalable: helles Logo — weißer Hintergrund passt gut
   scalable: { src: '/broker-logos/scalable-capital.png', bg: '#FFFFFF', padding: 'p-1' },
-  // Trade Republic: weißes Wordmark auf transparent → schwarzer Hintergrund macht's sichtbar
-  traderepublic: { src: '/broker-logos/trade-republic.png', bg: '#0A0A0A', padding: 'p-1' },
+  // Trade Republic bewusst ohne Datei: die Wortmarke ist sehr breit und war in der kleinen Kachel
+  // nur ein Strich. Stattdessen greift unten das gezeichnete "TR".
   // Flatex-Logo ist orange/weiß auf weißem Hintergrund → weißer bg passt
   flatex: { src: '/broker-logos/flatex.png', bg: '#FFFFFF', padding: 'p-1' },
   // Smartbroker+: blau-weißes Logo → weißer Hintergrund

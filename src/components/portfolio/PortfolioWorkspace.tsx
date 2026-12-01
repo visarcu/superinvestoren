@@ -11,6 +11,7 @@ import QuickStats from '@/components/portfolio/QuickStats'
 import PositionsTable from '@/components/portfolio/PositionsTable'
 import PortfolioValueChart from '@/components/portfolio/PortfolioValueChart'
 import PortfolioAllocation from '@/components/portfolio/PortfolioAllocation'
+import DepotManager from '@/components/portfolio/DepotManager'
 import TransactionsList from '@/components/portfolio/TransactionsList'
 import AnalysisTab from '@/components/portfolio/AnalysisTab'
 import FundamentalTab from '@/components/portfolio/FundamentalTab'
@@ -1139,7 +1140,8 @@ export default function PortfolioWorkspace() {
                   </section>
                 )}
 
-                <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.55fr,0.85fr]">
+                {/* xl:items-start: die Allokation behält ihre eigene Höhe, statt auf die der linken Spalte gezogen zu werden */}
+                <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.55fr,0.85fr] xl:items-start">
                   <section className="bg-theme-card border border-theme rounded-xl p-5">
                     <PortfolioValueChart
                       portfolioId={p.portfolio?.id || ''}
@@ -1159,15 +1161,15 @@ export default function PortfolioWorkspace() {
                   </section>
 
                   <section className="bg-theme-card border border-theme rounded-xl p-5">
-                    <div className="mb-5 flex items-center justify-between gap-3">
+                    <div className="mb-3 flex items-center justify-between gap-3">
                       <div>
                         <h2 className="text-sm font-medium text-theme-primary">Allokation</h2>
                         <p className="mt-1 text-xs text-theme-muted">
-                          {includeCashInAllocation && p.cashPosition > 0 ? 'Wertverteilung inklusive Cash' : 'Nur Wertpapiere'}
+                          {includeCashInAllocation && p.cashPosition > 0 ? 'Dein Depot als Stadt, inklusive Cash' : 'Dein Depot als Stadt, nur Wertpapiere'}
                         </p>
                       </div>
-                      {p.cashPosition !== 0 && (
-                        <div className="flex rounded-lg border border-white/[0.08] p-0.5 text-[11px] font-medium">
+                      {p.cashPosition > 0 && (
+                        <div className="flex shrink-0 whitespace-nowrap rounded-lg border border-white/[0.08] p-0.5 text-[11px] font-medium">
                           <button
                             type="button"
                             onClick={() => setIncludeCashInAllocation(true)}
@@ -1243,6 +1245,18 @@ export default function PortfolioWorkspace() {
                   totalValue={p.totalValue}
                 />
               </div>
+            )}
+
+            {/* Depots verwalten: erreichbar über das Zahnrad neben "Depots" und "Verwalten" in der Übersicht */}
+            {activeView === 'depots' && (
+              <DepotManager
+                depots={p.allPortfolios}
+                summaries={p.depotSummaries}
+                onOpen={openDepot}
+                onChanged={() => p.loadPortfolio(p.depotIdParam)}
+                formatCurrency={p.formatCurrency}
+                formatPercentage={p.formatPercentage}
+              />
             )}
 
             {activeView === 'assets' && (

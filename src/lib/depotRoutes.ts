@@ -6,6 +6,7 @@
 //   /analyse/portfolio/analyse                   alle Depots, Analyse
 //   /analyse/portfolio/trade-republic            ein Depot, Übersicht
 //   /analyse/portfolio/trade-republic/analyse    ein Depot, Analyse
+//   /analyse/portfolio/depots                    Depots verwalten
 //
 // Auf depot.finclue.de entfällt "/analyse/portfolio" (siehe siteHosts).
 // Der Kurzname kommt aus dem Depotnamen und wird nicht gespeichert, sondern
@@ -60,6 +61,7 @@ export type WorkspaceView =
   | 'taxes'
   | 'transactions'
   | 'ai'
+  | 'depots'
 
 const VIEW_SEGMENTS: Record<WorkspaceView, string> = {
   overview: '',
@@ -74,6 +76,9 @@ const VIEW_SEGMENTS: Record<WorkspaceView, string> = {
   taxes: 'steuern',
   transactions: 'transaktionen',
   ai: 'ki-analyse',
+  // "Depots verwalten" (gilt für alle Depots). Die Formulare depots/neu und depots/<id>/edit
+  // sind eigene Seiten außerhalb des Workspace, siehe PORTFOLIO_SUBROUTES.
+  depots: 'depots',
 }
 
 const SEGMENT_TO_VIEW = new Map<string, WorkspaceView>(
@@ -158,7 +163,9 @@ export function parseWorkspacePathname(pathname: string): WorkspaceRoute {
 export function isWorkspacePathname(pathname: string): boolean {
   if (pathname === WORKSPACE_PATH || pathname.startsWith(LEGACY_WORKSPACE_PATH)) return true
   if (!pathname.startsWith(`${WORKSPACE_PATH}/`)) return false
-  const first = pathname.slice(WORKSPACE_PATH.length + 1).split('/')[0]
+  const [first, ...deeper] = pathname.slice(WORKSPACE_PATH.length + 1).split('/').filter(Boolean)
+  // "depots" allein ist eine Ansicht des Workspace, darunter liegen eigene Seiten (neu, <id>/edit)
+  if (first === 'depots') return deeper.length === 0
   return !PORTFOLIO_SUBROUTES.has(first)
 }
 
