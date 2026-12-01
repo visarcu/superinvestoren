@@ -17,140 +17,22 @@ import { stocks } from '@/data/stocks'
 import Logo from '@/components/Logo'
 import MarginOfSafetyGauge from '@/components/MarginOfSafetyGauge'
 import { fmtPrice, fmtNum } from '@/utils/formatters'
-import { loadOwnerEarnings } from '@/lib/ownerEarningsData'
+import {
+  FALLBACK_FCF_MULTIPLE,
+  FALLBACK_OCF_MULTIPLE,
+  buildProjection,
+  loadValuationBasis,
+  type CalculatorMode,
+  type ValuationBasis,
+} from '@/lib/fairValueModel'
 
-// Owner Earnings nach Buffett (geschätzt, siehe lib/ownerEarnings). Geschäftsjahreswert, kein TTM.
-interface OwnerEarningsData {
-  period: string
-  perShare: number
-  yieldPct: number
-  growth: number | null        // CAGR in %
-  growthYears: number
-  multipleMedian: MultipleMedian | null   // Median Kurs/Owner Earnings zum Geschäftsjahresende
-}
-
-interface StockData {
-  ticker: string
-  name: string
-  price: number
-  epsTTM: number
-  peTTM: number
-  epsGrowth: number
-  epsGrowth5Y: number
-  fcfPerShare: number
-  fcfYield: number
-  fcfGrowth5Y: number
-  ocfPerShare: number
-  ocfYield: number
-  ocfGrowth5Y: number
-  fcfMultiple5YMedian: MultipleMedian | null   // Median Kurs/Free Cash Flow
-  ocfMultiple5YMedian: MultipleMedian | null   // Median Kurs/Operativer Cashflow (KCV)
-  sbcImpact: number
-  ownerEarnings: OwnerEarningsData | null
-  /** Warum Owner Earnings fehlen (nur gesetzt, wenn ownerEarnings null ist) */
-  ownerEarningsNote: string | null
-}
-
-interface MultipleMedian {
-  value: number
-  years: number   // Anzahl der Jahre, die tatsächlich in den Median eingeflossen sind
-}
-
-export type CalculatorMode = 'earnings' | 'cashflow' | 'opcashflow' | 'ownerearnings'
-
-// Fallback-Multiples, wenn FMP keine Historie liefert
-const FALLBACK_OCF_MULTIPLE = 18
-const FALLBACK_FCF_MULTIPLE = 20
+// Rechenmodell und Ausgangswerte liegen in lib/fairValueModel, damit dieser Rechner und der
+// Tab "DCF-Rechner" der Aktienseite gleich rechnen.
+type StockData = ValuationBasis
+export type { CalculatorMode }
 
 // Helper: Parse DE-Format input (Komma → Punkt) für parseFloat
 const parseDE = (val: string) => parseFloat(val.replace(',', '.'))
-
-// Helper: 5-Jahres-CAGR aus YoY-Wachstumsraten (geometrisches Mittel)
-const cagr5Y = (values: number[]) => {
-  // Jahre mit Wachstum ≤ −100 % (Gewinn → Verlust) machen das Produkt negativ und
-  // das Mittel NaN; sie bleiben außen vor.
-  const usable = values.filter(b => Number.isFinite(b) && 1 + b > 0)
-  if (usable.length === 0) return 0
-  return (Math.pow(usable.reduce((a, b) => a * (1 + b), 1), 1 / usable.length) - 1) * 100
-}
-
-// Unter so vielen verwertbaren Jahren ist ein Median nicht aussagekräftig
-const MIN_MEDIAN_YEARS = 3
-
-// Helper: Median der historischen Bewertungsmultiples.
-// Negative Multiples (negativer Cashflow) sind als Bewertungsmassstab unbrauchbar und fliegen raus;
-// bleiben zu wenige Jahre übrig, gibt es keinen Median statt eines irreführenden Werts.
-const multipleMedian = (values: (number | undefined)[]): MultipleMedian | null => {
-  const valid = values.filter((v): v is number => v != null && !isNaN(v) && isFinite(v) && v > 0)
-  if (valid.length < MIN_MEDIAN_YEARS) return null
-
-  const sorted = [...valid].sort((a, b) => a - b)
-  const mid = Math.floor(sorted.length / 2)
-  const value = sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid]
-
-  return { value, years: valid.length }
-}
-
-// Migration: früher wurde die Ziel-Rendite (in %) eingegeben, heute das Multiple.
-// Rendite 4 % → Multiple 25. Wird für gespeicherte Altwerte benötigt.
-export const yieldPercentToMultiple = (yieldPercent: number): number | null =>
-  !isFinite(yieldPercent) || yieldPercent === 0 ? null : 100 / yieldPercent
-
-interface ProjectionInput {
-  base: number          // Basiswert pro Aktie (EPS, FCF oder OCF)
-  growth: number        // Jährliches Wachstum als Dezimalzahl
-  multiple: number      // Kurs = Basiswert × Multiple (KGV bzw. 1 / Ziel-Rendite)
-  desiredReturn: number
-  currentPrice: number
-  years: number
-  decay: number
-  terminalGrowth: number
-  marginOfSafety: number
-}
-
-// Gemeinsame Projektionslogik für alle drei Modi
-const buildProjection = ({
-  base, growth, multiple, desiredReturn, currentPrice, years, decay, terminalGrowth, marginOfSafety
-}: ProjectionInput) => {
-  const projections: { year: string; value: number; price: number }[] = []
-  let projectedValue = base
-  let currentGrowth = growth
-  const currentYear = new Date().getFullYear()
-
-  for (let year = 0; year <= years; year++) {
-    projections.push({
-      year: `${currentYear + year}`,
-      value: projectedValue,
-      price: projectedValue * multiple
-    })
-
-    // Wachstum mit Decay anwenden
-    projectedValue = projectedValue * (1 + currentGrowth)
-    currentGrowth = Math.max(terminalGrowth, currentGrowth * (1 - decay))
-  }
-
-  const futureValue = projections[years].value
-  const futurePrice = projections[years].price
-
-  // CAGR ausgehend vom heutigen Kurs
-  const cagr = Math.pow(futurePrice / currentPrice, 1 / years) - 1
-
-  // Einstiegskurs für die gewünschte Rendite, danach Margin of Safety
-  const entryPriceRaw = futurePrice / Math.pow(1 + desiredReturn, years)
-  const entryPrice = entryPriceRaw * (1 - marginOfSafety / 100)
-  const upside = ((entryPrice - currentPrice) / currentPrice) * 100
-
-  return {
-    projections,
-    futureValue,
-    futurePrice,
-    cagr: cagr * 100,
-    entryPrice,
-    entryPriceRaw,
-    upside,
-    fairValue: entryPrice
-  }
-}
 
 /** URL-Parameter ?basis=… für Direktlinks in den manuellen Rechner */
 export const DCF_BASIS_TO_MODE: Record<string, CalculatorMode> = {
@@ -164,29 +46,6 @@ interface ImprovedDCFCalculatorProps {
   /** Aktie direkt laden, z.B. per Link aus dem Bewertungs-Tab */
   initialTicker?: string
   initialMode?: CalculatorMode
-}
-
-/** Owner Earnings je Aktie für den Rechner, sonst null plus Begründung für den Nutzer. */
-async function loadOwnerEarningsBasis(ticker: string): Promise<{ data: OwnerEarningsData | null; note: string | null }> {
-  const load = await loadOwnerEarnings(ticker)
-  if (load.status === 'unavailable') return { data: null, note: load.message }
-  if (load.perShare === null || load.marketCap === null) {
-    return {
-      data: null,
-      note: 'Kurs und Abschluss liegen nicht sicher in derselben Währung vor. Ein Wert je Aktie wäre irreführend.',
-    }
-  }
-  return {
-    data: {
-      period: load.latest.period,
-      perShare: load.perShare,
-      yieldPct: (load.latest.ownerEarnings / load.marketCap) * 100,
-      growth: load.growth ? load.growth.rate * 100 : null,
-      growthYears: load.growth?.years ?? 0,
-      multipleMedian: multipleMedian(load.multiples),
-    },
-    note: null,
-  }
 }
 
 export default function ImprovedDCFCalculator({ initialTicker, initialMode }: ImprovedDCFCalculatorProps = {}) {
@@ -361,71 +220,10 @@ export default function ImprovedDCFCalculator({ initialTicker, initialMode }: Im
   const loadStockData = async (ticker: string, options: { prefillOwnerEarningsGrowth?: boolean } = {}) => {
     setLoading(true)
     try {
-      // Läuft parallel, damit die anderen Modi nicht darauf warten (fängt Fehler selbst ab)
-      const ownerEarningsPromise = loadOwnerEarningsBasis(ticker)
-
-      // Fetch key metrics, quote, growth and 5y multiple history
-      const [quoteRes, metricsRes, growthRes, historyRes] = await Promise.all([
-        fetch(`/api/fmp/quote?symbol=${ticker}`),
-        fetch(`/api/fmp/key-metrics-ttm?symbol=${ticker}`),
-        fetch(`/api/fmp/financial-growth?symbol=${ticker}&limit=5`),
-        fetch(`/api/fmp/key-metrics?symbol=${ticker}&period=annual&limit=5`)
-      ])
-
-      const quoteData = await quoteRes.json()
-      const metricsData = await metricsRes.json()
-      const growthData = await growthRes.json()
-      const historyData = await historyRes.json()
-
-      const quote = Array.isArray(quoteData) ? quoteData[0] : quoteData
-      const metrics = Array.isArray(metricsData) ? metricsData[0] : metricsData
-      const growthArray = Array.isArray(growthData) ? growthData : []
-      const historyArray = Array.isArray(historyData) ? historyData : []
-
-      const price = quote?.price || 0
-      const epsTTM = metrics?.netIncomePerShareTTM || quote?.eps || 0
-      const peTTM = metrics?.peRatioTTM || quote?.pe || (price / epsTTM) || 0
-      const fcfPerShare = metrics?.freeCashFlowPerShareTTM || 0
-      const fcfYield = metrics?.freeCashFlowYieldTTM ? metrics.freeCashFlowYieldTTM * 100 : (fcfPerShare / price * 100) || 0
-      const ocfPerShare = metrics?.operatingCashFlowPerShareTTM || 0
-      const ocfYield = metrics?.pocfratioTTM ? 100 / metrics.pocfratioTTM : (price > 0 ? ocfPerShare / price * 100 : 0)
-
-      // Calculate 5-year CAGR from YoY growth rates (geometric mean = CAGR)
-      const isValidGrowth = (v: number | undefined): v is number => v !== undefined && v !== null && !isNaN(v)
-
-      const epsGrowth5Y = cagr5Y(growthArray.map((g: { epsgrowth?: number }) => g.epsgrowth).filter(isValidGrowth))
-      const fcfGrowth5Y = cagr5Y(growthArray.map((g: { freeCashFlowGrowth?: number }) => g.freeCashFlowGrowth).filter(isValidGrowth))
-      const ocfGrowth5Y = cagr5Y(growthArray.map((g: { operatingCashFlowGrowth?: number }) => g.operatingCashFlowGrowth).filter(isValidGrowth))
-
-      // Median der historischen Bewertungsmultiples (max. 5 Jahre)
-      const ocfMultiple5YMedian = multipleMedian(historyArray.map((m: { pocfratio?: number }) => m.pocfratio))
-      const fcfMultiple5YMedian = multipleMedian(historyArray.map((m: { pfcfRatio?: number }) => m.pfcfRatio))
-
-      // Calculate SBC impact (Stock Based Compensation as % of FCF)
-      const sbcImpact = metrics?.stockBasedCompensationToRevenueTTM ? metrics.stockBasedCompensationToRevenueTTM * -100 : 0
-
-      const oe = await ownerEarningsPromise
-
-      const data: StockData = {
-        ticker,
-        name: quote?.name || ticker,
-        price,
-        epsTTM,
-        peTTM,
-        epsGrowth: growthArray[0]?.epsgrowth ? growthArray[0].epsgrowth * 100 : 0,
-        epsGrowth5Y,
-        fcfPerShare,
-        fcfYield,
-        fcfGrowth5Y,
-        ocfPerShare,
-        ocfYield,
-        ocfGrowth5Y,
-        fcfMultiple5YMedian,
-        ocfMultiple5YMedian,
-        sbcImpact,
-        ownerEarnings: oe.data,
-        ownerEarningsNote: oe.note
-      }
+      // Kurs, Je-Aktie-Werte in Kurswährung, Wachstum und historische Vielfache
+      const data = await loadValuationBasis(ticker)
+      const { epsTTM, fcfPerShare, ocfPerShare, fcfMultiple5YMedian, ocfMultiple5YMedian } = data
+      const oe = { data: data.ownerEarnings }
 
       setStockData(data)
       setSelectedTicker(ticker)
@@ -510,7 +308,8 @@ export default function ImprovedDCFCalculator({ initialTicker, initialMode }: Im
   // Get parsed values for calculations
   const years = projectionYears || 5
   const decay = parseDE(growthDecayRate) / 100 || 0
-  const terminalGrowth = parseDE(terminalGrowthRate) / 100 || 0.03
+  const terminalGrowthInput = parseDE(terminalGrowthRate)
+  const terminalGrowth = Number.isFinite(terminalGrowthInput) ? terminalGrowthInput / 100 : 0.03
 
   // Handle stock selection
   const handleSelectStock = (ticker: string) => {

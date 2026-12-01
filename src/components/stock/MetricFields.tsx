@@ -13,18 +13,17 @@ import Link from 'next/link'
 import { ChevronDownIcon } from '@heroicons/react/24/outline'
 import { LockClosedIcon } from '@heroicons/react/24/solid'
 import { currencySymbol } from '@/lib/displayFormat'
-import FloatingTip from './FloatingTip'
-import { Tri } from './Marks'
-import { big, clamp, dateDE, money, MONTHS_LONG, niceTicks, num, pct } from './format'
+import SeriesChart, {
+  DeltaTag, TONE, deltaOf, formatUnit,
+  type ChartConfig, type Delta, type Line, type Unit,
+} from './SeriesChart'
+import { big, currencyName, dateDE, MONTHS_LONG, num, pct } from './format'
 import {
   buildFrame, buildSegments, ratioPercent, sliceFrame,
   type MetricFrame, type Period, type SegmentSnapshot,
 } from './metricData'
 import './stock.css'
 
-type Unit = 'money' | 'share' | 'pct' | 'shares' | 'x'
-type Tone = 'a' | 'b' | 'c'
-interface Line { name: string; long?: string; tone: Tone; values: Array<number | null> }
 interface MetricDef {
   name: string
   group: string
@@ -87,264 +86,8 @@ const PRESETS: Array<{ id: string; label: string; slots: MetricId[] }> = [
   { id: 'segmente', label: 'Segmente und Einsatz', slots: ['segProduct', 'segGeo', 'rd', 'capex'] },
 ]
 
-const TONE: Record<Tone, string> = { a: 'var(--st-a)', b: 'var(--st-b)', c: 'var(--st-c)' }
-const CURRENCY_NAME: Record<string, string> = { USD: 'US-Dollar', EUR: 'Euro', GBP: 'Pfund', CHF: 'Franken', JPY: 'Yen', CAD: 'kanadischen Dollar', DKK: 'dänischen Kronen', SEK: 'schwedischen Kronen', NOK: 'norwegischen Kronen' }
 
 interface Estimate { year: number; revenue: number | null; eps: number | null; revenueAnalysts: number | null; epsAnalysts: number | null }
-
-function formatUnit(value: number | null | undefined, unit: Unit, symbol: string): string {
-  if (value == null) return '–'
-  if (unit === 'money') return big(value, symbol)
-  if (unit === 'share') return money(value, symbol)
-  if (unit === 'pct') return pct(value, 1)
-  if (unit === 'shares') return `${num(value / 1e9, 2)} Mrd.`
-  return num(value, 1)
-}
-
-interface Delta { value: number; text: string }
-function deltaOf(values: Array<number | null>, index: number, lag: number, unit: Unit): Delta | null {
-  const current = values[index]
-  const previous = values[index - lag]
-  if (current == null || previous == null) return null
-  if (unit === 'pct') return { value: current - previous, text: `${num(current - previous, 1, true)} PP` }
-  if (unit === 'x') return { value: current - previous, text: num(current - previous, 1, true) }
-  if (!previous) return null
-  const change = ((current - previous) / Math.abs(previous)) * 100
-  return { value: change, text: pct(change, 1, true) }
-}
-
-function DeltaTag({ delta, good }: { delta: Delta | null; good: boolean }) {
-  if (!delta) return null
-  const dir = delta.value > 0 ? 'up' : delta.value < 0 ? 'down' : null
-  const tone = good && dir ? (dir === 'up' ? 'st-up' : 'st-down') : ''
-  return (
-    <span className={`st-delta st-num ${tone}`}>
-      {good && dir ? <Tri dir={dir} /> : null}{delta.text}
-    </span>
-  )
-}
-
-// ── Chart ───────────────────────────────────────────────────────────────────
-interface TipRow { name?: string; tone?: Tone; value: string }
-interface TipContent { title: string; value?: string; delta?: Delta | null; good?: boolean; rows?: TipRow[]; note?: string }
-interface ChartConfig {
-  labels: string[]
-  series: Line[]
-  kind: 'bars' | 'lines' | 'grouped'
-  unit: Unit
-  symbol: string
-  estimates: Array<{ label: string; value: number }>
-  minEvery: number
-  aria: string
-  ariaFor: (index: number) => string
-  tipFor: (index: number) => TipContent
-}
-
-function axisScale(lo: number, hi: number, unit: Unit, symbol: string) {
-  const floor = Math.min(0, lo)
-  const nice = niceTicks(floor, hi, 3)
-  let top = nice.ticks[nice.ticks.length - 1]
-  if (top < hi) top += nice.step
-  const bottom = nice.ticks[0] > floor ? nice.ticks[0] - nice.step : nice.ticks[0]
-  const ticks: number[] = []
-  for (let v = bottom; v <= top + nice.step * 1e-9; v += nice.step) ticks.push(Number(v.toPrecision(12)))
-  let divisor = 1
-  let unitLabel: string
-  if (unit === 'money') {
-    const max = Math.max(Math.abs(top), Math.abs(bottom))
-    divisor = max >= 1e9 ? 1e9 : max >= 1e6 ? 1e6 : 1
-    unitLabel = `${divisor === 1e9 ? 'Mrd. ' : divisor === 1e6 ? 'Mio. ' : ''}${symbol}`
-  } else if (unit === 'shares') { divisor = 1e9; unitLabel = 'Mrd. Stück' }
-  else if (unit === 'share') unitLabel = symbol
-  else if (unit === 'pct') unitLabel = '%'
-  else unitLabel = 'Vielfaches'
-  const scaledStep = nice.step / divisor
-  const digits = scaledStep < 1 ? (scaledStep < 0.1 ? 2 : 1) : 0
-  return { ticks, bottom, top, divisor, digits, unitLabel }
-}
-
-function SeriesChart({ config }: { config: ChartConfig }) {
-  const hostRef = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(0)
-  const [hover, setHover] = useState<{ index: number; x: number; y: number } | null>(null)
-
-  useEffect(() => {
-    const node = hostRef.current
-    if (!node) return
-    const update = () => setWidth(Math.floor(node.clientWidth))
-    update()
-    const observer = new ResizeObserver(update)
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [])
-
-  const H = 160
-  const scene = useMemo(() => {
-    if (width < 80) return null
-    const lines = config.kind === 'lines'
-    const ml = 34
-    const mr = lines ? 44 : 4
-    const mt = 16
-    const mb = 20
-    const plotW = width - ml - mr
-    const plotH = H - mt - mb
-    const slots = config.labels.length + config.estimates.length
-    if (slots === 0) return null
-    const slot = plotW / slots
-    const all: number[] = []
-    for (const s of config.series) for (const v of s.values) if (v != null) all.push(v)
-    for (const e of config.estimates) all.push(e.value)
-    if (all.length === 0) return null
-    const scale = axisScale(Math.min(...all), Math.max(...all), config.unit, config.symbol)
-    const y = (v: number) => mt + (1 - (v - scale.bottom) / (scale.top - scale.bottom)) * plotH
-    const cx = (i: number) => ml + slot * (i + 0.5)
-
-    const back: React.ReactNode[] = [<text key="unit" x={0} y={8} className="st-capn">{scale.unitLabel}</text>]
-    for (const v of scale.ticks) {
-      const yy = Math.round(y(v)) + 0.5
-      back.push(<line key={`g${v}`} x1={ml} x2={width - mr} y1={yy} y2={yy} stroke={v === 0 ? 'var(--color-text-muted)' : 'var(--st-grid)'} strokeOpacity={v === 0 ? 0.5 : 1} />)
-      back.push(<text key={`t${v}`} x={ml - 6} y={yy + 3.5} textAnchor="end">{num(v / scale.divisor, scale.digits)}</text>)
-    }
-    // Beschriftung unten: vom letzten Feld rückwärts, damit das jüngste immer steht
-    const labels = config.labels.concat(config.estimates.map(e => e.label))
-    const labelWidth = Math.max(...labels.map(l => l.length)) * 6.4 + 8
-    const every = Math.max(config.minEvery, Math.ceil(labelWidth / slot))
-    labels.forEach((label, i) => {
-      if ((labels.length - 1 - i) % every !== 0) return
-      const w = label.length * 6.4
-      back.push(<text key={`x${i}`} x={clamp(cx(i), w / 2, width - w / 2)} y={H - 6} textAnchor="middle">{label}</text>)
-    })
-
-    const marksBySlot: React.ReactNode[][] = Array.from({ length: slots }, () => [])
-    const overlay: React.ReactNode[] = []
-    if (lines) {
-      const ends: Array<{ y: number; text: string }> = []
-      config.series.forEach((s, si) => {
-        let d = ''
-        s.values.forEach((v, i) => { if (v != null) d += `${d ? 'L' : 'M'}${cx(i).toFixed(1)} ${y(v).toFixed(1)}` })
-        if (!d) return
-        overlay.push(<path key={`l${si}`} d={d} fill="none" stroke={TONE[s.tone]} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />)
-        const lastIndex = s.values.length - 1
-        const lastValue = s.values[lastIndex]
-        if (lastValue != null) {
-          overlay.push(<circle key={`c${si}`} cx={cx(lastIndex)} cy={y(lastValue)} r={4} fill={TONE[s.tone]} stroke="var(--color-bg-card)" strokeWidth={2} />)
-          ends.push({ y: y(lastValue), text: num(lastValue, 1) })
-        }
-      })
-      // Endwerte bei Enge auseinanderschieben, statt sie zu stapeln
-      ends.sort((a, b) => a.y - b.y)
-      for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 11) ends[i].y = ends[i - 1].y + 11
-      ends.forEach((e, i) => overlay.push(<text key={`e${i}`} x={width - mr + 9} y={e.y + 3.5} className="st-end">{e.text}</text>))
-    } else {
-      const count = config.series.length
-      const bw = count === 1 ? Math.min(24, Math.max(3, slot * 0.6)) : Math.min(11, Math.max(2.5, (slot * 0.7 - 2) / 2))
-      const base = y(0)
-      config.series.forEach((s, si) => {
-        s.values.forEach((v, i) => {
-          if (v == null) return
-          const x0 = count === 1 ? cx(i) - bw / 2 : cx(i) - bw - 1 + si * (bw + 2)
-          const yy = y(v)
-          const top = Math.min(yy, base)
-          const height = Math.max(1, Math.abs(base - yy))
-          const r = Math.min(4, bw / 2, height)
-          // Runde Kante nur am Datenende, an der Grundlinie eckig
-          const d = v >= 0
-            ? `M${x0} ${base}V${top + r}Q${x0} ${top} ${x0 + r} ${top}H${x0 + bw - r}Q${x0 + bw} ${top} ${x0 + bw} ${top + r}V${base}Z`
-            : `M${x0} ${base}V${top + height - r}Q${x0} ${top + height} ${x0 + r} ${top + height}H${x0 + bw - r}Q${x0 + bw} ${top + height} ${x0 + bw} ${top + height - r}V${base}Z`
-          marksBySlot[i].push(<path key={`b${si}`} d={d} fill={TONE[s.tone]} />)
-        })
-      })
-      // Schätzungen: gleiche Form, aber nur als gestrichelter Umriss
-      config.estimates.forEach((e, j) => {
-        const i = config.labels.length + j
-        const x0 = cx(i) - bw / 2
-        const yy = y(e.value)
-        const r = Math.min(4, bw / 2)
-        marksBySlot[i].push(
-          <path
-            key="est"
-            d={`M${x0 + 0.5} ${base}V${yy + r}Q${x0 + 0.5} ${yy + 0.5} ${x0 + r} ${yy + 0.5}H${x0 + bw - r}Q${x0 + bw - 0.5} ${yy + 0.5} ${x0 + bw - 0.5} ${yy + r}V${base}`}
-            fill="none" stroke="var(--st-b)" strokeWidth={1} strokeDasharray="3 2"
-          />,
-        )
-      })
-    }
-    return { back, marksBySlot, overlay, slots, slot, ml, mt, mb, plotH, cx, lines }
-  }, [width, config])
-
-  return (
-    <div ref={hostRef} className="st-mplot">
-      {scene ? (
-        <svg width={width} height={H} viewBox={`0 0 ${width} ${H}`} role="img" aria-label={config.aria}>
-          {scene.back}
-          {scene.marksBySlot.map((marks, i) => (
-            <g key={i} opacity={hover && hover.index !== i ? 0.45 : 1}>{marks}</g>
-          ))}
-          {scene.overlay}
-          {scene.lines && hover && (
-            <line x1={scene.cx(hover.index)} x2={scene.cx(hover.index)} y1={scene.mt} y2={scene.mt + scene.plotH} stroke="var(--color-text-muted)" pointerEvents="none" />
-          )}
-          {Array.from({ length: scene.slots }, (_, i) => {
-            const show = (event: React.PointerEvent<SVGRectElement> | React.FocusEvent<SVGRectElement>) => {
-              const box = event.currentTarget.getBoundingClientRect()
-              const px = 'clientX' in event && event.clientX ? event.clientX : box.left + box.width / 2
-              const py = 'clientY' in event && event.clientY ? event.clientY : box.top
-              setHover({ index: i, x: px, y: py })
-            }
-            return (
-              <rect
-                key={`h${i}`}
-                x={scene.ml + scene.slot * i}
-                y={scene.mt}
-                width={scene.slot}
-                height={scene.plotH + scene.mb}
-                fill="transparent"
-                tabIndex={0}
-                aria-label={config.ariaFor(i)}
-                onPointerEnter={show}
-                onPointerMove={show}
-                onPointerLeave={() => setHover(null)}
-                onFocus={show}
-                onBlur={() => setHover(null)}
-                style={{ outline: 'none' }}
-              />
-            )
-          })}
-        </svg>
-      ) : (
-        <div className="flex items-center justify-center text-xs text-theme-muted" style={{ height: H }}>
-          {width > 0 ? 'Für diese Kennzahl liegen keine Werte vor.' : ''}
-        </div>
-      )}
-      {hover && (() => {
-        const tip = config.tipFor(hover.index)
-        return (
-          <FloatingTip x={hover.x} y={hover.y}>
-            <div className="text-[11px] text-theme-muted">{tip.title}</div>
-            {tip.value != null && (
-              <div className="st-num whitespace-nowrap text-[13px] font-semibold text-theme-primary">
-                {tip.value}
-                {tip.delta && (
-                  <span className={`ml-2 text-[11.5px] font-medium ${tip.good ? (tip.delta.value >= 0 ? 'st-up' : 'st-down') : 'text-theme-secondary'}`}>{tip.delta.text}</span>
-                )}
-              </div>
-            )}
-            {tip.rows?.map((row, index) => (
-              <div key={index} className="flex justify-between gap-3.5 whitespace-nowrap">
-                <span>
-                  {row.tone && <i className="mr-1.5 inline-block h-0.5 w-2.5 rounded-sm align-middle" style={{ background: TONE[row.tone] }} />}
-                  {row.name}
-                </span>
-                <span className="st-num text-theme-primary">{row.value}</span>
-              </div>
-            ))}
-            {tip.note && <div className="text-[11px] text-theme-muted">{tip.note}</div>}
-          </FloatingTip>
-        )
-      })()}
-    </div>
-  )
-}
 
 // ── Ein Feld ────────────────────────────────────────────────────────────────
 interface CardProps {
@@ -701,7 +444,7 @@ export default function MetricFields({ ticker, isPremium, onAnnualFrame }: Props
       <div className="st-sechead">
         <h2>Kennzahlen</h2>
         <span className="text-xs text-theme-muted">
-          {fiscalMonth ? `Geschäftsjahr endet im ${fiscalMonth}, Angaben in ${CURRENCY_NAME[currency] ?? currency}` : ''}
+          {fiscalMonth ? `Geschäftsjahr endet im ${fiscalMonth}, Angaben in ${currencyName(currency)}` : ''}
         </span>
         <div className="st-ctrls">
           <div className="st-seg" role="group" aria-label="Periode">

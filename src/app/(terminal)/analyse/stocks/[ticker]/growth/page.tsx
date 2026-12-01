@@ -1,7 +1,7 @@
 // src/app/(terminal)/analyse/stocks/[ticker]/growth/page.tsx
 import React from 'react'
 import { stocks } from '@/data/stocks'
-import GrowthAnalysisClient from '@/components/GrowthAnalysisClient'
+import StockGrowthClient from '@/components/stock/StockGrowthClient'
 
 // ISR: jede Seite wird nach 3600 Sekunden neu gebaut
 export const revalidate = 3600
@@ -19,14 +19,14 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: { ticker: string } }) {
   const ticker = params.ticker.toUpperCase()
   const stock = stocks.find((s) => s.ticker === ticker)
-  
+
   return {
-    title: stock 
-      ? `${stock.name} (${ticker}) - Wachstumsanalyse | Finclue`
-      : `${ticker} - Wachstumsanalyse | Finclue`,
+    title: stock
+      ? `${stock.name} (${ticker}) - Wachstum | Finclue`
+      : `${ticker} - Wachstum | Finclue`,
     description: stock
-      ? `Detaillierte Wachstumsanalyse von ${stock.name} (${ticker}): Revenue Growth, EPS Growth, CAGR-Berechnungen und Forward Estimates.`
-      : `Wachstumsanalyse für ${ticker} mit Revenue Growth, EPS Growth und historischen Trends.`,
+      ? `Wachstum von ${stock.name} (${ticker}): Umsatz, Gewinn je Aktie und Free Cash Flow pro Jahr, im Durchschnitt über 3, 5 und 10 Jahre und laut Schätzungen der Analysten.`
+      : `Wachstum von ${ticker}: Umsatz, Gewinn je Aktie und Free Cash Flow pro Jahr und im Durchschnitt über mehrere Jahre.`,
   }
 }
 
@@ -36,7 +36,9 @@ export default function GrowthAnalysisPage({ params }: { params: { ticker: strin
 
   return (
     <div className="min-h-screen bg-theme-primary">
-      <GrowthAnalysisClient ticker={ticker} />
+      <main className="w-full px-4 py-4 sm:px-6">
+        <StockGrowthClient ticker={ticker} />
+      </main>
     </div>
   )
 }

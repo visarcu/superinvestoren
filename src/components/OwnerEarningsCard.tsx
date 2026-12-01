@@ -249,7 +249,7 @@ export default function OwnerEarningsCard({ ticker }: { ticker: string }) {
           </p>
         )}
         <Link
-          href={`/analyse/dcf?ticker=${encodeURIComponent(ticker.toUpperCase())}&basis=owner-earnings`}
+          href={`/analyse/stocks/${encodeURIComponent(ticker.toLowerCase())}/dcf?basis=owner-earnings`}
           className="inline-block text-brand hover:underline"
         >
           Mit Owner Earnings im DCF-Rechner bewerten →

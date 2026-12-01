@@ -52,6 +52,13 @@ export function big(value: number | null | undefined, unit: string | null = '$',
 
 export const integer = (value: number): string => formatter(0).format(value)
 
+const CURRENCY_NAMES: Record<string, string> = {
+  USD: 'US-Dollar', EUR: 'Euro', GBP: 'Pfund', CHF: 'Franken', JPY: 'Yen', CAD: 'kanadischen Dollar',
+  DKK: 'dänischen Kronen', SEK: 'schwedischen Kronen', NOK: 'norwegischen Kronen',
+}
+/** Währung im Satz "Angaben in …": "US-Dollar", "Euro"; unbekannte Codes bleiben stehen */
+export const currencyName = (code: string): string => CURRENCY_NAMES[code] ?? code
+
 // ── Datum ───────────────────────────────────────────────────────────────────
 const DAY_MS = 86_400_000
 export const MONTHS_SHORT = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez']
