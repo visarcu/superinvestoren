@@ -4,6 +4,7 @@
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useCurrency } from '@/lib/CurrencyContext'
+import { formatDecimal } from '@/lib/displayFormat'
 import { loadOwnerEarnings } from '@/lib/ownerEarningsData'
 import type { OwnerEarningsYear } from '@/lib/ownerEarnings'
 import { stocks } from '@/data/stocks'
@@ -120,8 +121,8 @@ const SparklineTooltip = ({
 
             {/* Mini Stats */}
             <div className="flex justify-between text-xs text-theme-muted mt-2 pt-2 border-t border-theme">
-              <span>Min: {Math.min(...data.map(d => d.value)).toFixed(1)}</span>
-              <span>Max: {Math.max(...data.map(d => d.value)).toFixed(1)}</span>
+              <span>Min: {formatDecimal(Math.min(...data.map(d => d.value)), 1)}</span>
+              <span>Max: {formatDecimal(Math.max(...data.map(d => d.value)), 1)}</span>
               <span>{data.length} Jahre</span>
             </div>
           </div>
@@ -274,7 +275,7 @@ const GrowthIndicator = ({ current, previous }: {
       isPositive ? 'text-emerald-400' : 'text-red-400'
     }`}>
       {isPositive ? '↗' : '↘'}
-      {isPositive ? '+' : ''}{growth.toFixed(1)}%
+      {isPositive ? '+' : ''}{formatDecimal(growth, 1)}%
     </span>
   )
 }
@@ -427,7 +428,7 @@ export default function FinancialsPage({ ticker, isPremium = false }: Props) {
 
           <div className="p-5">
             <p className="text-xs font-medium text-theme-muted uppercase tracking-wider mb-1">{GERMAN_LABELS.profit_margin}</p>
-            <p className="text-2xl font-bold text-theme-primary font-mono tabular-nums">{profitMargin.toFixed(1)}%</p>
+            <p className="text-2xl font-bold text-theme-primary font-mono tabular-nums">{formatDecimal(profitMargin, 1)}%</p>
             <p className="text-xs text-theme-muted mt-1">Nettogewinn / Umsatz</p>
           </div>
         </div>
@@ -493,7 +494,7 @@ export default function FinancialsPage({ ticker, isPremium = false }: Props) {
                     <td key={item.date} className={`py-3 font-mono tabular-nums text-right ${
                       growth >= 0 ? 'text-emerald-400' : 'text-red-400'
                     }`}>
-                      {growth >= 0 ? '+' : ''}{growth.toFixed(1)}%
+                      {growth >= 0 ? '+' : ''}{formatDecimal(growth, 1)}%
                     </td>
                   )
                 })}
@@ -537,7 +538,7 @@ export default function FinancialsPage({ ticker, isPremium = false }: Props) {
                 <td className="py-3 text-theme-muted pl-4 italic text-sm">{GERMAN_LABELS.gross_profit_margin}</td>
                 {incomeData.map((item) => (
                   <td key={item.date} className="py-3 text-theme-secondary font-mono tabular-nums text-right">
-                    {((item.grossProfit / item.revenue) * 100).toFixed(1)}%
+                    {formatDecimal((item.grossProfit / item.revenue) * 100, 1)}%
                   </td>
                 ))}
               </tr>
@@ -619,7 +620,7 @@ export default function FinancialsPage({ ticker, isPremium = false }: Props) {
                 <td className="py-3 text-theme-muted pl-4 italic text-sm">{GERMAN_LABELS.operating_margin}</td>
                 {incomeData.map((item) => (
                   <td key={item.date} className="py-3 text-theme-secondary font-mono tabular-nums text-right">
-                    {((item.operatingIncome / item.revenue) * 100).toFixed(1)}%
+                    {formatDecimal((item.operatingIncome / item.revenue) * 100, 1)}%
                   </td>
                 ))}
               </tr>
@@ -738,7 +739,7 @@ export default function FinancialsPage({ ticker, isPremium = false }: Props) {
                     : 0
                   return (
                     <td key={item.date} className="py-3 text-theme-secondary font-mono tabular-nums text-right">
-                      {taxRate.toFixed(1)}%
+                      {formatDecimal(taxRate, 1)}%
                     </td>
                   )
                 })}
@@ -772,7 +773,7 @@ export default function FinancialsPage({ ticker, isPremium = false }: Props) {
                 <td className="py-3 text-theme-muted pl-4 italic text-sm">{GERMAN_LABELS.net_margin}</td>
                 {incomeData.map((item) => (
                   <td key={item.date} className="py-3 text-theme-secondary font-mono tabular-nums text-right">
-                    {((item.netIncome / item.revenue) * 100).toFixed(1)}%
+                    {formatDecimal((item.netIncome / item.revenue) * 100, 1)}%
                   </td>
                 ))}
               </tr>
@@ -791,7 +792,7 @@ export default function FinancialsPage({ ticker, isPremium = false }: Props) {
                 <td className="py-3 text-theme-primary">{GERMAN_LABELS.earnings_per_share}</td>
                 {incomeData.map((item) => (
                   <td key={item.date} className="py-3 text-theme-primary font-mono tabular-nums text-right">
-                    {item.eps ? `${item.eps.toFixed(2)} $` : '–'}
+                    {item.eps ? `${formatDecimal(item.eps, 2)} $` : '–'}
                   </td>
                 ))}
               </tr>
@@ -801,7 +802,7 @@ export default function FinancialsPage({ ticker, isPremium = false }: Props) {
                 <td className="py-3 text-theme-primary">{GERMAN_LABELS.eps_diluted}</td>
                 {incomeData.map((item) => (
                   <td key={item.date} className="py-3 text-theme-primary font-mono tabular-nums text-right">
-                    {(item.epsdiluted || item.eps) ? `${(item.epsdiluted || item.eps).toFixed(2)} $` : '–'}
+                    {(item.epsdiluted || item.eps) ? `${formatDecimal(item.epsdiluted || item.eps, 2)} $` : '–'}
                   </td>
                 ))}
               </tr>
@@ -811,7 +812,7 @@ export default function FinancialsPage({ ticker, isPremium = false }: Props) {
                 <td className="py-3 text-theme-secondary">{GERMAN_LABELS.shares_outstanding}</td>
                 {incomeData.map((item) => (
                   <td key={item.date} className="py-3 text-theme-secondary font-mono tabular-nums text-right">
-                    {((item.weightedAverageShsOut || 0) / 1_000_000).toFixed(0)}
+                    {formatDecimal((item.weightedAverageShsOut || 0) / 1_000_000, 0)}
                   </td>
                 ))}
               </tr>
@@ -821,7 +822,7 @@ export default function FinancialsPage({ ticker, isPremium = false }: Props) {
                 <td className="py-3 text-theme-secondary">{GERMAN_LABELS.shares_outstanding_diluted}</td>
                 {incomeData.map((item) => (
                   <td key={item.date} className="py-3 text-theme-secondary font-mono tabular-nums text-right">
-                    {((item.weightedAverageShsOutDil || item.weightedAverageShsOut || 0) / 1_000_000).toFixed(0)}
+                    {formatDecimal((item.weightedAverageShsOutDil || item.weightedAverageShsOut || 0) / 1_000_000, 0)}
                   </td>
                 ))}
               </tr>
@@ -876,7 +877,7 @@ export default function FinancialsPage({ ticker, isPremium = false }: Props) {
 
           <div className="p-5">
             <p className="text-xs font-medium text-theme-muted uppercase tracking-wider mb-1 flex items-center gap-1">{GERMAN_LABELS.debt_to_equity} <LearnTooltipButton term="Verschuldungsgrad" /></p>
-            <p className="text-2xl font-bold text-theme-primary font-mono tabular-nums">{debtToEquity.toFixed(2)}</p>
+            <p className="text-2xl font-bold text-theme-primary font-mono tabular-nums">{formatDecimal(debtToEquity, 2)}</p>
             <p className="text-xs text-theme-muted mt-1">Fremdkapital / Eigenkapital</p>
           </div>
         </div>
@@ -1221,7 +1222,7 @@ export default function FinancialsPage({ ticker, isPremium = false }: Props) {
 
           <div className="p-5">
             <p className="text-xs font-medium text-theme-muted uppercase tracking-wider mb-1">{GERMAN_LABELS.cash_conversion}</p>
-            <p className="text-2xl font-bold text-theme-primary font-mono tabular-nums">{cashConversion.toFixed(0)}%</p>
+            <p className="text-2xl font-bold text-theme-primary font-mono tabular-nums">{formatDecimal(cashConversion, 0)}%</p>
             <p className="text-xs text-theme-muted mt-1">Operativer CF / Nettogewinn</p>
           </div>
         </div>

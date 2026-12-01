@@ -1245,7 +1245,12 @@ export default function WorkingStockChart({ ticker, data, purchaseMarkers, smart
           </div>
         ) : (
         <ResponsiveContainer key={`${ticker}-${selectedRange}-${selectedMode}-${chartSizeKey}`} width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 10, right: 10, left: 10, bottom: 20 }}>
+          {/* Oben bleibt eine eigene Zeile für die Performance-Beschriftung frei,
+              sonst zeichnen Kurslinie und Punkte darüber */}
+          <ComposedChart
+            data={chartData}
+            margin={{ top: performanceStats && !benchmarkActive ? 32 : 10, right: 10, left: 10, bottom: 20 }}
+          >
             <defs>
               <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor={chartColor} stopOpacity={0.2} />
@@ -1331,7 +1336,7 @@ export default function WorkingStockChart({ ticker, data, purchaseMarkers, smart
             {performanceStats && !benchmarkActive && (
               <text
                 x="97%"
-                y="25"
+                y="18"
                 textAnchor="end"
                 fill={chartColor}
                 fontSize="13"

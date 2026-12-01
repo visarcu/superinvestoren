@@ -9,7 +9,6 @@ import {
   ChevronDoubleRightIcon,
   Cog6ToothIcon,
   EnvelopeIcon,
-  MagnifyingGlassIcon,
   MoonIcon,
   SunIcon,
 } from '@heroicons/react/24/outline'
@@ -36,7 +35,6 @@ interface SidebarProps {
   pathname: string
   navItems: SidebarNavItem[]
   settingsItems: SidebarNavItem[]
-  onOpenCommandPalette: () => void
   onSignOut: () => void
 }
 
@@ -106,7 +104,6 @@ export default function Sidebar({
   pathname,
   navItems,
   settingsItems,
-  onOpenCommandPalette,
   onSignOut,
 }: SidebarProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
@@ -202,7 +199,7 @@ export default function Sidebar({
         ${sidebarCollapsed ? 'w-16' : 'w-64'}
       `}
     >
-      <div className={`flex h-14 items-center justify-between border-b border-theme ${sidebarCollapsed ? 'px-3' : 'px-4'}`}>
+      <div className={`flex h-12 items-center justify-between border-b border-theme ${sidebarCollapsed ? 'px-3' : 'px-4'}`}>
         <Link href="/" className="flex min-w-0 items-center gap-3" title="Finclue">
           <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-theme bg-theme-secondary">
             <img
@@ -228,28 +225,6 @@ export default function Sidebar({
             <ChevronDoubleRightIcon className="h-4 w-4" />
           ) : (
             <ChevronDoubleLeftIcon className="h-4 w-4" />
-          )}
-        </button>
-      </div>
-
-      <div className="px-3 py-2">
-        <button
-          type="button"
-          onClick={onOpenCommandPalette}
-          title={sidebarCollapsed ? 'Suchen...' : undefined}
-          className={`
-            flex h-10 w-full items-center rounded-lg border border-theme bg-theme-input text-sm text-theme-muted transition-colors hover:border-brand/40 hover:text-theme-primary
-            ${sidebarCollapsed ? 'justify-center px-0' : 'gap-3 px-3'}
-          `}
-        >
-          <MagnifyingGlassIcon className="h-5 w-5 flex-shrink-0" />
-          {!sidebarCollapsed && (
-            <>
-              <span className="flex-1 text-left">Suchen...</span>
-              <kbd className="rounded border border-theme bg-theme-secondary px-1.5 py-0.5 text-[11px] text-theme-muted">
-                ⌘K
-              </kbd>
-            </>
           )}
         </button>
       </div>
@@ -286,11 +261,12 @@ export default function Sidebar({
               <span className="min-w-0 flex-1 text-left">
                 <span className="block truncate text-sm font-medium text-theme-primary">{getUsername(user.email)}</span>
                 <span className="mt-0.5 flex items-center gap-1.5">
-                  <span className="text-xs text-theme-muted">{user.isPremium ? 'Premium' : 'Free'}</span>
-                  {user.isPremium && (
+                  {user.isPremium ? (
                     <span className="rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-400">
                       Premium
                     </span>
+                  ) : (
+                    <span className="text-xs text-theme-muted">Free</span>
                   )}
                 </span>
               </span>

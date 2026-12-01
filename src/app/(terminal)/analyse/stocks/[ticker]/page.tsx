@@ -44,7 +44,7 @@ export default function CleanAnalysisPage({ params }: { params: { ticker: string
 
 
       {/* ✅ FULL WIDTH MAIN CONTENT - wie Dashboard */}
-      <main className="w-full px-6 lg:px-8 py-8">
+      <main className="w-full px-4 pb-10 pt-3 sm:px-6 sm:pt-3.5">
         <AnalysisClient ticker={ticker} />
       </main>
     </div>

@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import {
-  FireIcon,
   ArrowTrendingUpIcon,
   ArrowTrendingDownIcon,
   BoltIcon,
@@ -117,16 +116,9 @@ const MarketMovers = React.memo(({
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-theme-secondary rounded-xl flex items-center justify-center">
-              <FireIcon className="w-5 h-5 text-theme-muted" />
-            </div>
-            <div>
-              <h3 className="text-xl font-bold text-theme-primary">🔥 Market Movers</h3>
-              <p className="text-sm text-theme-muted">Lade Live-Daten...</p>
-            </div>
-          </div>
+        <div>
+          <h3 className="text-base font-semibold text-theme-primary">Marktbewegungen</h3>
+          <p className="text-xs text-theme-muted">Lade Live-Daten...</p>
         </div>
         <div className="bg-theme-card border border-white/[0.04] rounded-xl p-4 animate-pulse">
           <div className="space-y-3">
@@ -144,8 +136,8 @@ const MarketMovers = React.memo(({
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="text-base font-semibold text-theme-primary">Market Movers</h3>
-          <p className="text-xs text-theme-muted">Top Performer heute</p>
+          <h3 className="text-base font-semibold text-theme-primary">Marktbewegungen</h3>
+          <p className="text-xs text-theme-muted">Stärkste Bewegungen heute</p>
         </div>
 
         <div className="flex items-center gap-1 px-2 py-1 bg-brand/20 text-brand-light rounded text-xs">
@@ -154,7 +146,8 @@ const MarketMovers = React.memo(({
         </div>
       </div>
 
-      {/* Tab Navigation - Cleaner ohne bunte Farben */}
+      {/* Tab Navigation - Cleaner ohne bunte Farben. Am Handy ohne Symbole,
+          sonst passen die drei deutschen Beschriftungen nicht in die Zeile */}
       <div className="flex bg-theme-secondary/50 rounded-xl p-1">
         <button
           onClick={() => setActiveTab('gainers')}
@@ -163,8 +156,8 @@ const MarketMovers = React.memo(({
               : 'text-theme-muted hover:text-theme-primary'
             }`}
         >
-          <ArrowTrendingUpIcon className="w-3.5 h-3.5" />
-          <span>Gainers</span>
+          <ArrowTrendingUpIcon className="hidden sm:block w-3.5 h-3.5" />
+          <span>Gewinner</span>
           {moversData.gainers.length > 0 && (
             <span className={`px-1.5 py-0.5 rounded text-xs ${activeTab === 'gainers' ? 'bg-brand/20 text-brand-light' : 'bg-theme-secondary text-theme-muted'
               }`}>
@@ -180,8 +173,8 @@ const MarketMovers = React.memo(({
               : 'text-theme-muted hover:text-theme-primary'
             }`}
         >
-          <ArrowTrendingDownIcon className="w-3.5 h-3.5" />
-          <span>Losers</span>
+          <ArrowTrendingDownIcon className="hidden sm:block w-3.5 h-3.5" />
+          <span>Verlierer</span>
           {moversData.losers.length > 0 && (
             <span className={`px-1.5 py-0.5 rounded text-xs ${activeTab === 'losers' ? 'bg-red-500/20 text-red-400' : 'bg-theme-secondary text-theme-muted'
               }`}>
@@ -197,8 +190,8 @@ const MarketMovers = React.memo(({
               : 'text-theme-muted hover:text-theme-primary'
             }`}
         >
-          <BoltIcon className="w-3.5 h-3.5" />
-          <span>Active</span>
+          <BoltIcon className="hidden sm:block w-3.5 h-3.5" />
+          <span>Volumen</span>
           {moversData.mostActive.length > 0 && (
             <span className={`px-1.5 py-0.5 rounded text-xs ${activeTab === 'active' ? 'bg-blue-500/20 text-blue-400' : 'bg-theme-secondary text-theme-muted'
               }`}>
@@ -227,6 +220,7 @@ const MarketMovers = React.memo(({
                 <Logo
                   ticker={stock.ticker}
                   alt={stock.ticker}
+                  variant="icon"
                   className="w-6 h-6 rounded"
                   padding="small"
                 />
@@ -261,7 +255,7 @@ const MarketMovers = React.memo(({
               <p className="text-xs text-theme-muted">
                 {activeTab === 'gainers' ? 'Keine Gewinner' :
                   activeTab === 'losers' ? 'Keine Verlierer' :
-                    'Keine Aktivität'}
+                    'Kein auffälliges Volumen'}
               </p>
             </div>
           </div>

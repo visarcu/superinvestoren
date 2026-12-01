@@ -21,9 +21,11 @@ import {
 
 interface Props {
   ticker: string
+  /** Schlanke Fassung für den Kopf der Aktienseite, am Handy nur das Zeichen */
+  compact?: boolean
 }
 
-export default function FundamentalAlertsButton({ ticker }: Props) {
+export default function FundamentalAlertsButton({ ticker, compact = false }: Props) {
   const [open, setOpen] = useState(false)
   const [token, setToken] = useState<string | null>(null)
   const [alerts, setAlerts] = useState<FundamentalAlertRow[]>([])
@@ -141,13 +143,17 @@ export default function FundamentalAlertsButton({ ticker }: Props) {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 px-3 py-2 rounded-lg bg-theme-secondary/30 hover:bg-theme-secondary/50 text-theme-secondary text-sm font-medium transition-colors"
+        className={compact
+          ? 'inline-flex h-8 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg border border-theme px-2 text-[12.5px] font-medium text-theme-secondary transition-colors hover:text-theme-primary md:px-3'
+          : 'flex items-center gap-2 px-3 py-2 rounded-lg bg-theme-secondary/30 hover:bg-theme-secondary/50 text-theme-secondary text-sm font-medium transition-colors'}
         title="Fundamental-Alerts für diese Aktie"
       >
         <BellAlertIcon className="w-4 h-4" />
-        <span>Alerts</span>
+        <span className={compact ? 'hidden md:inline' : undefined}>{compact ? 'Alarm' : 'Alerts'}</span>
         {alerts.length > 0 && (
-          <span className="px-1.5 py-0.5 rounded-full bg-brand/20 text-brand-light text-xs font-bold">
+          <span className={compact
+            ? 'st-num rounded-full bg-theme-tertiary px-1.5 py-0.5 text-[11px] font-semibold text-theme-primary'
+            : 'px-1.5 py-0.5 rounded-full bg-brand/20 text-brand-light text-xs font-bold'}>
             {alerts.filter(a => a.active).length}
           </span>
         )}

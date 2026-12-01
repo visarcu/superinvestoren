@@ -40,7 +40,7 @@ const SectorPerformance = React.memo(() => {
     return (
       <div className="space-y-3">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-medium text-theme-primary">Sector Performance</h3>
+          <h3 className="text-sm font-medium text-theme-primary">Sektoren</h3>
           <span className="text-xs text-theme-muted">% Veränderung</span>
         </div>
         <div className="space-y-2">
@@ -61,7 +61,7 @@ const SectorPerformance = React.memo(() => {
     <>
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-medium text-theme-primary">Sector Performance</h3>
+        <h3 className="text-sm font-medium text-theme-primary">Sektoren</h3>
         <span className="text-xs text-theme-muted">% Veränderung</span>
       </div>
 

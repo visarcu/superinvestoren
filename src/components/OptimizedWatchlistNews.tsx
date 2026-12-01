@@ -19,15 +19,21 @@ interface NewsArticle {
 
 interface OptimizedWatchlistNewsProps {
   watchlistTickers: string[]
+  /** Watchlist wird noch geladen: Ladezustand zeigen statt vorschnell "leer" */
+  watchlistLoading?: boolean
 }
 
-const OptimizedWatchlistNews = React.memo(({ watchlistTickers }: OptimizedWatchlistNewsProps) => {
+const OptimizedWatchlistNews = React.memo(({ watchlistTickers, watchlistLoading = false }: OptimizedWatchlistNewsProps) => {
   const [newsData, setNewsData] = useState<NewsArticle[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     async function loadWatchlistNews() {
+      if (watchlistLoading) {
+        setLoading(true)
+        return
+      }
       if (watchlistTickers.length === 0) {
         setError('Keine Aktien in der Watchlist')
         setLoading(false)
@@ -70,7 +76,7 @@ const OptimizedWatchlistNews = React.memo(({ watchlistTickers }: OptimizedWatchl
     }
 
     loadWatchlistNews()
-  }, [watchlistTickers])
+  }, [watchlistTickers, watchlistLoading])
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString)
@@ -104,14 +110,9 @@ const OptimizedWatchlistNews = React.memo(({ watchlistTickers }: OptimizedWatchl
   if (loading) {
     return (
       <div className="space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-theme-secondary rounded-lg flex items-center justify-center">
-            <NewspaperIcon className="w-4 h-4 text-theme-muted" />
-          </div>
-          <div>
-            <h3 className="text-lg font-bold text-theme-primary">📰 Watchlist News</h3>
-            <p className="text-xs text-theme-muted">Lädt...</p>
-          </div>
+        <div>
+          <h3 className="text-base font-semibold text-theme-primary">Watchlist-News</h3>
+          <p className="text-xs text-theme-muted">Lädt...</p>
         </div>
 
         <div className="space-y-2">
@@ -127,22 +128,28 @@ const OptimizedWatchlistNews = React.memo(({ watchlistTickers }: OptimizedWatchl
   }
 
   if (error || newsData.length === 0) {
+    // Kompakter Leerzustand: Titel, ein Satz, bei leerer Watchlist der Weg dorthin
+    const noTickers = watchlistTickers.length === 0
     return (
-      <div className="space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-theme-secondary rounded-lg flex items-center justify-center">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="w-8 h-8 flex-shrink-0 bg-theme-secondary rounded-lg flex items-center justify-center">
             <NewspaperIcon className="w-4 h-4 text-theme-muted" />
           </div>
-          <div>
-            <h3 className="text-lg font-bold text-theme-primary">📰 Watchlist News</h3>
-            <p className="text-xs text-theme-muted">{error || 'Keine News'}</p>
+          <div className="min-w-0">
+            <h3 className="text-base font-semibold text-theme-primary">Watchlist-News</h3>
+            <p className="text-xs text-theme-muted">
+              {noTickers
+                ? 'Noch keine Aktien in der Watchlist. Mit den ersten Titeln erscheinen hier ihre Nachrichten.'
+                : error || 'Keine aktuellen News verfügbar'}
+            </p>
           </div>
         </div>
 
-        {watchlistTickers.length === 0 && (
+        {noTickers && (
           <a
             href="/analyse/watchlist"
-            className="inline-flex items-center gap-2 px-3 py-2 bg-brand hover:bg-brand text-white rounded-lg transition-colors text-sm"
+            className="inline-flex flex-shrink-0 items-center justify-center gap-2 px-4 py-2 bg-white text-black rounded-lg hover:bg-neutral-200 transition-colors text-sm font-medium"
           >
             Zur Watchlist
             <ArrowRightIcon className="w-3 h-3" />
@@ -157,7 +164,7 @@ const OptimizedWatchlistNews = React.memo(({ watchlistTickers }: OptimizedWatchl
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="text-base font-semibold text-theme-primary">Watchlist News</h3>
+          <h3 className="text-base font-semibold text-theme-primary">Watchlist-News</h3>
           <p className="text-xs text-theme-muted">{watchlistTickers.slice(0, 3).join(', ')}</p>
         </div>
 

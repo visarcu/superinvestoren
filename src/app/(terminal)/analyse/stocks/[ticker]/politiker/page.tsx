@@ -20,6 +20,43 @@ for (const p of politicianIndex as any[]) {
   if (p.photoUrl) _photoMap.set(p.slug, p.photoUrl)
 }
 
+// Porträt eines Abgeordneten. Fehlt die Bilddatei (404) oder gibt es keine,
+// stehen die Initialen da statt eines defekten Bildes.
+function PoliticianAvatar({ slug, name }: { slug: string; name: string }) {
+  const src = slug ? _photoMap.get(slug) : undefined
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    setFailed(false)
+  }, [src])
+
+  if (src && !failed) {
+    return (
+      <img
+        src={src}
+        alt={name}
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className="w-7 h-7 rounded-full object-cover flex-shrink-0 border border-white/10"
+      />
+    )
+  }
+
+  const initials = name
+    .split(' ')
+    .filter(Boolean)
+    .map(part => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+
+  return (
+    <div className="w-7 h-7 rounded-full bg-theme-secondary/30 flex items-center justify-center text-[10px] font-bold text-theme-muted flex-shrink-0">
+      {initials}
+    </div>
+  )
+}
+
 interface PoliticianTrade {
   disclosureDate: string
   transactionDate: string
@@ -52,11 +89,13 @@ function formatAmountRange(amount: string): string {
   const fmt = (s: string) => {
     const n = parseInt(s.replace(/\D/g, ''), 10)
     if (isNaN(n)) return s
-    if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`
-    if (n >= 1_000) return `$${Math.round(n / 1_000)}K`
-    return `$${n.toLocaleString('de-DE')}`
+    // Deutsche Schreibweise, gerundet wie bisher (die Meldestufen beginnen bei
+    // 1.001 $, 15.001 $ usw.): "1.000 $", "15.000 $", "1 Mio. $", "2,5 Mio. $"
+    if (n >= 1_000_000) return `${(n / 1_000_000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} Mio. $`
+    if (n >= 1_000) return `${(Math.round(n / 1_000) * 1_000).toLocaleString('de-DE')} $`
+    return `${n.toLocaleString('de-DE')} $`
   }
-  if (parts.length === 2) return `${fmt(parts[0])} – ${fmt(parts[1])}`
+  if (parts.length === 2) return `${fmt(parts[0])} bis ${fmt(parts[1])}`
   return fmt(clean)
 }
 
@@ -289,13 +328,7 @@ export default function PolitikerTickerPage() {
                         </td>
                         <td className="py-3 px-5">
                           <div className="flex items-center gap-2.5">
-                            {slug && _photoMap.has(slug) ? (
-                              <img src={_photoMap.get(slug)!} alt={name} className="w-7 h-7 rounded-full object-cover flex-shrink-0 border border-white/10" />
-                            ) : (
-                              <div className="w-7 h-7 rounded-full bg-theme-secondary/30 flex items-center justify-center text-[10px] font-bold text-theme-muted flex-shrink-0">
-                                {name.split(' ').map(n => n[0]).join('').slice(0, 2)}
-                              </div>
-                            )}
+                            <PoliticianAvatar slug={slug} name={name} />
                             <div>
                               {slug ? (
                                 <Link href={`/politiker/${slug}`} className="text-sm font-medium text-theme-primary hover:text-emerald-400 transition-colors">

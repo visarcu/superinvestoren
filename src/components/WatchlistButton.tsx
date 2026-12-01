@@ -5,14 +5,14 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 import { hasPremiumAccess } from '@/lib/premiumAccess';
-import { HeartIcon as HeartSolid } from '@heroicons/react/24/solid';
-import { HeartIcon as HeartOutline, LockClosedIcon } from '@heroicons/react/24/outline';
+import { HeartIcon as HeartSolid, BookmarkIcon as BookmarkSolid } from '@heroicons/react/24/solid';
+import { HeartIcon as HeartOutline, LockClosedIcon, BookmarkIcon } from '@heroicons/react/24/outline';
 
 const FREE_WATCHLIST_LIMIT = 5;
 
 type Props = { 
   ticker: string;
-  variant?: 'default' | 'compact';
+  variant?: 'default' | 'compact' | 'header';
 };
 
 export default function WatchlistButton({ ticker, variant = 'default' }: Props) {
@@ -102,6 +102,27 @@ export default function WatchlistButton({ ticker, variant = 'default' }: Props) 
   }
 
   const limitReached = !isPremium && !exists && watchlistCount >= FREE_WATCHLIST_LIMIT;
+
+  // Kopf der Aktienseite: flach, am Handy nur das Zeichen
+  if (variant === 'header') {
+    const label = exists ? 'Gemerkt' : limitReached ? 'Watchlist voll' : 'Watchlist';
+    return (
+      <button
+        onClick={toggleWatchlist}
+        disabled={loading || !userId}
+        aria-pressed={exists}
+        title={exists ? 'Aus der Watchlist entfernen' : limitReached ? 'Limit erreicht, mit Premium unbegrenzt' : 'Zur Watchlist hinzufügen'}
+        className={`inline-flex h-8 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 text-[12.5px] font-medium transition-colors md:px-3 ${
+          exists || limitReached
+            ? 'border-theme text-theme-secondary hover:text-theme-primary'
+            : 'border-transparent bg-[var(--color-text-primary)] text-[var(--color-bg-primary)] hover:opacity-90'
+        } ${loading || !userId ? 'opacity-60' : ''}`}
+      >
+        {limitReached ? <LockClosedIcon className="h-4 w-4" /> : exists ? <BookmarkSolid className="h-4 w-4" /> : <BookmarkIcon className="h-4 w-4" />}
+        <span className="hidden md:inline">{label}</span>
+      </button>
+    );
+  }
 
   // Kompakte Variante (nur Icon)
   if (variant === 'compact') {

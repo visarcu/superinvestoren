@@ -5,6 +5,7 @@ import React, { useState, useEffect } from 'react'
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts'
 import { ArrowsPointingOutIcon, LockClosedIcon } from '@heroicons/react/24/solid'
 import Link from 'next/link'
+import { formatDecimal } from '@/lib/displayFormat'
 
 interface OwnershipSectionProps {
   ticker: string
@@ -108,12 +109,100 @@ const OwnershipSection = React.memo<OwnershipSectionProps>(({ ticker, isPremium 
 
   const formatShares = (shares: number): string => {
     if (shares >= 1e9) {
-      return `${(shares / 1e9).toFixed(1)}B`
+      return `${formatDecimal(shares / 1e9, 1)} Mrd.`
     } else if (shares >= 1e6) {
-      return `${(shares / 1e6).toFixed(0)}M`
+      return `${formatDecimal(shares / 1e6, 0)} Mio.`
     }
-    return shares.toLocaleString()
+    return shares.toLocaleString('de-DE')
   }
+
+  // Donut mit Legende. Der Ring skaliert mit seinem Kasten (Radien in Prozent);
+  // feste 120 px Radius wurden in der schmalen Spalte zu einem Quadrat beschnitten.
+  // Ab 1280 px und bei voller Kartenbreite steht die Legende neben dem Ring.
+  const renderBreakdown = (categories: any[], withShares: boolean) => (
+    <div className="flex flex-col items-center gap-5 sm:flex-row sm:gap-6 lg:flex-col xl:flex-row">
+      <div className="h-44 w-44 flex-shrink-0">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={categories}
+              cx="50%"
+              cy="50%"
+              innerRadius="56%"
+              outerRadius="96%"
+              paddingAngle={2}
+              dataKey="percentage"
+            >
+              {categories.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={entry.color} />
+              ))}
+            </Pie>
+            <Tooltip
+              content={({ active, payload }) => {
+                if (!active || !payload?.[0]) return null
+                const data = payload[0].payload
+
+                return (
+                  <div className="bg-theme-card rounded-lg px-3 py-2 border border-theme-border">
+                    <p className="text-theme-primary text-sm font-medium">{data.name}</p>
+                    <p className="text-theme-secondary text-xs">
+                      {formatDecimal(data.percentage, 1)}%
+                      {withShares && ` • ${formatShares(data.value)} Aktien`}
+                    </p>
+                  </div>
+                )
+              }}
+            />
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
+
+      <div className="w-full min-w-0 flex-1 space-y-2">
+        {categories.map((category, index) => (
+          <div key={index} className="flex items-center justify-between gap-3 text-sm">
+            <div className="flex min-w-0 items-center gap-2">
+              <div
+                className="h-3 w-3 flex-shrink-0 rounded-full"
+                style={{ backgroundColor: category.color }}
+              ></div>
+              <span className="truncate text-theme-primary" title={category.name}>{category.name}</span>
+            </div>
+            <span className="flex-shrink-0 font-medium tabular-nums text-theme-secondary">
+              {formatDecimal(category.percentage, 1)}%
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+
+  const renderHolder = (holder: OwnershipData['topInstitutional'][number], index: number) => (
+    <div key={index} className="flex items-center justify-between gap-3 py-2 px-3 bg-theme-tertiary rounded-lg">
+      <div className="min-w-0 flex-1">
+        <div className="text-sm font-medium text-theme-primary truncate" title={holder.holder}>
+          {holder.holder}
+        </div>
+        <div className="text-xs text-theme-secondary">
+          {formatShares(holder.sharesNumber)} Aktien
+        </div>
+      </div>
+      <div className="flex-shrink-0 text-right">
+        <div className="text-sm font-semibold tabular-nums text-theme-primary">
+          {formatDecimal(holder.percentage, 2)}%
+        </div>
+      </div>
+    </div>
+  )
+
+  const holdersHeading = (
+    <div className="flex items-center justify-between gap-3 mb-4">
+      <h4 className="text-lg font-semibold text-theme-primary">Top Institutionelle Investoren</h4>
+      <div className="flex flex-shrink-0 items-center gap-2">
+        <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+        <span className="whitespace-nowrap text-xs text-blue-400 font-medium">SEC 13F Filings</span>
+      </div>
+    </div>
+  )
 
   if (loading) {
     return (
@@ -151,124 +240,33 @@ const OwnershipSection = React.memo<OwnershipSectionProps>(({ ticker, isPremium 
     return (
       <div className="bg-theme-card rounded-lg relative overflow-hidden">
         <div className="px-6 py-4 border-b border-theme/10">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <h3 className="text-xl font-bold text-theme-primary">Aktionärsstruktur</h3>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-shrink-0 items-center gap-2">
               <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-              <span className="text-xs text-brand-light font-medium">Echte SEC-Daten</span>
+              <span className="whitespace-nowrap text-xs text-brand-light font-medium">Echte SEC-Daten</span>
             </div>
           </div>
         </div>
 
         <div className="p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="space-y-6">
 
             {/* Ownership Pie Chart - voll sichtbar als Teaser */}
-            <div className="lg:col-span-1">
-              <div className="aspect-square">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={improvedCategories}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={60}
-                      outerRadius={120}
-                      paddingAngle={2}
-                      dataKey="percentage"
-                    >
-                      {improvedCategories.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      content={({ active, payload }) => {
-                        if (!active || !payload?.[0]) return null
-                        const data = payload[0].payload
-
-                        return (
-                          <div className="bg-theme-card rounded-lg px-3 py-2 border border-theme-border">
-                            <p className="text-theme-primary text-sm font-medium">{data.name}</p>
-                            <p className="text-theme-secondary text-xs">
-                              {data.percentage.toFixed(1)}%
-                            </p>
-                          </div>
-                        )
-                      }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-
-              {/* Legend */}
-              <div className="mt-4 space-y-2">
-                {improvedCategories.map((category, index) => (
-                  <div key={index} className="flex items-center justify-between text-sm">
-                    <div className="flex items-center gap-2">
-                      <div
-                        className="w-3 h-3 rounded-full"
-                        style={{ backgroundColor: category.color }}
-                      ></div>
-                      <span className="text-theme-primary">{category.name}</span>
-                    </div>
-                    <span className="text-theme-secondary font-medium">
-                      {category.percentage.toFixed(1)}%
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            {renderBreakdown(improvedCategories, false)}
 
             {/* Top Institutional Holders - Teaser mit Blur */}
-            <div className="lg:col-span-2">
-              <div className="flex items-center justify-between mb-4">
-                <h4 className="text-lg font-semibold text-theme-primary">Top Institutionelle Investoren</h4>
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
-                  <span className="text-xs text-blue-400 font-medium">SEC 13F Filings</span>
-                </div>
-              </div>
+            <div>
+              {holdersHeading}
 
               <div className="space-y-3">
                 {/* Sichtbare Teaser-Einträge (Top 3) */}
-                {teaserHolders.map((holder, index) => (
-                  <div key={index} className="flex items-center justify-between py-2 px-3 bg-theme-tertiary rounded-lg">
-                    <div className="flex-1">
-                      <div className="text-sm font-medium text-theme-primary truncate">
-                        {holder.holder}
-                      </div>
-                      <div className="text-xs text-theme-secondary">
-                        {formatShares(holder.sharesNumber)} Aktien
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-sm font-semibold text-theme-primary">
-                        {holder.percentage.toFixed(2)}%
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                {teaserHolders.map(renderHolder)}
 
                 {/* Geblurrte Einträge mit Overlay */}
                 <div className="relative">
                   <div className="filter blur-sm opacity-50 pointer-events-none select-none space-y-3">
-                    {blurredHolders.map((holder, index) => (
-                      <div key={index} className="flex items-center justify-between py-2 px-3 bg-theme-tertiary rounded-lg">
-                        <div className="flex-1">
-                          <div className="text-sm font-medium text-theme-primary truncate">
-                            {holder.holder}
-                          </div>
-                          <div className="text-xs text-theme-secondary">
-                            {formatShares(holder.sharesNumber)} Aktien
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-sm font-semibold text-theme-primary">
-                            {holder.percentage.toFixed(2)}%
-                          </div>
-                        </div>
-                      </div>
-                    ))}
+                    {blurredHolders.map(renderHolder)}
                   </div>
 
                   {/* Premium Overlay */}
@@ -296,16 +294,16 @@ const OwnershipSection = React.memo<OwnershipSectionProps>(({ ticker, isPremium 
   return (
     <div className="bg-theme-card rounded-lg hover:bg-theme-hover transition-all duration-300 group">
       <div className="px-6 py-4 border-b border-theme/10">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <h3 className="text-xl font-bold text-theme-primary">Aktionärsstruktur</h3>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-shrink-0 items-center gap-4">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-              <span className="text-xs text-brand-light font-medium">Echte SEC-Daten</span>
+              <span className="whitespace-nowrap text-xs text-brand-light font-medium">Echte SEC-Daten</span>
             </div>
             <button 
               onClick={() => setExpanded(true)}
-              className="p-1 hover:bg-theme-tertiary rounded transition-colors opacity-0 group-hover:opacity-100"
+              className="hidden sm:block p-1 hover:bg-theme-tertiary rounded transition-colors opacity-0 group-hover:opacity-100"
             >
               <ArrowsPointingOutIcon className="w-4 h-4 text-theme-secondary hover:text-theme-primary" />
             </button>
@@ -314,92 +312,17 @@ const OwnershipSection = React.memo<OwnershipSectionProps>(({ ticker, isPremium 
       </div>
       
       <div className="p-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
+        <div className="space-y-6">
+
           {/* Ownership Pie Chart */}
-          <div className="lg:col-span-1">
-            <div className="aspect-square">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={improvedCategories}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={60}
-                    outerRadius={120}
-                    paddingAngle={2}
-                    dataKey="percentage"
-                  >
-                    {improvedCategories.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    content={({ active, payload }) => {
-                      if (!active || !payload?.[0]) return null
-                      const data = payload[0].payload
-                      
-                      return (
-                        <div className="bg-theme-card rounded-lg px-3 py-2 border border-theme-border">
-                          <p className="text-theme-primary text-sm font-medium">{data.name}</p>
-                          <p className="text-theme-secondary text-xs">
-                            {data.percentage.toFixed(1)}% • {formatShares(data.value)} Aktien
-                          </p>
-                        </div>
-                      )
-                    }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-            
-            {/* Legend */}
-            <div className="mt-4 space-y-2">
-              {improvedCategories.map((category, index) => (
-                <div key={index} className="flex items-center justify-between text-sm">
-                  <div className="flex items-center gap-2">
-                    <div 
-                      className="w-3 h-3 rounded-full" 
-                      style={{ backgroundColor: category.color }}
-                    ></div>
-                    <span className="text-theme-primary">{category.name}</span>
-                  </div>
-                  <span className="text-theme-secondary font-medium">
-                    {category.percentage.toFixed(1)}%
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-          
+          {renderBreakdown(improvedCategories, true)}
+
           {/* Top Institutional Holders */}
-          <div className="lg:col-span-2">
-            <div className="flex items-center justify-between mb-4">
-              <h4 className="text-lg font-semibold text-theme-primary">Top Institutionelle Investoren</h4>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
-                <span className="text-xs text-blue-400 font-medium">SEC 13F Filings</span>
-              </div>
-            </div>
-            
+          <div>
+            {holdersHeading}
+
             <div className="space-y-3">
-              {data.topInstitutional.slice(0, 8).map((holder, index) => (
-                <div key={index} className="flex items-center justify-between py-2 px-3 bg-theme-tertiary rounded-lg">
-                  <div className="flex-1">
-                    <div className="text-sm font-medium text-theme-primary truncate">
-                      {holder.holder}
-                    </div>
-                    <div className="text-xs text-theme-secondary">
-                      {formatShares(holder.sharesNumber)} Aktien
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-sm font-semibold text-theme-primary">
-                      {holder.percentage.toFixed(2)}%
-                    </div>
-                  </div>
-                </div>
-              ))}
+              {data.topInstitutional.slice(0, 8).map(renderHolder)}
             </div>
             
             {/* Summary Info */}
@@ -413,11 +336,11 @@ const OwnershipSection = React.memo<OwnershipSectionProps>(({ ticker, isPremium 
                 <div>
                   <h5 className="text-sm font-semibold text-blue-400 mb-1">Datenquelle</h5>
                   <p className="text-xs text-theme-secondary leading-relaxed">
-                    Institutionelle Holdings basieren auf echten SEC 13F Filings. Institutional Holdings ab $100M Assets werden quartalsweise gemeldet. Aktuelle Positionen können abweichen.
+                    Die institutionellen Bestände stammen aus den 13F-Meldungen an die SEC. Meldepflichtig sind Verwalter ab 100 Mio. $ Anlagevermögen, gemeldet wird je Quartal. Aktuelle Positionen können abweichen.
                   </p>
                   <div className="mt-2 text-xs text-theme-muted">
                     Stand: {new Date().toLocaleDateString('de-DE')} • 
-                    Grundlage: {(data.outstandingShares / 1e9).toFixed(2)}B ausstehende Aktien
+                    Grundlage: {formatDecimal(data.outstandingShares / 1e9, 2)} Mrd. ausstehende Aktien
                   </div>
                 </div>
               </div>

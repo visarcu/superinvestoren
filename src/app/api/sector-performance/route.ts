@@ -13,7 +13,15 @@ const sectorTranslations: Record<string, string> = {
   'Utilities': 'Versorger',
   'Real Estate': 'Immobilien',
   'Basic Materials': 'Grundstoffe',
-  'Communication Services': 'Kommunikation'
+  'Communication Services': 'Kommunikation',
+  // FMP liefert einzelne Sektoren unter dem GICS-Namen; ohne Eintrag blieben
+  // sie englisch zwischen den deutschen stehen
+  'Information Technology': 'Technologie',
+  'Health Care': 'Gesundheit',
+  'Financials': 'Finanzen',
+  'Materials': 'Grundstoffe',
+  'Consumer Discretionary': 'Zyklischer Konsum',
+  'Consumer Staples': 'Basiskonsumgüter'
 }
 
 // Nicht beim Build vorrendern (Static-Generation-Timeout bei wachsendem Datenbestand)

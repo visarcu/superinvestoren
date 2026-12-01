@@ -9,7 +9,7 @@
 import React, { useState, useEffect } from 'react'
 import { useEarningsQuality } from '@/hooks/useEarningsQuality'
 import { cleanPeFor, describeEarnings } from '@/lib/earningsQualityRules'
-import { currencySymbol } from '@/lib/displayFormat'
+import { currencySymbol, formatDecimal } from '@/lib/displayFormat'
 import { detectTickerCurrency, fmpPriceToTickerCurrency } from '@/lib/fmp'
 
 interface PERow {
@@ -178,7 +178,7 @@ export default function ForwardPETable({ ticker }: Props) {
               )}
             </div>
             <span className={`text-xl font-bold tabular-nums ${peColor(row.pe, row.isActual)}`}>
-              {row.pe != null ? row.pe.toFixed(1) + 'x' : '—'}
+              {row.pe != null ? formatDecimal(row.pe, 1) + 'x' : '—'}
             </span>
           </div>
         ))}

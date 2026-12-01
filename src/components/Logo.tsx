@@ -13,12 +13,26 @@ type LogoProps = {
   alt: string
   className?: string
   padding?: 'none' | 'small' | 'medium' // kept for backwards compatibility
+  /**
+   * 'icon': quadratisches Bildzeichen (lokale .png) statt der breiten Wortmarke
+   * (.svg). Für kleine Kacheln und Listen, in denen die Wortmarke winzig wird.
+   */
+  variant?: 'default' | 'icon'
 }
 
-// Lokale Logos für häufig verwendete Ticker (Performance)
-const LOCAL_LOGOS = new Set([
+// Lokale Logos für häufig verwendete Ticker (Performance), getrennt nach der
+// Datei, die in public/logos wirklich liegt. Vorher wurde für alle ".svg"
+// angefragt; bei den Kürzeln, die es nur als ".png" gibt (ORCL, CRM, ADBE, ...),
+// lieferte das erst einen 404 und dann das Ausweichbild.
+// Wortmarken (.svg):
+const LOCAL_SVG_LOGOS = new Set([
   'AAPL', 'MSFT', 'GOOGL', 'GOOG', 'AMZN', 'TSLA', 'META', 'NVDA',
-  'BRK.B', 'UNH', 'JNJ', 'V', 'WMT', 'JPM', 'MA', 'PG', 'HD', 'CVX',
+  'V', 'MA', 'CVX', 'BAC', 'KO', 'DIS', 'NKE', 'NFLX', 'AMD'
+])
+// Quadratische Bildzeichen (.png):
+const LOCAL_PNG_LOGOS = new Set([
+  'AAPL', 'MSFT', 'GOOGL', 'GOOG', 'AMZN', 'TSLA', 'META', 'NVDA',
+  'BRK.B', 'JNJ', 'V', 'WMT', 'JPM', 'MA', 'PG', 'HD', 'CVX',
   'LLY', 'ABBV', 'BAC', 'KO', 'PEP', 'TMO', 'COST', 'AVGO', 'DIS', 'ABT',
   'VZ', 'ADBE', 'CMCSA', 'DHR', 'NKE', 'TXN', 'ORCL', 'NEE', 'XOM', 'NFLX',
   'CRM', 'WFC', 'RTX', 'UPS', 'INTU', 'IBM', 'AMD', 'QCOM', 'CAT', 'GS'
@@ -70,6 +84,7 @@ export default function Logo({
   alt,
   className,
   padding: _padding, // Accepted but ignored - kept for backwards compatibility
+  variant = 'default',
 }: LogoProps) {
   const [fallbackStage, setFallbackStage] = useState(0)
 
@@ -87,8 +102,14 @@ export default function Logo({
     switch (fallbackStage) {
       case 0:
         // 1. Lokales Logo falls vorhanden
-        if (LOCAL_LOGOS.has(upperTicker)) {
+        if (variant === 'icon' && LOCAL_PNG_LOGOS.has(upperTicker)) {
+          return `/logos/${upperTicker.toLowerCase()}.png`
+        }
+        if (LOCAL_SVG_LOGOS.has(upperTicker)) {
           return `/logos/${upperTicker.toLowerCase()}.svg`
+        }
+        if (LOCAL_PNG_LOGOS.has(upperTicker)) {
+          return `/logos/${upperTicker.toLowerCase()}.png`
         }
         // 2. ETF-Anbieterlogo: Vanguard, Invesco, iShares, Xtrackers, ...
         if (etfIssuerDomain && LOGO_DEV_TOKEN) {

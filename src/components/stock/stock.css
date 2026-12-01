@@ -1,0 +1,240 @@
+/* Aktienseite im Terminal: Chart-Sprache und Zahlenschrift.
+   Eine Farbe in drei Helligkeiten für Reihen (Ist, Vergleich, dritte Reihe),
+   Grün und Rot nur für Käufe, Verkäufe und Veränderungen. Die Flächen- und
+   Textfarben kommen aus den Theme-Variablen, innerhalb von .depot-surface
+   also aus der warmen Farbwelt der öffentlichen Seiten. */
+
+.stock-ui {
+  --st-a: var(--color-text-primary);
+  --st-b: var(--color-text-secondary);
+  --st-c: var(--color-text-muted);
+  --st-grid: var(--color-border);
+  --st-track: var(--color-bg-hover);
+  --st-up: #34d399;
+  --st-down: #f87171;
+}
+:root:not(.dark) .stock-ui {
+  --st-up: #059669;
+  --st-down: #dc2626;
+}
+
+/* Zahlen in JetBrains Mono (vom Nutzer am 30.11.2026 so entschieden). Das
+   geschützte Leerzeichen vor Einheit und Prozent wäre in einer Festbreiten-
+   schrift ein ganzes Zeichen breit, deshalb enger gesetzt. */
+.stock-ui .st-num,
+.stock-ui svg text {
+  font-family: var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  word-spacing: -0.34em;
+}
+.stock-ui .st-up { color: var(--st-up); }
+.stock-ui .st-down { color: var(--st-down); }
+
+.stock-ui svg text { font-size: 10.5px; fill: var(--color-text-muted); }
+.stock-ui svg text.st-cap {
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  word-spacing: normal;
+}
+.stock-ui svg .st-capn {
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  word-spacing: normal;
+}
+.stock-ui svg text.st-cnt { font-size: 9.5px; fill: var(--color-text-secondary); }
+.stock-ui svg text.st-end { fill: var(--color-text-secondary); }
+.stock-ui svg text.st-tag { fill: var(--color-bg-card); font-weight: 600; }
+
+.stock-ui .st-plot svg { display: block; width: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+
+/* Schwebender Hinweis am Zeiger */
+.st-tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  pointer-events: none;
+  max-width: 280px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated, var(--color-bg-card));
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Segmentierte Schalter und Auswahlchips, flach wie in der Watchlist */
+.st-seg { display: inline-flex; max-width: 100%; padding: 2px; border-radius: 8px; border: 1px solid var(--color-border); }
+.st-seg button {
+  flex: none;
+  height: 26px;
+  min-width: 30px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  transition: color 0.12s, background-color 0.12s;
+}
+.st-seg button:hover { color: var(--color-text-secondary); }
+.st-seg button[aria-pressed='true'] { background: var(--color-bg-tertiary); color: var(--color-text-primary); }
+.st-seg button:disabled { opacity: 0.45; cursor: not-allowed; }
+.st-seg--mono button { padding: 0 7px; font-size: 11.5px; }
+.st-seg--scroll { overflow-x: auto; scrollbar-width: none; }
+.st-seg--scroll::-webkit-scrollbar { display: none; }
+@media (max-width: 400px) {
+  .st-seg--mono button { padding: 0 4px; min-width: 27px; }
+}
+
+.st-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  transition: color 0.12s, border-color 0.12s;
+}
+.st-chip:hover { color: var(--color-text-primary); }
+.st-chip[aria-pressed='false'] { color: var(--color-text-muted); }
+.st-chip[aria-pressed='false'] .st-chip-dot { opacity: 0.3; }
+.st-chip-dot { width: 8px; height: 8px; border-radius: 2px; background: var(--color-text-primary); flex: none; }
+
+/* Chart-Feld: Bedienung als Raster, damit die Spuren-Schalter am Handy unter den Chart rücken */
+.st-chartcol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'perf mode' 'ranges ranges' 'plot plot' 'layers layers' 'foot foot';
+  gap: 8px 10px;
+  align-items: center;
+  align-self: start;
+  min-width: 0;
+}
+.st-chartcol .st-perf { grid-area: perf; }
+.st-chartcol .st-mode { grid-area: mode; justify-self: start; }
+.st-chartcol .st-ranges { grid-area: ranges; justify-self: start; }
+.st-chartcol .st-layers { grid-area: layers; }
+.st-chartcol .st-plot { grid-area: plot; position: relative; min-width: 0; }
+.st-chartcol .st-foot { grid-area: foot; }
+
+.st-chip:disabled { opacity: 0.45; cursor: not-allowed; }
+.st-chartcol { padding: 12px 12px 10px; }
+
+/* Rechte Spalte "Wer kauft, wer verkauft" */
+.st-rail-in { display: flex; flex-direction: column; gap: 10px; }
+.st-rail-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--color-text-primary); }
+.st-rail-sec + .st-rail-sec { border-top: 1px solid var(--color-border); padding-top: 10px; }
+.st-rail-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; padding: 4px 0; font-size: 13px; border-top: 1px solid var(--color-border-light, var(--color-border)); }
+.st-rail-row:first-child { border-top: 0; }
+.st-rail-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; margin-top: 6px; font-size: 11.5px; color: var(--color-text-muted); }
+
+/* ── Raster nach Breite des Inhalts, nicht des Fensters (die Seitenleiste ist ein- und ausklappbar).
+   Achtung: Ein Kasten mit container-type ist Bezug für position: fixed. Schwebende Teile deshalb per
+   Portal an den body hängen und keine Bausteine mit eigenen Dialogen hineinlegen. */
+.st-cq { container-type: inline-size; container-name: stock; min-width: 0; }
+
+.st-card { background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: 12px; min-width: 0; }
+
+/* Kennzahlen-Leiste */
+.st-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; }
+.st-kpi { min-width: 0; padding: 8px 12px 9px; border-left: 1px solid var(--color-border); border-top: 1px solid var(--color-border); margin: -1px 0 0 -1px; }
+.st-kpi--wide { grid-column: span 2; }
+.st-kpi-l { font-size: 11.5px; color: var(--color-text-muted); white-space: nowrap; }
+.st-kpi-v { margin-top: 1px; font-size: 13px; font-weight: 600; line-height: 1.35; white-space: nowrap; color: var(--color-text-primary); }
+.st-kpi-s { display: none; margin-top: 1px; font-size: 11px; color: var(--color-text-muted); white-space: nowrap; }
+.st-kpi--wide .st-kpi-s { display: block; }
+.st-rangebar { position: relative; height: 4px; margin: 8px 0 6px; border-radius: 2px; background: var(--color-bg-tertiary); }
+.st-rangebar i { position: absolute; top: 50%; width: 9px; height: 9px; box-sizing: content-box; border-radius: 50%; background: var(--color-text-primary); border: 2px solid var(--color-bg-card); transform: translate(-50%, -50%); }
+@container stock (min-width: 620px) {
+  .st-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .st-kpi { padding: 9px 14px 8px; }
+  .st-kpi--wide { grid-column: auto; }
+  .st-kpi--narrow { display: none; }
+  .st-kpi-l { font-size: 12px; }
+  .st-kpi-v { font-size: 15px; }
+  .st-kpi-s { display: block; }
+}
+@container stock (min-width: 960px) {
+  .st-kpis { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .st-kpi { padding: 9px 12px 8px; }
+  .st-kpi-s, .st-kpi--wide .st-kpi-s { display: none; }
+}
+@container stock (min-width: 1080px) {
+  .st-kpi { padding: 9px 14px 8px; }
+  .st-kpi-s, .st-kpi--wide .st-kpi-s { display: block; }
+}
+
+/* Chart-Feld: Kurs links, "Wer kauft, wer verkauft" rechts oder darunter */
+.st-sig { display: grid; grid-template-columns: minmax(0, 1fr); }
+.st-rail { min-width: 0; border-top: 1px solid var(--color-border); padding: 12px 14px; }
+@container stock (min-width: 620px) {
+  .st-chartcol { padding: 14px 16px 12px; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'perf ranges' 'mode layers' 'plot plot' 'foot foot'; }
+  .st-chartcol .st-ranges { justify-self: end; }
+  .st-rail { padding: 0; }
+  .st-rail-in { flex-direction: row; flex-wrap: wrap; gap: 0; }
+  .st-rail-title { flex: 0 0 100%; padding: 12px 16px 0; }
+  .st-rail-sec { flex: 1 1 0; min-width: 0; padding: 10px 16px 12px; }
+  .st-rail-sec + .st-rail-sec { border-top: 0; border-left: 1px solid var(--color-border); padding-top: 10px; }
+}
+@container stock (min-width: 960px) {
+  .st-sig { grid-template-columns: minmax(0, 1fr) 328px; }
+  .st-rail { border-top: 0; border-left: 1px solid var(--color-border); padding: 14px 16px 12px; }
+  .st-rail-in { flex-direction: column; flex-wrap: nowrap; gap: 10px; }
+  .st-rail-title { flex: none; padding: 0; }
+  .st-rail-sec { flex: none; padding: 0; }
+  .st-rail-sec + .st-rail-sec { border-left: 0; border-top: 1px solid var(--color-border); padding-top: 10px; }
+}
+
+/* Kennzahlen: vier gleich gebaute Felder */
+.st-mgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@container stock (min-width: 560px) { .st-mgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container stock (min-width: 960px) { .st-mgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.st-mcard { display: flex; flex-direction: column; min-width: 0; padding: 12px 14px 10px; }
+.st-msel { position: relative; display: inline-flex; align-items: center; align-self: flex-start; max-width: 100%; }
+.st-msel select { appearance: none; -webkit-appearance: none; max-width: 100%; margin: 0; padding: 2px 20px 2px 0; border: 0; border-radius: 4px; background: none; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--color-text-primary); text-overflow: ellipsis; cursor: pointer; }
+.st-msel select option { background: var(--color-bg-card); color: var(--color-text-primary); font-weight: 400; }
+.st-msel svg { position: absolute; right: 2px; width: 13px; height: 13px; color: var(--color-text-muted); pointer-events: none; }
+.st-mval { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-height: 24px; margin-top: 6px; }
+.st-mval b { font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; white-space: nowrap; color: var(--color-text-primary); }
+.st-mval b .st-pre { margin-right: 7px; font-family: var(--font-sans, inherit); font-size: 13px; letter-spacing: 0; word-spacing: normal; color: var(--color-text-secondary); }
+.st-delta { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; white-space: nowrap; color: var(--color-text-secondary); }
+.st-mcap { display: flex; flex-wrap: wrap; gap: 0 12px; min-height: 17px; font-size: 11.5px; color: var(--color-text-muted); }
+.st-key { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.st-key i { width: 12px; height: 2px; border-radius: 1px; }
+.st-key i.st-box { width: 8px; height: 8px; border-radius: 2px; }
+.st-mplot { margin-top: 8px; min-width: 0; }
+.st-mplot svg { display: block; width: 100%; }
+.st-rank { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 10px; align-content: start; min-height: 160px; margin-top: 8px; }
+.st-rank > div { display: contents; }
+.st-rank .st-nm { padding-top: 5px; font-size: 12px; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+.st-rank .st-vl, .st-rank .st-dl { padding-top: 5px; font-size: 11.5px; font-weight: 500; text-align: right; white-space: nowrap; }
+.st-rank i { grid-column: 1 / -1; height: 5px; min-width: 2px; margin: 4px 0; border-radius: 0 2px 2px 0; background: var(--st-a); }
+.st-tablewrap { overflow-x: auto; }
+table.st-nums { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.st-nums th, table.st-nums td { padding: 7px 12px; text-align: right; white-space: nowrap; border-top: 1px solid var(--color-border-light, var(--color-border)); }
+table.st-nums thead th { border-top: 0; font-weight: 500; color: var(--color-text-muted); }
+table.st-nums th:first-child, table.st-nums td:first-child { position: sticky; left: 0; text-align: left; font-family: var(--font-sans, inherit); word-spacing: normal; color: var(--color-text-secondary); background: var(--color-bg-card); }
+
+/* Abschnittskopf */
+.st-sechead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.st-sechead h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--color-text-primary); }
+.st-sechead .st-ctrls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+@container stock (min-width: 760px) { .st-sechead .st-ctrls { margin-left: auto; } }
+
+/* Analysten: Empfehlungen als eine Leiste, Schätzungen als schmale Liste */
+.st-cons { display: flex; gap: 2px; height: 26px; }
+.st-cons div { display: flex; align-items: center; min-width: 0; padding: 0 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+.st-est { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; }
+.st-est > * { min-width: 0; padding: 7px 0; border-top: 1px solid var(--color-border-light, var(--color-border)); }
+.st-est .st-hd { padding-top: 0; border-top: 0; font-size: 11.5px; color: var(--color-text-muted); }

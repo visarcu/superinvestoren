@@ -8,119 +8,33 @@ import holdingsHistory from '@/data/holdings'
 import { stocks } from '@/data/stocks'
 import { useCurrency } from '@/lib/CurrencyContext'
 import InvestorAvatar from '@/components/InvestorAvatar'
+import { investorNames, splitInvestorName } from '@/data/investorNames'
 
-// Investor Namen Mapping
-const investorNames: Record<string, string> = {
-  buffett: 'Warren Buffett',
-  ackman: 'Bill Ackman',
+// Anzeigenamen kommen aus data/investorNames ("Person - Firma", gezeigt wird
+// die Person). Eine eigene Liste hier lief auseinander: neu aufgenommene
+// Investoren wie "aschenbrenner" standen dann als Kürzel in Kleinbuchstaben da.
+// Nur bewusst kürzere oder unterscheidende Schreibweisen bleiben als Ausnahme.
+const SHORT_NAMES: Record<string, string> = {
   gates: 'Bill Gates Foundation',
   torray: 'Torray Investment Partners',
   davis: 'Christopher Davis',
-  altarockpartners: 'Mark Massey',
-  greenhaven: 'Edgar Wachenheim III',
-  vinall: 'Robert Vinall',
-  meridiancontrarian: 'Meridian Contrarian Fund',
-  hawkins: 'Mason Hawkins',
-  olstein: 'Robert Olstein',
-  peltz: 'Nelson Peltz',
-  gregalexander: 'Greg Alexander',
-  miller: 'Bill Miller',
-  tangen: 'Nicolai Tangen',
-  burry: 'Michael Burry',
-  pabrai: 'Mohnish Pabrai',
-  kantesaria: 'Dev Kantesaria',
-  greenblatt: 'Joel Greenblatt',
-  fisher: 'Ken Fisher',
-  soros: 'George Soros',
-  haley: 'Connor Haley',
-  vandenberg: 'Arnold Van Den Berg',
   dodgecox: 'Dodge & Cox',
-  pzena: 'Richard Pzena',
   mairspower: 'Mairs & Power',
-  weitz: 'Wallace Weitz',
   yacktman: 'Yacktman Asset Management',
-  gayner: 'Thomas Gayner',
-  armitage: 'John Armitage',
-  burn: 'Harry Burn',
-  cantillon: 'William von Mueffling',
-  jensen: 'Eric Schoenstein',
-  abrams: 'David Abrams',
   firsteagle: 'First Eagle Investment',
   polen: 'Polen Capital',
-  tarasoff: 'Josh Tarasoff',
-  rochon: 'Francois Rochon',
-  russo: 'Thomas Russo',
-  akre: 'Chuck Akre',
-  triplefrond: 'Triple Frond Partners',
-  whitman: 'Marty Whitman',
-  patientcapital: 'Samantha McLemore',
-  klarman: 'Seth Klarman',
-  makaira: 'Tom Bancroft',
-  ketterer: 'Sarah Ketterer',
-  train: 'Lindsell Train',
-  smith: 'Terry Smith',
-  watsa: 'Prem Watsa',
-  lawrence: 'Bryan Lawrence',
-  dorsey: 'Pat Dorsey',
-  hohn: 'Chris Hohn',
-  hong: 'Dennis Hong',
-  kahn: 'Kahn Brothers Group',
-  coleman: 'Chase Coleman',
-  dalio: 'Ray Dalio',
-  loeb: 'Daniel Loeb',
-  tepper: 'David Tepper',
-  icahn: 'Carl Icahn',
-  lilu: 'Li Lu',
-  ainslie: 'Lee Ainslie',
-  greenberg: 'Glenn Greenberg',
-  mandel: 'Stephen Mandel',
-  marks: 'Howard Marks',
-  rogers: 'John Rogers',
-  ariel_appreciation: 'Ariel Appreciation Fund',
-  ariel_focus: 'Ariel Focus Fund',
   cunniff: 'Ruane, Cunniff & Goldfarb',
-  spier: 'Guy Spier',
-  chou: 'Francis Chou',
-  sosin: 'Clifford Sosin',
-  welling: 'Glenn Welling',
-  lou: 'Norbert Lou',
-  munger: 'Charlie Munger',
-  ark_investment_management: 'Catherine Wood',
-  druckenmiller: 'Stanley Druckenmiller',
-  thiel: 'Peter Thiel',
-  wyden: 'Adam Wyden',
-  ubben: 'Jeffrey Ubben',
-  brenton: 'Andrew Brenton',
-  martin: 'Fred Martin',
-  ellenbogen: 'Henry Ellenbogen',
   greenbrier: 'Greenbrier Partners',
-  bares: 'Brian Bares',
-  duan: 'Duan Yongping',
-  einhorn: 'David Einhorn',
-  bloomstran: 'Chris Bloomstran',
-  viking: 'Ole Andreas Halvorsen',
-  cooperman: 'Leon Cooperman',
-  berkowitz: 'Bruce Berkowitz',
-  donaldsmith: 'Donald Smith & Co.',
-  muhlenkamp: 'Ronald Muhlenkamp',
-  rolfe: 'David Rolfe',
-  karr: 'Robert Karr',
-  roepers: 'Alex Roepers',
-  meritage: 'Nathaniel Simons',
-  vulcanvalue: 'C.T. Fitzpatrick',
-  hillmanvalue: 'Hillman Value Fund',
-  lee: 'Thomas Lee',
-  lountzis: 'Paul Lountzis',
-  nygren: 'Bill Nygren',
   nygren_oakmark_select: 'Bill Nygren (Select)',
-  bobrinskoy: 'Charles Bobrinskoy',
-  baron_partners_fund: 'Ron Baron',
   ark_innovation_etf: 'Catherine Wood (ARK)',
-  'samantha-mclemore': 'Samantha McLemore',
-  'tom-bancroft': 'Tom Bancroft',
   cunniff_sequoia: 'Ruane Cunniff (Sequoia)',
-  katz: 'David Katz',
   tweedy_browne_fund_inc: 'Tweedy Browne',
+}
+
+function investorDisplayName(slug: string): string {
+  if (SHORT_NAMES[slug]) return SHORT_NAMES[slug]
+  const full = investorNames[slug]
+  return full ? splitInvestorName(full).name.trim() : slug
 }
 
 // Investor Images - alle folgen dem Muster /images/{slug}.png
@@ -190,7 +104,7 @@ function calculateTrades(): Trade[] {
       if (!previousPositions.has(ticker) && currentPos.value > 1000000) {
         investorTrades.push({
           investor: investorSlug,
-          investorName: investorNames[investorSlug] || investorSlug,
+          investorName: investorDisplayName(investorSlug),
           investorImage: getInvestorImage(investorSlug),
           type: 'NEW',
           ticker,
@@ -216,7 +130,7 @@ function calculateTrades(): Trade[] {
         if (Math.abs(percentChange) > 5 && dollarChange > 1000000) {
           investorTrades.push({
             investor: investorSlug,
-            investorName: investorNames[investorSlug] || investorSlug,
+            investorName: investorDisplayName(investorSlug),
             investorImage: getInvestorImage(investorSlug),
             type: sharesDelta > 0 ? 'ADD' : 'REDUCE',
             ticker,
@@ -237,7 +151,7 @@ function calculateTrades(): Trade[] {
       if (!currentPositions.has(ticker) && previousPos.value > 1000000) {
         investorTrades.push({
           investor: investorSlug,
-          investorName: investorNames[investorSlug] || investorSlug,
+          investorName: investorDisplayName(investorSlug),
           investorImage: getInvestorImage(investorSlug),
           type: 'SOLD',
           ticker,
@@ -423,7 +337,7 @@ export default function LatestGuruTrades({ variant = 'full', limit }: Props) {
     <div>
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-medium text-theme-muted uppercase tracking-wide">Guru Trades</h3>
+        <h3 className="text-sm font-medium text-theme-muted uppercase tracking-wide">Letzte Käufe und Verkäufe</h3>
         <Link
           href="/superinvestor/insights"
           className="text-xs text-theme-muted hover:text-brand-light flex items-center gap-1 transition-colors"
@@ -439,10 +353,10 @@ export default function LatestGuruTrades({ variant = 'full', limit }: Props) {
           latestTrades.map((trade, index) => (
             <div
               key={`${trade.investor}-${trade.ticker}-${index}`}
-              className="flex items-center gap-4 py-3 px-4 rounded-lg hover:bg-theme-hover/50 transition-all duration-200 group"
+              className="flex items-center gap-3 sm:gap-4 py-3 px-1 sm:px-4 rounded-lg hover:bg-theme-hover/50 transition-all duration-200 group"
             >
               {/* Investor Avatar */}
-              <Link href={`/superinvestor/${trade.investor}`}>
+              <Link href={`/superinvestor/${trade.investor}`} className="flex-shrink-0">
                 <InvestorAvatar
                   name={trade.investorName}
                   imageUrl={trade.investorImage}
@@ -456,26 +370,26 @@ export default function LatestGuruTrades({ variant = 'full', limit }: Props) {
                 <div className="flex items-center gap-2">
                   <Link
                     href={`/superinvestor/${trade.investor}`}
-                    className="text-sm font-medium text-theme-primary hover:text-brand-light transition-colors"
+                    className="min-w-0 truncate text-sm font-medium text-theme-primary hover:text-brand-light transition-colors"
                   >
                     {trade.investorName}
                   </Link>
                   <span className="text-theme-muted text-xs">·</span>
-                  <span className={`text-xs font-medium ${getTradeColor(trade.type)}`}>
+                  <span className={`flex-shrink-0 whitespace-nowrap text-xs font-medium ${getTradeColor(trade.type)}`}>
                     {getTradeLabel(trade.type)}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-xs text-theme-muted mt-0.5">
                   <Link
                     href={`/analyse/stocks/${trade.ticker.toLowerCase()}`}
-                    className="font-medium hover:text-brand-light transition-colors"
+                    className="flex-shrink-0 font-medium hover:text-brand-light transition-colors"
                   >
                     {trade.ticker}
                   </Link>
+                  <span className="hidden sm:inline">·</span>
+                  <span className="hidden sm:block truncate max-w-[200px]">{trade.name}</span>
                   <span>·</span>
-                  <span className="truncate max-w-[200px]">{trade.name}</span>
-                  <span>·</span>
-                  <span>{getDaysAgo(trade.date)}</span>
+                  <span className="flex-shrink-0 whitespace-nowrap">{getDaysAgo(trade.date)}</span>
                 </div>
               </div>
 

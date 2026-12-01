@@ -97,8 +97,11 @@ const getMarketStatus = (() => {
 })()
 
 // ===== MARKET ROW COMPONENT =====
+// Spalten nach Breite: am Handy Name (mit Statuspunkt), Kurs und 24h; ab 640 px
+// dazu 7d und Status als Text; die Tagesspanne erst ab 1400 px, darunter hätte
+// die Karte dafür keinen Platz und die Statusspalte fiele aus dem Bild.
 function MarketRow({ market, quote, isLoading, formatStockPrice, formatPercentage }: {
-  market: { name: string; flag: string; key: string; status: string }
+  market: { name: string; shortName?: string; flag: string; key: string; status: string }
   quote: MarketQuote | undefined
   isLoading: boolean
   formatStockPrice: (price: number, showCurrency: boolean) => string
@@ -115,29 +118,41 @@ function MarketRow({ market, quote, isLoading, formatStockPrice, formatPercentag
     )
   }
 
+  const isOpen = market.status === 'OPEN'
+
   return (
     <tr className="hover:bg-theme-hover transition-colors">
-      <td className="px-4 py-2.5">
-        <div className="flex items-center gap-2">
+      <td className="px-2.5 sm:px-3 py-2.5">
+        <div className="flex items-center gap-2 whitespace-nowrap">
           <span>{market.flag}</span>
-          <span className="font-medium text-theme-primary text-sm">{market.name}</span>
+          <span className="font-medium text-theme-primary text-sm">
+            <span className="sm:hidden">{market.shortName ?? market.name}</span>
+            <span className="hidden sm:inline">{market.name}</span>
+          </span>
+          {/* Handy: Status als Punkt am Namen */}
+          <span
+            className={`sm:hidden h-1.5 w-1.5 flex-shrink-0 rounded-full ${isOpen ? 'bg-green-400' : 'bg-neutral-600'}`}
+            role="img"
+            aria-label={isOpen ? 'Markt offen' : 'Markt geschlossen'}
+            title={isOpen ? 'Offen' : 'Geschlossen'}
+          />
         </div>
       </td>
-      <td className="px-4 py-2.5 text-right font-mono text-theme-primary text-sm">
+      <td className="px-2.5 sm:px-3 py-2.5 text-right font-mono text-theme-primary text-sm whitespace-nowrap">
         {isLoading ? (
           <div className="h-4 w-16 bg-theme-secondary rounded animate-pulse ml-auto" />
         ) : quote ? formatStockPrice(quote.price, false) : '--'}
       </td>
       {/* 24h% */}
-      <td className="px-4 py-2.5 text-right">
+      <td className="px-2.5 sm:px-3 py-2.5 text-right whitespace-nowrap">
         {pctCell(quote?.changePct, isLoading)}
       </td>
       {/* 7d% */}
-      <td className="px-4 py-2.5 text-right hidden sm:table-cell">
+      <td className="px-3 py-2.5 text-right whitespace-nowrap hidden sm:table-cell">
         {pctCell(quote?.perf7d, isLoading)}
       </td>
-      {/* Tagesrange */}
-      <td className="px-4 py-2.5 hidden lg:table-cell">
+      {/* Tagesspanne */}
+      <td className="px-3 py-2.5 hidden min-[1400px]:table-cell">
         {quote?.dayLow && quote?.dayHigh && quote?.price ? (() => {
           const range = quote.dayHigh - quote.dayLow
           const pos = range > 0 ? ((quote.price - quote.dayLow) / range) * 100 : 50
@@ -155,11 +170,11 @@ function MarketRow({ market, quote, isLoading, formatStockPrice, formatPercentag
           )
         })() : null}
       </td>
-      <td className="px-4 py-2.5 text-right">
-        <span className={`text-xs px-2 py-0.5 rounded ${
-          market.status === 'OPEN' ? 'bg-green-500/10 text-green-400' : 'bg-theme-secondary text-theme-muted'
+      <td className="px-3 py-2.5 text-right hidden sm:table-cell">
+        <span className={`whitespace-nowrap text-xs px-2 py-0.5 rounded ${
+          isOpen ? 'bg-green-500/10 text-green-400' : 'bg-theme-secondary text-theme-muted'
         }`}>
-          {market.status === 'OPEN' ? 'Open' : 'Closed'}
+          {isOpen ? 'Offen' : 'Geschlossen'}
         </span>
       </td>
     </tr>
@@ -177,6 +192,8 @@ export default function ModernDashboard() {
   const [stocksInteractive, setStocksInteractive] = useState(false)
   const [currentTime, setCurrentTime] = useState(new Date())
   const [watchlistTickers, setWatchlistTickers] = useState<string[]>([])
+  // Erst nach dem Laden steht fest, ob die Watchlist leer ist (kompakter Leerzustand)
+  const [watchlistLoaded, setWatchlistLoaded] = useState(false)
   const [userName, setUserName] = useState<string | null>(null)
   const [aiSummary, setAiSummary] = useState<string | null>(null)
   const [aiSummarySources, setAiSummarySources] = useState<string[]>([])
@@ -207,6 +224,7 @@ export default function ModernDashboard() {
             // Ein Ticker kann in mehreren Listen liegen → deduplizieren
             setWatchlistTickers(Array.from(new Set(watchlistData.map(item => item.ticker))))
           }
+          setWatchlistLoaded(true)
 
           // Load user profile for name
           const { data: profile } = await supabase
@@ -227,6 +245,8 @@ export default function ModernDashboard() {
         }
       } catch (error) {
         console.error('Error loading user data:', error)
+      } finally {
+        setWatchlistLoaded(true)
       }
     }
     loadUserData()
@@ -343,7 +363,7 @@ export default function ModernDashboard() {
     { name: 'NASDAQ 100',        flag: '🇺🇸', key: 'ixic',  ...getMarketStatus("America/New_York", 9.5, 16) },
     { name: 'Dow Jones',         flag: '🇺🇸', key: 'dji',   ...getMarketStatus("America/New_York", 9.5, 16) },
     { name: 'DAX',               flag: '🇩🇪', key: 'dax',   ...getMarketStatus("Europe/Berlin", 9, 17.5) },
-    { name: 'STOXX Europe 600',  flag: '🇪🇺', key: 'stoxx', ...getMarketStatus("Europe/Berlin", 9, 17.5) },
+    { name: 'STOXX Europe 600',  shortName: 'STOXX 600', flag: '🇪🇺', key: 'stoxx', ...getMarketStatus("Europe/Berlin", 9, 17.5) },
   ], [currentTime])
 
   const commoditiesData = useMemo(() => [
@@ -352,6 +372,8 @@ export default function ModernDashboard() {
     { name: 'Silber',  flag: '🥈', key: 'silver', status: 'OPEN' as const },
     { name: 'Öl (Brent)', flag: '🛢️', key: 'oil', status: 'OPEN' as const },
   ], [])
+
+  const watchlistEmpty = watchlistLoaded && watchlistTickers.length === 0
 
   // Legacy alias für market sentiment
   const marketData = useMemo(() => [...indicesData, ...commoditiesData], [indicesData, commoditiesData])
@@ -413,9 +435,11 @@ export default function ModernDashboard() {
 
       {/* Hero - Persönliche Begrüßung */}
       <div className="px-6 lg:px-8 py-6 border-b border-white/[0.04]">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold text-theme-primary">
+        {/* Am Handy untereinander: nebeneinander brachen Gruß und Datum mehrzeilig um
+            und die Knopfreihe ragte über den Rand */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-semibold text-theme-primary">
               Hallo{userName ? ` ${userName}` : ''} 👋
             </h1>
             <p className="text-theme-muted text-sm">
@@ -423,23 +447,23 @@ export default function ModernDashboard() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-shrink-0 items-center gap-2 sm:gap-3">
             <Link
               href="/analyse/finclue-ai"
-              className="flex items-center gap-2 px-4 py-2 bg-brand hover:bg-green-400 text-black font-medium rounded-lg text-sm transition-all"
+              className="flex items-center gap-2 whitespace-nowrap px-3 sm:px-4 py-2 bg-brand hover:bg-green-400 text-black font-medium rounded-lg text-sm transition-all"
             >
               <SparklesIcon className="w-4 h-4" />
               Finclue AI
             </Link>
             <Link
               href="/analyse/watchlist"
-              className="flex items-center gap-2 px-4 py-2 bg-theme-card border border-white/[0.06] hover:bg-theme-hover text-theme-primary rounded-lg text-sm transition-all"
+              className="flex items-center gap-2 whitespace-nowrap px-3 sm:px-4 py-2 bg-theme-card border border-white/[0.06] hover:bg-theme-hover text-theme-primary rounded-lg text-sm transition-all"
             >
               <EyeIcon className="w-4 h-4" />
               Watchlist
             </Link>
             {/* Live Badge */}
-            <div className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-theme-card border border-white/[0.06]">
+            <div className="flex items-center gap-1.5 whitespace-nowrap px-3 py-2 rounded-lg bg-theme-card border border-white/[0.06]">
               <div className={`w-1.5 h-1.5 rounded-full ${marketLoading ? 'bg-amber-400' : 'bg-green-400'} animate-pulse`}></div>
               <span className="text-xs text-theme-muted">{marketLoading ? 'Lädt...' : 'Live'}</span>
             </div>
@@ -535,25 +559,27 @@ export default function ModernDashboard() {
             )}
           </h2>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Tabelle 2/3, "Zuletzt analysiert" 1/3 (ab 1280 px): in der halben Breite
+              passten die Spalten nicht, die Statusspalte war abgeschnitten */}
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
 
             {/* Markets Table */}
-            <div className="bg-theme-card border border-white/[0.04] rounded-xl overflow-hidden">
+            <div className="xl:col-span-2 bg-theme-card border border-white/[0.04] rounded-xl overflow-x-auto scrollbar-none">
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-white/[0.04]">
-                    <th className="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-theme-muted">Name</th>
-                    <th className="px-4 py-2 text-right text-[10px] font-semibold uppercase tracking-widest text-theme-muted">Kurs</th>
-                    <th className="px-4 py-2 text-right text-[10px] font-semibold uppercase tracking-widest text-theme-muted">24h %</th>
-                    <th className="px-4 py-2 text-right text-[10px] font-semibold uppercase tracking-widest text-theme-muted hidden sm:table-cell">7d %</th>
-                    <th className="px-4 py-2 text-[10px] font-semibold uppercase tracking-widest text-theme-muted hidden lg:table-cell">Tagesrange</th>
-                    <th className="px-4 py-2 text-right text-[10px] font-semibold uppercase tracking-widest text-theme-muted">Status</th>
+                    <th className="px-2.5 sm:px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-theme-muted">Name</th>
+                    <th className="px-2.5 sm:px-3 py-2 text-right text-[10px] font-semibold uppercase tracking-widest text-theme-muted">Kurs</th>
+                    <th className="px-2.5 sm:px-3 py-2 text-right text-[10px] font-semibold uppercase tracking-widest text-theme-muted whitespace-nowrap">24h %</th>
+                    <th className="px-3 py-2 text-right text-[10px] font-semibold uppercase tracking-widest text-theme-muted whitespace-nowrap hidden sm:table-cell">7d %</th>
+                    <th className="px-3 py-2 text-[10px] font-semibold uppercase tracking-widest text-theme-muted hidden min-[1400px]:table-cell">Tagesspanne</th>
+                    <th className="px-3 py-2 text-right text-[10px] font-semibold uppercase tracking-widest text-theme-muted hidden sm:table-cell">Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {/* Indizes */}
                   <tr>
-                    <td colSpan={6} className="px-4 pt-3 pb-1">
+                    <td colSpan={6} className="px-2.5 sm:px-3 pt-3 pb-1">
                       <span className="text-[10px] font-semibold uppercase tracking-widest text-theme-muted">Indizes</span>
                     </td>
                   </tr>
@@ -567,8 +593,8 @@ export default function ModernDashboard() {
 
                   {/* Rohstoffe & Crypto */}
                   <tr>
-                    <td colSpan={5} className="px-4 pt-4 pb-1 border-t border-white/[0.04]">
-                      <span className="text-[10px] font-semibold uppercase tracking-widest text-theme-muted">Rohstoffe & Crypto</span>
+                    <td colSpan={6} className="px-2.5 sm:px-3 pt-4 pb-1 border-t border-white/[0.04]">
+                      <span className="text-[10px] font-semibold uppercase tracking-widest text-theme-muted">Rohstoffe & Krypto</span>
                     </td>
                   </tr>
                   {commoditiesData.map((market) => {
@@ -585,7 +611,7 @@ export default function ModernDashboard() {
 
             {/* Recently Analyzed */}
             <div className="bg-theme-card border border-white/[0.04] rounded-xl p-5">
-              <h3 className="text-sm font-medium text-theme-primary mb-4">Zuletzt analysiert</h3>
+              <h3 className={`text-sm font-medium text-theme-primary ${lastTicker ? 'mb-3' : 'mb-1'}`}>Zuletzt analysiert</h3>
 
               {lastTicker ? (
                 <button
@@ -609,8 +635,8 @@ export default function ModernDashboard() {
                   <ArrowRightIcon className="w-4 h-4 text-theme-muted" />
                 </button>
               ) : (
-                <p className="text-sm text-theme-muted text-center py-4">
-                  Noch keine Aktie analysiert
+                <p className="text-sm text-theme-muted">
+                  Noch keine Aktie analysiert. Die zuletzt geöffnete Aktie erscheint hier.
                 </p>
               )}
             </div>
@@ -646,10 +672,13 @@ export default function ModernDashboard() {
                   }`}
                 >
                   <div className="flex items-center justify-between">
+                    {/* Quadratisches Bildzeichen statt Wortmarke: die war in dieser
+                        Größe winzig, das schwarze Apple-Logo auf der Karte unsichtbar */}
                     <Logo
                       ticker={ticker}
                       alt={`${ticker} Logo`}
-                      className="w-7 h-7 rounded-md"
+                      variant="icon"
+                      className="w-8 h-8 rounded-lg"
                     />
                     {quote && (
                       <div className={`w-1.5 h-1.5 rounded-full ${
@@ -681,13 +710,14 @@ export default function ModernDashboard() {
           </div>
         </section>
 
-        {/* Dashboard Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Dashboard Grid. Leere Watchlist: die News-Karte bleibt so klein wie ihr
+            Hinweis, statt als 350 px hohe leere Fläche neben den Marktbewegungen zu stehen */}
+        <div className={`grid grid-cols-1 lg:grid-cols-2 gap-4 ${watchlistEmpty ? 'items-start' : ''}`}>
 
           {/* Watchlist News */}
-          <div className="bg-theme-card border border-white/[0.04] rounded-xl p-5 min-h-[350px]">
+          <div className={`bg-theme-card border border-white/[0.04] rounded-xl p-5 ${watchlistEmpty ? '' : 'min-h-[350px]'}`}>
             <React.Suspense fallback={<div className="animate-pulse bg-theme-secondary rounded-lg h-32"></div>}>
-              <OptimizedWatchlistNews watchlistTickers={watchlistTickers} />
+              <OptimizedWatchlistNews watchlistTickers={watchlistTickers} watchlistLoading={!watchlistLoaded} />
             </React.Suspense>
           </div>
 
@@ -705,16 +735,16 @@ export default function ModernDashboard() {
         {/* Super-Investor Trades */}
         <section>
           <div className="mb-4">
-            <h2 className="text-sm font-medium text-theme-muted uppercase tracking-wide">Super-Investor Trades</h2>
+            <h2 className="text-sm font-medium text-theme-muted uppercase tracking-wide">Superinvestoren</h2>
             <p className="text-xs text-theme-muted mt-1">Aktuelle Käufe und Verkäufe der erfolgreichsten Investoren</p>
           </div>
 
+          {/* Fünf Einträge, ohne Scrollkasten: die feste Höhe von 350 px schnitt den
+              letzten Eintrag mittendrin ab */}
           <div className="bg-theme-card border border-white/[0.04] rounded-xl p-5">
-            <div className="max-h-[350px] overflow-y-auto scrollbar-thin">
-              <React.Suspense fallback={<div className="animate-pulse bg-theme-secondary rounded-lg h-48"></div>}>
-                <LatestGuruTrades variant="full" />
-              </React.Suspense>
-            </div>
+            <React.Suspense fallback={<div className="animate-pulse bg-theme-secondary rounded-lg h-48"></div>}>
+              <LatestGuruTrades variant="full" />
+            </React.Suspense>
           </div>
         </section>
 

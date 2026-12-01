@@ -7,6 +7,8 @@ import {
   Line,
   ResponsiveContainer
 } from 'recharts'
+import { scoreGrade } from '@/lib/scoreGrade'
+import { formatDecimal } from '@/lib/displayFormat'
 
 interface ScoreData {
   altmanZScore: number | null
@@ -48,16 +50,8 @@ export default function RatingsClient({ ticker }: { ticker: string }) {
     fetchScores()
   }, [ticker])
 
-  // Score Grade Berechnung
-  const getGrade = (score: number) => {
-    if (score >= 90) return { grade: 'A+', label: 'Exzellent' }
-    if (score >= 80) return { grade: 'A', label: 'Sehr gut' }
-    if (score >= 70) return { grade: 'B+', label: 'Gut' }
-    if (score >= 60) return { grade: 'B', label: 'Befriedigend' }
-    if (score >= 50) return { grade: 'C', label: 'Durchschnitt' }
-    if (score >= 40) return { grade: 'D', label: 'Unterdurchschnittlich' }
-    return { grade: 'F', label: 'Schwach' }
-  }
+  // Notenskala: lib/scoreGrade, dieselbe wie im Kopf der Aktienseite
+  const getGrade = scoreGrade
 
   // Faktor Labels
   const factorLabels: Record<string, { name: string; description: string }> = {
@@ -156,7 +150,7 @@ export default function RatingsClient({ ticker }: { ticker: string }) {
           <p className="text-sm text-neutral-500">Finclue Score</p>
           {scoreTrend !== 0 && (
             <p className={`text-xs mt-1 ${scoreTrend > 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-              {scoreTrend > 0 ? '↗' : '↘'} {Math.abs(scoreTrend).toFixed(1)} vs. Vorquartal
+              {scoreTrend > 0 ? '↗' : '↘'} {formatDecimal(Math.abs(scoreTrend), 1)} vs. Vorquartal
             </p>
           )}
         </div>
@@ -255,7 +249,7 @@ export default function RatingsClient({ ticker }: { ticker: string }) {
           {scores.altmanZScore !== null ? (
             <>
               <p className="text-3xl font-bold text-white mb-1">
-                {scores.altmanZScore.toFixed(2)}
+                {formatDecimal(scores.altmanZScore, 2)}
               </p>
               <p className="text-xs text-neutral-500 mb-3">Insolvenzrisiko-Indikator</p>
 

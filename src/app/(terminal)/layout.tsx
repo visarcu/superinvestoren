@@ -18,7 +18,6 @@ import {
   EnvelopeIcon,
   ChevronRightIcon,
   XMarkIcon,
-  SignalIcon,
   SunIcon,
   MoonIcon,
   HomeIcon,
@@ -28,8 +27,6 @@ import {
   CalculatorIcon,
   BeakerIcon,
   BellIcon,
-  ArrowTrendingUpIcon,
-  ArrowTrendingDownIcon,
 } from '@heroicons/react/24/outline'
 import { useTheme } from '@/lib/useTheme'
 import { CurrencyProvider, useCurrency } from '@/lib/CurrencyContext'
@@ -47,6 +44,14 @@ import { WORKSPACE_PATH, depotHref, fromDepotPath, isOnDepotHost, mainSiteHref }
 import { isWorkspacePathname } from '@/lib/depotRoutes'
 import { searchETFs } from '@/lib/etfUtils'
 import ScoreBadge from '@/components/ScoreBadge'
+import StockTabBar from '@/components/terminal/StockTabBar'
+import StockSubTabs from '@/components/terminal/StockSubTabs'
+import WatchlistButton from '@/components/WatchlistButton'
+import FundamentalAlertsButton from '@/components/FundamentalAlertsButton'
+import { landingFontVars } from '@/components/landing/landingFonts'
+import { currencySymbol } from '@/lib/displayFormat'
+import { money, pct } from '@/components/stock/format'
+import '@/components/stock/stock.css'
 import dynamic from 'next/dynamic'
 import { aiFetch } from '@/components/finclue-ai/useFinclueAi'
 import Mark from '@/components/finclue-ai/Mark'
@@ -156,26 +161,55 @@ const SETTINGS_ITEMS: NavItem[] = [
 ]
 
 // Stock Analysis Tabs
-interface StockTab {
+interface StockView {
+  /** Kennung der Ansicht, zugleich data-tour="stock-tab-…" */
   id: string
   label: string
   href: string
-  premium?: boolean
 }
 
-const STOCK_TABS: StockTab[] = [
-  { id: 'overview', label: 'Überblick', href: '' },
-  { id: 'financials', label: 'Finanzen', href: '/financials' },
-  { id: 'ratings', label: 'Rating', href: '/ratings' },
-  { id: 'growth', label: 'Wachstum', href: '/growth' },
-  { id: 'quartalszahlen', label: 'Quartalszahlen', href: '/earnings' },
-  { id: 'estimates', label: 'Schätzungen', href: '/estimates' },
-  { id: 'super-investors', label: 'Super-Investoren', href: '/super-investors' },
-  { id: 'valuation', label: 'Bewertung', href: '/valuation' },
-  { id: 'dividends', label: 'Dividende', href: '/dividends' },
-  { id: 'insider', label: 'Insider Trading', href: '/insider' },
-  { id: 'politiker', label: 'Politiker', href: '/politiker' },
-  { id: 'news', label: 'News', href: '/news' }
+interface StockTabGroup {
+  id: string
+  label: string
+  views: StockView[]
+}
+
+// Aus zwölf Tabs werden sechs Gruppen, die auf jeder Breite ganz sichtbar sind.
+// Die Ansichten einer Gruppe stehen in einer zweiten Zeile; sie tragen die
+// Kennungen der früheren Tabs, damit Routen und Produkt-Tour unverändert bleiben.
+// Gruppen mit nur einer Ansicht übernehmen deren Kennung.
+const STOCK_TAB_GROUPS: StockTabGroup[] = [
+  { id: 'overview', label: 'Überblick', views: [{ id: 'overview', label: 'Überblick', href: '' }] },
+  {
+    id: 'zahlen', label: 'Zahlen', views: [
+      { id: 'financials', label: 'Finanzen', href: '/financials' },
+      { id: 'growth', label: 'Wachstum', href: '/growth' },
+      { id: 'dividends', label: 'Dividende', href: '/dividends' },
+      { id: 'segments', label: 'Segmente', href: '/segments' },
+    ],
+  },
+  {
+    id: 'bewertung', label: 'Bewertung', views: [
+      { id: 'valuation', label: 'Multiples', href: '/valuation' },
+      { id: 'ratings', label: 'Finclue Score', href: '/ratings' },
+      { id: 'dcf', label: 'DCF-Rechner', href: '/dcf' },
+    ],
+  },
+  { id: 'estimates', label: 'Prognosen', views: [{ id: 'estimates', label: 'Schätzungen', href: '/estimates' }] },
+  {
+    id: 'investoren', label: 'Investoren', views: [
+      { id: 'super-investors', label: 'Superinvestoren', href: '/super-investors' },
+      { id: 'insider', label: 'Insider', href: '/insider' },
+      { id: 'politiker', label: 'Kongress', href: '/politiker' },
+      { id: 'ownership', label: 'Eigentümer', href: '/ownership' },
+    ],
+  },
+  {
+    id: 'aktuelles', label: 'News', views: [
+      { id: 'news', label: 'Nachrichten', href: '/news' },
+      { id: 'quartalszahlen', label: 'Earnings Calls', href: '/earnings' },
+    ],
+  },
 ]
 
 // ===== HOOKS =====
@@ -635,10 +669,7 @@ function LayoutContent({ children }: LayoutProps) {
   const [currentTime, setCurrentTime] = useState(new Date())
   
   const { theme, toggleTheme, allowsThemeToggle } = useTheme()
-  const { formatStockPrice, formatPercentage, formatMarketCap, setCurrency } = useCurrency()
-
-  const formatPrice = (price: number): string => formatStockPrice(price)
-  const formatPercentageWithSign = (percentage: number): string => formatPercentage(percentage, true)
+  const { setCurrency } = useCurrency()
 
   const { isStockPage, currentTicker } = useMemo(() => {
     const stockMatch = pathname.match(/^\/analyse\/stocks\/([a-zA-Z0-9.-]+)(.*)$/)
@@ -774,7 +805,7 @@ function LayoutContent({ children }: LayoutProps) {
       <div className="h-screen bg-theme-primary flex items-center justify-center">
         <div className="text-center">
           <div className="w-6 h-6 border-2 border-green-500 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-          <p className="text-theme-secondary text-sm">Loading Finclue...</p>
+          <p className="text-theme-secondary text-sm">Finclue lädt...</p>
         </div>
       </div>
     )
@@ -798,7 +829,7 @@ function LayoutContent({ children }: LayoutProps) {
   }
 
   return (
-    <div className="h-screen bg-theme-primary flex overflow-hidden">
+    <div className={`h-screen bg-theme-primary flex overflow-hidden ${isStockPage ? `depot-surface ${landingFontVars}` : ''}`}>
       <CommandPalette 
         isOpen={showCommandPalette}
         onClose={() => setShowCommandPalette(false)}
@@ -818,199 +849,163 @@ function LayoutContent({ children }: LayoutProps) {
         pathname={pathname}
         navItems={NAV_ITEMS}
         settingsItems={SETTINGS_ITEMS}
-        onOpenCommandPalette={() => setShowCommandPalette(true)}
         onSignOut={handleSignOut}
       />
 
       {/* MAIN CONTENT */}
       <div className="min-w-0 flex-1 flex flex-col bg-theme-primary">
         
-        {/* TOP BAR */}
-        <div className="py-4 bg-theme-primary border-b border-white/[0.04] flex items-center px-6">
-          <div className="flex min-w-0 items-center gap-6 flex-1 pr-3">
-            
-            {/* Search Bar */}
-            <div className="min-w-0 flex-1 max-w-2xl">
-              <button
-                onClick={() => setShowCommandPalette(true)}
-                className="w-full flex items-center gap-3 px-4 py-3 sm:px-5 sm:py-3.5 bg-theme-card hover:bg-theme-card border border-white/[0.04] hover:border-green-500/50 rounded-xl transition-all duration-200 group shadow-sm hover:shadow-md"
-              >
-                <MagnifyingGlassIcon className="w-5 h-5 text-theme-muted group-hover:text-brand-light transition-colors" />
-                <span className="min-w-0 flex-1 truncate text-left text-sm text-theme-muted transition-colors group-hover:text-theme-secondary">
-                  Aktie suchen oder Frage stellen
-                </span>
-                <div className="fai hidden items-center gap-2 sm:flex">
-                  <Mark size={14} />
-                  <kbd className="px-2 py-1 text-xs bg-theme-tertiary/50 border border-white/[0.08] rounded text-theme-muted">
-                    ⌘K
-                  </kbd>
-                </div>
-              </button>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-3">
-            <GlobalLearnToggle />
-            
-            <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 bg-theme-tertiary/30 rounded-lg">
-              <SignalIcon className={`w-3 h-3 ${marketStatus.status === 'Open' ? 'text-brand-light' : 'text-red-400'}`} />
-              <span className={`text-xs font-medium ${marketStatus.status === 'Open' ? 'text-brand-light' : 'text-red-400'}`}>
-                {marketStatus.status === 'Open' ? 'Markt offen' : 'Geschlossen'}
+        {/* TOP BAR: schmal, die Fläche gehört dem Inhalt */}
+        <div className="flex h-12 flex-none items-center gap-3 border-b border-white/[0.04] bg-theme-primary px-4 sm:px-6">
+          <div className="min-w-0 max-w-xl flex-1">
+            <button
+              onClick={() => setShowCommandPalette(true)}
+              className="group flex h-8 w-full items-center gap-2 rounded-lg border border-white/[0.06] bg-theme-card px-2.5 text-left transition-colors hover:border-white/[0.16]"
+            >
+              <MagnifyingGlassIcon className="h-4 w-4 flex-none text-theme-muted" />
+              <span className="min-w-0 flex-1 truncate text-[13px] text-theme-muted transition-colors group-hover:text-theme-secondary">
+                <span className="sm:hidden">Suchen oder fragen</span>
+                <span className="hidden sm:inline">Aktie suchen oder Frage stellen</span>
               </span>
+              <div className="fai hidden items-center gap-2 sm:flex">
+                <Mark size={13} />
+                <kbd className="rounded border border-white/[0.08] px-1.5 py-0.5 text-[11px] text-theme-muted">
+                  ⌘K
+                </kbd>
+              </div>
+            </button>
+          </div>
+
+          <div className="ml-auto flex flex-none items-center gap-2 sm:gap-3">
+            <GlobalLearnToggle />
+
+            <div className="hidden items-center gap-1.5 whitespace-nowrap text-xs text-theme-muted lg:flex">
+              <span className={`h-1.5 w-1.5 rounded-full ${marketStatus.status === 'Open' ? 'bg-[var(--color-text-secondary)]' : 'bg-[var(--color-text-muted)] opacity-50'}`} />
+              {marketStatus.status === 'Open' ? 'Markt offen' : 'Markt geschlossen'}
             </div>
 
             {!user.isPremium ? (
-              <Link 
+              <Link
                 href="/pricing"
-                className="flex items-center gap-2 px-4 py-2 bg-brand hover:bg-green-400 text-black font-semibold rounded-lg text-sm transition-all shadow-sm"
+                className="flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-black transition-colors hover:bg-green-400"
               >
-                <SparklesIcon className="w-4 h-4" />
+                <SparklesIcon className="h-3.5 w-3.5" />
                 Premium
               </Link>
             ) : (
-              <div className="flex items-center gap-2 px-3 py-1.5 bg-brand/20 rounded-lg border border-green-500/30">
-                <SparklesIcon className="w-3.5 h-3.5 text-brand-light" />
-                <span className="text-sm text-brand-light font-medium">Premium</span>
-              </div>
+              <span className="hidden whitespace-nowrap rounded-md border border-white/[0.08] px-2 py-1 text-[11px] font-medium text-theme-muted sm:inline">Premium</span>
             )}
           </div>
         </div>
 
-        {/* STOCK HEADER */}
-        {isStockPage && currentTicker && (
-          <div className="bg-theme-primary px-6 py-4">
-            <div className="bg-theme-card rounded-xl shadow-lg border border-white/[0.06] overflow-hidden">
-              <div className="px-6 py-5">
+        {/* STOCK HEADER: eine Zeile mit Name, Kurs und Aktionen, darunter die Tab-Gruppen */}
+        {isStockPage && currentTicker && (() => {
+          const stockBase = `/analyse/stocks/${currentTicker.toLowerCase()}`
+          const stockPath = pathname.toLowerCase()
+          const viewActive = (href: string) =>
+            href === '' ? stockPath === stockBase : stockPath === `${stockBase}${href}` || stockPath.startsWith(`${stockBase}${href}/`)
+          const activeGroup = STOCK_TAB_GROUPS.find(group => group.views.some(view => viewActive(view.href))) ?? null
+          const symbol = currencySymbol(tickerCurrency ?? 'USD')
+          const equivalent = quote ? formatPriceWithExchangeInfo(displayPrice(quote.price)).equivalent : null
+          return (
+            <div className="stock-ui flex-none border-b border-theme bg-theme-primary">
+              <div className="flex min-h-[56px] items-center gap-3 px-4 pb-1 pt-2 sm:px-6 md:min-h-[60px] md:gap-3.5 md:pt-2.5">
                 {stockLoading ? (
-                  <div className="flex items-center justify-center py-8">
-                    <div className="w-6 h-6 border-2 border-green-500 border-t-transparent rounded-full animate-spin"></div>
-                    <span className="ml-3 text-theme-secondary">Lade Aktien-Daten...</span>
+                  <div className="flex items-center gap-3 py-1">
+                    <div className="h-9 w-9 animate-pulse rounded-[9px] bg-theme-tertiary/40"></div>
+                    <div className="h-4 w-40 animate-pulse rounded bg-theme-tertiary/40"></div>
                   </div>
                 ) : stockError ? (
-                  <div className="flex items-center justify-center py-8">
-                    <div className="text-center">
-                      <div className="text-red-400 font-medium">Fehler beim Laden</div>
-                      <div className="text-theme-muted text-sm mt-1">{stockError}</div>
-                    </div>
-                  </div>
+                  <p className="text-sm text-theme-secondary">Die Kursdaten konnten nicht geladen werden.</p>
                 ) : quote && profile ? (
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className="w-14 h-14 bg-white rounded-xl p-2 shadow-md border border-white/[0.04]">
-                        <Logo 
-                          ticker={currentTicker}
-                          alt={`${currentTicker} Logo`}
-                          className="w-full h-full"
-                          padding="none"
-                        />
-                      </div>
-                      
-                      <div>
-                        <div className="flex items-center gap-3 mb-1">
-                          <h1 className="text-2xl font-bold text-theme-primary">{quote.symbol}</h1>
-                          <span className="px-2.5 py-0.5 bg-theme-secondary text-theme-muted text-xs font-medium rounded">
-                            {profile.exchange || quote.exchange}
-                          </span>
-                        </div>
-                        <p className="text-sm text-theme-secondary">
-                          {profile.companyName} • {profile.industry}
-                        </p>
-                      </div>
+                  <>
+                    <div className="h-[34px] w-[34px] flex-none rounded-[9px] bg-white p-1.5 md:h-9 md:w-9">
+                      <Logo
+                        ticker={currentTicker}
+                        alt={`${currentTicker} Logo`}
+                        className="w-full h-full"
+                        padding="none"
+                      />
                     </div>
-                    
-                    <div className="flex items-center gap-4">
-                      <div className="text-right">
-                        <div className="text-xs text-theme-muted uppercase tracking-wide">Kurs</div>
-                        <div className="text-xl font-bold text-theme-primary">{formatPrice(displayPrice(quote.price))}</div>
-                        {(() => {
-                          const { equivalent } = formatPriceWithExchangeInfo(displayPrice(quote.price))
-                          return equivalent ? <div className="text-xs text-theme-muted mt-1">{equivalent}</div> : null
-                        })()}
-                      </div>
-                      
-                      <div className="h-10 w-px bg-theme/20"></div>
-                      
-                      <div className="flex items-center gap-2">
-                        {quote.changesPercentage >= 0 ? (
-                          <ArrowTrendingUpIcon className="w-4 h-4 text-green-500" />
-                        ) : (
-                          <ArrowTrendingDownIcon className="w-4 h-4 text-red-500" />
-                        )}
-                        <div>
-                          <div className="text-xs text-theme-muted uppercase tracking-wide">Heute</div>
-                          <div className={`text-xl font-bold ${quote.changesPercentage >= 0 ? 'text-green-500' : 'text-red-500'}`}>
-                            {formatPercentageWithSign(quote.changesPercentage)}
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <div className="h-10 w-px bg-theme/20"></div>
-                      
-                      <div className="text-right">
-                        <div className="text-xs text-theme-muted uppercase tracking-wide">Marktk.</div>
-                        <div className="text-lg font-bold text-theme-primary">{formatMarketCap(quote.marketCap)}</div>
-                      </div>
-                      
-                      <div className="h-10 w-px bg-theme/20"></div>
-                      
-                      <ScoreBadge ticker={currentTicker} />
+
+                    <div className="min-w-0">
+                      <h1 className="truncate text-base font-semibold leading-tight tracking-tight text-theme-primary md:text-lg">
+                        {profile.companyName || quote.symbol}
+                      </h1>
+                      <p className="mt-px truncate text-[11.5px] text-theme-muted md:text-xs">
+                        <b className="st-num font-medium text-theme-secondary">{quote.symbol}</b> · {quote.exchange || profile.exchange}
+                        <span className="hidden min-[1400px]:inline"> · {profile.industry}</span>
+                      </p>
                     </div>
-                  </div>
+
+                    <div className="ml-auto flex-none text-right md:ml-3.5 md:grid md:grid-cols-[auto_auto] md:items-baseline md:gap-x-3 md:text-left">
+                      <div className="st-num whitespace-nowrap text-[17px] font-semibold leading-tight tracking-tight text-theme-primary md:text-[22px]">
+                        {money(displayPrice(quote.price), symbol)}
+                      </div>
+                      <div className={`st-num whitespace-nowrap text-[11.5px] font-medium md:text-[13px] ${quote.changesPercentage >= 0 ? 'st-up' : 'st-down'}`}>
+                        <span className="mr-2.5 hidden md:inline">{money(displayPrice(quote.change), symbol, 2, true)}</span>
+                        {pct(quote.changesPercentage, 2, true)}
+                        <span className="ml-1.5 font-sans text-theme-muted" style={{ wordSpacing: 'normal' }}>heute</span>
+                      </div>
+                      {equivalent && <div className="col-span-2 mt-px hidden text-[11px] text-theme-muted md:block">{equivalent}</div>}
+                    </div>
+
+                    <div className="flex flex-none items-center gap-1.5 md:ml-auto md:gap-2">
+                      <div className="hidden md:block">
+                        <ScoreBadge ticker={currentTicker} variant="chip" />
+                      </div>
+                      <WatchlistButton ticker={currentTicker} variant="header" />
+                      <FundamentalAlertsButton ticker={currentTicker} compact />
+                      <button
+                        type="button"
+                        onClick={() => setShowCommandPalette(true)}
+                        title="Finclue AI zu dieser Aktie fragen"
+                        className="hidden h-8 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg border border-theme px-2 text-[12.5px] font-medium text-theme-secondary transition-colors hover:text-theme-primary md:inline-flex lg:px-3"
+                      >
+                        <SparklesIcon className="h-4 w-4" />
+                        <span className="hidden lg:inline">AI fragen</span>
+                      </button>
+                    </div>
+                  </>
                 ) : (
-                  <div className="flex items-center justify-center py-8">
-                    <div className="text-theme-muted">Keine Daten für {currentTicker}</div>
-                  </div>
+                  <p className="text-sm text-theme-muted">Keine Daten für {currentTicker}</p>
                 )}
               </div>
-              
-              {/* Tabs */}
-              <div className="bg-theme-secondary/5 border-t border-white/[0.04]" data-tour="stock-tabs">
-                <div className="px-6">
-                  <nav className="flex items-center gap-1">
-                    {STOCK_TABS.map((tab) => {
-                      const tabPath = `/analyse/stocks/${currentTicker.toLowerCase()}${tab.href}`
-                      const isActive = pathname === tabPath
-                      const isPremiumTab = tab.premium && !user.isPremium
 
-                      return (
-                        <Link
-                          key={tab.id}
-                          href={tabPath}
-                          data-tour={`stock-tab-${tab.id}`}
-                          className={`
-                            relative px-4 py-4 text-sm font-medium transition-all
-                            ${isActive
-                              ? 'text-theme-primary'
-                              : isPremiumTab
-                                ? 'text-theme-muted/60 hover:text-yellow-400'
-                                : 'text-theme-secondary hover:text-theme-primary'
-                            }
-                          `}
-                        >
-                          <span className="flex items-center gap-1.5">
-                            {tab.label}
-                            {isPremiumTab && <SparklesIcon className="w-3 h-3 text-yellow-400" />}
-                          </span>
-                          {isActive && <div className="absolute inset-x-0 bottom-0 h-0.5 bg-brand"></div>}
-                        </Link>
-                      )
-                    })}
-                    
-                    {!user.isPremium && (
-                      <Link 
-                        href="/pricing"
-                        className="ml-auto flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-green-400 text-black rounded-lg font-semibold text-sm transition-all"
-                      >
-                        <SparklesIcon className="w-4 h-4" />
-                        Upgrade
-                      </Link>
-                    )}
-                  </nav>
-                </div>
+              {/* Tabs: sechs Gruppen, darunter die Ansichten der gewählten Gruppe */}
+              <div data-tour="stock-tabs">
+                <StockTabBar
+                  tabs={STOCK_TAB_GROUPS.map(group => ({
+                    id: group.id,
+                    label: group.label,
+                    href: `${stockBase}${group.views[0].href}`,
+                    active: activeGroup?.id === group.id,
+                  }))}
+                  trailing={!user.isPremium ? (
+                    // Am Handy steht "Premium" schon in der Kopfzeile, der Platz gehört den Tabs
+                    <Link
+                      href="/pricing"
+                      className="hidden flex-shrink-0 items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-black transition-colors hover:bg-green-400 md:flex"
+                    >
+                      <SparklesIcon className="w-3.5 h-3.5" />
+                      Upgrade
+                    </Link>
+                  ) : undefined}
+                />
+                {activeGroup && activeGroup.views.length > 1 && (
+                  <StockSubTabs
+                    items={activeGroup.views.map(view => ({
+                      id: view.id,
+                      label: view.label,
+                      href: `${stockBase}${view.href}`,
+                      active: viewActive(view.href),
+                    }))}
+                  />
+                )}
               </div>
             </div>
-          </div>
-        )}
+          )
+        })()}
       
         {/* CONTENT */}
         <div className="flex-1 bg-theme-primary overflow-x-hidden has-mobile-nav">
@@ -1023,12 +1018,12 @@ function LayoutContent({ children }: LayoutProps) {
         {/* ONBOARDING TOUR — nur für neue User, wird nach Abschluss nicht mehr gezeigt */}
         <ProductTour />
 
-        {/* FOOTER */}
-        <div className="hidden sm:flex h-5 bg-theme-secondary/50 border-t border-white/[0.04] items-center justify-between px-3 text-xs text-theme-muted">
+        {/* FOOTER: auf Aktienseiten entfällt die Statusleiste, der Marktstatus steht oben */}
+        {!isStockPage && <div className="hidden sm:flex h-5 bg-theme-secondary/50 border-t border-white/[0.04] items-center justify-between px-3 text-xs text-theme-muted">
           <div className="flex items-center gap-2">
-            <span>Market: {marketStatus.status}</span>
+            <span>US-Markt: {marketStatus.status === 'Open' ? 'offen' : 'geschlossen'}</span>
             <span>•</span>
-            <span>Real-time</span>
+            <span>Echtzeit</span>
             {user.isPremium && (
               <>
                 <span>•</span>
@@ -1037,18 +1032,19 @@ function LayoutContent({ children }: LayoutProps) {
             )}
           </div>
           <div className="flex items-center gap-2">
-            <span>{currentTime.toLocaleTimeString('en-US', { 
-              timeZone: 'America/New_York', 
-              hour: '2-digit', 
+            {/* 24-Stunden-Format mit Ort; "EST" stimmte während der Sommerzeit nicht */}
+            <span>New York {currentTime.toLocaleTimeString('de-DE', {
+              timeZone: 'America/New_York',
+              hour: '2-digit',
               minute: '2-digit'
-            })} EST</span>
+            })} Uhr</span>
             <span>•</span>
             <span className="flex items-center gap-1">
               <div className={`w-1.5 h-1.5 rounded-full ${marketStatus.status === 'Open' ? 'bg-green-400' : 'bg-red-400'}`}></div>
-              Connected
+              Verbunden
             </span>
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   )

@@ -8,6 +8,7 @@ import React, { useEffect, useState } from 'react'
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { ArrowsPointingOutIcon, XMarkIcon } from '@heroicons/react/24/solid'
 import Link from 'next/link'
+import { formatDecimal } from '@/lib/displayFormat'
 
 interface KPIDataPoint { period: string; periodDate: string; value: number; filingUrl: string | null }
 interface KPIMetric { label: string; unit: string; data: KPIDataPoint[] }
@@ -27,36 +28,68 @@ const tooltipStyle: React.CSSProperties = {
 // ─── German number formatting ─────────────────────────────────────────────────
 
 function formatValue(value: number, unit: string): string {
-  if (unit === 'percent') return `${value.toFixed(1).replace('.', ',')} %`
-  if (unit === 'dollars') return `$${value.toFixed(2).replace('.', ',')}`
-  if (unit === 'GWh') return `${value.toFixed(1).replace('.', ',')} GWh`
-  if (unit === 'thousands') return `${value.toFixed(1).replace('.', ',')} Tsd.`
+  if (unit === 'percent') return `${formatDecimal(value, 1)} %`
+  if (unit === 'dollars') return `${formatDecimal(value, 2)} $`
+  if (unit === 'GWh') return `${formatDecimal(value, 1)} GWh`
+  if (unit === 'thousands') return `${formatDecimal(value, 1)} Tsd.`
   if (unit === 'millions') {
-    if (value >= 1000) return `${(value / 1000).toFixed(2).replace('.', ',')} Mrd.`
-    return `${value.toFixed(1).replace('.', ',')} Mio.`
+    if (value >= 1000) return `${formatDecimal(value / 1000, 2)} Mrd.`
+    return `${formatDecimal(value, 1)} Mio.`
   }
-  if (unit === 'billions') return `${value.toFixed(2).replace('.', ',')} Mrd.`
+  if (unit === 'billions') return `${formatDecimal(value, 2)} Mrd.`
   return value.toLocaleString('de-DE')
 }
 
+// Achsenwerte: höchstens zwei Nachkommastellen, ohne angehängte Nullen
+const axisNumber = (value: number, digits = 2) =>
+  value.toLocaleString('de-DE', { maximumFractionDigits: digits })
+
 function formatYAxis(value: number, unit: string): string {
-  if (unit === 'percent') return `${value}%`
-  if (unit === 'dollars') return `$${value}`
-  if (unit === 'GWh') return `${value}`
-  if (unit === 'thousands') return `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(value)}`
+  if (unit === 'percent') return `${axisNumber(value, 1)} %`
+  if (unit === 'dollars') return `${axisNumber(value)} $`
+  if (unit === 'GWh') return axisNumber(value, 1)
+  if (unit === 'thousands') return axisNumber(value, 0)
   if (unit === 'millions') {
-    if (value >= 1000) return `${(value / 1000).toFixed(1).replace('.', ',')} Mrd.`
-    return `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(value)}`
+    if (value >= 1000) return `${formatDecimal(value / 1000, 1)} Mrd.`
+    return axisNumber(value, 0)
   }
-  if (unit === 'billions') return `${value} Mrd.`
-  return String(value)
+  if (unit === 'billions') return `${axisNumber(value)} Mrd.`
+  return axisNumber(value)
 }
 
-function getXAxisInterval(dataLength: number): number {
-  if (dataLength <= 5) return 0
-  if (dataLength <= 10) return 1
-  if (dataLength <= 16) return 3
-  return Math.floor(dataLength / 5)
+// X-Achse: erste und letzte Periode bleiben stehen, dazwischen nur so viele
+// Beschriftungen, wie ohne Überlappung passen. Recharts rückt dabei die äußeren
+// Beschriftungen in die Zeichenfläche, sodass "Q1 2026" nicht mehr am Rand
+// abgeschnitten wird.
+const X_AXIS_TICKS = { interval: 'preserveStartEnd' as const, minTickGap: 10 }
+
+// Datumsfelder (Zahltag, Stichtag der Dividende) liefert die Tabelle als
+// Unix-Zeitstempel. Als Betrag mit Verlauf ergeben sie keinen Sinn.
+function isDateMetric(key: string, metric: KPIMetric): boolean {
+  return metric.unit === 'date' || /_date$/.test(key)
+}
+
+// Dieselbe Kennzahl liegt teils unter zwei Schlüsseln (z. B. Wearables bei
+// Apple, einmal mit nur einer Periode). Je Bezeichnung bleibt die Reihe mit
+// dem jüngsten Stand, bei Gleichstand die längere.
+function selectMetrics(metrics: Record<string, KPIMetric>): Array<[string, KPIMetric]> {
+  const byLabel = new Map<string, [string, KPIMetric]>()
+  for (const [key, metric] of Object.entries(metrics)) {
+    if (!metric.data?.length || isDateMetric(key, metric)) continue
+    const label = metric.label.trim().toLowerCase()
+    const current = byLabel.get(label)
+    if (!current) {
+      byLabel.set(label, [key, metric])
+      continue
+    }
+    const latest = (m: KPIMetric) => m.data[m.data.length - 1].periodDate
+    const newer = latest(metric) > latest(current[1])
+    const sameAge = latest(metric) === latest(current[1])
+    if (newer || (sameAge && metric.data.length > current[1].data.length)) {
+      byLabel.set(label, [key, metric])
+    }
+  }
+  return Array.from(byLabel.values())
 }
 
 // ─── KPI Expand Modal ────────────────────────────────────────────────────────
@@ -113,7 +146,7 @@ function KPIModal({ metric, metricKey, onClose }: { metric: KPIMetric; metricKey
                 axisLine={{ stroke: 'var(--color-text-tertiary)', strokeWidth: 1 }}
                 tickLine={{ stroke: 'var(--color-text-tertiary)', strokeWidth: 1 }}
                 tick={{ fontSize: 12, fill: 'var(--text-secondary)' }}
-                interval={getXAxisInterval(metric.data.length)}
+                {...X_AXIS_TICKS}
                 height={25}
               />
               <YAxis
@@ -230,7 +263,7 @@ function KPICard({ metricKey, metric, onExpand }: { metricKey: string; metric: K
               axisLine={{ stroke: 'var(--color-text-tertiary)', strokeWidth: 1 }}
               tickLine={{ stroke: 'var(--color-text-tertiary)', strokeWidth: 1 }}
               tick={{ fontSize: 10, fill: 'var(--text-secondary)', textAnchor: 'middle' }}
-              interval={getXAxisInterval(metric.data.length)}
+              {...X_AXIS_TICKS}
               height={22}
             />
             <YAxis
@@ -341,6 +374,9 @@ export default function CompanyKPICharts({ ticker, isPremium }: CompanyKPICharts
   if (loading) return null
   if (!data || Object.keys(data.metrics || {}).length === 0) return null
 
+  const metrics = selectMetrics(data.metrics)
+  if (metrics.length === 0) return null
+
   return (
     <section className="space-y-4">
       <div className="flex items-center gap-2">
@@ -349,7 +385,7 @@ export default function CompanyKPICharts({ ticker, isPremium }: CompanyKPICharts
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
-        {Object.entries(data.metrics).map(([key, metric]) => (
+        {metrics.map(([key, metric]) => (
           <KPICard
             key={key}
             metricKey={key}

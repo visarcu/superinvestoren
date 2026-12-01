@@ -134,7 +134,8 @@ export default function StockAISidebar({ ticker, isPremium, financialData }: Sto
                     <div>
                         <h3 className="text-lg font-bold text-theme-primary">AI 60-Sekunden Check</h3>
                         <p className="text-theme-muted text-sm max-w-md">
-                            Hole dir Bull- und Bear-Argumente basierend auf unserem AI-Index. **Premium erforderlich.**
+                            Hole dir Bull- und Bear-Argumente basierend auf unserem AI-Index.{' '}
+                            <strong className="font-semibold text-theme-secondary">Premium erforderlich.</strong>
                         </p>
                     </div>
                 </div>
@@ -229,7 +230,8 @@ export default function StockAISidebar({ ticker, isPremium, financialData }: Sto
                 <div className="flex-1">
                     <h3 className="text-lg font-bold text-theme-primary">AI 60-Sekunden Check</h3>
                     <p className="text-theme-muted text-sm max-w-xl">
-                        Analysiere die aktuellsten Markt-Daten, Insider-Käufe & News für **{ticker}** blitzschnell mit unserer AI.
+                        Analysiere die aktuellsten Markt-Daten, Insider-Käufe & News für{' '}
+                        <strong className="font-semibold text-theme-secondary">{ticker}</strong> blitzschnell mit unserer AI.
                     </p>
                 </div>
             </div>

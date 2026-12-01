@@ -16,7 +16,7 @@ import {
   Cell
 } from 'recharts'
 import { InformationCircleIcon } from '@heroicons/react/24/outline'
-import { currencySymbol } from '@/lib/displayFormat'
+import { currencySymbol, formatDecimal } from '@/lib/displayFormat'
 import { detectTickerCurrency, fmpPriceToTickerCurrency } from '@/lib/fmp'
 
 interface User {
@@ -247,7 +247,7 @@ export default function EstimatesPageClient({ ticker }: EstimatesPageClientProps
             <div>
               <p className="text-sm text-neutral-500 mb-1">Potenzial</p>
               <p className={`text-2xl font-bold ${potential >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-                {potential >= 0 ? '+' : ''}{potential.toFixed(1)}%
+                {potential >= 0 ? '+' : ''}{formatDecimal(potential, 1)}%
               </p>
             </div>
             <div>
@@ -397,7 +397,7 @@ export default function EstimatesPageClient({ ticker }: EstimatesPageClientProps
                             : 'text-neutral-500'
                         }`}>
                           {revenueGrowth !== null
-                            ? `${revenueGrowth >= 0 ? '+' : ''}${revenueGrowth.toFixed(1)}%`
+                            ? `${revenueGrowth >= 0 ? '+' : ''}${formatDecimal(revenueGrowth, 1)}%`
                             : '–'}
                         </td>
                         <td className={`py-3 text-sm text-right font-mono ${isEstimate ? 'text-white' : 'text-neutral-400'}`}>
@@ -413,7 +413,7 @@ export default function EstimatesPageClient({ ticker }: EstimatesPageClientProps
                             : 'text-neutral-500'
                         }`}>
                           {epsGrowth !== null
-                            ? `${epsGrowth >= 0 ? '+' : ''}${epsGrowth.toFixed(1)}%`
+                            ? `${epsGrowth >= 0 ? '+' : ''}${formatDecimal(epsGrowth, 1)}%`
                             : '–'}
                         </td>
                         <td className="py-3 text-sm text-right">
@@ -548,10 +548,10 @@ export default function EstimatesPageClient({ ticker }: EstimatesPageClientProps
                   <p className={`text-lg font-bold ${
                     surprise >= 0 ? 'text-emerald-400' : 'text-red-400'
                   }`}>
-                    {surprise >= 0 ? '+' : ''}{surprise.toFixed(1)}%
+                    {surprise >= 0 ? '+' : ''}{formatDecimal(surprise, 1)}%
                   </p>
                   <p className="text-xs text-neutral-500 mt-1">
-                    {q.actualEarningResult?.toFixed(2)} vs {q.estimatedEarning?.toFixed(2)}
+                    {q.actualEarningResult != null ? formatDecimal(q.actualEarningResult, 2) : '–'} vs. {q.estimatedEarning != null ? formatDecimal(q.estimatedEarning, 2) : '–'}
                   </p>
                 </div>
               )

@@ -15,6 +15,7 @@ import {
 } from 'recharts'
 import { ArrowsPointingOutIcon, LockClosedIcon, ArrowTrendingUpIcon, ArrowTrendingDownIcon } from '@heroicons/react/24/solid'
 import { LearnTooltipButton } from '@/components/LearnSidebar'
+import { formatDecimal } from '@/lib/displayFormat'
 
 interface CompanyEfficiencyMetricsProps {
   ticker: string
@@ -76,11 +77,11 @@ const CompanyEfficiencyMetrics = React.memo<CompanyEfficiencyMetricsProps>(({ ti
   }, [ticker])
 
   const formatPercent = (value: number): string => {
-    return `${value.toFixed(1)}%`
+    return `${formatDecimal(value, 1)}%`
   }
 
   const formatRatio = (value: number): string => {
-    return value.toFixed(2)
+    return formatDecimal(value, 2)
   }
 
   const getTrendIcon = (trend: string) => {

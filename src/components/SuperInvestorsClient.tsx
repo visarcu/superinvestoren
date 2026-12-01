@@ -6,6 +6,7 @@ import Link from 'next/link'
 import InvestorAvatar from '@/components/InvestorAvatar'
 import PositionTimingIntelligence from '@/components/PositionTimingIntelligence'
 import { fmpPriceToTickerCurrency } from '@/lib/fmp'
+import { formatDecimal } from '@/lib/displayFormat'
 import {
   ArrowLeftIcon,
   UserGroupIcon,
@@ -241,7 +242,7 @@ export default function SuperInvestorsClient({ ticker, initialStockName, isPremi
           {/* Header */}
           <div>
             <h1 className="text-3xl font-bold text-white mb-2">
-              Super-Investor Intelligence
+              Super-Investoren
             </h1>
             <p className="text-neutral-400 mb-6">
               Trades und News der erfolgreichsten Investoren zu <span className="font-semibold text-white">{data.stockInfo.name}</span> ({ticker})
@@ -261,7 +262,7 @@ export default function SuperInvestorsClient({ ticker, initialStockName, isPremi
                 </div>
               </div>
               <p className="text-xs text-neutral-500">
-                {data.summary.totalInvestors > 0 ? `${((data.summary.totalInvestors / 100) * 100).toFixed(1)}% der Top-Investoren` : 'Keine Daten'}
+                {data.summary.totalInvestors > 0 ? `${formatDecimal((data.summary.totalInvestors / 100) * 100, 1)}% der Top-Investoren` : 'Keine Daten'}
               </p>
             </div>
 
@@ -331,7 +332,8 @@ export default function SuperInvestorsClient({ ticker, initialStockName, isPremi
 
           {/* Activity Tabs */}
           <div className="border-b border-white/[0.06]">
-            <div className="flex space-x-8">
+            {/* Am Handy passen die vier Reiter nicht nebeneinander: waagerecht wischbar */}
+            <div className="flex space-x-8 overflow-x-auto scrollbar-none whitespace-nowrap">
               <button
                 onClick={() => setActiveTab('overview')}
                 className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors ${
@@ -342,7 +344,7 @@ export default function SuperInvestorsClient({ ticker, initialStockName, isPremi
               >
                 <span className="flex items-center gap-2">
                   <ChartBarIcon className="w-4 h-4" />
-                  Portfolio Holdings
+                  Bestände
                 </span>
               </button>
               <button
@@ -355,7 +357,7 @@ export default function SuperInvestorsClient({ ticker, initialStockName, isPremi
               >
                 <span className="flex items-center gap-2">
                   <CalendarIcon className="w-4 h-4" />
-                  Quarterly Activity
+                  Quartalsaktivität
                   {!isPremium && <LockClosedIcon className="w-3 h-3 text-neutral-500" />}
                 </span>
               </button>
@@ -369,7 +371,7 @@ export default function SuperInvestorsClient({ ticker, initialStockName, isPremi
               >
                 <span className="flex items-center gap-2">
                   <TrophyIcon className="w-4 h-4" />
-                  Top Holdings
+                  Größte Positionen
                   {!isPremium && <LockClosedIcon className="w-3 h-3 text-neutral-500" />}
                 </span>
               </button>
@@ -383,7 +385,7 @@ export default function SuperInvestorsClient({ ticker, initialStockName, isPremi
               >
                 <span className="flex items-center gap-2">
                   <SparklesIcon className="w-4 h-4" />
-                  Timing Intelligence
+                  Timing-Analyse
                   {!isPremium && <LockClosedIcon className="w-3 h-3 text-neutral-500" />}
                 </span>
               </button>
@@ -394,7 +396,7 @@ export default function SuperInvestorsClient({ ticker, initialStockName, isPremi
           {activeTab === 'quarterly' && (
             !isPremium ? (
               <PremiumTabLock
-                title="Quarterly Activity"
+                title="Quartalsaktivität"
                 description="Erhalte Zugang zu detaillierten Quartalsbewegungen aller Super-Investoren. Sehe wer kauft, verkauft und neue Positionen eröffnet."
               />
             ) : (
@@ -541,7 +543,7 @@ export default function SuperInvestorsClient({ ticker, initialStockName, isPremi
           {activeTab === 'overview' && (
             <div className="space-y-4">
               <div className="flex items-center gap-3 mb-6">
-                <h2 className="text-xl font-bold text-white">Alle Portfolio Holdings</h2>
+                <h2 className="text-xl font-bold text-white">Alle Bestände</h2>
                 <span className="px-3 py-1 bg-white/[0.06] text-neutral-400 rounded-full text-sm font-medium">
                   {data.positions.length} Positionen
                 </span>
@@ -659,13 +661,13 @@ export default function SuperInvestorsClient({ ticker, initialStockName, isPremi
           {activeTab === 'ownership' && (
             !isPremium ? (
               <PremiumTabLock
-                title="Top Holdings"
-                description="Erhalte Zugang zu den Top 10 Holdings nach Portfolio-Gewichtung. Sehe welche Investoren die größten Positionen halten."
+                title="Größte Positionen"
+                description="Erhalte Zugang zu den 10 größten Positionen nach Portfolio-Gewichtung. Sehe welche Investoren die größten Positionen halten."
               />
             ) : (
               <div className="space-y-4">
                 <div className="flex items-center gap-3 mb-6">
-                  <h2 className="text-xl font-bold text-white">Top 10 Holdings</h2>
+                  <h2 className="text-xl font-bold text-white">Die 10 größten Positionen</h2>
                   <span className="px-3 py-1 bg-white/[0.06] text-neutral-400 rounded-full text-sm font-medium">
                     Nach Portfolio-Gewichtung
                   </span>
@@ -725,7 +727,7 @@ export default function SuperInvestorsClient({ ticker, initialStockName, isPremi
           {activeTab === 'intelligence' && data && (
             !isPremium ? (
               <PremiumTabLock
-                title="Timing Intelligence"
+                title="Timing-Analyse"
                 description="Erhalte Zugang zu detaillierten Timing-Analysen. Verstehe wann Super-Investoren gekauft haben und wie sich ihre Einstandskurse entwickelt haben."
               />
             ) : (

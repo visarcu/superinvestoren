@@ -1,126 +1,33 @@
-// src/components/AnalysisClient.tsx - VOLLSTÄNDIG SICHER
+// src/components/AnalysisClient.tsx
+// Überblick der Aktienseite: Kennzahlen-Leiste, Kurschart mit den drei Spuren
+// (Superinvestoren, Insider, Kongress), vier Kennzahlen-Felder und darunter
+// Quartalsbericht, Nachrichten, Analysten und Unternehmen.
 'use client'
 
 import { hasPremiumAccess } from '@/lib/premiumAccess'
 import React, { useState, useEffect, useMemo } from 'react'
 import { stocks } from '../data/stocks'
 import { supabase } from '@/lib/supabaseClient'
-import Link from 'next/link'
-import dynamic from 'next/dynamic'
-import { InformationCircleIcon, AcademicCapIcon, XMarkIcon } from '@heroicons/react/24/outline'
-import { LockClosedIcon } from '@heroicons/react/24/solid'
-import Tooltip from '@/components/Tooltip'
 import { useEarningsQuality } from '@/hooks/useEarningsQuality'
 import { useValuationMultiples } from '@/hooks/useValuationMultiples'
 import { affectsPe, cleanPeFor, describeEarnings } from '@/lib/earningsQualityRules'
-import { irLinks } from '../data/irLinks'
 import LoadingSpinner from '@/components/LoadingSpinner'
-import WorkingStockChart from '@/components/WorkingStockChart'
-import { LearnTooltipButton } from '@/components/LearnSidebar'
-import LazyWrapper from '@/components/LazyWrapper'
-import { LEARN_DEFINITIONS } from '@/data/learnDefinitions'
-import { useLearnMode } from '@/lib/LearnModeContext'
 import { useCurrency } from '@/lib/CurrencyContext'
-import { fmpPriceToTickerCurrency } from '@/lib/fmp'
-import OwnershipSection from '@/components/OwnershipSection'
+import { detectTickerCurrency, fmpPriceToTickerCurrency } from '@/lib/fmp'
+import { currencySymbol } from '@/lib/displayFormat'
 import MarketInsightSummary from '@/components/MarketInsightSummary'
 import StockLatestNews from '@/components/StockLatestNews'
 import StockAISidebar from '@/components/ai/StockAISidebar'
 import type { CongressEvent, InsiderEvent, SmartMoneyEvent } from '@/lib/smartMoney.types'
-import FundamentalAlertsButton from '@/components/FundamentalAlertsButton'
-
-// ─── Dynamische Komponentenimporte ─────────────────────────────────────────
-const WatchlistButton = dynamic(
-  () => import('@/components/WatchlistButton'),
-  { ssr: false }
-)
-
-
-import FinancialAnalysisClient from '@/components/FinancialAnalysisClient'
-
-const RevenueBySegmentChart = dynamic(
-  () => import('@/components/RevenueBySegmentChart'),
-  { ssr: false, loading: () => <LoadingSpinner /> }
-)
-
-const WallStreetRatingDonut = dynamic(
-  () => import('@/components/WallStreetRatingDonut'),
-  { ssr: false }
-)
-
-
-// ✨ Growth Section Integration
-const _GrowthSection = dynamic(
-  () => import('@/components/GrowthSection'),
-  { ssr: false, loading: () => <LoadingSpinner /> }
-)
-
-// ✨ Company-specific KPIs from SEC EDGAR
-const CompanyKPICharts = dynamic(
-  () => import('@/components/CompanyKPICharts'),
-  { ssr: false, loading: () => <LoadingSpinner /> }
-)
-
-const CompanyEfficiencyMetrics = dynamic(
-  () => import('@/components/CompanyEfficiencyMetrics'),
-  { ssr: false, loading: () => <LoadingSpinner /> }
-)
-
-// ─── Premium Components - ULTRA CLEAN STYLE ─────────────────────────────────────────────────
-
-// Cleaner Premium CTA ohne überflüssige Boxen
-const PremiumCTA = ({ title, description }: { title: string; description: string }) => (
-  <div className="text-center py-12 px-6">
-    <div className="w-16 h-16 bg-gradient-to-br from-brand/20 to-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
-      <svg className="w-8 h-8 text-brand-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-      </svg>
-    </div>
-    <h3 className="text-xl font-semibold text-theme-primary mb-3">{title}</h3>
-    <p className="text-theme-secondary mb-6 max-w-md mx-auto leading-relaxed">{description}</p>
-
-    <Link
-      href="/pricing"
-      className="btn-primary inline-flex items-center gap-2 px-6 py-3"
-    >
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-      </svg>
-      14 Tage kostenlos testen
-    </Link>
-  </div>
-)
-
-// ULTRA CLEAN Premium Blur
-const PremiumBlur = ({
-  children,
-  featureName
-}: {
-  children: React.ReactNode;
-  featureName: string
-}) => (
-  <div className="relative">
-    <div className="filter blur-sm opacity-60 pointer-events-none select-none">
-      {children}
-    </div>
-    <div className="absolute inset-0 flex items-center justify-center">
-      <div className="bg-theme-card/90 backdrop-blur-sm rounded-lg p-3 text-center shadow-lg">
-        <LockClosedIcon className="w-5 h-5 text-brand mx-auto mb-1" />
-        <p className="text-theme-secondary text-xs font-medium">{featureName}</p>
-        <p className="text-theme-muted text-xs">Premium erforderlich</p>
-      </div>
-    </div>
-  </div>
-)
-
-// ─── Formatierungshilfen ────────────────────────────────────────────────────
-
-
-
-const fmtDate = (d?: string | null) => d ?? '–'
-
-const fmtNum = (n?: number, decimals = 1) =>
-  typeof n === 'number' ? n.toLocaleString('de-DE', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) : '–'
+import StockKpiStrip, { type KpiCell } from '@/components/stock/StockKpiStrip'
+import StockSignature from '@/components/stock/StockSignature'
+import MetricFields from '@/components/stock/MetricFields'
+import { AnalystCard, CompanyCard, MoreFigures, type FigureGroup } from '@/components/stock/OverviewCards'
+import { big, dateDE, money, num, pct } from '@/components/stock/format'
+import type { MetricFrame } from '@/components/stock/metricData'
+import { useFinclueScore } from '@/components/stock/useFinclueScore'
+import { scoreGrade } from '@/lib/scoreGrade'
+import '@/components/stock/stock.css'
 
 // ─── Typdefinitionen ────────────────────────────────────────────────────────
 type Profile = {
@@ -139,6 +46,8 @@ type Profile = {
   website?: string
   beta?: number
   volAvg?: number
+  ceo?: string
+  isin?: string
 }
 
 type SegmentEntry = {
@@ -174,23 +83,13 @@ interface EnhancedDividendData {
 
 // ─── Komponente: AnalysisClient ───────────────────────────────────────────────
 export default function AnalysisClient({ ticker }: { ticker: string }) {
-  const {
-    formatCurrency,
-    formatPercentage,
-    formatMarketCap,
-    formatAxisValueDE,
-    setCurrency,
-    detectCurrencyFromTicker
-  } = useCurrency()
+  const { setCurrency, detectCurrencyFromTicker } = useCurrency()
 
   const stock = stocks.find((s) => s.ticker === ticker)
 
   // 2) User State
   const [user, setUser] = useState<User | null>(null)
   const [loadingUser, setLoadingUser] = useState(true)
-
-  // 3) GLOBAL LEARN MODE verwenden
-  const { isLearnMode } = useLearnMode()
 
   // 4) States für Live-Daten
   const [dataLoaded, setDataLoaded] = useState(false)
@@ -229,7 +128,9 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
   // 8) States für Bewertung & Margins
   const [peTTM, setPeTTM] = useState<number | null>(null)
   const earningsQuality = useEarningsQuality(ticker)
-  const { data: ev, loading: evLoading } = useValuationMultiples(ticker, user?.isPremium ?? false)
+  const { data: ev } = useValuationMultiples(ticker, user?.isPremium ?? false)
+  // Derselbe Abruf wie im Kopf der Seite; am Handy steht der Score in der Leiste
+  const { scores } = useFinclueScore(ticker)
   const [pegTTM, setPegTTM] = useState<number | null>(null)
   const [psTTM, setPsTTM] = useState<number | null>(null)
   const [grossMargin, setGrossMargin] = useState<number | null>(null)
@@ -248,6 +149,9 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
 
   // 10) States für Outstanding Shares & Forward P/E
   const [currentShares, setCurrentShares] = useState<number | null>(null)
+  const [sharesOutstanding, setSharesOutstanding] = useState<number | null>(null)
+  // Jahreszahlen aus den Kennzahlen-Feldern: Vorjahresmargen für die Leiste, Basis für die Analystenkarte
+  const [annualFrame, setAnnualFrame] = useState<MetricFrame | null>(null)
   const [forwardPE, setForwardPE] = useState<number | null>(null)
 
   // Enhanced Dividend Data State
@@ -463,6 +367,7 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
             typeof v === 'number' && Number.isFinite(v) ? fmpPriceToTickerCurrency(ticker, v) : null
           setLivePrice(inUnit(q.price))
           setLiveMarketCap(q.marketCap)
+          setSharesOutstanding(typeof q.sharesOutstanding === 'number' && q.sharesOutstanding > 0 ? q.sharesOutstanding : null)
           setLiveChangePct(q.changesPercentage)
           setLivePriceAvg200(inUnit(q.priceAvg200))
           setVolume(q.volume)
@@ -663,812 +568,164 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
   }
 
   const displayName = profileData?.companyName ?? stock?.name ?? ticker
+  const premium = user?.isPremium ?? false
+  const symbol = currencySymbol(detectTickerCurrency(ticker))
+  const base = `/analyse/stocks/${ticker.toLowerCase()}`
+
+  // Vorjahresmargen aus den Jahreszahlen der Kennzahlen-Felder
+  const frameLast = annualFrame ? annualFrame.labels.length - 1 : -1
+  const marginAt = (part: Array<number | null> | undefined, index: number): number | null => {
+    const revenue = annualFrame?.revenue[index]
+    const value = part?.[index]
+    return revenue && value != null ? (value / revenue) * 100 : null
+  }
+  const previousGross = frameLast > 0 ? marginAt(annualFrame?.grossProfit, frameLast - 1) : null
+  const previousNet = frameLast > 0 ? marginAt(annualFrame?.netIncome, frameLast - 1) : null
+
+  const shares = sharesOutstanding ?? currentShares
+  // KGV ohne Sondereffekte: gleiche Regel wie bisher in der Übersicht
+  const cleanPe = earningsQuality && affectsPe(earningsQuality, peTTM) ? cleanPeFor(earningsQuality, peTTM) : null
+  const peNote = earningsQuality && affectsPe(earningsQuality, peTTM) ? describeEarnings(earningsQuality) : null
+  const dividendYield = enhancedDividendData?.currentYield ?? null
+  const hasDividend = dividendYield != null && dividendYield > 0
+  const rangePosition = livePrice != null && week52Low != null && week52High != null && week52High > week52Low
+    ? (livePrice - week52Low) / (week52High - week52Low)
+    : null
+
+  const kpiCells: KpiCell[] = [
+    { key: 'cap', label: 'Marktkap.', value: liveMarketCap != null ? big(liveMarketCap, symbol) : null, sub: shares ? big(shares, 'Aktien') : null },
+    {
+      key: 'pe', label: 'KGV', locked: !premium,
+      value: peTTM != null ? num(peTTM, 1) : null,
+      sub: cleanPe != null ? `bereinigt rund ${num(cleanPe, 0)}` : 'letzte 12 Monate',
+      title: peNote ? `${peNote.label}: ${peNote.short}` : undefined,
+    },
+    { key: 'fpe', label: 'KGV erwartet', locked: !premium, value: forwardPE != null ? num(forwardPE, 1) : null, sub: 'laut Analysten' },
+    {
+      key: 'fcf', label: 'FCF-Rendite', locked: !premium,
+      value: fcfYield != null ? pct(fcfYield * 100, 2) : null,
+      sub: sbcAdjFcfYield != null ? `nach SBC ${pct(sbcAdjFcfYield * 100, 2)}` : null,
+    },
+    {
+      key: 'div', label: 'Dividende',
+      value: enhancedDividendData ? (hasDividend ? pct((dividendYield as number) * 100, 2) : 'keine') : null,
+      sub: hasDividend && enhancedDividendData?.dividendPerShareTTM ? `${money(enhancedDividendData.dividendPerShareTTM, symbol)} je Aktie` : null,
+    },
+    { key: 'gm', label: 'Bruttomarge', locked: !premium, value: grossMargin != null ? pct(grossMargin * 100, 1) : null, sub: previousGross != null ? `Vorjahr ${pct(previousGross, 1)}` : null },
+    { key: 'nm', label: 'Nettomarge', locked: !premium, value: profitMargin != null ? pct(profitMargin * 100, 1) : null, sub: previousNet != null ? `Vorjahr ${pct(previousNet, 1)}` : null },
+    {
+      key: 'range', label: '52 Wochen',
+      range: rangePosition != null
+        ? { position: rangePosition, description: `Kurs bei ${num(rangePosition * 100, 0)} Prozent der Spanne von ${num(week52Low)} bis ${num(week52High)}` }
+        : null,
+      sub: week52Low != null && week52High != null ? `${num(week52Low)} bis ${money(week52High, symbol)}` : null,
+    },
+    {
+      key: 'score', label: 'Finclue Score', narrowOnly: true,
+      value: scores ? `${scoreGrade(scores.finclueScore).grade} ${scores.finclueScore}` : null,
+      mark: scores ? Math.max(1, Math.ceil(scores.finclueScore / 25)) : undefined,
+    },
+  ]
+
+  // Die übrigen Werte der früheren Karte "Übersicht", aufklappbar unter dem Chart
+  const rows = (list: Array<{ label: string; value: string; tone?: 'up' | 'down' } | null | false | undefined>) =>
+    list.filter((row): row is { label: string; value: string; tone?: 'up' | 'down' } => !!row)
+  const figureGroups: FigureGroup[] = [
+    {
+      title: 'Marktdaten',
+      rows: rows([
+        volume != null && { label: 'Volumen', value: big(volume, 'Stück') },
+        profileData?.beta != null && { label: 'Beta', value: num(profileData.beta, 2) },
+        dayLow && dayHigh ? { label: 'Tagesspanne', value: `${num(dayLow)} bis ${money(dayHigh, symbol)}` } : null,
+      ]),
+    },
+    {
+      title: 'Dividende', href: `${base}/dividends`,
+      rows: rows([
+        enhancedDividendData?.payoutRatio != null && { label: 'Ausschüttungsquote', value: pct(enhancedDividendData.payoutRatio * 100, 1) },
+        enhancedDividendData?.payoutSafety && { label: 'Einschätzung', value: enhancedDividendData.payoutSafety.text },
+        enhancedDividendData?.lastDividendDate ? { label: 'Letzte Zahlung', value: dateDE(String(enhancedDividendData.lastDividendDate).slice(0, 10)) } : null,
+      ]),
+    },
+    {
+      title: 'Bewertung', href: `${base}/valuation`, locked: !premium,
+      rows: premium ? rows([
+        peNote && cleanPe != null && { label: peNote.label, value: `rund ${num(cleanPe, 0)}` },
+        stockBasedCompensation != null && stockBasedCompensation > 0 && sbcImpact != null && {
+          label: 'Aktienvergütung am Cashflow', value: pct(sbcImpact, 1), tone: sbcImpact < -15 ? 'down' as const : undefined,
+        },
+        !ev?.lender && ev?.evEbit.current != null && { label: 'EV/EBIT', value: num(ev.evEbit.current, 1) },
+      ]) : [],
+    },
+    {
+      title: 'Margen', locked: !premium,
+      rows: premium ? rows([operatingMargin != null && { label: 'Operative Marge', value: pct(operatingMargin * 100, 1) }]) : [],
+    },
+  ]
+
+  const lastFiscalYear = frameLast >= 0 ? Number(annualFrame?.labels[frameLast]) || null : null
 
   return (
-    <div className="space-y-8">
-      {/* ✅ CLEAN HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
-        <div>
-          <h2 className="text-3xl font-bold text-theme-primary">Kennzahlen-Analyse</h2>
-          <p className="text-theme-secondary mt-1">Detaillierte Finanzdaten für {displayName} ({ticker})</p>
+    <div className="stock-ui flex flex-col gap-3">
+      <StockKpiStrip cells={kpiCells} />
+
+      {history.length > 0 ? (
+        <StockSignature
+          ticker={ticker}
+          companyName={displayName}
+          history={history}
+          livePrice={livePrice}
+          previousClose={previousClose}
+          week52High={week52High}
+          week52Low={week52Low}
+          ipoYear={profileData?.ipoDate?.slice(0, 4) ?? null}
+          smartMoneyEvents={smartMoneyEvents}
+          insiderEvents={insiderEvents}
+          congressEvents={congressEvents}
+        />
+      ) : (
+        <div className="st-card flex min-h-[420px] items-center justify-center">
+          {dataLoaded
+            ? <p className="text-sm text-theme-muted">Für diese Aktie liegt kein Kursverlauf vor.</p>
+            : <LoadingSpinner />}
         </div>
-        <div className="flex items-center space-x-4">
-          <FundamentalAlertsButton ticker={ticker} />
-          <WatchlistButton ticker={ticker} />
-        </div>
+      )}
+
+      <MoreFigures groups={figureGroups} />
+
+      <MetricFields ticker={ticker} isPremium={premium} onAnnualFrame={setAnnualFrame} />
+
+      <div className="st-sechead mt-3">
+        <h2>Aktuelles und Einordnung</h2>
+      </div>
+      <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-3">
+        <MarketInsightSummary ticker={ticker} />
+        <StockLatestNews ticker={ticker} limit={5} />
+        <AnalystCard
+          ticker={ticker}
+          recs={recs}
+          estimates={estimates}
+          lastYear={lastFiscalYear}
+          lastRevenue={frameLast >= 0 ? annualFrame?.revenue[frameLast] ?? null : null}
+          lastEps={frameLast >= 0 ? annualFrame?.eps[frameLast] ?? null : null}
+          symbol={symbol}
+          isPremium={premium}
+        />
       </div>
 
-      {/* AI PULSE CHECK */}
-      <StockAISidebar 
-          ticker={ticker}
-          isPremium={user?.isPremium ?? false}
-          financialData={{
-              peRatio: peTTM,
-              dividendYield: enhancedDividendData?.currentYield,
-              beta: profileData?.beta,
-              mktCap: liveMarketCap
-          }}
+      {profileData && <CompanyCard profile={profileData} />}
+
+      {/* AI-Check: bleibt erreichbar, steht aber nicht mehr über den Daten */}
+      <StockAISidebar
+        ticker={ticker}
+        isPremium={premium}
+        financialData={{
+          peRatio: peTTM,
+          dividendYield: enhancedDividendData?.currentYield,
+          beta: profileData?.beta,
+          mktCap: liveMarketCap,
+        }}
       />
-
-        {/* LEARN MODE INFO - Nur anzeigen wenn aktiviert */}
-        {isLearnMode && (
-          <div className="bg-brand/10 rounded-lg p-4 mb-6">
-            <div className="flex items-start gap-3">
-              <AcademicCapIcon className="w-5 h-5 text-brand-light flex-shrink-0 mt-0.5" />
-              <div>
-                <h4 className="text-sm font-semibold text-brand-light mb-1">Lern-Modus aktiviert</h4>
-                <p className="text-xs text-theme-secondary leading-relaxed">
-                  Klicke auf die 🎓 Icons neben Kennzahlen, um detaillierte Erklärungen, Berechnungen und Beispiele zu erhalten.
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
-
-
-
-        {/* =====================================================
-   ÜBERSICHT SECTION v4 - MIT SUBTILEN TRENNLINIEN
-   
-   Ersetze die komplette "ULTRA CLEAN ÜBERSICHT" Section
-   ===================================================== */}
-
-        {/* ===== ÜBERSICHT - CLEAN WITH DIVIDERS ===== */}
-        <div className="bg-theme-card rounded-xl border border-white/[0.04]">
-          <div className="px-6 py-4 border-b border-white/[0.04]">
-            <h3 className="text-lg font-semibold text-theme-primary">Übersicht</h3>
-          </div>
-
-          <div className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-
-              {/* ===== MARKTDATEN ===== */}
-              <div>
-                <h4 className="text-xs font-semibold text-theme-muted uppercase tracking-wider mb-4">
-                  Marktdaten
-                </h4>
-                <div className="divide-y divide-white/[0.04]">
-                  <div className="flex justify-between items-center py-2.5 first:pt-0">
-                    <span className="text-sm text-theme-secondary">Marktkapitalisierung</span>
-                    <span className="text-sm font-semibold text-theme-primary">
-                      {liveMarketCap != null ? formatMarketCap(liveMarketCap) : '–'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center py-2.5">
-                    <span className="text-sm text-theme-secondary">Volumen</span>
-                    <span className="text-sm font-semibold text-theme-primary">
-                      {volume != null ? `${(volume / 1e6).toLocaleString('de-DE', { maximumFractionDigits: 0 })} Mio.` : '–'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center py-2.5">
-                    <span className="text-sm text-theme-secondary">Beta</span>
-                    <span className="text-sm font-semibold text-theme-primary">
-                      {profileData?.beta?.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? '–'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center py-2.5">
-                    <span className="text-sm text-theme-secondary">Tagesspanne</span>
-                    <span className="text-sm font-semibold text-theme-primary">
-                      {dayLow && dayHigh
-                        ? `${dayLow.toLocaleString('de-DE', { minimumFractionDigits: 2 })} - ${dayHigh.toLocaleString('de-DE', { minimumFractionDigits: 2 })}`
-                        : '–'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center py-2.5 last:pb-0">
-                    <span className="text-sm text-theme-secondary">52W-Spanne</span>
-                    <span className="text-sm font-semibold text-theme-primary">
-                      {week52Low && week52High
-                        ? `${week52Low.toLocaleString('de-DE', { minimumFractionDigits: 2 })} - ${week52High.toLocaleString('de-DE', { minimumFractionDigits: 2 })}`
-                        : '–'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* ===== DIVIDENDE ===== */}
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <h4 className="text-xs font-semibold text-theme-muted uppercase tracking-wider">
-                    Dividende
-                  </h4>
-                  <Link
-                    href={`/analyse/stocks/${ticker.toLowerCase()}/dividends`}
-                    className="text-xs text-theme-muted hover:text-brand transition-colors"
-                  >
-                    Details →
-                  </Link>
-                </div>
-                <div className="divide-y divide-white/[0.04]">
-                  <div className="flex justify-between items-center py-2.5 first:pt-0">
-                    <span className="text-sm text-theme-secondary">Rendite</span>
-                    <span className="text-sm font-semibold text-theme-primary">
-                      {enhancedDividendData?.currentYield != null
-                        ? formatPercentage(enhancedDividendData.currentYield * 100)
-                        : '–'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center py-2.5">
-                    <span className="text-sm text-theme-secondary">Payout Ratio</span>
-                    <span className="text-sm font-semibold text-theme-primary">
-                      {enhancedDividendData?.payoutRatio != null
-                        ? formatPercentage(enhancedDividendData.payoutRatio * 100)
-                        : '–'}
-                    </span>
-                  </div>
-                  {enhancedDividendData?.payoutSafety && (
-                    <div className="flex justify-between items-center py-2.5">
-                      <span className="text-sm text-theme-secondary">Einschätzung</span>
-                      <span className="text-sm font-semibold text-theme-primary">
-                        {enhancedDividendData.payoutSafety.text}
-                      </span>
-                    </div>
-                  )}
-                  {enhancedDividendData?.lastDividendDate && (
-                    <div className="flex justify-between items-center py-2.5 last:pb-0">
-                      <span className="text-sm text-theme-secondary">Letzte Zahlung</span>
-                      <span className="text-sm font-semibold text-theme-primary">
-                        {new Date(enhancedDividendData.lastDividendDate).toLocaleDateString('de-DE')}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* ===== BEWERTUNG ===== */}
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <h4 className="text-xs font-semibold text-theme-muted uppercase tracking-wider">
-                    Bewertung
-                  </h4>
-                  <Link
-                    href={`/analyse/stocks/${ticker.toLowerCase()}/valuation`}
-                    className="text-xs text-theme-muted hover:text-brand transition-colors"
-                  >
-                    Details →
-                  </Link>
-                </div>
-
-                {user?.isPremium ? (
-                  <div className="divide-y divide-white/[0.04]">
-                    <div className="flex justify-between items-center py-2.5 first:pt-0">
-                      <span className="text-sm text-theme-secondary">KGV TTM</span>
-                      <span className="text-sm font-semibold text-theme-primary">
-                        {peTTM != null ? `${peTTM.toLocaleString('de-DE', { maximumFractionDigits: 1 })}x` : '–'}
-                      </span>
-                    </div>
-                    {earningsQuality && affectsPe(earningsQuality, peTTM) && (
-                      <div className="py-2.5">
-                        {cleanPeFor(earningsQuality, peTTM) != null && (
-                          <div className="flex justify-between items-center gap-3">
-                            <span className="text-sm text-theme-secondary">{describeEarnings(earningsQuality).label}</span>
-                            <span className="text-sm font-semibold text-theme-primary whitespace-nowrap">
-                              rund {cleanPeFor(earningsQuality, peTTM)!.toLocaleString('de-DE', { maximumFractionDigits: 0 })}x
-                            </span>
-                          </div>
-                        )}
-                        <p className="mt-1 text-xs leading-snug text-theme-muted">{describeEarnings(earningsQuality).short}</p>
-                      </div>
-                    )}
-                    <div className="flex justify-between items-center py-2.5">
-                      <span className="text-sm text-theme-secondary">KGV Erw.</span>
-                      <span className="text-sm font-semibold text-theme-primary">
-                        {forwardPE != null ? `${forwardPE.toLocaleString('de-DE', { maximumFractionDigits: 1 })}x` : '–'}
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center py-2.5">
-                      <span className="text-sm text-theme-secondary">FCF Yield</span>
-                      <span className="text-sm font-semibold text-theme-primary">
-                        {fcfYield != null ? formatPercentage(fcfYield * 100) : '–'}
-                      </span>
-                    </div>
-                    {stockBasedCompensation != null && stockBasedCompensation > 0 && (
-                      <>
-                        <div className="flex justify-between items-center py-2.5">
-                          <span className="text-sm text-theme-secondary">SBC Adj. FCF</span>
-                          <span className="text-sm font-semibold text-theme-primary">
-                            {sbcAdjFcfYield != null ? formatPercentage(sbcAdjFcfYield * 100) : '–'}
-                          </span>
-                        </div>
-                        <div className="flex justify-between items-center py-2.5">
-                          <span className="text-sm text-theme-secondary">SBC Impact</span>
-                          <span className={`text-sm font-semibold ${sbcImpact != null && sbcImpact < -15 ? 'text-negative' :
-                            sbcImpact != null && sbcImpact < -5 ? 'text-amber-500' :
-                              'text-theme-primary'
-                            }`}>
-                            {sbcImpact != null ? `${sbcImpact.toLocaleString('de-DE', { maximumFractionDigits: 1 })}%` : '–'}
-                          </span>
-                        </div>
-                      </>
-                    )}
-                    {!ev?.lender && (
-                      <div className="flex justify-between items-center py-2.5 last:pb-0">
-                        <span className="text-sm text-theme-secondary">EV/EBIT</span>
-                        <span className="text-sm font-semibold text-theme-primary">
-                          {ev?.evEbit.current != null
-                            ? `${ev.evEbit.current.toLocaleString('de-DE', { maximumFractionDigits: 1 })}x`
-                            : evLoading ? '…' : '–'}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="relative min-h-[180px]">
-                    <div className="filter blur-sm opacity-40 pointer-events-none divide-y divide-white/[0.04]">
-                      <div className="flex justify-between py-2.5 first:pt-0"><span className="text-sm">KGV TTM</span><span className="text-sm">34,3x</span></div>
-                      <div className="flex justify-between py-2.5"><span className="text-sm">KGV Erw.</span><span className="text-sm">25,7x</span></div>
-                      <div className="flex justify-between py-2.5"><span className="text-sm">FCF Yield</span><span className="text-sm">+1,99%</span></div>
-                      <div className="flex justify-between py-2.5"><span className="text-sm">EV/EBIT</span><span className="text-sm">28,5x</span></div>
-                    </div>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <Link href="/pricing" className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand/10 hover:bg-brand/20 rounded-lg text-xs font-medium text-brand transition-colors">
-                        <LockClosedIcon className="w-3.5 h-3.5" />
-                        Premium freischalten
-                      </Link>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* ===== MARGEN ===== */}
-              <div>
-                <h4 className="text-xs font-semibold text-theme-muted uppercase tracking-wider mb-4">
-                  Margen
-                </h4>
-
-                {user?.isPremium ? (
-                  <div className="divide-y divide-white/[0.04]">
-                    <div className="flex justify-between items-center py-2.5 first:pt-0">
-                      <span className="text-sm text-theme-secondary">Bruttomarge</span>
-                      <span className="text-sm font-semibold text-theme-primary">
-                        {grossMargin != null ? formatPercentage(grossMargin * 100) : '–'}
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center py-2.5">
-                      <span className="text-sm text-theme-secondary">Op. Marge</span>
-                      <span className="text-sm font-semibold text-theme-primary">
-                        {operatingMargin != null ? formatPercentage(operatingMargin * 100) : '–'}
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center py-2.5 last:pb-0">
-                      <span className="text-sm text-theme-secondary">Nettomarge</span>
-                      <span className="text-sm font-semibold text-theme-primary">
-                        {profitMargin != null ? formatPercentage(profitMargin * 100) : '–'}
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="relative min-h-[120px]">
-                    <div className="filter blur-sm opacity-40 pointer-events-none divide-y divide-white/[0.04]">
-                      <div className="flex justify-between py-2.5 first:pt-0"><span className="text-sm">Bruttomarge</span><span className="text-sm">+68,82%</span></div>
-                      <div className="flex justify-between py-2.5"><span className="text-sm">Op. Marge</span><span className="text-sm">+45,62%</span></div>
-                      <div className="flex justify-between py-2.5"><span className="text-sm">Nettomarge</span><span className="text-sm">+36,15%</span></div>
-                    </div>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <Link href="/pricing" className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand/10 hover:bg-brand/20 rounded-lg text-xs font-medium text-brand transition-colors">
-                        <LockClosedIcon className="w-3.5 h-3.5" />
-                        Premium
-                      </Link>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-
-
-
-        {/* ✅ CHART + NEWS SEKTION - Clean Layout wie Fey */}
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-
-          {/* LINKE SPALTE - CHART (3/5) */}
-          <div className="lg:col-span-3">
-            {history.length > 0 ? (
-              <WorkingStockChart
-                ticker={ticker}
-                data={history}
-                smartMoneyEvents={smartMoneyEvents}
-                insiderEvents={insiderEvents}
-                congressEvents={congressEvents}
-                week52High={week52High}
-                week52Low={week52Low}
-                enableBenchmark
-              />
-            ) : (
-              <div className="bg-theme-card rounded-xl border border-theme-light p-6 flex items-center justify-center min-h-[450px]">
-                <LoadingSpinner />
-              </div>
-            )}
-          </div>
-
-          {/* RECHTE SPALTE - MARKET INSIGHTS + NEWS (2/5) */}
-          <div className="lg:col-span-2 space-y-4">
-            <MarketInsightSummary ticker={ticker} />
-            <StockLatestNews ticker={ticker} limit={5} />
-          </div>
-        </div>
-
-        {/* ✅ OPERATING KPIs - SEC EDGAR (section header managed inside component) */}
-        <CompanyKPICharts ticker={ticker} isPremium={user?.isPremium ?? false} />
-
-        {/* ✅ KENNZAHLEN-CHARTS - ULTRA CLEAN (KEINE ÄUSSERE BOX!) */}
-        <div className="space-y-6">
-          <h3 className="text-xl font-bold text-theme-primary">Kennzahlen-Charts</h3>
-          <FinancialAnalysisClient
-            ticker={ticker}
-            isPremium={user?.isPremium ?? false}
-            userId={user?.id}
-          />
-        </div>
-
-        {/* ✅ WALL STREET + ESTIMATES - ULTRA CLEAN */}
-        {(estimates.length > 0 || recs) && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-            {/* WALL STREET RATINGS */}
-            {recs && (
-              <div className="bg-theme-card rounded-lg">
-                <div className="px-6 py-4 border-b border-white/[0.03]">
-                  <h3 className="text-lg font-bold text-theme-primary">Wall Street Bewertungen</h3>
-                </div>
-                <div className="p-6">
-                  {user?.isPremium ? (
-                    <div className="space-y-4 text-sm">
-                      <div className="flex justify-between items-center py-2 border-b border-white/[0.04] last:border-b-0">
-                        <span className="text-brand-light flex items-center gap-2">
-                          <div className="w-3 h-3 bg-green-400 rounded-full"></div>
-                          Strong Buy
-                        </span>
-                        <span className="text-theme-primary font-bold">{recs.strongBuy}</span>
-                      </div>
-                      <div className="flex justify-between items-center py-2 border-b border-white/[0.04] last:border-b-0">
-                        <span className="text-green-300 flex items-center gap-2">
-                          <div className="w-3 h-3 bg-green-300 rounded-full"></div>
-                          Buy
-                        </span>
-                        <span className="text-theme-primary font-bold">{recs.buy}</span>
-                      </div>
-                      <div className="flex justify-between items-center py-2 border-b border-white/[0.04] last:border-b-0">
-                        <span className="text-yellow-400 flex items-center gap-2">
-                          <div className="w-3 h-3 bg-yellow-400 rounded-full"></div>
-                          Hold
-                        </span>
-                        <span className="text-theme-primary font-bold">{recs.hold}</span>
-                      </div>
-                      <div className="flex justify-between items-center py-2 border-b border-white/[0.04] last:border-b-0">
-                        <span className="text-red-300 flex items-center gap-2">
-                          <div className="w-3 h-3 bg-red-300 rounded-full"></div>
-                          Sell
-                        </span>
-                        <span className="text-theme-primary font-bold">{recs.sell}</span>
-                      </div>
-                      <div className="flex justify-between items-center py-2 border-b border-white/[0.04] last:border-b-0">
-                        <span className="text-red-400 flex items-center gap-2">
-                          <div className="w-3 h-3 bg-red-400 rounded-full"></div>
-                          Strong Sell
-                        </span>
-                        <span className="text-theme-primary font-bold">{recs.strongSell}</span>
-                      </div>
-
-                      {/* Summary */}
-                      <div className="mt-6 pt-4 border-t border-theme">
-                        <div className="flex justify-between items-center text-sm">
-                          <span className="text-theme-secondary">Gesamt Analysten:</span>
-                          <span className="text-theme-primary font-medium">
-                            {recs.strongBuy + recs.buy + recs.hold + recs.sell + recs.strongSell}
-                          </span>
-                        </div>
-                        <div className="flex justify-between items-center text-sm mt-2">
-                          <span className="text-theme-secondary">Bullish:</span>
-                          <span className="text-brand-light font-medium">
-                            {Math.round(((recs.strongBuy + recs.buy) / Math.max(1, recs.strongBuy + recs.buy + recs.hold + recs.sell + recs.strongSell)) * 100)}%
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <PremiumBlur featureName="Wall Street">
-                      <div className="space-y-4 text-sm">
-                        <div className="flex justify-between items-center py-2 border-b border-white/[0.04] last:border-b-0">
-                          <span className="text-brand-light flex items-center gap-2">
-                            <div className="w-3 h-3 bg-green-400 rounded-full"></div>
-                            Strong Buy
-                          </span>
-                          <span className="text-theme-primary font-bold">{recs.strongBuy}</span>
-                        </div>
-                        <div className="flex justify-between items-center py-2 border-b border-white/[0.04] last:border-b-0">
-                          <span className="text-green-300 flex items-center gap-2">
-                            <div className="w-3 h-3 bg-green-300 rounded-full"></div>
-                            Buy
-                          </span>
-                          <span className="text-theme-primary font-bold">{recs.buy}</span>
-                        </div>
-                        <div className="flex justify-between items-center py-2 border-b border-white/[0.04] last:border-b-0">
-                          <span className="text-yellow-400 flex items-center gap-2">
-                            <div className="w-3 h-3 bg-yellow-400 rounded-full"></div>
-                            Hold
-                          </span>
-                          <span className="text-theme-primary font-bold">{recs.hold}</span>
-                        </div>
-                        <div className="flex justify-between items-center py-2 border-b border-white/[0.04] last:border-b-0">
-                          <span className="text-red-300 flex items-center gap-2">
-                            <div className="w-3 h-3 bg-red-300 rounded-full"></div>
-                            Sell
-                          </span>
-                          <span className="text-theme-primary font-bold">{recs.sell}</span>
-                        </div>
-                        <div className="flex justify-between items-center py-2 border-b border-white/[0.04] last:border-b-0">
-                          <span className="text-red-400 flex items-center gap-2">
-                            <div className="w-3 h-3 bg-red-400 rounded-full"></div>
-                            Strong Sell
-                          </span>
-                          <span className="text-theme-primary font-bold">{recs.strongSell}</span>
-                        </div>
-                      </div>
-                    </PremiumBlur>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {estimates.length > 0 && (
-              <div className="lg:col-span-2 bg-theme-card rounded-lg">
-                <div className="px-6 py-4 border-b border-white/[0.03]">
-                  <h3 className="text-lg font-bold text-theme-primary">
-                    Analysten Schätzungen (ab {new Date().getFullYear()})
-                  </h3>
-                </div>
-                <div className="p-6">
-                  {user?.isPremium ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-
-
-                      {/* Revenue Estimates */}
-                      <div>
-                        <h4 className="text-sm font-semibold text-theme-primary mb-4">Umsatzschätzungen</h4>
-                        <div className="overflow-x-auto">
-                          <table className="professional-table">
-                            <thead>
-                              <tr>
-                                <th>GJ</th>
-                                <th className="text-right">Durchschnitt</th>
-                                <th className="text-right">Niedrig</th>
-                                <th className="text-right">Hoch</th>
-                                <th className="text-right">Analysten</th>
-                                <th className="text-right">YoY</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {estimates.slice().reverse().map((e, idx, arr) => {
-                                const fy = e.date.slice(0, 4)
-                                let yoy: number | null = null
-                                if (idx > 0) {
-                                  const prev = arr[idx - 1].estimatedRevenueAvg
-                                  if (prev > 0) {
-                                    yoy = ((e.estimatedRevenueAvg - prev) / prev) * 100
-                                  }
-                                }
-
-                                return (
-                                  <tr key={e.date}>
-                                    <td className="font-medium">{fy}</td>
-                                    <td className="text-right">{formatCurrency(e.estimatedRevenueAvg)}</td>
-                                    <td className="text-right text-theme-secondary">{formatCurrency(e.estimatedRevenueLow)}</td>
-                                    <td className="text-right text-theme-secondary">{formatCurrency(e.estimatedRevenueHigh)}</td>
-                                    <td className="text-right text-theme-secondary">
-                                      {e.numberAnalystEstimatedRevenue || '–'}
-                                    </td>
-                                    <td className={`text-right font-medium ${yoy == null ? 'text-theme-secondary' :
-                                      yoy > 0 ? 'text-brand-light' :
-                                        'text-red-400'
-                                      }`}>
-                                      {yoy == null ? '–' : `${yoy >= 0 ? '+' : ''}${yoy.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`}
-                                    </td>
-                                  </tr>
-                                )
-                              })}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-
-                      {/* Earnings Estimates */}
-                      <div>
-                        <h4 className="text-sm font-semibold text-theme-primary mb-4">Gewinnschätzungen</h4>
-                        <div className="overflow-x-auto">
-                          <table className="professional-table">
-                            <thead>
-                              <tr>
-                                <th>GJ</th>
-                                <th className="text-right">EPS Durchschn.</th>
-                                <th className="text-right">Niedrig</th>
-                                <th className="text-right">Hoch</th>
-                                <th className="text-right">Analysten</th>
-                                <th className="text-right">YoY</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {estimates.slice().reverse().map((e, idx, arr) => {
-                                const fy = e.date.slice(0, 4)
-                                let yoy: number | null = null
-                                if (idx > 0) {
-                                  const prev = arr[idx - 1].estimatedEpsAvg
-                                  if (prev !== 0) {
-                                    yoy = ((e.estimatedEpsAvg - prev) / prev) * 100
-                                  }
-                                }
-
-                                return (
-                                  <tr key={e.date}>
-                                    <td className="font-medium">{fy}</td>
-                                    <td className="text-right">{formatCurrency(e.estimatedEpsAvg)}</td>
-                                    <td className="text-right text-theme-secondary">{formatCurrency(e.estimatedEpsLow)}</td>
-                                    <td className="text-right text-theme-secondary">{formatCurrency(e.estimatedEpsHigh)}</td>
-                                    <td className="text-right text-theme-secondary">
-                                      {e.numberAnalystsEstimatedEps || '–'}
-                                    </td>
-                                    <td className={`text-right font-medium ${yoy == null ? 'text-theme-secondary' :
-                                      yoy > 0 ? 'text-brand-light' :
-                                        'text-red-400'
-                                      }`}>
-                                      {yoy == null ? '–' : `${yoy >= 0 ? '+' : ''}${yoy.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`}
-                                    </td>
-                                  </tr>
-                                )
-                              })}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-
-                    </div>
-                  ) : (
-                    <PremiumBlur featureName="Schätzungen">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div>
-                          <h4 className="text-sm font-semibold text-theme-primary mb-4">Umsatzschätzungen</h4>
-                          <div className="overflow-x-auto">
-                            <table className="professional-table">
-                              <thead>
-                                <tr>
-                                  <th>FY</th>
-                                  <th className="text-right">Avg</th>
-                                  <th className="text-right">Low</th>
-                                  <th className="text-right">High</th>
-                                  <th className="text-right">YoY</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {estimates.slice().reverse().map((e, idx, arr) => {
-                                  const fy = e.date.slice(0, 4)
-                                  let yoy: number | null = null
-                                  if (idx > 0) {
-                                    const prev = arr[idx - 1].estimatedRevenueAvg
-                                    if (prev > 0) {
-                                      yoy = ((e.estimatedRevenueAvg - prev) / prev) * 100
-                                    }
-                                  }
-                                  const yoyClass = yoy == null ? '' : yoy >= 0 ? 'text-brand-light' : 'text-red-400'
-
-                                  return (
-                                    <tr key={e.date}>
-                                      <td className="font-medium">{fy}</td>
-                                      <td className="text-right">{formatCurrency(e.estimatedRevenueAvg)}</td>
-                                      <td className="text-right text-theme-secondary">{formatCurrency(e.estimatedRevenueLow)}</td>
-                                      <td className="text-right text-theme-secondary">{formatCurrency(e.estimatedRevenueHigh)}</td>
-                                      <td className={`text-right font-medium ${yoyClass}`}>
-                                        {yoy == null ? '–' : `${yoy >= 0 ? '+' : ''}${yoy.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`}
-                                      </td>
-                                    </tr>
-                                  )
-                                })}
-                              </tbody>
-                            </table>
-                          </div>
-                        </div>
-
-                        <div>
-                          <h4 className="text-sm font-semibold text-theme-primary mb-4">Gewinnschätzungen</h4>
-                          <div className="overflow-x-auto">
-                            <table className="professional-table">
-                              <thead>
-                                <tr>
-                                  <th>FY</th>
-                                  <th className="text-right">EPS Avg</th>
-                                  <th className="text-right">Low</th>
-                                  <th className="text-right">High</th>
-                                  <th className="text-right">YoY</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {estimates.slice().reverse().map((e, idx, arr) => {
-                                  const fy = e.date.slice(0, 4)
-                                  let yoy: number | null = null
-                                  if (idx > 0) {
-                                    const prev = arr[idx - 1].estimatedEpsAvg
-                                    if (prev !== 0) {
-                                      yoy = ((e.estimatedEpsAvg - prev) / prev) * 100
-                                    }
-                                  }
-                                  const yoyClass = yoy == null ? '' : yoy >= 0 ? 'text-brand-light' : 'text-red-400'
-
-                                  return (
-                                    <tr key={e.date}>
-                                      <td className="font-medium">{fy}</td>
-                                      <td className="text-right">{formatCurrency(e.estimatedEpsAvg)}</td>
-                                      <td className="text-right text-theme-secondary">{formatCurrency(e.estimatedEpsLow)}</td>
-                                      <td className="text-right text-theme-secondary">{formatCurrency(e.estimatedEpsHigh)}</td>
-                                      <td className={`text-right font-medium ${yoyClass}`}>
-                                        {yoy == null ? '–' : `${yoy >= 0 ? '+' : ''}${yoy.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`}
-                                      </td>
-                                    </tr>
-                                  )
-                                })}
-                              </tbody>
-                            </table>
-                          </div>
-                        </div>
-                      </div>
-                    </PremiumBlur>
-                  )}
-                </div>
-
-
-
-                <div className="px-6 pb-4 border-t border-white/[0.04]">
-                  <Link
-                    href={`/analyse/stocks/${ticker.toLowerCase()}/estimates`}
-                    className="inline-flex items-center gap-2 text-sm text-theme-secondary hover:text-brand-light transition-colors group"
-                  >
-                    <svg className="w-4 h-4 group-hover:text-brand-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>
-                    <span>Erweiterte Schätzungen & Kursziele anzeigen</span>
-                    <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                    </svg>
-                  </Link>
-                </div>
-
-
-
-
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ✅ COMPANY PROFILE + OWNERSHIP - SIDE-BY-SIDE LAYOUT */}
-        {profileData && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-            {/* ✅ COMPANY PROFILE + EMPLOYEE COUNT - LINKE SPALTE */}
-            <div className="space-y-6">
-
-              {/* Company Profile */}
-              <div className="bg-theme-card rounded-lg">
-                <div className="px-6 py-4 border-b border-white/[0.03]">
-                  <h3 className="text-xl font-bold text-theme-primary">Company Profile</h3>
-                </div>
-
-                <div className="p-6">
-                  {/* Info-Grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-
-                    {/* Basis-Info */}
-                    <div className="space-y-3">
-                      <h4 className="text-sm font-semibold text-theme-secondary uppercase tracking-wide">Basics</h4>
-                      <div className="space-y-2 text-sm">
-                        <div className="flex justify-between">
-                          <span className="text-theme-secondary">Sektor</span>
-                          <span className="text-theme-primary font-medium">{profileData.sector ?? '–'}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-theme-secondary">Branche</span>
-                          <span className="text-theme-primary font-medium">{profileData.industry ?? '–'}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-theme-secondary">IPO</span>
-                          <span className="text-theme-primary font-medium">{profileData.ipoDate?.slice(0, 4) ?? '–'}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Größe & Kontakt */}
-                    <div className="space-y-3">
-                      <h4 className="text-sm font-semibold text-theme-secondary uppercase tracking-wide">Größe</h4>
-                      <div className="space-y-2 text-sm">
-                        <div className="flex justify-between">
-                          <span className="text-theme-secondary">Mitarbeiter</span>
-                          <span className="text-theme-primary font-medium">
-                            {profileData.fullTimeEmployees ?
-                              `${(Number(profileData.fullTimeEmployees) / 1000).toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}k` : '–'}
-                          </span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-theme-secondary">Land</span>
-                          <span className="text-theme-primary font-medium">{profileData.country ?? '–'}</span>
-                        </div>
-                        <div>
-                          <span className="text-theme-secondary block mb-1">Website</span>
-                          <a
-                            href={profileData.website}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-brand-light hover:text-green-300 transition-colors text-sm font-medium"
-                          >
-                            {profileData.website?.replace(/^https?:\/\//, '') ?? '–'}
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Beschreibung */}
-                  <div>
-                    <h4 className="text-sm font-semibold text-theme-secondary uppercase tracking-wide mb-3">Über das Unternehmen</h4>
-                    <p className="text-theme-secondary leading-relaxed text-sm">
-                      {profileData.description ?
-                        profileData.description.length > 400 ?
-                          profileData.description.substring(0, 400) + '...' :
-                          profileData.description
-                        : 'Keine Beschreibung verfügbar.'}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* ✨ Company Efficiency Metrics - LAZY LOADED */}
-              <LazyWrapper
-                minHeight="250px"
-                rootMargin="200px"
-                fallback={
-                  <div className="bg-theme-card rounded-lg p-6 flex items-center justify-center" style={{ minHeight: '250px' }}>
-                    <div className="text-center">
-                      <div className="animate-pulse space-y-3">
-                        <div className="h-4 bg-theme-tertiary rounded w-1/2"></div>
-                        <div className="h-4 bg-theme-tertiary rounded w-3/4"></div>
-                        <div className="h-4 bg-theme-tertiary rounded w-1/3"></div>
-                      </div>
-                      <p className="text-theme-muted text-sm mt-4">Lade Effizienz-Kennzahlen...</p>
-                    </div>
-                  </div>
-                }
-              >
-                <CompanyEfficiencyMetrics
-                  ticker={ticker}
-                  isPremium={user?.isPremium || false}
-                />
-              </LazyWrapper>
-
-            </div>
-
-            {/* ✅ OWNERSHIP STRUCTURE - LAZY LOADED */}
-            <LazyWrapper
-              minHeight="350px"
-              rootMargin="200px"
-              fallback={
-                <div className="bg-theme-card rounded-lg p-6 flex items-center justify-center" style={{ minHeight: '350px' }}>
-                  <div className="text-center">
-                    <div className="animate-pulse space-y-3">
-                      <div className="h-4 bg-theme-tertiary rounded w-2/3"></div>
-                      <div className="h-4 bg-theme-tertiary rounded w-1/2"></div>
-                      <div className="h-4 bg-theme-tertiary rounded w-3/4"></div>
-                    </div>
-                    <p className="text-theme-muted text-sm mt-4">Lade Eigentümerstruktur...</p>
-                  </div>
-                </div>
-              }
-            >
-              <OwnershipSection
-                ticker={ticker}
-                isPremium={user?.isPremium || false}
-              />
-            </LazyWrapper>
-          </div>
-        )}
     </div>
   )
 }

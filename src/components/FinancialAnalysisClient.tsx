@@ -15,7 +15,9 @@ import {
   Tooltip as RechartsTooltip,
 } from 'recharts'
 import { ArrowsPointingOutIcon, InformationCircleIcon } from '@heroicons/react/24/solid'
+import { ChevronDownIcon, TrashIcon } from '@heroicons/react/24/outline'
 import { useCurrency } from '@/lib/CurrencyContext'
+import { formatDecimal } from '@/lib/displayFormat'
 import FinancialChartModal from './FinancialChartModal'
 import { SegmentSeries, SegmentType, loadSegmentSeries, sliceSegmentSeries } from '@/lib/revenueSegments'
 import { SegmentTooltip, renderSegmentBars, unassignedPatternDefs } from './SegmentChartParts'
@@ -297,7 +299,6 @@ interface LocalChartPreset {
   name: string
   description: string
   charts: MetricKey[]
-  icon?: string
 }
 
 
@@ -534,55 +535,46 @@ const CHART_PRESETS: Record<string, LocalChartPreset> = {
     name: 'Basis-Analyse',
     description: 'Die wichtigsten Kennzahlen',
     charts: ['revenue', 'netIncome', 'eps', 'freeCashFlow', 'profitMargin'],
-    icon: '📊'
   },
   'profitability': {
     name: 'Profitabilität',
     description: 'Margen & Rentabilität',
     charts: ['profitMargin', 'returnOnEquity', 'returnOnInvestedCapital', 'ebitda', 'operatingIncome', 'netIncome'],
-    icon: '💰'
   },
   'growth': {
     name: 'Wachstum',
     description: 'Wachstums-Indikatoren',
     charts: ['revenue', 'revenueSegments', 'geographicSegments', 'eps', 'freeCashFlow'],
-    icon: '📈'
   },
   'valuation': {
     name: 'Bewertung',
     description: 'Bewertungskennzahlen',
     charts: ['valuationMetrics', 'pe', 'eps', 'dividendPS', 'sharesOutstanding'],
-    icon: '💎'
   },
   'segments': {
     name: 'Segmentierung',
     description: 'Produkt- & Geo-Segmente',
     charts: ['revenue', 'revenueSegments', 'geographicSegments', 'ebitda', 'netIncome'],
-    icon: '🗂️'
   },
   'tech': {
     name: 'Tech/Innovation',
     description: 'Für Technologie-Unternehmen',
     charts: ['revenue', 'revenueSegments', 'researchAndDevelopment', 'freeCashFlow', 'profitMargin', 'returnOnEquity'],
-    icon: '🚀'
   },
   'dividend': {
     name: 'Dividenden',
     description: 'Für Dividenden-Strategie',
     charts: ['dividendPS', 'freeCashFlow', 'netIncome', 'cashDebt', 'returnOnEquity'],
-    icon: '💵'
   },
   'financial_health': {
     name: 'Finanzielle Gesundheit',
     description: 'Bilanz & Cashflow Fokus',
     charts: ['cashDebt', 'freeCashFlow', 'operatingIncome', 'capEx', 'returnOnEquity'],
-    icon: '🏥'
   },
   'complete': {
     name: 'Vollständig',
     description: 'Alle verfügbaren Charts',
     charts: ALL_METRICS,
-    icon: '🔍'
   }
 }
 
@@ -851,7 +843,7 @@ function ChartCard({ title, data, metricKey, color, gradient, onExpand, isPremiu
                         marginTop: '3px',
                         color: yoy >= 0 ? '#4ade80' : '#f87171'
                       }}>
-                        {yoy >= 0 ? '+' : ''}{yoy.toFixed(1)}{isPercentMetric ? ' Pp.' : '%'} gg. Vj.
+                        {yoy >= 0 ? '+' : ''}{formatDecimal(yoy, 1)}{isPercentMetric ? ' Pp.' : '%'} gg. Vj.
                       </p>
                     ) : null}
                   </div>
@@ -997,7 +989,7 @@ function ProfitMarginChart({ data, onExpand, isPremium, period }: { data: any[],
                         marginTop: '3px',
                         color: yoy >= 0 ? '#4ade80' : '#f87171'
                       }}>
-                        {yoy >= 0 ? '+' : ''}{yoy.toFixed(1)} Pp. gg. Vj.
+                        {yoy >= 0 ? '+' : ''}{formatDecimal(yoy, 1)} Pp. gg. Vj.
                       </p>
                     )}
                   </div>
@@ -1410,17 +1402,24 @@ function CashDebtChart({ data, onExpand, isPremium }: { data: any[], onExpand: (
   const [years, setYears] = useState<5 | 10 | 20>(5)
   const [showMetricDropdown, setShowMetricDropdown] = useState(false)
   const metricDropdownRef = useRef<HTMLDivElement>(null)
+  // Menü "Mehr" für weitere und eigene Presets
+  const [showPresetMenu, setShowPresetMenu] = useState(false)
+  const [presetMenuAlign, setPresetMenuAlign] = useState<'left' | 'right'>('left')
+  const presetMenuRef = useRef<HTMLDivElement>(null)
 
   // Cap years at 5 when user is not premium
   useEffect(() => {
     if (!isPremium && years > 5) setYears(5)
   }, [isPremium])
 
-  // Close metric dropdown on outside click
+  // Close metric dropdown and preset menu on outside click
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (metricDropdownRef.current && !metricDropdownRef.current.contains(e.target as Node)) {
         setShowMetricDropdown(false)
+      }
+      if (presetMenuRef.current && !presetMenuRef.current.contains(e.target as Node)) {
+        setShowPresetMenu(false)
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
@@ -1733,7 +1732,7 @@ function CashDebtChart({ data, onExpand, isPremium }: { data: any[], onExpand: (
             </div>
           </div>
 
-          <div className="w-px h-4 bg-white/[0.08]" />
+          <div className="hidden sm:block w-px h-4 bg-white/[0.08]" />
 
           {/* JAHRE */}
           <div className="flex items-center gap-1.5">
@@ -1765,10 +1764,10 @@ function CashDebtChart({ data, onExpand, isPremium }: { data: any[], onExpand: (
             </div>
           </div>
 
-          <div className="w-px h-4 bg-white/[0.08]" />
+          <div className="hidden sm:block w-px h-4 bg-white/[0.08]" />
 
-          {/* PRESETS */}
-          <div className="flex items-center gap-1">
+          {/* PRESETS: brechen um, statt am Handy aus dem Bild zu laufen */}
+          <div className="flex flex-wrap items-center gap-1">
             {Object.entries(CHART_PRESETS).slice(0, 5).map(([key, preset]) => (
               <button
                 key={key}
@@ -1780,33 +1779,70 @@ function CashDebtChart({ data, onExpand, isPremium }: { data: any[], onExpand: (
                 }`}
                 title={(preset as LocalChartPreset).description}
               >
-                <span className="mr-0.5">{(preset as LocalChartPreset).icon}</span>
                 {preset.name}
               </button>
             ))}
-            <select
-              value={selectedPreset}
-              onChange={(e) => applyPreset(e.target.value)}
-              className="px-2 py-1 text-xs bg-transparent text-theme-muted border border-white/[0.08] rounded hover:border-white/[0.15] transition-colors cursor-pointer"
-            >
-              <option value="">Mehr...</option>
-              <optgroup label="Standard Presets">
-                {Object.entries(CHART_PRESETS).slice(5).map(([key, preset]) => (
-                  <option key={key} value={key}>
-                    {(preset as LocalChartPreset).icon} {preset.name}
-                  </option>
-                ))}
-              </optgroup>
-              {customPresets.length > 0 && (
-                <optgroup label="Meine Presets">
-                  {customPresets.map(preset => (
-                    <option key={preset.id} value={preset.id}>
-                      ⭐ {preset.name}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-            </select>
+            <div className="relative" ref={presetMenuRef}>
+              {(() => {
+                const morePresets = Object.entries(CHART_PRESETS).slice(5)
+                const chosenName =
+                  morePresets.find(([key]) => key === selectedPreset)?.[1].name ??
+                  customPresets.find(preset => preset.id === selectedPreset)?.name
+                const itemClass = (active: boolean) =>
+                  `w-full px-3 py-2 text-xs text-left transition-colors hover:bg-white/[0.05] ${active ? 'text-theme-primary' : 'text-theme-muted'}`
+                const choose = (key: string) => {
+                  applyPreset(key)
+                  setShowPresetMenu(false)
+                }
+                return (
+                  <>
+                    <button
+                      type="button"
+                      aria-haspopup="menu"
+                      aria-expanded={showPresetMenu}
+                      onClick={(e) => {
+                        // Nahe am rechten Rand nach links aufklappen, sonst ragt das Menü aus dem Bild
+                        const rect = e.currentTarget.getBoundingClientRect()
+                        setPresetMenuAlign(rect.left > window.innerWidth / 2 ? 'right' : 'left')
+                        setShowPresetMenu(open => !open)
+                      }}
+                      className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded border transition-all ${
+                        chosenName
+                          ? 'bg-theme-primary text-theme-bg border-theme-primary'
+                          : 'bg-transparent text-theme-muted border-white/[0.08] hover:border-white/[0.15] hover:text-theme-primary'
+                      }`}
+                    >
+                      {chosenName ?? 'Mehr'}
+                      <ChevronDownIcon className={`w-3 h-3 transition-transform ${showPresetMenu ? 'rotate-180' : ''}`} />
+                    </button>
+
+                    {showPresetMenu && (
+                      <div
+                        role="menu"
+                        className={`absolute top-full mt-1 z-30 bg-theme-card border border-white/[0.10] rounded-lg shadow-xl py-1.5 min-w-[200px] max-h-80 overflow-y-auto ${presetMenuAlign === 'right' ? 'right-0' : 'left-0'}`}
+                      >
+                        <p className="px-3 py-1 text-[10px] font-medium uppercase tracking-wide text-theme-muted">Standard</p>
+                        {morePresets.map(([key, preset]) => (
+                          <button key={key} type="button" role="menuitem" onClick={() => choose(key)} className={itemClass(selectedPreset === key)}>
+                            {preset.name}
+                          </button>
+                        ))}
+                        {customPresets.length > 0 && (
+                          <>
+                            <p className="mt-1 border-t border-white/[0.06] px-3 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wide text-theme-muted">Meine Presets</p>
+                            {customPresets.map(preset => (
+                              <button key={preset.id} type="button" role="menuitem" onClick={() => choose(preset.id)} className={itemClass(selectedPreset === preset.id)}>
+                                {preset.name}
+                              </button>
+                            ))}
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )
+              })()}
+            </div>
           </div>
 
           <div className="flex-1" />
@@ -1818,14 +1854,16 @@ function CashDebtChart({ data, onExpand, isPremium }: { data: any[], onExpand: (
               className="px-2.5 py-1 text-xs bg-transparent text-theme-muted border border-white/[0.08] rounded hover:border-white/[0.15] hover:text-theme-primary transition-colors"
               title="Aktuelle Auswahl als Preset speichern"
             >
-              💾 Speichern
+              Speichern
             </button>
             {customPresets.some(preset => preset.id === selectedPreset) && (
               <button
                 onClick={() => deleteCustomPreset(selectedPreset)}
                 className="px-2.5 py-1 text-xs bg-red-500/10 text-red-400 rounded hover:bg-red-500/20 transition-colors"
+                title="Ausgewähltes Preset löschen"
+                aria-label="Ausgewähltes Preset löschen"
               >
-                🗑️
+                <TrashIcon className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
