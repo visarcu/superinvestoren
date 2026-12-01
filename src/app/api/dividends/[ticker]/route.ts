@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server'
 import { fmpPriceToTickerCurrency, isPenceTicker } from '@/lib/fmp'
 import { normalizeQuoteCurrency } from '@/lib/fmpCurrency'
+import { isOutage } from '@/lib/marketData/fmpRequest'
 
 interface FmpDividendRow {
   date: string
@@ -13,18 +14,60 @@ interface FmpDividendRow {
 }
 
 /**
+ * Abrufe bei FMP, die in dieser Anfrage an einer Störung der Quelle gescheitert
+ * sind (Abruflimit, Serverfehler, Netzfehler). Ist die Liste nicht leer, sind die
+ * Nullen und Lücken der Antwort nur vorübergehend: Sie wird dann nicht
+ * zwischengespeichert, sonst stünde sie bis zu 24 Stunden.
+ */
+type Outages = Set<string>
+
+/** Ein erschöpftes Abruflimit meldet FMP auch als gewöhnliche Antwort mit Fehlertext */
+const isLimitBody = (body: unknown): boolean =>
+  /limit reach/i.test(String((body as Record<string, unknown> | null)?.['Error Message'] ?? ''))
+
+/**
+ * JSON eines FMP-Abrufs, sonst null. Eine Störung wird in `outages` vermerkt.
+ * Ein gewöhnliches "gibt es nicht" (403, 404) liefert null ohne Vermerk: Das ist
+ * ein Dauerzustand und darf wie bisher zwischengespeichert werden.
+ * Geloggt wird nur die Quelle, nie die Adresse (sie enthält den Schlüssel).
+ */
+async function fmpJson(url: string, source: string, outages?: Outages): Promise<any | null> {
+  try {
+    const response = await fetch(url)
+    if (!response.ok) {
+      if (isOutage(response.status)) outages?.add(source)
+      console.warn(`⚠️ FMP ${source}: HTTP ${response.status}`)
+      return null
+    }
+    const body = await response.json()
+    if (isLimitBody(body)) {
+      outages?.add(source)
+      console.warn(`⚠️ FMP ${source}: Abruflimit erreicht`)
+      return null
+    }
+    return body
+  } catch (error) {
+    outages?.add(source)
+    console.warn(`⚠️ FMP ${source}: ${error instanceof Error ? error.name : 'Fehler'} beim Abruf`)
+    return null
+  }
+}
+
+/**
  * Dividendenhistorie von FMP in der Handelswährung des Tickers. Londoner
  * Titel (.L) kommen in Pence (ULVR.L: 39,07 statt 0,3907 GBP), Kurs-EPS und
  * Oberfläche rechnen aber in Pfund. Ohne Umrechnung stand die Ausschüttungs-
  * quote am Deckel von 200 Prozent und die Dividende bei "39,07 £".
- * Wirft bei HTTP-Fehlern; die Aufrufer behalten ihr bisheriges Fallback.
+ * Wirft, wenn nichts geladen wurde (HTTP-Fehler, Abruflimit, Netzfehler); die
+ * Aufrufer behalten ihr bisheriges Fallback.
  */
-async function fetchDividendHistorical(ticker: string, apiKey: string): Promise<FmpDividendRow[]> {
-  const response = await fetch(
-    `https://financialmodelingprep.com/api/v3/historical-price-full/stock_dividend/${ticker}?apikey=${apiKey}`
+async function fetchDividendHistorical(ticker: string, apiKey: string, outages?: Outages): Promise<FmpDividendRow[]> {
+  const data = await fmpJson(
+    `https://financialmodelingprep.com/api/v3/historical-price-full/stock_dividend/${ticker}?apikey=${apiKey}`,
+    'history',
+    outages,
   )
-  if (!response.ok) throw new Error(`FMP stock_dividend ${ticker}: HTTP ${response.status}`)
-  const data = await response.json()
+  if (data === null) throw new Error(`FMP stock_dividend ${ticker}: nicht geladen`)
   const historical: FmpDividendRow[] = (Array.isArray(data) ? data[0]?.historical : data?.historical) || []
   if (!isPenceTicker(ticker)) return historical
   return historical.map(row => ({
@@ -42,36 +85,36 @@ interface StockSplit {
 }
 
 // ✅ SPLIT-ADJUSTED DIVIDEND CALCULATION
-async function fetchStockSplits(ticker: string, apiKey: string): Promise<StockSplit[]> {
-  try {
-    const response = await fetch(`https://financialmodelingprep.com/stable/splits?symbol=${ticker}&apikey=${apiKey}`)
-    if (!response.ok) return []
-    const splits = await response.json()
-    return splits || []
-  } catch (error) {
-    console.warn(`⚠️ Stock splits fetch failed for ${ticker}:`, error)
-    return []
-  }
+async function fetchStockSplits(ticker: string, apiKey: string, outages?: Outages): Promise<StockSplit[]> {
+  // Ohne Splits bleibt die Historie unbereinigt: Ein gescheiterter Abruf ist
+  // deshalb eine Störung der Antwort, kein "hatte nie einen Split".
+  const splits = await fmpJson(
+    `https://financialmodelingprep.com/stable/splits?symbol=${ticker}&apikey=${apiKey}`,
+    'splits',
+    outages,
+  )
+  return Array.isArray(splits) ? splits : []
 }
 
 // ✅ NEW: Apply split adjustments based on quarterly dividend dates
 async function applySplitAdjustmentsQuarterly(
   ticker: string,
   apiKey: string,
-  stockSplits: StockSplit[]
+  stockSplits: StockSplit[],
+  outages?: Outages
 ): Promise<Record<string, number>> {
   if (!stockSplits || stockSplits.length === 0) {
     // If no splits, use the original yearly aggregation
-    return await getOriginalYearlyDividends(ticker, apiKey)
+    return await getOriginalYearlyDividends(ticker, apiKey, outages)
   }
   
   try {
     // Get quarterly dividend data
-    const quarterlyData = await getQuarterlyDividendHistory(ticker, apiKey)
+    const quarterlyData = await getQuarterlyDividendHistory(ticker, apiKey, outages)
     
     if (!quarterlyData || quarterlyData.length === 0) {
       console.warn(`⚠️ No quarterly data for ${ticker}, using yearly fallback`)
-      return await getOriginalYearlyDividends(ticker, apiKey)
+      return await getOriginalYearlyDividends(ticker, apiKey, outages)
     }
     
     // Sort splits by date
@@ -130,14 +173,14 @@ async function applySplitAdjustmentsQuarterly(
     
   } catch (error) {
     console.error(`❌ Error in quarterly split adjustment for ${ticker}:`, error)
-    return await getOriginalYearlyDividends(ticker, apiKey)
+    return await getOriginalYearlyDividends(ticker, apiKey, outages)
   }
 }
 
 // Helper function to get original yearly dividends (fallback)
-async function getOriginalYearlyDividends(ticker: string, apiKey: string): Promise<Record<string, number>> {
+async function getOriginalYearlyDividends(ticker: string, apiKey: string, outages?: Outages): Promise<Record<string, number>> {
   try {
-    const historical = await fetchDividendHistorical(ticker, apiKey)
+    const historical = await fetchDividendHistorical(ticker, apiKey, outages)
 
     const yearlyDividends: Record<string, number> = {}
     
@@ -256,9 +299,9 @@ function analyzeDividendGrowth(dividendHistory: Record<string, number>) {
 }
 
 // ✅ NEW: Get Quarterly Dividend History
-async function getQuarterlyDividendHistory(ticker: string, apiKey: string): Promise<QuarterlyDividend[]> {
+async function getQuarterlyDividendHistory(ticker: string, apiKey: string, outages?: Outages): Promise<QuarterlyDividend[]> {
   try {
-    const historical = await fetchDividendHistorical(ticker, apiKey)
+    const historical = await fetchDividendHistorical(ticker, apiKey, outages)
 
     // Get quarterly payments (limit to last 20 years = ~80 quarters)
     const quarterlyData: QuarterlyDividend[] = historical
@@ -290,19 +333,17 @@ async function getQuarterlyDividendHistory(ticker: string, apiKey: string): Prom
 }
 
 // ✅ NEW: Calculate Payout Ratio History
-async function getPayoutRatioHistory(ticker: string, apiKey: string, modernDividends: Record<string, number>): Promise<PayoutRatioHistory[]> {
+async function getPayoutRatioHistory(ticker: string, apiKey: string, modernDividends: Record<string, number>, outages?: Outages): Promise<PayoutRatioHistory[]> {
   try {
     // Get historical income statements for EPS data
     const incomeUrl = `https://financialmodelingprep.com/api/v3/income-statement/${ticker}?limit=10&apikey=${apiKey}`
-    const incomeResponse = await fetch(incomeUrl)
+    const incomeData = await fmpJson(incomeUrl, 'income', outages)
     
-    if (!incomeResponse.ok) {
+    if (!Array.isArray(incomeData)) {
       console.warn(`⚠️ Income statement fetch failed for ${ticker}`)
       return []
     }
-    
-    const incomeData = await incomeResponse.json()
-    
+
     const payoutHistory: PayoutRatioHistory[] = []
     
     incomeData.forEach((annual: { date: string; eps?: number }) => {
@@ -373,31 +414,19 @@ function calculateDividendCAGR(modernDividends: Record<string, number>): Dividen
 }
 
 // ✅ NEW: Get Financial Health Metrics
-async function getFinancialHealthMetrics(ticker: string, apiKey: string): Promise<FinancialHealthMetrics | null> {
+async function getFinancialHealthMetrics(ticker: string, apiKey: string, outages?: Outages): Promise<FinancialHealthMetrics | null> {
   try {
-    const [balanceRes, incomeRes, cashFlowRes] = await Promise.allSettled([
-      fetch(`https://financialmodelingprep.com/api/v3/balance-sheet-statement/${ticker}?limit=1&apikey=${apiKey}`),
-      fetch(`https://financialmodelingprep.com/api/v3/income-statement/${ticker}?limit=1&apikey=${apiKey}`),
-      fetch(`https://financialmodelingprep.com/api/v3/cash-flow-statement/${ticker}?limit=1&apikey=${apiKey}`)
+    // fmpJson wirft nicht: Ein gescheiterter Abruf liefert null und steht in outages
+    const [balanceData, incomeData, cashFlowData] = await Promise.all([
+      fmpJson(`https://financialmodelingprep.com/api/v3/balance-sheet-statement/${ticker}?limit=1&apikey=${apiKey}`, 'statements', outages),
+      fmpJson(`https://financialmodelingprep.com/api/v3/income-statement/${ticker}?limit=1&apikey=${apiKey}`, 'statements', outages),
+      fmpJson(`https://financialmodelingprep.com/api/v3/cash-flow-statement/${ticker}?limit=1&apikey=${apiKey}`, 'statements', outages)
     ])
-    
-    let balance: any = null, income: any = null, cashFlow: any = null
-    
-    if (balanceRes.status === 'fulfilled' && balanceRes.value.ok) {
-      const data = await balanceRes.value.json()
-      balance = data[0]
-    }
-    
-    if (incomeRes.status === 'fulfilled' && incomeRes.value.ok) {
-      const data = await incomeRes.value.json()
-      income = data[0]
-    }
-    
-    if (cashFlowRes.status === 'fulfilled' && cashFlowRes.value.ok) {
-      const data = await cashFlowRes.value.json()
-      cashFlow = data[0]
-    }
-    
+
+    const balance: any = balanceData?.[0] ?? null
+    const income: any = incomeData?.[0] ?? null
+    const cashFlow: any = cashFlowData?.[0] ?? null
+
     if (!balance || !income || !cashFlow) {
       console.warn(`⚠️ Incomplete financial data for ${ticker}`)
       return null
@@ -433,9 +462,9 @@ async function getFinancialHealthMetrics(ticker: string, apiKey: string): Promis
 }
 
 // ✅ ENHANCED: Get TTM with split-adjusted data
-async function getTTMDividendSplitAdjusted(ticker: string, apiKey: string): Promise<number> {
+async function getTTMDividendSplitAdjusted(ticker: string, apiKey: string, outages?: Outages): Promise<number> {
   try {
-    const historical = await fetchDividendHistorical(ticker, apiKey)
+    const historical = await fetchDividendHistorical(ticker, apiKey, outages)
 
     const now = new Date()
     const twelveMonthsAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate())
@@ -537,7 +566,7 @@ function getPayoutSafety(payoutRatio: number): PayoutSafetyResult {
 }
 
 // ✅ ENHANCED: Financial Context with modern data
-async function getFinancialContextModern(ticker: string, modernDividends: Record<string, number>) {
+async function getFinancialContextModern(ticker: string, modernDividends: Record<string, number>, outages?: Outages) {
   const apiKey = process.env.FMP_API_KEY
   if (!apiKey) {
     console.warn(`⚠️ No FMP API key available for ${ticker}`)
@@ -547,29 +576,19 @@ async function getFinancialContextModern(ticker: string, modernDividends: Record
   try {
     console.log(`🔍 [Enhanced Financial Context] Loading for ${ticker}`)
     
-    const [liveQuoteRes, profileRes] = await Promise.allSettled([
-      fetch(`https://financialmodelingprep.com/api/v3/quote/${ticker}?apikey=${apiKey}`),
-      fetch(`https://financialmodelingprep.com/api/v3/profile/${ticker}?apikey=${apiKey}`)
+    // fmpJson wirft nicht: Ein gescheiterter Abruf liefert null und steht in outages
+    const [quoteData, profileData] = await Promise.all([
+      fmpJson(`https://financialmodelingprep.com/api/v3/quote/${ticker}?apikey=${apiKey}`, 'quote', outages),
+      fmpJson(`https://financialmodelingprep.com/api/v3/profile/${ticker}?apikey=${apiKey}`, 'profile', outages)
     ])
-    
-    const sources: { liveQuote: any, profile: any } = { liveQuote: null, profile: null }
-    
-    try {
-      if (liveQuoteRes.status === 'fulfilled' && liveQuoteRes.value.ok) {
-        const data = await liveQuoteRes.value.json()
-        sources.liveQuote = Array.isArray(data) ? data[0] : data
-      }
-    } catch (e) { console.warn('Live quote failed:', e) }
-    
-    try {
-      if (profileRes.status === 'fulfilled' && profileRes.value.ok) {
-        const data = await profileRes.value.json()
-        sources.profile = Array.isArray(data) ? data[0] : data
-      }
-    } catch (e) { console.warn('Profile failed:', e) }
-    
-    const finalTTMDividend = await getTTMDividendSplitAdjusted(ticker, apiKey)
-    
+
+    const sources: { liveQuote: any, profile: any } = {
+      liveQuote: Array.isArray(quoteData) ? quoteData[0] : quoteData,
+      profile: Array.isArray(profileData) ? profileData[0] : profileData
+    }
+
+    const finalTTMDividend = await getTTMDividendSplitAdjusted(ticker, apiKey, outages)
+
     // Fallback to modern historical if TTM failed
     let fallbackTTM = finalTTMDividend
     if (fallbackTTM === 0) {
@@ -659,6 +678,9 @@ export async function GET(
       throw new Error('FMP API key not configured')
     }
     
+    // Sammelt, welche Abrufe an einer Störung der Quelle scheitern (siehe Outages)
+    const outages: Outages = new Set()
+
     // ✅ Direct FMP API Calls (no recursive dataService)
     let dividendHistorical: FmpDividendRow[] = []
     // Schlägt der Abruf fehl, ist offen, ob die Aktie Dividenden zahlt. Die Antwort
@@ -666,7 +688,7 @@ export async function GET(
     // nicht "keine Dividende" behauptet.
     let historyLoaded = true
     try {
-      dividendHistorical = await fetchDividendHistorical(ticker, apiKey)
+      dividendHistorical = await fetchDividendHistorical(ticker, apiKey, outages)
     } catch (fetchError) {
       historyLoaded = false
       console.warn(`⚠️ Dividend history fetch failed for ${ticker}:`, fetchError)
@@ -685,8 +707,8 @@ export async function GET(
     const modernDividends = filterModernDividends(yearlyDividends)
     
     // 🔧 SPLIT ADJUSTMENT: Load stock splits and adjust dividends quarterly
-    const stockSplits = await fetchStockSplits(ticker, apiKey)
-    const splitAdjustedRaw = await applySplitAdjustmentsQuarterly(ticker, apiKey, stockSplits)
+    const stockSplits = await fetchStockSplits(ticker, apiKey, outages)
+    const splitAdjustedRaw = await applySplitAdjustmentsQuarterly(ticker, apiKey, stockSplits, outages)
     // ✅ Filter out the current (incomplete) calendar year — otherwise the latest
     // partial year distorts yearly history, year-over-year growth and CAGR.
     // Quarterly history below still shows the current year's actual payments.
@@ -708,11 +730,11 @@ export async function GET(
     
     // ✅ PARALLEL: Load all enhanced data (using split-adjusted dividends)
     const [financialData, currentQuote, quarterlyData, payoutHistory, healthMetrics] = await Promise.allSettled([
-      getFinancialContextModern(ticker, splitAdjustedDividends),
+      getFinancialContextModern(ticker, splitAdjustedDividends, outages),
       getDirectStockQuote(ticker, apiKey),
-      getQuarterlyDividendHistory(ticker, apiKey),
-      getPayoutRatioHistory(ticker, apiKey, splitAdjustedDividends),
-      getFinancialHealthMetrics(ticker, apiKey)
+      getQuarterlyDividendHistory(ticker, apiKey, outages),
+      getPayoutRatioHistory(ticker, apiKey, splitAdjustedDividends, outages),
+      getFinancialHealthMetrics(ticker, apiKey, outages)
     ])
     
     const financial = financialData.status === 'fulfilled' ? financialData.value : null
@@ -806,8 +828,12 @@ export async function GET(
         yieldCalculationSuccess: (financial?.dividendYield ?? 0) > 0,
         // Unterscheiden "nichts gezahlt" von "nicht geladen": Bei false stehen die
         // Nullen in currentInfo für fehlende Daten, nicht für einen Wert von null.
-        historyLoaded,
+        // Die Historie wird je Anfrage mehrfach abgerufen; scheitert einer dieser
+        // Abrufe an einer Störung, gilt sie ebenfalls als nicht geladen.
+        historyLoaded: historyLoaded && !outages.has('history'),
         priceAvailable: financial?.priceAvailable ?? false,
+        // Abrufe, die an einer Störung der Quelle scheiterten; leer im Normalfall
+        temporaryFailures: Array.from(outages),
         modernDataFilter: true,
         splitAdjusted: true,
         dataRange: `2005-${new Date().getFullYear()-1}`,
@@ -820,9 +846,16 @@ export async function GET(
     
     console.log(`✅ [API] ${ticker} enhanced dividend analysis served - Years: ${Object.keys(modernDividends).length}, Quarterly: ${quarterly.length}, Health: ${health ? 'Yes' : 'No'}`)
     
+    // Eine Antwort aus einer Störung nicht zwischenspeichern, damit der nächste
+    // Abruf es erneut versucht. Sonst stünden ihre Nullen bis zu 24 Stunden.
+    const degraded = outages.size > 0
+    if (degraded) {
+      console.warn(`⚠️ [API] ${ticker} dividend analysis degraded, not cached: ${Array.from(outages).join(', ')}`)
+    }
+
     return NextResponse.json(response, {
       headers: {
-        'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=43200'
+        'Cache-Control': degraded ? 'no-store' : 'public, s-maxage=86400, stale-while-revalidate=43200'
       }
     })
     
