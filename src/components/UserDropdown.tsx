@@ -70,7 +70,7 @@ export default function UserDropdown({ user, profile }: Props) {
     {
       icon: <Mail size={18} />,
       label: 'Email Support',
-      action: () => window.location.href = 'mailto:support@finclue.de',
+      action: () => window.location.href = 'mailto:team@finclue.de',
       description: 'Hilfe & Kontakt'
     },
     {

@@ -216,7 +216,7 @@ export default function NewDepotPage() {
 
             <p className="text-[11px] text-neutral-600 mt-6 text-center">
               Dein Broker fehlt? Wähle <span className="text-neutral-400">„Anderer Broker"</span> oder schreib uns an{' '}
-              <span className="text-neutral-400">support@finclue.de</span>.
+              <span className="text-neutral-400">team@finclue.de</span>.
             </p>
           </div>
         )}

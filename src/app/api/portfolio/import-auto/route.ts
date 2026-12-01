@@ -94,7 +94,7 @@ function unknownWorkbookError(fileName: string, description: string): string {
   return (
     `"${fileName}": Format nicht erkannt (${description}). Unterstützt werden der XLSX-Export der ` +
     `Flatex-Depotumsätze und die Freedom24-Berichte (Handelsbericht, Ein-/Auszahlungen, Steuerbericht, ` +
-    `Auftragshistorie). Schick uns die Datei an support@finclue.de, dann bauen wir deinen Broker ein.`
+    `Auftragshistorie). Schick uns die Datei an team@finclue.de, dann bauen wir deinen Broker ein.`
   )
 }
 

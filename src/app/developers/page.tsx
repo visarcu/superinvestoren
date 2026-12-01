@@ -795,7 +795,7 @@ export default function MyComponent() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <button 
             className="px-8 py-3 bg-white text-black hover:bg-gray-100 font-medium rounded-xl transition-colors inline-flex items-center gap-2"
-            onClick={() => window.open('mailto:api@finclue.de?subject=Widget API Access Request', '_blank')}
+            onClick={() => window.open('mailto:team@finclue.de?subject=Widget API Access Request', '_blank')}
           >
             API Key anfordern
             <ArrowTopRightOnSquareIcon className="w-4 h-4" />

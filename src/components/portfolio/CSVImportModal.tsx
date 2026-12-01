@@ -1755,7 +1755,7 @@ export default function CSVImportModal({
               </div>
 
               <p className="text-[11px] text-neutral-600 mt-6 text-center">
-                Dein Broker fehlt? Schreib uns an <span className="text-neutral-400">support@finclue.de</span>
+                Dein Broker fehlt? Schreib uns an <span className="text-neutral-400">team@finclue.de</span>
               </p>
             </div>
           )}

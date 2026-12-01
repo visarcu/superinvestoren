@@ -442,8 +442,8 @@ export default function ProfilePageClient() {
         <div className="text-center">
           <p className="text-xs text-theme-muted">
             Fragen? Kontaktiere uns unter{' '}
-            <a href="mailto:support@finclue.de" className="text-emerald-400 hover:underline">
-              support@finclue.de
+            <a href="mailto:team@finclue.de" className="text-emerald-400 hover:underline">
+              team@finclue.de
             </a>
           </p>
         </div>

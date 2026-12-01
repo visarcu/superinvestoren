@@ -567,13 +567,13 @@ export function parseFlatexDepotXLSXFiles(files: FlatexDepotFile[]): FlatexXLSXP
       notices.push(
         `${unsupportedCount} ${unsupportedCount === 1 ? 'Buchung' : 'Buchungen'} nicht übernommen, weil der Import ` +
         `diese Buchungsart noch nicht kennt: ${kindList}. Depotüberträge und Kapitalmaßnahmen kannst du über ` +
-        `"Aktivität hinzufügen" nachtragen. Schick uns die Datei an support@finclue.de, dann bauen wir sie ein.`
+        `"Aktivität hinzufügen" nachtragen. Schick uns die Datei an team@finclue.de, dann bauen wir sie ein.`
       )
     } else {
       const fileNames = files.map(f => `"${f.fileName}"`).join(', ')
       errors.push(
         `Keine Käufe oder Verkäufe in ${fileNames} gefunden. Die Datei enthält nur Buchungsarten, die der ` +
-        `Import noch nicht kennt: ${kindList}. Schick uns die Datei an support@finclue.de, dann bauen wir sie ein.`
+        `Import noch nicht kennt: ${kindList}. Schick uns die Datei an team@finclue.de, dann bauen wir sie ein.`
       )
     }
   }
