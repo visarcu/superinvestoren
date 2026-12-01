@@ -21,7 +21,8 @@ export async function generateMetadata({ params }: PageProps) {
   const ticker = params.ticker.toUpperCase()
   const stock = stocks.find((s) => s.ticker === ticker)
   return {
-    title: stock ? `${stock.name} (${ticker}) - DCF-Rechner | Finclue` : `${ticker} - DCF-Rechner | Finclue`,
+    // Ohne "| Finclue": Die Vorlage im Root-Layout hängt die Marke selbst an
+    title: stock ? `${stock.name} (${ticker}) - DCF-Rechner` : `${ticker} - DCF-Rechner`,
     description: `Fairen Wert von ${stock ? stock.name : ticker} mit eigenen Annahmen berechnen: Wachstum, Bewertung am Ende und gewünschte Rendite.`,
   }
 }

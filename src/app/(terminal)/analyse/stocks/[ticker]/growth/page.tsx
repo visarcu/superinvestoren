@@ -22,8 +22,8 @@ export async function generateMetadata({ params }: { params: { ticker: string } 
 
   return {
     title: stock
-      ? `${stock.name} (${ticker}) - Wachstum | Finclue`
-      : `${ticker} - Wachstum | Finclue`,
+      ? `${stock.name} (${ticker}) - Wachstum`
+      : `${ticker} - Wachstum`,
     description: stock
       ? `Wachstum von ${stock.name} (${ticker}): Umsatz, Gewinn je Aktie und Free Cash Flow pro Jahr, im Durchschnitt über 3, 5 und 10 Jahre und laut Schätzungen der Analysten.`
       : `Wachstum von ${ticker}: Umsatz, Gewinn je Aktie und Free Cash Flow pro Jahr und im Durchschnitt über mehrere Jahre.`,

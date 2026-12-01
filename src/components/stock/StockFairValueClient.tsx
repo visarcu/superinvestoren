@@ -6,12 +6,15 @@
 // abgezinst.
 //
 // Gerechnet wird in lib/fairValueModel, demselben Modell wie im Rechner unter
-// "DCF" in der Seitenleiste, vorbelegt nach denselben Regeln: der Wert je Aktie
-// der letzten zwölf Monate und ein Vielfaches (beim Gewinn zehn Prozent unter
-// dem heutigen KGV, sonst der Median der letzten Jahre). Das Wachstum trägt der
-// Nutzer selbst ein, denn daran hängt das Ergebnis. Bis dahin zeigt der Rechner,
-// wie viel Wachstum im heutigen Kurs steckt. Nur ein Direktlink mit ?basis=…
-// belegt auch das Wachstum vor, wenn es zwischen 0 und 25 % pro Jahr liegt.
+// "DCF" in der Seitenleiste. Vorbelegt sind der Wert je Aktie der letzten zwölf
+// Monate und das Vielfache am Ende: der Median der letzten Jahre, beim KGV
+// höchstens 40. Anders als der große Rechner startet dieser Tab auch beim Gewinn
+// nicht zehn Prozent unter dem heutigen KGV: Ein Vielfaches, das am heutigen
+// Kurs hängt, kürzt den Kurs aus der Rückrechnung heraus, und "Was im heutigen
+// Kurs steckt" zeigt dann bei jeder Aktie fast dieselbe Zahl. Das Wachstum trägt
+// der Nutzer selbst ein, denn daran hängt das Ergebnis. Bis dahin zeigt der
+// Rechner, wie viel Wachstum im heutigen Kurs steckt. Nur ein Direktlink mit
+// ?basis=… belegt auch das Wachstum vor, wenn es zwischen 0 und 25 % pro Jahr liegt.
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
@@ -55,7 +58,12 @@ interface ModeFacts {
   median: MultipleMedian | null
   /** Vorbelegung des Vielfachen, null wenn sich keine begründen lässt */
   startMultiple: number | null
+  /** Woher die Vorbelegung stammt: Median der letzten Jahre, gekürzter Median oder Richtwert ohne Historie */
+  startSource: 'median' | 'capped' | 'guide' | null
 }
+
+/** Höher startet das KGV am Ende nicht, auch wenn der Median der letzten Jahre darüber liegt */
+const MAX_START_PE = 40
 
 function factsOf(basis: ValuationBasis, mode: CalculatorMode): ModeFacts {
   const facts = rawFactsOf(basis, mode)
@@ -66,16 +74,18 @@ function factsOf(basis: ValuationBasis, mode: CalculatorMode): ModeFacts {
 function rawFactsOf(basis: ValuationBasis, mode: CalculatorMode): ModeFacts {
   const positive = (value: number) => (Number.isFinite(value) && value > 0 ? value : null)
   if (mode === 'earnings') {
+    const median = basis.peMultiple5YMedian
     return {
       base: basis.epsTTM || null,
       growth: basis.epsGrowth5Y || null,
       growthYears: 5,
       current: positive(basis.peTTM),
-      median: basis.peMultiple5YMedian,
-      // Zehn Prozent unter dem heutigen KGV, begrenzt auf 10 bis 40; ohne KGV der Median
-      startMultiple: positive(basis.peTTM)
-        ? Math.max(10, Math.min(40, Math.round(basis.peTTM * 0.9)))
-        : basis.peMultiple5YMedian?.value ?? null,
+      median,
+      // Median der letzten Jahre, höchstens MAX_START_PE. Ohne Historie bleibt das Feld leer:
+      // Ein Start beim heutigen KGV (mit oder ohne Abschlag) hängt am Kurs, und die
+      // Rückrechnung "Was im heutigen Kurs steckt" ergibt dann bei jeder Aktie dasselbe.
+      startMultiple: median ? Math.min(MAX_START_PE, median.value) : null,
+      startSource: median ? (median.value > MAX_START_PE ? 'capped' : 'median') : null,
     }
   }
   if (mode === 'cashflow') {
@@ -86,6 +96,7 @@ function rawFactsOf(basis: ValuationBasis, mode: CalculatorMode): ModeFacts {
       current: positive(basis.fcfYield) ? 100 / basis.fcfYield : null,
       median: basis.fcfMultiple5YMedian,
       startMultiple: basis.fcfMultiple5YMedian?.value ?? FALLBACK_FCF_MULTIPLE,
+      startSource: basis.fcfMultiple5YMedian ? 'median' : 'guide',
     }
   }
   if (mode === 'opcashflow') {
@@ -96,6 +107,7 @@ function rawFactsOf(basis: ValuationBasis, mode: CalculatorMode): ModeFacts {
       current: positive(basis.ocfYield) ? 100 / basis.ocfYield : null,
       median: basis.ocfMultiple5YMedian,
       startMultiple: basis.ocfMultiple5YMedian?.value ?? FALLBACK_OCF_MULTIPLE,
+      startSource: basis.ocfMultiple5YMedian ? 'median' : 'guide',
     }
   }
   const oe = basis.ownerEarnings
@@ -106,6 +118,7 @@ function rawFactsOf(basis: ValuationBasis, mode: CalculatorMode): ModeFacts {
     current: oe && positive(oe.yieldPct) ? 100 / oe.yieldPct : null,
     median: oe?.multipleMedian ?? null,
     startMultiple: oe?.multipleMedian?.value ?? FALLBACK_FCF_MULTIPLE,
+    startSource: oe?.multipleMedian ? 'median' : 'guide',
   }
 }
 
@@ -321,6 +334,26 @@ export default function StockFairValueClient({ ticker, initialMode }: { ticker: 
     <button type="button" onClick={() => setField(field, de(value, digits))}>{label}</button>
   )
 
+  // Woher das Vielfache am Ende stammt. Die Rückrechnung hängt an dieser einen Annahme,
+  // deshalb nennt der Satz unter der Zahl den Median und den heutigen Wert dazu.
+  const multipleOrigin = ((): string => {
+    if (!Number.isFinite(parsed.multiple)) return ''
+    const shown = (value: number) => de(value, 1)
+    const today = facts.current != null ? `heute ${num(facts.current, 1)}` : null
+    const median = facts.median ? `Median der letzten ${facts.median.years} Jahre ${num(facts.median.value, 1)}` : null
+    const aside = (...parts: Array<string | null>) => {
+      const list = parts.filter(Boolean)
+      return list.length ? ` (${list.join(', ')})` : ''
+    }
+    if (facts.startMultiple != null && shown(parsed.multiple) === shown(facts.startMultiple)) {
+      if (facts.startSource === 'median' && facts.median) return `, dem Median der letzten ${facts.median.years} Jahre${aside(today)}`
+      if (facts.startSource === 'capped') return `${aside(median, today)}. Der Rechner startet höchstens bei ${MAX_START_PE}`
+      if (facts.startSource === 'guide') return `, einem Richtwert${aside(today)}. Für einen Median fehlt die Historie`
+    }
+    if (facts.current != null && shown(parsed.multiple) === shown(facts.current)) return `, dem heutigen Wert${aside(median)}`
+    return aside(median, today)
+  })()
+
   // Wie sich der Wert ändert, wenn Wachstum oder Vielfaches anders ausfallen
   const growthSteps = [-4, -2, 0, 2, 4].map(delta => parsed.growth + delta).filter(g => g > -100)
   const multipleSteps = [0.8, 0.9, 1, 1.1, 1.2].map(factor => parsed.multiple * factor)
@@ -387,7 +420,7 @@ export default function StockFairValueClient({ ticker, initialMode }: { ticker: 
               >
                 {facts.median && hintButton(`Median ${facts.median.years} Jahre ${num(facts.median.value, 1)}`, facts.median.value, 'multiple')}
                 {facts.current != null && hintButton(`heute ${num(facts.current, 1)}`, facts.current, 'multiple')}
-                {!facts.median && facts.current == null && <span>Für diese Aktie liegt keine Historie vor.</span>}
+                {!facts.median && <span>{facts.current == null ? 'Für diese Aktie liegt keine Historie vor.' : 'Für einen Median fehlt die Historie.'}</span>}
               </NumberField>
 
               <NumberField
@@ -480,7 +513,7 @@ export default function StockFairValueClient({ ticker, initialMode }: { ticker: 
               </div>
               <p className="mt-1.5 max-w-[64ch] text-[13px] leading-relaxed text-theme-secondary">
                 {implied != null
-                  ? <>So stark muss der Wert &bdquo;{def.base}&ldquo; {years} {years === 1 ? 'Jahr' : 'Jahre'} lang wachsen, damit du zum heutigen Kurs auf {wanted} Rendite pro Jahr kommst. Gerechnet mit {def.multiple} {num(parsed.multiple, 1)} am Ende{marginOfSafety > 0 ? ` und ${pct(marginOfSafety, 0)} Sicherheitsmarge` : ''}.</>
+                  ? <>So stark muss der Wert &bdquo;{def.base}&ldquo; {years} {years === 1 ? 'Jahr' : 'Jahre'} lang wachsen, damit du zum heutigen Kurs auf {wanted} Rendite pro Jahr kommst. Gerechnet mit {marginOfSafety > 0 ? `${pct(marginOfSafety, 0)} Sicherheitsmarge und ` : ''}{def.multiple} {num(parsed.multiple, 1)} am Ende{multipleOrigin}.</>
                   : <>Mit diesen Annahmen geht die Rechnung bei keinem Wachstum zwischen −95 und 200 % pro Jahr auf.</>}
               </p>
               {(facts.growth != null || (mode === 'earnings' && basis.analystEpsGrowth)) && (
