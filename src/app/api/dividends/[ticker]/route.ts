@@ -461,8 +461,23 @@ async function getFinancialHealthMetrics(ticker: string, apiKey: string, outages
   }
 }
 
+// Ergebnis der TTM-Rechnung. amount ist die Summe der letzten zwölf Monate.
+// failed: Die Zahlungen ließen sich nicht laden. bridgeGap: In den zwölf Monaten
+// liegt keine Zahlung, aber ein Jahreszahler ist nur mit seinem Termin im Verzug.
+interface TtmDividend {
+  amount: number
+  failed: boolean
+  bridgeGap: boolean
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000
+// Jahreszahler: zwischen den letzten beiden Zahlungen liegen rund zwölf Monate
+const ANNUAL_PAYER_MIN_GAP_DAYS = 300
+// So lange nach der letzten Zahlung gilt ein Jahreszahler noch als zahlend (15 Monate)
+const ANNUAL_PAYER_MAX_DAYS_SINCE_PAYMENT = 456
+
 // ✅ ENHANCED: Get TTM with split-adjusted data
-async function getTTMDividendSplitAdjusted(ticker: string, apiKey: string, outages?: Outages): Promise<number> {
+async function getTTMDividendSplitAdjusted(ticker: string, apiKey: string, outages?: Outages): Promise<TtmDividend> {
   try {
     const historical = await fetchDividendHistorical(ticker, apiKey, outages)
 
@@ -482,13 +497,25 @@ async function getTTMDividendSplitAdjusted(ticker: string, apiKey: string, outag
     if (recentDividends.length > 0) {
       const ttmTotal = recentDividends.reduce((sum: number, div: { amount: number }) => sum + div.amount, 0)
       console.log(`✅ [TTM Split-Adjusted] ${ticker}: ${ttmTotal.toFixed(4)} from ${recentDividends.length} payments`)
-      return ttmTotal
+      return { amount: ttmTotal, failed: false, bridgeGap: false }
     }
     
-    return 0
+    // Zwölf Monate ohne Zahlung. Zahlt jemand einmal im Jahr, kann der Termin nur
+    // etwas später liegen als im Vorjahr; dann gilt das letzte volle Jahr weiter.
+    // Wer länger nichts gezahlt hat oder öfter als jährlich zahlte, zahlt nicht mehr.
+    const paidAt = historical
+      .filter((div: { adjDividend?: number; dividend?: number }) => (div.adjDividend || div.dividend || 0) > 0)
+      .map((div: { date: string }) => new Date(div.date).getTime())
+      .filter((time: number) => Number.isFinite(time) && time <= now.getTime())
+      .sort((a: number, b: number) => b - a)
+    const daysSinceLast = paidAt.length > 0 ? (now.getTime() - paidAt[0]) / DAY_MS : Infinity
+    const lastGapDays = paidAt.length > 1 ? (paidAt[0] - paidAt[1]) / DAY_MS : 0
+    const bridgeGap = daysSinceLast <= ANNUAL_PAYER_MAX_DAYS_SINCE_PAYMENT && lastGapDays >= ANNUAL_PAYER_MIN_GAP_DAYS
+
+    return { amount: 0, failed: false, bridgeGap }
   } catch (error) {
     console.warn(`⚠️ TTM calculation failed for ${ticker}:`, error)
-    return 0
+    return { amount: 0, failed: true, bridgeGap: false }
   }
 }
 
@@ -587,11 +614,15 @@ async function getFinancialContextModern(ticker: string, modernDividends: Record
       profile: Array.isArray(profileData) ? profileData[0] : profileData
     }
 
-    const finalTTMDividend = await getTTMDividendSplitAdjusted(ticker, apiKey, outages)
+    const ttm = await getTTMDividendSplitAdjusted(ticker, apiKey, outages)
 
-    // Fallback to modern historical if TTM failed
-    let fallbackTTM = finalTTMDividend
-    if (fallbackTTM === 0) {
+    // Rückfall auf das letzte volle Jahr. Er galt früher immer, sobald zwölf Monate
+    // nichts kam, auch mit Jahren alten Werten: Boeing trug 2026 noch die Dividende
+    // von 2020 als aktuell, samt Rendite. Jetzt nur noch in zwei Fällen: Die
+    // Zahlungen ließen sich nicht laden und das letzte Jahr ist das Vorjahr, oder
+    // ein Jahreszahler ist mit seinem Termin im Verzug (bridgeGap).
+    let fallbackTTM = ttm.amount
+    if (fallbackTTM === 0 && (ttm.failed || ttm.bridgeGap)) {
       const years = Object.keys(modernDividends)
         .map(y => parseInt(y))
         .sort((a: number, b: number) => b - a)
@@ -599,7 +630,8 @@ async function getFinancialContextModern(ticker: string, modernDividends: Record
       if (years.length > 0) {
         const latestYear = years[0]
         const yearlyDiv = modernDividends[latestYear.toString()]
-        if (yearlyDiv > 0) {
+        const recentEnough = ttm.bridgeGap || latestYear >= new Date().getFullYear() - 1
+        if (yearlyDiv > 0 && recentEnough) {
           fallbackTTM = yearlyDiv
           console.log(`✅ [TTM Fallback] Using ${latestYear} dividend: ${fallbackTTM}`)
         }
