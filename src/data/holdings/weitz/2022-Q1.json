@@ -1,781 +1,845 @@
 {
-  "form": "NPORT-P",
-  "date": "2022-05-25",
-  "period": "2022-05-25",
-  "accession": "0001752724-22-118413",
+  "form": "13F-HR",
+  "date": "2022-02-11",
+  "period": "2021-12-31",
+  "accession": "0001821268-22-000060",
   "quarterKey": "2022-Q1",
   "positions": [
     {
-      "name": "LINCOLN NEB ELEC SYS REV",
-      "cusip": "534272J26",
-      "shares": 1000000,
-      "value": 1015880.5,
-      "pctOfPortfolio": 3.08715111872
-    },
-    {
-      "name": "NEBRASKA ST COLLEGE FACS CORP",
-      "cusip": "639684EX3",
-      "shares": 750000,
-      "value": 799556.63,
-      "pctOfPortfolio": 2.429766241979
-    },
-    {
-      "name": "DOUGLAS CNTY NEB HOSP AUTH NO 2 REV",
-      "cusip": "259230MQ0",
-      "shares": 700000,
-      "value": 748561.24,
-      "pctOfPortfolio": 2.274796759556
-    },
-    {
-      "name": "OMAHA-DOUGLAS NEB PUB BLDG COMMN",
-      "cusip": "681669CF2",
-      "shares": 725000,
-      "value": 727261.13,
-      "pctOfPortfolio": 2.210068025797
-    },
-    {
-      "name": "BOYS TOWN VLG NEB REV",
-      "cusip": "103627AA3",
-      "shares": 700000,
-      "value": 721209.37,
-      "pctOfPortfolio": 2.191677380781
-    },
-    {
-      "name": "OMAHA-DOUGLAS NEB PUB BLDG COMMN",
-      "cusip": "681669FF9",
-      "shares": 550000,
-      "value": 643529.1,
-      "pctOfPortfolio": 1.955615430155
-    },
-    {
-      "name": "SARPY CNTY NEB SCH DIST NO 001",
-      "cusip": "80381LAN4",
-      "shares": 550000,
-      "value": 633835.57,
-      "pctOfPortfolio": 1.926157839441
-    },
-    {
-      "name": "OMAHA NEB PUB FACS CORP LEASE REV",
-      "cusip": "681785GN5",
-      "shares": 585000,
-      "value": 626832.41,
-      "pctOfPortfolio": 1.904875992581
-    },
-    {
-      "name": "SEWARD CNTY NEB",
-      "cusip": "818468BK5",
-      "shares": 605000,
-      "value": 621501.19,
-      "pctOfPortfolio": 1.888674990803
-    },
-    {
-      "name": "OMAHA NEB PUB FACS CORP LEASE REV",
-      "cusip": "681785KW0",
-      "shares": 500000,
-      "value": 539659.1,
-      "pctOfPortfolio": 1.639965718697
-    },
-    {
-      "name": "PUBLIC PWR GENERATION AGY NEB REV",
-      "cusip": "744434DL2",
-      "shares": 500000,
-      "value": 537425.3,
-      "pctOfPortfolio": 1.633177441759
-    },
-    {
-      "name": "BEXAR CNTY TEX",
-      "cusip": "088281WW6",
-      "shares": 500000,
-      "value": 528405.7,
-      "pctOfPortfolio": 1.605767851527
-    },
-    {
-      "name": "DOUGLAS CNTY NEB HOSP AUTH NO 2 HOSP REV",
-      "cusip": "25923PAL9",
-      "shares": 500000,
-      "value": 527460.45,
-      "pctOfPortfolio": 1.602895338869
-    },
-    {
-      "name": "NEBRASKA PUB PWR DIST REV",
-      "cusip": "63968AQ24",
-      "shares": 480000,
-      "value": 527210.35,
-      "pctOfPortfolio": 1.602135311981
-    },
-    {
-      "name": "GRETNA NEB CTFS PARTN",
-      "cusip": "397806AD2",
-      "shares": 500000,
-      "value": 521572.95,
-      "pctOfPortfolio": 1.585003862252
-    },
-    {
-      "name": "LINCOLN-LANCASTER CNTY NEB PUB BLDG COMMN",
-      "cusip": "533735JS6",
-      "shares": 500000,
-      "value": 515207.05,
-      "pctOfPortfolio": 1.565658579705
-    },
-    {
-      "name": "BELLEVUE NEB",
-      "cusip": "0792126H4",
-      "shares": 500000,
-      "value": 511642.85,
-      "pctOfPortfolio": 1.554827360858
-    },
-    {
-      "name": "OMAHA PUB PWR DIST NEB ELEC REV",
-      "cusip": "682001CQ3",
-      "shares": 500000,
-      "value": 506701.85,
-      "pctOfPortfolio": 1.539812195514
-    },
-    {
-      "name": "SARPY CNTY NEB CTFS PARTN",
-      "cusip": "80374RAK6",
-      "shares": 500000,
-      "value": 492940.75,
-      "pctOfPortfolio": 1.49799369889
-    },
-    {
-      "name": "METROPOLITAN UTIL DIST OMAHA NEB GAS REV",
-      "cusip": "592625AJ6",
-      "shares": 450000,
-      "value": 473699.88,
-      "pctOfPortfolio": 1.439522773081
-    },
-    {
-      "name": "PAPILLION-LA VISTA NEB SCH DIST NO 27 SARPY CNTY",
-      "cusip": "698873E93",
-      "shares": 400000,
-      "value": 445399.56,
-      "pctOfPortfolio": 1.353521157194
-    },
-    {
-      "name": "UNIVERSITY NEB FACS CORP",
-      "cusip": "914638GY1",
-      "shares": 380000,
-      "value": 421797.72,
-      "pctOfPortfolio": 1.281797714565
-    },
-    {
-      "name": "PAPILLION NEB",
-      "cusip": "698856C41",
-      "shares": 420000,
-      "value": 420930.97,
-      "pctOfPortfolio": 1.279163754929
-    },
-    {
-      "name": "SOUTHEAST CMNTY COLLEGE AREA NEB CTFS PARTN",
-      "cusip": "84134TAC3",
-      "shares": 400000,
-      "value": 404717.44,
-      "pctOfPortfolio": 1.229892588411
-    },
-    {
-      "name": "OMAHA NEB",
-      "cusip": "681712E84",
-      "shares": 400000,
-      "value": 404291.04,
-      "pctOfPortfolio": 1.228596804865
-    },
-    {
-      "name": "UPPER REPUBLICAN NAT RES DIST NEB OCCUPATION TAX SUPPORTED",
-      "cusip": "916425BC4",
-      "shares": 395000,
-      "value": 400203.53,
-      "pctOfPortfolio": 1.216175303449
-    },
-    {
-      "name": "DOUGLAS CNTY NEB SCH DIST NO 001",
-      "cusip": "259291NE8",
-      "shares": 350000,
-      "value": 395534.72,
-      "pctOfPortfolio": 1.201987294116
-    },
-    {
-      "name": "MUNICIPAL ENERGY AGY OF NEB PWR SUPPLY SYS REV",
-      "cusip": "625914JS6",
-      "shares": 350000,
-      "value": 393009.19,
-      "pctOfPortfolio": 1.194312481218
-    },
-    {
-      "name": "NEW MEXICO FIN AUTH REV",
-      "cusip": "64711NF83",
-      "shares": 365000,
-      "value": 386918.8,
-      "pctOfPortfolio": 1.175804443804
-    },
-    {
-      "name": "CASS CNTY NEB SCH DIST NO 022",
-      "cusip": "148010FS5",
-      "shares": 375000,
-      "value": 375650.36,
-      "pctOfPortfolio": 1.141560871698
-    },
-    {
-      "name": "OMAHA NEB SAN SEW REV",
-      "cusip": "681810LK1",
-      "shares": 350000,
-      "value": 374052.21,
-      "pctOfPortfolio": 1.136704266457
-    },
-    {
-      "name": "OMAHA NEB PUB FACS CORP LEASE REV",
-      "cusip": "681785KV2",
-      "shares": 340000,
-      "value": 370966.01,
-      "pctOfPortfolio": 1.127325637984
-    },
-    {
-      "name": "NORFOLK NEB",
-      "cusip": "655762G30",
-      "shares": 375000,
-      "value": 358003.95,
-      "pctOfPortfolio": 1.087935337619
-    },
-    {
-      "name": "DAWSON NEB PUB PWR DIST ELEC SYS REV",
-      "cusip": "239421KS8",
-      "shares": 355000,
-      "value": 355379.92,
-      "pctOfPortfolio": 1.079961193859
-    },
-    {
-      "name": "BOYS TOWN VLG NEB REV",
-      "cusip": "103627AC9",
-      "shares": 325000,
-      "value": 330312.68,
-      "pctOfPortfolio": 1.003784558901
-    },
-    {
-      "name": "WAYNE CNTY NEB SCH DIST NO 595",
-      "cusip": "945815AD0",
-      "shares": 350000,
-      "value": 325216.19,
-      "pctOfPortfolio": 0.988296876241
-    },
-    {
-      "name": "OMAHA NEB",
-      "cusip": "681712S63",
-      "shares": 315000,
-      "value": 315306.43,
-      "pctOfPortfolio": 0.95818218591
-    },
-    {
-      "name": "MUNICIPAL ENERGY AGY OF NEB PWR SUPPLY SYS REV",
-      "cusip": "625914HJ8",
-      "shares": 300000,
-      "value": 300000,
-      "pctOfPortfolio": 0.911667598321
-    },
-    {
-      "name": "OMAHA NEB SPL TAX REV",
-      "cusip": "68189PHR8",
-      "shares": 260000,
-      "value": 285317.32,
-      "pctOfPortfolio": 0.867048519612
-    },
-    {
-      "name": "NEBRASKA INVT FIN AUTH SINGLE FAMILY HSG REV",
-      "cusip": "63968MXA2",
-      "shares": 325000,
-      "value": 278978.9,
-      "pctOfPortfolio": 0.847786745817
-    },
-    {
-      "name": "OMAHA NEB SAN SEW REV",
-      "cusip": "681810LE5",
-      "shares": 250000,
-      "value": 278508.65,
-      "pctOfPortfolio": 0.846357706857
-    },
-    {
-      "name": "AUSTIN TEX ARPT SYS REV",
-      "cusip": "052398FG4",
-      "shares": 250000,
-      "value": 276222.3,
-      "pctOfPortfolio": 0.839409736145
-    },
-    {
-      "name": "PAPILLION-LA VISTA NEB SCH DIST NO 27 SARPY CNTY",
-      "cusip": "698873YH3",
-      "shares": 275000,
-      "value": 275184.36,
-      "pctOfPortfolio": 0.836255548589
-    },
-    {
-      "name": "LANCASTER CNTY NEB SCH DIST NO 001",
-      "cusip": "514014QL6",
-      "shares": 250000,
-      "value": 269773.75,
-      "pctOfPortfolio": 0.819813289175
-    },
-    {
-      "name": "MADISON CNTY NEB HOSP AUTH NO 001 HOSP REV",
-      "cusip": "557352EM9",
-      "shares": 250000,
-      "value": 259256.45,
-      "pctOfPortfolio": 0.787852350402
-    },
-    {
-      "name": "BUFFALO CNTY NEB SCH DIST NO 007 KEARNEY",
-      "cusip": "119475KG5",
-      "shares": 250000,
-      "value": 256667.88,
-      "pctOfPortfolio": 0.779985965752
-    },
-    {
-      "name": "DOUGLAS CNTY NEB HOSP AUTH NO 3 REV",
-      "cusip": "259234BZ4",
-      "shares": 250000,
-      "value": 255265.98,
-      "pctOfPortfolio": 0.775725743065
-    },
-    {
-      "name": "UNIVERSITY NEB UNIV REVS",
-      "cusip": "914641X67",
-      "shares": 250000,
-      "value": 252427.4,
-      "pctOfPortfolio": 0.767099605028
-    },
-    {
-      "name": "DOUGLAS CNTY NEB SCH DIST NO 066",
-      "cusip": "259363SG5",
-      "shares": 250000,
-      "value": 252008.05,
-      "pctOfPortfolio": 0.76582524567
-    },
-    {
-      "name": "CASS CNTY NEB SCH DIST NO 022",
-      "cusip": "148010FT3",
-      "shares": 250000,
-      "value": 250453.05,
-      "pctOfPortfolio": 0.761099768618
-    },
-    {
-      "name": "UPPER REPUBLICAN NAT RES DIST NEB OCCUPATION TAX SUPPORTED",
-      "cusip": "916425BA8",
-      "shares": 245000,
-      "value": 248401.19,
-      "pctOfPortfolio": 0.754864387691
-    },
-    {
-      "name": "DAWSON NEB PUB PWR DIST ELEC SYS REV",
-      "cusip": "239421KR0",
-      "shares": 245000,
-      "value": 245278.96,
-      "pctOfPortfolio": 0.745376267939
-    },
-    {
-      "name": "NEBRASKA COOP REPUBLICAN PLATTE ENHANCEMENT PROJ RIV FLOW ENHANCEMENT REV",
-      "cusip": "639662CW3",
-      "shares": 250000,
-      "value": 238852.48,
-      "pctOfPortfolio": 0.725846889315
-    },
-    {
-      "name": "GRAND IS NEB COMBINED UTILS REV",
-      "cusip": "385630BH0",
-      "shares": 205000,
-      "value": 224539.21,
-      "pctOfPortfolio": 0.682350407698
-    },
-    {
-      "name": "COLUMBUS NEB COMBINED REV",
-      "cusip": "199437NN0",
-      "shares": 200000,
-      "value": 221287.62,
-      "pctOfPortfolio": 0.672469176878
-    },
-    {
-      "name": "PORT SEATTLE WASH REV",
-      "cusip": "735389ZN1",
-      "shares": 200000,
-      "value": 220750.48,
-      "pctOfPortfolio": 0.670836866432
-    },
-    {
-      "name": "SAN DIEGO CNTY CALIF REGL ARPT AUTH ARPT REV",
-      "cusip": "79739GFZ4",
-      "shares": 200000,
-      "value": 215362.04,
-      "pctOfPortfolio": 0.654461979254
-    },
-    {
-      "name": "UNIVERSITY NEB UNIV REVS",
-      "cusip": "914646AH7",
-      "shares": 210000,
-      "value": 213516.77,
-      "pctOfPortfolio": 0.648854403023
-    },
-    {
-      "name": "FLORIDA ST BRD ED PUB ED",
-      "cusip": "34153QBY1",
-      "shares": 200000,
-      "value": 210023.8,
-      "pctOfPortfolio": 0.638239644454
-    },
-    {
-      "name": "KEARNEY CNTY NEB",
-      "cusip": "486800DQ5",
-      "shares": 200000,
-      "value": 204849.74,
-      "pctOfPortfolio": 0.622516234941
-    },
-    {
-      "name": "OMAHA NEB SAN SEW REV",
-      "cusip": "681810KE6",
-      "shares": 200000,
-      "value": 204576.6,
-      "pctOfPortfolio": 0.621686191982
-    },
-    {
-      "name": "SALINE CNTY NEB EDL FACS REV",
-      "cusip": "79517YBV6",
-      "shares": 200000,
-      "value": 196861.62,
-      "pctOfPortfolio": 0.598241201023
-    },
-    {
-      "name": "OMAHA NEB",
-      "cusip": "681712S71",
-      "shares": 185000,
-      "value": 189598.06,
-      "pctOfPortfolio": 0.576168026688
-    },
-    {
-      "name": "PAPIO-MISSOURI RIV NAT RES DIST NEB",
-      "cusip": "698874DV3",
-      "shares": 185000,
-      "value": 186492.84,
-      "pctOfPortfolio": 0.566731598489
-    },
-    {
-      "name": "PAPILLION NEB MUN FACS CORP",
-      "cusip": "698864JG1",
-      "shares": 200000,
-      "value": 183935.42,
-      "pctOfPortfolio": 0.558959875325
-    },
-    {
-      "name": "DODGE CNTY NEB SCH DIST NO 595",
-      "cusip": "256449CL1",
-      "shares": 200000,
-      "value": 178781.32,
-      "pctOfPortfolio": 0.543297122096
-    },
-    {
-      "name": "OMAHA NEB PUB FACS CORP LEASE REV",
-      "cusip": "681785LJ8",
-      "shares": 155000,
-      "value": 171530.27,
-      "pctOfPortfolio": 0.5212619643
-    },
-    {
-      "name": "DAWSON NEB PUB PWR DIST ELEC SYS REV",
-      "cusip": "239421JX9",
-      "shares": 170000,
-      "value": 170046.43,
-      "pctOfPortfolio": 0.516752734803
-    },
-    {
-      "name": "LINCOLN NEB ARPT AUTH",
-      "cusip": "534247QP9",
-      "shares": 150000,
-      "value": 169627.86,
-      "pctOfPortfolio": 0.515480745781
-    },
-    {
-      "name": "OMAHA PUB PWR DIST NEB ELEC REV",
-      "cusip": "682001EQ1",
-      "shares": 150000,
-      "value": 161921.79,
-      "pctOfPortfolio": 0.49206283135
-    },
-    {
-      "name": "PUBLIC PWR GENERATION AGY NEB REV",
-      "cusip": "744434ED9",
-      "shares": 140000,
-      "value": 155697.43,
-      "pctOfPortfolio": 0.473147673576
-    },
-    {
-      "name": "GRAND ISLAND NEB",
-      "cusip": "385622PS8",
-      "shares": 150000,
-      "value": 155294.75,
-      "pctOfPortfolio": 0.471923972547
-    },
-    {
-      "name": "DOUGLAS CNTY NEB HOSP AUTH NO 2 REV",
-      "cusip": "259230MN7",
-      "shares": 140000,
-      "value": 155225.55,
-      "pctOfPortfolio": 0.471713681221
-    },
-    {
-      "name": "GRAND ISLAND NEB",
-      "cusip": "385622PV1",
-      "shares": 150000,
-      "value": 155189.03,
-      "pctOfPortfolio": 0.471602700886
-    },
-    {
-      "name": "COLUMBUS NEB",
-      "cusip": "199432VD4",
-      "shares": 150000,
-      "value": 154970.22,
-      "pctOfPortfolio": 0.470937760928
-    },
-    {
-      "name": "COLUMBUS NEB",
-      "cusip": "199432VE2",
-      "shares": 150000,
-      "value": 154653.56,
-      "pctOfPortfolio": 0.46997546539
-    },
-    {
-      "name": "DOUGLAS CNTY NEB SCH DIST NO 001",
-      "cusip": "259291NG3",
-      "shares": 135000,
-      "value": 152305.29,
-      "pctOfPortfolio": 0.462839326486
-    },
-    {
-      "name": "PAPILLION-LA VISTA NEB SCH DIST NO 27 SARPY CNTY",
-      "cusip": "698873YG5",
-      "shares": 150000,
-      "value": 150110.96,
-      "pctOfPortfolio": 0.456170994616
-    },
-    {
-      "name": "PAPILLION-LA VISTA NEB SCH DIST NO 27 SARPY CNTY",
-      "cusip": "698873YF7",
-      "shares": 150000,
-      "value": 150106.67,
-      "pctOfPortfolio": 0.456157957769
-    },
-    {
-      "name": "NEBRASKA ST CTFS PARTN",
-      "cusip": "63968HG20",
-      "shares": 150000,
-      "value": 149186.25,
-      "pctOfPortfolio": 0.4533609008
-    },
-    {
-      "name": "LINCOLN NEB",
-      "cusip": "534239DK1",
-      "shares": 135000,
-      "value": 140028.6,
-      "pctOfPortfolio": 0.425531791527
-    },
-    {
-      "name": "GRAND IS NEB COMBINED UTILS REV",
-      "cusip": "385630BJ6",
-      "shares": 125000,
-      "value": 136680.94,
-      "pctOfPortfolio": 0.415358614353
-    },
-    {
-      "name": "DAWSON NEB PUB PWR DIST ELEC SYS REV",
-      "cusip": "239421KQ2",
-      "shares": 135000,
-      "value": 135113.68,
-      "pctOfPortfolio": 0.410595880486
-    },
-    {
-      "name": "AUSTIN TEX ELEC UTIL SYS REV",
-      "cusip": "052414TY5",
-      "shares": 100000,
-      "value": 119853.92,
-      "pctOfPortfolio": 0.364223117985
-    },
-    {
-      "name": "NEBRASKA INVT FIN AUTH SINGLE FAMILY HSG REV",
-      "cusip": "63968MSV2",
+      "name": "ALPHABET INC",
+      "cusip": "02079K107",
+      "shares": 58978,
+      "value": 170658000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CAP STK CL C",
+      "putCall": null
+    },
+    {
+      "name": "BERKSHIRE HATHAWAY INC DEL",
+      "cusip": "084670702",
+      "shares": 505819,
+      "value": 151240000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL B NEW",
+      "putCall": null
+    },
+    {
+      "name": "LIBERTY BROADBAND CORP",
+      "cusip": "530307305",
+      "shares": 654421,
+      "value": 105427000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM SER C",
+      "putCall": null
+    },
+    {
+      "name": "SCHWAB CHARLES CORP",
+      "cusip": "808513105",
+      "shares": 1242013,
+      "value": 104453000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "META PLATFORMS INC",
+      "cusip": "30303M102",
+      "shares": 306900,
+      "value": 103226000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
+    },
+    {
+      "name": "VISA INC",
+      "cusip": "92826C839",
+      "shares": 444121,
+      "value": 96245000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM CL A",
+      "putCall": null
+    },
+    {
+      "name": "LIBERTY MEDIA CORP DEL",
+      "cusip": "531229607",
+      "shares": 1832200,
+      "value": 93167000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM C SIRIUSXM",
+      "putCall": null
+    },
+    {
+      "name": "MASTERCARD INCORPORATED",
+      "cusip": "57636Q104",
+      "shares": 257892,
+      "value": 92666000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
+    },
+    {
+      "name": "LABORATORY CORP AMER HLDGS",
+      "cusip": "50540R409",
+      "shares": 289369,
+      "value": 90923000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM NEW",
+      "putCall": null
+    },
+    {
+      "name": "COSTAR GROUP INC",
+      "cusip": "22160N109",
+      "shares": 1129400,
+      "value": 89256000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "AON PLC",
+      "cusip": "G0403H108",
+      "shares": 250907,
+      "value": 75413000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS CL A",
+      "putCall": null
+    },
+    {
+      "name": "CARMAX INC",
+      "cusip": "143130102",
+      "shares": 575000,
+      "value": 74882000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "VULCAN MATLS CO",
+      "cusip": "929160109",
+      "shares": 338185,
+      "value": 70200000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "MARKEL CORP",
+      "cusip": "570535104",
+      "shares": 56368,
+      "value": 69558000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "AUTOZONE INC",
+      "cusip": "053332102",
+      "shares": 33041,
+      "value": 69267000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "FIDELITY NATL INFORMATION SV",
+      "cusip": "31620M106",
+      "shares": 583909,
+      "value": 63734000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "LIBERTY GLOBAL PLC",
+      "cusip": "G5480U120",
+      "shares": 2046000,
+      "value": 57472000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS CL C",
+      "putCall": null
+    },
+    {
+      "name": "THERMO FISHER SCIENTIFIC INC",
+      "cusip": "883556102",
+      "shares": 78342,
+      "value": 52273000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "DANAHER CORPORATION",
+      "cusip": "235851102",
+      "shares": 155561,
+      "value": 51181000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "AMAZON COM INC",
+      "cusip": "023135106",
+      "shares": 14500,
+      "value": 48348000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "ANALOG DEVICES INC",
+      "cusip": "032654105",
+      "shares": 228621,
+      "value": 40185000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "DUN & BRADSTREET HLDGS INC",
+      "cusip": "26484T106",
+      "shares": 1836000,
+      "value": 37620000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "ACCENTURE PLC IRELAND",
+      "cusip": "G1151C101",
+      "shares": 88232,
+      "value": 36577000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS CLASS A",
+      "putCall": null
+    },
+    {
+      "name": "TEXAS INSTRS INC",
+      "cusip": "882508104",
+      "shares": 186201,
+      "value": 35093000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "BLACK KNIGHT INC",
+      "cusip": "09215C105",
+      "shares": 413000,
+      "value": 34234000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "LKQ CORP",
+      "cusip": "501889208",
+      "shares": 562000,
+      "value": 33737000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "ROPER TECHNOLOGIES INC",
+      "cusip": "776696106",
+      "shares": 66284,
+      "value": 32602000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "S&P GLOBAL INC",
+      "cusip": "78409V104",
+      "shares": 68799,
+      "value": 32468000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "ORACLE CORP",
+      "cusip": "68389X105",
+      "shares": 362142,
+      "value": 31582000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "SALESFORCE COM INC",
+      "cusip": "79466L302",
       "shares": 120000,
-      "value": 119327.17,
-      "pctOfPortfolio": 0.362622381627
+      "value": 30496000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "NEBRASKA EDL HEALTH CULTURAL & SOCIAL SVCS FIN AUTH REV",
-      "cusip": "63967UAB8",
-      "shares": 110000,
-      "value": 117360.31,
-      "pctOfPortfolio": 0.356645306519
+      "name": "LINDE PLC",
+      "cusip": "G5494J103",
+      "shares": 84386,
+      "value": 29234000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS",
+      "putCall": null
     },
     {
-      "name": "SALT LAKE CITY UTAH PUB UTILS REV",
-      "cusip": "795604BG1",
-      "shares": 100000,
-      "value": 116408.28,
-      "pctOfPortfolio": 0.353752190174
+      "name": "MARTIN MARIETTA MATLS INC",
+      "cusip": "573284106",
+      "shares": 66182,
+      "value": 29154000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "UNIVERSITY NEB UNIV REVS",
-      "cusip": "914646BF0",
-      "shares": 100000,
-      "value": 115512.7,
-      "pctOfPortfolio": 0.351030619281
+      "name": "COMCAST CORP NEW",
+      "cusip": "20030N101",
+      "shares": 562843,
+      "value": 28328000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
-      "name": "PIERCE CNTY WASH SCH DIST NO 010 TACOMA",
-      "cusip": "720424C24",
-      "shares": 100000,
-      "value": 110857.46,
-      "pctOfPortfolio": 0.336883847713
+      "name": "PERIMETER SOLUTIONS SA",
+      "cusip": "L7579L106",
+      "shares": 2010000,
+      "value": 27919000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "OMAHA NEB SAN SEW REV",
-      "cusip": "681810MV6",
-      "shares": 100000,
-      "value": 110600.97,
-      "pctOfPortfolio": 0.336104402306
+      "name": "LIBERTY BROADBAND CORP",
+      "cusip": "530307107",
+      "shares": 163750,
+      "value": 26347000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM SER A",
+      "putCall": null
     },
     {
-      "name": "COLUMBUS NEB COMBINED REV",
-      "cusip": "199437MF8",
-      "shares": 100000,
-      "value": 109025.57,
-      "pctOfPortfolio": 0.331316931858
+      "name": "AXALTA COATING SYS LTD",
+      "cusip": "G0750C108",
+      "shares": 733500,
+      "value": 24294000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "COLUMBUS NEB COMBINED REV",
-      "cusip": "199437ME1",
-      "shares": 100000,
-      "value": 108417.22,
-      "pctOfPortfolio": 0.329468221913
+      "name": "CORECARD CORPORATION",
+      "cusip": "45816D100",
+      "shares": 615000,
+      "value": 23862000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "DAWSON NEB PUB PWR DIST ELEC SYS REV",
-      "cusip": "239421JY7",
+      "name": "HEICO CORP NEW",
+      "cusip": "422806208",
+      "shares": 175500,
+      "value": 22555000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
+    },
+    {
+      "name": "LIBERTY MEDIA CORP DEL",
+      "cusip": "531229409",
+      "shares": 420000,
+      "value": 21357000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM A SIRIUSXM",
+      "putCall": null
+    },
+    {
+      "name": "GUIDEWIRE SOFTWARE INC",
+      "cusip": "40171V100",
+      "shares": 180800,
+      "value": 20526000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "FIRST REP BK SAN FRANCISCO C",
+      "cusip": "33616C100",
+      "shares": 99050,
+      "value": 20455000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "LIBERTY LATIN AMERICA LTD",
+      "cusip": "G9001E128",
+      "shares": 1768620,
+      "value": 20162000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM CL C",
+      "putCall": null
+    },
+    {
+      "name": "MARKETAXESS HLDGS INC",
+      "cusip": "57060D108",
+      "shares": 42800,
+      "value": 17602000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "IDEX CORP",
+      "cusip": "45167R104",
+      "shares": 70444,
+      "value": 16647000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "JPMORGAN CHASE & CO",
+      "cusip": "46625H100",
+      "shares": 92065,
+      "value": 14578000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "ACI WORLDWIDE INC",
+      "cusip": "004498101",
+      "shares": 335700,
+      "value": 11649000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "REDWOOD TR INC",
+      "cusip": "758075AC9",
+      "shares": 10850000,
+      "value": 11190000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "NOTE 4.750% 8/1",
+      "putCall": null
+    },
+    {
+      "name": "REDWOOD TR INC",
+      "cusip": "758075AD7",
+      "shares": 9000000,
+      "value": 9088000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "NOTE 5.625% 7/1",
+      "putCall": null
+    },
+    {
+      "name": "QURATE RETAIL INC",
+      "cusip": "74915M100",
+      "shares": 1100000,
+      "value": 8360000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM SER A",
+      "putCall": null
+    },
+    {
+      "name": "INGERSOLL RAND INC",
+      "cusip": "45687V106",
+      "shares": 130000,
+      "value": 8043000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "MICROSOFT CORP",
+      "cusip": "594918104",
+      "shares": 18021,
+      "value": 6061000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "DOLBY LABORATORIES INC",
+      "cusip": "25659T107",
+      "shares": 50000,
+      "value": 4761000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM CL A",
+      "putCall": null
+    },
+    {
+      "name": "RWT HLDGS INC",
+      "cusip": "749772AD1",
+      "shares": 3500000,
+      "value": 3606000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "NOTE 5.750%10/0",
+      "putCall": null
+    },
+    {
+      "name": "DIAGEO PLC",
+      "cusip": "25243Q205",
+      "shares": 13905,
+      "value": 3061000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SPON ADR NEW",
+      "putCall": null
+    },
+    {
+      "name": "LIBERTY MEDIA CORP DEL",
+      "cusip": "531229888",
       "shares": 105000,
-      "value": 105048.39,
-      "pctOfPortfolio": 0.319230711395
+      "value": 2951000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM C BRAVES GRP",
+      "putCall": null
     },
     {
-      "name": "UNIVERSITY NEB UNIV REVS",
-      "cusip": "914646AJ3",
-      "shares": 100000,
-      "value": 104784.89,
-      "pctOfPortfolio": 0.318429963355
+      "name": "FORTIVE CORP",
+      "cusip": "34959J108",
+      "shares": 32921,
+      "value": 2512000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "COLORADO BRDG ENTERPRISE REV",
-      "cusip": "19633SAC7",
-      "shares": 100000,
-      "value": 103408.64,
-      "pctOfPortfolio": 0.314247688248
+      "name": "HONEYWELL INTL INC",
+      "cusip": "438516106",
+      "shares": 11944,
+      "value": 2490000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "UNIVERSITY NEB UNIV REVS",
-      "cusip": "914646AG9",
-      "shares": 100000,
-      "value": 103292.42,
-      "pctOfPortfolio": 0.31389450822
+      "name": "REDWOOD TR INC",
+      "cusip": "758075402",
+      "shares": 125485,
+      "value": 1655000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "OMAHA NEB",
-      "cusip": "6817126M2",
-      "shares": 100000,
-      "value": 102974.05,
-      "pctOfPortfolio": 0.312927016176
-    },
-    {
-      "name": "ARIZONA INDL DEV AUTH REV",
-      "cusip": "04052ACL8",
-      "shares": 100000,
-      "value": 102767.09,
-      "pctOfPortfolio": 0.312298087089
-    },
-    {
-      "name": "OMAHA NEB",
-      "cusip": "6817126N0",
-      "shares": 100000,
-      "value": 102707.87,
-      "pctOfPortfolio": 0.312118123905
-    },
-    {
-      "name": "DOUGLAS CNTY NEB SCH DIST NO 059",
-      "cusip": "259353LQ1",
-      "shares": 100000,
-      "value": 102389.26,
-      "pctOfPortfolio": 0.311149902526
-    },
-    {
-      "name": "LINCOLN NEB",
-      "cusip": "534239DJ4",
-      "shares": 100000,
-      "value": 100468.72,
-      "pctOfPortfolio": 0.305313588895
-    },
-    {
-      "name": "NEBRASKA INVT FIN AUTH SINGLE FAMILY HSG REV",
-      "cusip": "63968MNK1",
-      "shares": 100000,
-      "value": 99953.52,
-      "pctOfPortfolio": 0.30374795174
-    },
-    {
-      "name": "BLAIR NEB WTR SYS REV",
-      "cusip": "093030FM1",
-      "shares": 100000,
-      "value": 99329.77,
-      "pctOfPortfolio": 0.301852442858
-    },
-    {
-      "name": "BLAIR NEB WTR SYS REV",
-      "cusip": "093030FL3",
-      "shares": 100000,
-      "value": 99176.73,
-      "pctOfPortfolio": 0.301387370828
-    },
-    {
-      "name": "BLAIR NEB WTR SYS REV",
-      "cusip": "093030FN9",
-      "shares": 100000,
-      "value": 99011.25,
-      "pctOfPortfolio": 0.30088449498
-    },
-    {
-      "name": "BLAIR NEB WTR SYS REV",
-      "cusip": "093030FP4",
-      "shares": 100000,
-      "value": 98306.23,
-      "pctOfPortfolio": 0.298742015346
-    },
-    {
-      "name": "BLAIR NEB WTR SYS REV",
-      "cusip": "093030FQ2",
-      "shares": 100000,
-      "value": 98211.95,
-      "pctOfPortfolio": 0.298455508609
-    },
-    {
-      "name": "SAUNDERS CNTY NEB SCH DIST NO 1 ASHLAND-GREENWOOD",
-      "cusip": "804494GN6",
-      "shares": 100000,
-      "value": 97402.25,
-      "pctOfPortfolio": 0.295994917761
-    },
-    {
-      "name": "PAPILLION NEB MUN FACS CORP",
-      "cusip": "698864JE6",
-      "shares": 100000,
-      "value": 93642.93,
-      "pctOfPortfolio": 0.284570750309
-    },
-    {
-      "name": "NEBRASKA PUB PWR DIST REV",
-      "cusip": "63968AP74",
-      "shares": 65000,
-      "value": 71442.16,
-      "pctOfPortfolio": 0.217105008086
+      "name": "LIBERTY MEDIA CORP DEL",
+      "cusip": "531229706",
+      "shares": 11000,
+      "value": 316000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM A BRAVES GRP",
+      "putCall": null
     }
   ],
-  "totalValue": 31000327.330000006,
-  "positionsCount": 110
+  "totalValue": 2492946000,
+  "positionsCount": 59,
+  "portfolioSummary": {
+    "byType": {
+      "STOCK": 2492946000
+    },
+    "percentages": {
+      "STOCK": "100.0%"
+    }
+  }
 }

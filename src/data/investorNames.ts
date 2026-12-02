@@ -105,9 +105,6 @@ export const investorNames: Record<string, string> = {
   lountzis: 'Paul Lountzis - Lountzis Asset Management',
   aschenbrenner: 'Leopold Aschenbrenner - Situational Awareness LP',
   check: 'Steven Check - Check Capital Management',
-  nygren: 'Bill Nygren - Oakmark Fund',
-  nygren_oakmark_select: 'Bill Nygren - Oakmark Select Fund',
-  bobrinskoy: 'Charles Bobrinskoy - Ariel Focus Fund',
   baron_partners_fund: 'Ron Baron - Baron Partners Fund',
   ark_innovation_etf: 'Catherine Wood - ARK Innovation ETF',
 

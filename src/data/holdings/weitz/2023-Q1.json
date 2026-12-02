@@ -1,263 +1,831 @@
 {
-  "form": "NPORT-P",
-  "date": "2023-05-25",
-  "period": "2023-05-25",
-  "accession": "0001752724-23-115154",
+  "form": "13F-HR",
+  "date": "2023-02-09",
+  "period": "2022-12-31",
+  "accession": "0001821268-23-000059",
   "quarterKey": "2023-Q1",
   "positions": [
     {
-      "name": "BERKSHIRE HATHAWAY INC,",
+      "name": "BERKSHIRE HATHAWAY INC DEL",
       "cusip": "084670702",
-      "shares": 100000,
-      "value": 30877000,
-      "pctOfPortfolio": 5.907741740226
+      "shares": 380450,
+      "value": 117521005,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL B NEW",
+      "putCall": null
     },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K107",
-      "shares": 276000,
-      "value": 28704000,
-      "pctOfPortfolio": 5.491978460066
+      "shares": 1140560,
+      "value": 101201889,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CAP STK CL C",
+      "putCall": null
     },
     {
-      "name": "COSTAR GROUP, INC",
+      "name": "COSTAR GROUP INC",
       "cusip": "22160N109",
-      "shares": 405000,
-      "value": 27884250,
-      "pctOfPortfolio": 5.335134489099
-    },
-    {
-      "name": "JPMorgan Trust II: JPMorgan US Government Money Market Fund; Institutional Shares",
-      "cusip": "4812C2684",
-      "shares": 25226797.34,
-      "value": 25226797.34,
-      "pctOfPortfolio": 4.82668017028
-    },
-    {
-      "name": "HEICO CORPORATION",
-      "cusip": "422806208",
-      "shares": 180000,
-      "value": 24462000,
-      "pctOfPortfolio": 4.680350372427
-    },
-    {
-      "name": "LKQ CORPORATION",
-      "cusip": "501889208",
-      "shares": 405000,
-      "value": 22987800,
-      "pctOfPortfolio": 4.398289522168
+      "shares": 1105800,
+      "value": 85456224,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "VISA INC",
       "cusip": "92826C839",
-      "shares": 92500,
-      "value": 20855050,
-      "pctOfPortfolio": 3.990227333598
+      "shares": 385600,
+      "value": 80112256,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM CL A",
+      "putCall": null
     },
     {
-      "name": "LABORATORY CORPORATION OF AMERICA HOLDINGS",
-      "cusip": "50540R409",
-      "shares": 88000,
-      "value": 20188960,
-      "pctOfPortfolio": 3.862783356018
-    },
-    {
-      "name": "MARTIN MARIETTA MATERIALS, INC",
-      "cusip": "573284106",
-      "shares": 54000,
-      "value": 19173240,
-      "pctOfPortfolio": 3.668444157249
-    },
-    {
-      "name": "MASTERCARD INCORPORATED.",
+      "name": "MASTERCARD INCORPORATED",
       "cusip": "57636Q104",
-      "shares": 50000,
-      "value": 18170500,
-      "pctOfPortfolio": 3.476588440936
-    },
-    {
-      "name": "META PLATFORMS, INC",
-      "cusip": "30303M102",
-      "shares": 85000,
-      "value": 18014900,
-      "pctOfPortfolio": 3.446817264501
-    },
-    {
-      "name": "VULCAN MATERIALS COMPANY",
-      "cusip": "929160109",
-      "shares": 105000,
-      "value": 18013800,
-      "pctOfPortfolio": 3.446606799886
-    },
-    {
-      "name": "GUIDEWIRE SOFTWARE, INC",
-      "cusip": "40171V100",
-      "shares": 212000,
-      "value": 17394600,
-      "pctOfPortfolio": 3.328134354845
-    },
-    {
-      "name": "Markel Corporation",
-      "cusip": "570535104",
-      "shares": 13300,
-      "value": 16989553,
-      "pctOfPortfolio": 3.250636117689
-    },
-    {
-      "name": "CarMax, Inc",
-      "cusip": "143130102",
-      "shares": 260000,
-      "value": 16712800,
-      "pctOfPortfolio": 3.197684559901
-    },
-    {
-      "name": "LIBERTY BROADBAND CORPORATION",
-      "cusip": "530307305",
-      "shares": 200000,
-      "value": 16340000,
-      "pctOfPortfolio": 3.126356188596
-    },
-    {
-      "name": "LIBERTY SIRIUS XM",
-      "cusip": "531229607",
-      "shares": 575000,
-      "value": 16094250,
-      "pctOfPortfolio": 3.079336480313
-    },
-    {
-      "name": "GARTNER, INC",
-      "cusip": "366651107",
-      "shares": 49200,
-      "value": 16027884,
-      "pctOfPortfolio": 3.066638576102
-    },
-    {
-      "name": "TEXAS INSTRUMENTS INCORPORATED",
-      "cusip": "882508104",
-      "shares": 85000,
-      "value": 15810850,
-      "pctOfPortfolio": 3.025113142256
-    },
-    {
-      "name": "Aon plc",
-      "cusip": "G0403H108",
-      "shares": 47500,
-      "value": 14976275,
-      "pctOfPortfolio": 2.865432682275
+      "shares": 224050,
+      "value": 77908907,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
       "name": "DANAHER CORPORATION",
       "cusip": "235851102",
-      "shares": 57500,
-      "value": 14492300,
-      "pctOfPortfolio": 2.772833035006
+      "shares": 240710,
+      "value": 63889248,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "LIBERTY MEDIA CORP DEL",
+      "cusip": "531229607",
+      "shares": 1617200,
+      "value": 63281036,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM C SIRIUSXM",
+      "putCall": null
+    },
+    {
+      "name": "LABORATORY CORP AMER HLDGS",
+      "cusip": "50540R409",
+      "shares": 263650,
+      "value": 62084302,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM NEW",
+      "putCall": null
+    },
+    {
+      "name": "SCHWAB CHARLES CORP",
+      "cusip": "808513105",
+      "shares": 726426,
+      "value": 60482229,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "META PLATFORMS INC",
+      "cusip": "30303M102",
+      "shares": 492800,
+      "value": 59303552,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
+    },
+    {
+      "name": "VULCAN MATLS CO",
+      "cusip": "929160109",
+      "shares": 333600,
+      "value": 58416696,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "LIBERTY BROADBAND CORP",
+      "cusip": "530307305",
+      "shares": 749700,
+      "value": 57179619,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM SER C",
+      "putCall": null
+    },
+    {
+      "name": "CARMAX INC",
+      "cusip": "143130102",
+      "shares": 840500,
+      "value": 51178045,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "MARKEL CORP",
+      "cusip": "570535104",
+      "shares": 37390,
+      "value": 49260951,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "GARTNER INC",
+      "cusip": "366651107",
+      "shares": 139890,
+      "value": 47022625,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "FIDELITY NATL INFORMATION SV",
+      "cusip": "31620M106",
+      "shares": 675900,
+      "value": 45859815,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "AON PLC",
+      "cusip": "G0403H108",
+      "shares": 147900,
+      "value": 44390706,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS CL A",
+      "putCall": null
+    },
+    {
+      "name": "ROPER TECHNOLOGIES INC",
+      "cusip": "776696106",
+      "shares": 92300,
+      "value": 39881907,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "ANALOG DEVICES INC",
+      "cusip": "032654105",
+      "shares": 240400,
+      "value": 39432812,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "THERMO FISHER SCIENTIFIC INC",
+      "cusip": "883556102",
+      "shares": 67960,
+      "value": 37424892,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "ORACLE CORP",
+      "cusip": "68389X105",
+      "shares": 435500,
+      "value": 35597770,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "AMAZON COM INC",
+      "cusip": "023135106",
+      "shares": 400000,
+      "value": 33600000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "LIBERTY GLOBAL PLC",
       "cusip": "G5480U120",
-      "shares": 695000,
-      "value": 14164100,
-      "pctOfPortfolio": 2.710038047179
+      "shares": 1711000,
+      "value": 33244730,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS CL C",
+      "putCall": null
     },
     {
-      "name": "BLACK KNIGHT, INC",
+      "name": "TEXAS INSTRS INC",
+      "cusip": "882508104",
+      "shares": 181201,
+      "value": 29938029,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "S&P GLOBAL INC",
+      "cusip": "78409V104",
+      "shares": 73875,
+      "value": 24743693,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "ACCENTURE PLC IRELAND",
+      "cusip": "G1151C101",
+      "shares": 89400,
+      "value": 23855496,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS CLASS A",
+      "putCall": null
+    },
+    {
+      "name": "MARTIN MARIETTA MATLS INC",
+      "cusip": "573284106",
+      "shares": 66050,
+      "value": 22322919,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "LKQ CORP",
+      "cusip": "501889208",
+      "shares": 413700,
+      "value": 22095717,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "HEICO CORP NEW",
+      "cusip": "422806208",
+      "shares": 183500,
+      "value": 21992475,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
+    },
+    {
+      "name": "ADOBE SYSTEMS INC",
+      "cusip": "00724F101",
+      "shares": 65000,
+      "value": 21874450,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "BLACK KNIGHT INC",
       "cusip": "09215C105",
-      "shares": 227500,
-      "value": 13094900,
-      "pctOfPortfolio": 2.505466441496
+      "shares": 333000,
+      "value": 20562750,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "IDEX CORPORATION",
+      "name": "LINDE PLC",
+      "cusip": "G5494J103",
+      "shares": 58750,
+      "value": 19163075,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS",
+      "putCall": null
+    },
+    {
+      "name": "SALESFORCE COM INC",
+      "cusip": "79466L302",
+      "shares": 140000,
+      "value": 18562600,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "PERIMETER SOLUTIONS SA",
+      "cusip": "L7579L106",
+      "shares": 2000000,
+      "value": 18280000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "CORECARD CORPORATION",
+      "cusip": "45816D100",
+      "shares": 582723,
+      "value": 16881485,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "IDEX CORP",
       "cusip": "45167R104",
-      "shares": 51500,
-      "value": 11898045,
-      "pctOfPortfolio": 2.276470417255
+      "shares": 67100,
+      "value": 15320943,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "United States of America",
-      "cusip": "912797FZ5",
-      "shares": 12000000,
-      "value": 11824237.92,
-      "pctOfPortfolio": 2.262348800283
+      "name": "MICROSOFT CORP",
+      "cusip": "594918104",
+      "shares": 60500,
+      "value": 14509110,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "LIBERTY BROADBAND CORP",
+      "cusip": "530307107",
+      "shares": 190000,
+      "value": 14411500,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM SER A",
+      "putCall": null
+    },
+    {
+      "name": "FIRST REP BK SAN FRANCISCO C",
+      "cusip": "33616C100",
+      "shares": 117450,
+      "value": 14315981,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "GUIDEWIRE SOFTWARE INC",
+      "cusip": "40171V100",
+      "shares": 216500,
+      "value": 13544240,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "AXALTA COATING SYS LTD",
+      "cusip": "G0750C108",
+      "shares": 521000,
+      "value": 13269870,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "LIBERTY MEDIA CORP DEL",
+      "cusip": "531229409",
+      "shares": 310000,
+      "value": 12186100,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM A SIRIUSXM",
+      "putCall": null
     },
     {
       "name": "LIBERTY LATIN AMERICA LTD",
       "cusip": "G9001E128",
-      "shares": 1425000,
-      "value": 11770500,
-      "pctOfPortfolio": 2.252067045157
+      "shares": 1561300,
+      "value": 11865880,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM CL C",
+      "putCall": null
     },
     {
-      "name": "LICT CORPORATION",
-      "cusip": "50187G104",
-      "shares": 446,
-      "value": 8384800,
-      "pctOfPortfolio": 1.604276093644
+      "name": "REDWOOD TR INC",
+      "cusip": "758075AD7",
+      "shares": 9000000,
+      "value": 8235000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "NOTE 5.625% 7/1",
+      "putCall": null
     },
     {
-      "name": "LIBERTY BROADBAND CORPORATION",
-      "cusip": "530307107",
-      "shares": 100000,
-      "value": 8212000,
-      "pctOfPortfolio": 1.571214015958
+      "name": "REDWOOD TR INC",
+      "cusip": "758075AC9",
+      "shares": 5856000,
+      "value": 5768160,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "NOTE 4.750% 8/1",
+      "putCall": null
     },
     {
-      "name": "DOLBY LABORATORIES, INC",
+      "name": "DOLBY LABORATORIES INC",
       "cusip": "25659T107",
       "shares": 79500,
-      "value": 6790890,
-      "pctOfPortfolio": 1.29931095334
+      "value": 5607930,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM CL A",
+      "putCall": null
     },
     {
-      "name": "LIBERTY SIRIUS XM",
-      "cusip": "531229409",
-      "shares": 190000,
-      "value": 5337100,
-      "pctOfPortfolio": 1.021155178345
-    },
-    {
-      "name": "ACI WORLDWIDE, INC",
-      "cusip": "004498101",
-      "shares": 181306,
-      "value": 4891635.88,
-      "pctOfPortfolio": 0.935923874284
-    },
-    {
-      "name": "AXALTA COATING SYSTEMS LTD",
-      "cusip": "G0750C108",
-      "shares": 159715,
-      "value": 4837767.35,
-      "pctOfPortfolio": 0.925617129355
-    },
-    {
-      "name": "Perimeter Solutions SA",
-      "cusip": "L7579L106",
-      "shares": 585739,
-      "value": 4732771.12,
-      "pctOfPortfolio": 0.905528046525
+      "name": "MARKETAXESS HLDGS INC",
+      "cusip": "57060D108",
+      "shares": 18000,
+      "value": 5020020,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "INGERSOLL RAND INC",
       "cusip": "45687V106",
       "shares": 80000,
-      "value": 4654400,
-      "pctOfPortfolio": 0.890533185079
+      "value": 4180000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "LIVE NATION ENTERTAINMENT, INC",
-      "cusip": "538034109",
-      "shares": 60000,
-      "value": 4200000,
-      "pctOfPortfolio": 0.803592165979
+      "name": "ACI WORLDWIDE INC",
+      "cusip": "004498101",
+      "shares": 176335,
+      "value": 4055705,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "PERIMETER SOLUTIONS SA",
-      "cusip": null,
-      "shares": 500000,
-      "value": 0.01,
-      "pctOfPortfolio": 1.913e-9
+      "name": "RWT HLDGS INC",
+      "cusip": "749772AD1",
+      "shares": 3500000,
+      "value": 2970625,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "NOTE 5.750%10/0",
+      "putCall": null
+    },
+    {
+      "name": "JPMORGAN CHASE & CO",
+      "cusip": "46625H100",
+      "shares": 20000,
+      "value": 2682000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "FORTIVE CORP",
+      "cusip": "34959J108",
+      "shares": 40800,
+      "value": 2621400,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "HONEYWELL INTL INC",
+      "cusip": "438516106",
+      "shares": 11500,
+      "value": 2464450,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "COMCAST CORP NEW",
+      "cusip": "20030N101",
+      "shares": 64600,
+      "value": 2259062,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
+    },
+    {
+      "name": "DIAGEO PLC",
+      "cusip": "25243Q205",
+      "shares": 11700,
+      "value": 2084823,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SPON ADR NEW",
+      "putCall": null
+    },
+    {
+      "name": "CHARTER COMMUNICATIONS INC",
+      "cusip": "16119P108",
+      "shares": 5000,
+      "value": 1695500,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
+    },
+    {
+      "name": "REDWOOD TR INC",
+      "cusip": "758075402",
+      "shares": 125485,
+      "value": 848279,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "QURATE RETAIL INC",
+      "cusip": "74915M100",
+      "shares": 300000,
+      "value": 489000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM SER A",
+      "putCall": null
     }
   ],
-  "totalValue": 534189956.62,
-  "positionsCount": 36
+  "totalValue": 1764409483,
+  "positionsCount": 58,
+  "portfolioSummary": {
+    "byType": {
+      "STOCK": 1764409483
+    },
+    "percentages": {
+      "STOCK": "100.0%"
+    }
+  }
 }

@@ -2,412 +2,834 @@
   "form": "NPORT-P",
   "date": "2025-02-27",
   "period": "2024-12-31",
-  "accession": "0001752724-25-044567",
+  "accession": "0001752724-25-044561",
   "quarterKey": "2025-Q1",
   "positions": [
     {
       "name": "Goldman Sachs Financial Square Government Fund",
       "cusip": "38141W273",
-      "shares": 4115627.98,
-      "value": 4115627.98
-    },
-    {
-      "name": "NVIDIA Corp",
-      "cusip": "67066G104",
-      "shares": 28530,
-      "value": 3831293.7
-    },
-    {
-      "name": "GEO Group Inc/The",
-      "cusip": "36162J106",
-      "shares": 97000,
-      "value": 2714060
-    },
-    {
-      "name": "Clear Secure Inc",
-      "cusip": "18467V109",
-      "shares": 96000,
-      "value": 2557440
-    },
-    {
-      "name": "Live Nation Entertainment Inc",
-      "cusip": "538034109",
-      "shares": 16000,
-      "value": 2072000
-    },
-    {
-      "name": "Alibaba Group Holding Ltd",
-      "cusip": "01609W102",
-      "shares": 22500,
-      "value": 1907775
-    },
-    {
-      "name": "Airbnb Inc",
-      "cusip": "009066101",
-      "shares": 14400,
-      "value": 1892304
-    },
-    {
-      "name": "QUALCOMM Inc",
-      "cusip": "747525103",
-      "shares": 12300,
-      "value": 1889526
-    },
-    {
-      "name": "DR Horton Inc",
-      "cusip": "23331A109",
-      "shares": 13500,
-      "value": 1887570
-    },
-    {
-      "name": "MGM Resorts International",
-      "cusip": "552953101",
-      "shares": 52800,
-      "value": 1829520
-    },
-    {
-      "name": "ServiceNow Inc",
-      "cusip": "81762P102",
-      "shares": 1600,
-      "value": 1696192
-    },
-    {
-      "name": "Illumina Inc",
-      "cusip": "452327109",
-      "shares": 11900,
-      "value": 1590197
-    },
-    {
-      "name": "Charles Schwab Corp/The",
-      "cusip": "808513105",
-      "shares": 20000,
-      "value": 1480200
-    },
-    {
-      "name": "Cheniere Energy Inc",
-      "cusip": "16411R208",
-      "shares": 6700,
-      "value": 1439629
-    },
-    {
-      "name": "Ibotta Inc",
-      "cusip": "451051106",
-      "shares": 20548,
-      "value": 1337263.84
-    },
-    {
-      "name": "Match Group Inc",
-      "cusip": "57667L107",
-      "shares": 40200,
-      "value": 1314942
-    },
-    {
-      "name": "Visa Inc",
-      "cusip": "92826C839",
-      "shares": 3911,
-      "value": 1236032.44
-    },
-    {
-      "name": "Shopify Inc",
-      "cusip": "82509L107",
-      "shares": 11300,
-      "value": 1201529
-    },
-    {
-      "name": "Alphabet Inc",
-      "cusip": "02079K107",
-      "shares": 6300,
-      "value": 1199772
-    },
-    {
-      "name": "Amazon.com Inc",
-      "cusip": "023135106",
-      "shares": 5115,
-      "value": 1122179.85
-    },
-    {
-      "name": "Zoom Communications Inc",
-      "cusip": "98980L101",
-      "shares": 12300,
-      "value": 1003803
-    },
-    {
-      "name": "Intercontinental Exchange Inc",
-      "cusip": "45866F104",
-      "shares": 6664,
-      "value": 993002.64
-    },
-    {
-      "name": "JPMorgan Chase & Co",
-      "cusip": "46625H100",
-      "shares": 4000,
-      "value": 958840
-    },
-    {
-      "name": "Apple Inc",
-      "cusip": "037833100",
-      "shares": 3588,
-      "value": 898506.96
-    },
-    {
-      "name": "Microsoft Corp",
-      "cusip": "594918104",
-      "shares": 2018,
-      "value": 850587
-    },
-    {
-      "name": "US Bancorp",
-      "cusip": "902973304",
-      "shares": 17777,
-      "value": 850273.91
-    },
-    {
-      "name": "IAC Inc",
-      "cusip": "44891N208",
-      "shares": 18370,
-      "value": 792481.8
-    },
-    {
-      "name": "GFL Environmental Inc",
-      "cusip": "36168Q104",
-      "shares": 17526,
-      "value": 780608.04
-    },
-    {
-      "name": "Archer-Daniels-Midland Co",
-      "cusip": "039483102",
-      "shares": 15000,
-      "value": 757800
-    },
-    {
-      "name": "Lamb Weston Holdings Inc",
-      "cusip": "513272104",
-      "shares": 11300,
-      "value": 755179
-    },
-    {
-      "name": "Howard Hughes Holdings Inc",
-      "cusip": "44267T102",
-      "shares": 9600,
-      "value": 738432
-    },
-    {
-      "name": "Equinix Inc",
-      "cusip": "29444U700",
-      "shares": 772,
-      "value": 727911.08
-    },
-    {
-      "name": "Entergy Corp",
-      "cusip": "29364G103",
-      "shares": 9574,
-      "value": 725900.68
-    },
-    {
-      "name": "Costco Wholesale Corp",
-      "cusip": "22160K105",
-      "shares": 773,
-      "value": 708276.71
-    },
-    {
-      "name": "Valvoline Inc",
-      "cusip": "92047W101",
-      "shares": 16900,
-      "value": 611442
-    },
-    {
-      "name": "AGCO Corp",
-      "cusip": "001084102",
-      "shares": 6500,
-      "value": 607620
-    },
-    {
-      "name": "Salesforce Inc",
-      "cusip": "79466L302",
-      "shares": 1729,
-      "value": 578056.57
-    },
-    {
-      "name": "Liberty Broadband Corp",
-      "cusip": "530307305",
-      "shares": 7553,
-      "value": 564662.28
-    },
-    {
-      "name": "American Tower Corp",
-      "cusip": "03027X100",
-      "shares": 2978,
-      "value": 546194.98
-    },
-    {
-      "name": "Micron Technology Inc",
-      "cusip": "595112103",
-      "shares": 6200,
-      "value": 521792
-    },
-    {
-      "name": "Levi Strauss & Co",
-      "cusip": "52736R102",
-      "shares": 30000,
-      "value": 519000
-    },
-    {
-      "name": "Vistra Corp",
-      "cusip": "92840M102",
-      "shares": 3510,
-      "value": 483923.7
-    },
-    {
-      "name": "Chevron Corp",
-      "cusip": "166764100",
-      "shares": 3310,
-      "value": 479420.4
-    },
-    {
-      "name": "Danaher Corp",
-      "cusip": "235851102",
-      "shares": 2025,
-      "value": 464838.75
-    },
-    {
-      "name": "Home Depot Inc/The",
-      "cusip": "437076102",
-      "shares": 1148,
-      "value": 446560.52
-    },
-    {
-      "name": "Dole PLC",
-      "cusip": "000000000",
-      "shares": 32645,
-      "value": 442013.3
-    },
-    {
-      "name": "Royalty Pharma PLC",
-      "cusip": "000000000",
-      "shares": 16759,
-      "value": 427522.09
-    },
-    {
-      "name": "Huntsman Corp",
-      "cusip": "447011107",
-      "shares": 23000,
-      "value": 414690
-    },
-    {
-      "name": "Walt Disney Co/The",
-      "cusip": "254687106",
-      "shares": 3546,
-      "value": 394847.1
-    },
-    {
-      "name": "Boston Omaha Corp",
-      "cusip": "101044105",
-      "shares": 26555,
-      "value": 376549.9
-    },
-    {
-      "name": "S&P Global Inc",
-      "cusip": "78409V104",
-      "shares": 690,
-      "value": 343640.7
-    },
-    {
-      "name": "CACI International Inc",
-      "cusip": "127190304",
-      "shares": 840,
-      "value": 339410.4
-    },
-    {
-      "name": "Coty Inc",
-      "cusip": "222070203",
-      "shares": 48000,
-      "value": 334080
-    },
-    {
-      "name": "Kenvue Inc",
-      "cusip": "49177J102",
-      "shares": 15412,
-      "value": 329046.2
-    },
-    {
-      "name": "Johnson & Johnson",
-      "cusip": "478160104",
-      "shares": 2215,
-      "value": 320333.3
+      "shares": 45630016.57,
+      "value": 45630016.57,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
     },
     {
       "name": "STIT GOVT AND AGENCY INST",
       "cusip": "000000000",
-      "shares": 307976.24,
-      "value": 307976.24
+      "shares": 27895011.74,
+      "value": 27895011.74,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
     },
     {
-      "name": "Target Corp",
-      "cusip": "87612E106",
-      "shares": 2234,
-      "value": 301992.12
+      "name": "First Citizens BancShares Inc/",
+      "cusip": "31946M103",
+      "shares": 10760,
+      "value": 22736095.2,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Axis Capital Holdings Ltd",
+      "cusip": "000000000",
+      "shares": 203000,
+      "value": 17989860,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Cameco Corp",
+      "cusip": "13321L108",
+      "shares": 346289,
+      "value": 17795791.71,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Honest Co Inc/The",
+      "cusip": "438333106",
+      "shares": 2548546,
+      "value": 17661423.78,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Mirion Technologies Inc",
+      "cusip": "60471A101",
+      "shares": 891000,
+      "value": 15547950,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Penguin Solutions Inc",
+      "cusip": "000000000",
+      "shares": 800000,
+      "value": 15352000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Brookfield Renewable Corp",
+      "cusip": "11285B108",
+      "shares": 461800,
+      "value": 12773388,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Perrigo Co PLC",
+      "cusip": "000000000",
+      "shares": 493855,
+      "value": 12697012.05,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "LPL Financial Holdings Inc",
+      "cusip": "50212V100",
+      "shares": 38256,
+      "value": 12490966.56,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "BWX Technologies Inc",
+      "cusip": "05605H100",
+      "shares": 106223,
+      "value": 11832179.97,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "VICI Properties Inc",
+      "cusip": "925652109",
+      "shares": 398000,
+      "value": 11625580,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Evergy Inc",
+      "cusip": "30034W106",
+      "shares": 188000,
+      "value": 11571400,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Kornit Digital Ltd",
+      "cusip": "000000000",
+      "shares": 373000,
+      "value": 11544350,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Trimble Inc",
+      "cusip": "896239100",
+      "shares": 162156,
+      "value": 11457942.96,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Crown Holdings Inc",
+      "cusip": "228368106",
+      "shares": 129642,
+      "value": 10720096.98,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Texas Capital Bancshares Inc",
+      "cusip": "88224Q107",
+      "shares": 136000,
+      "value": 10635200,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Envista Holdings Corp",
+      "cusip": "29415F104",
+      "shares": 521643,
+      "value": 10062493.47,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Regal Rexnord Corp",
+      "cusip": "758750103",
+      "shares": 63241,
+      "value": 9810576.33,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Aritzia Inc",
+      "cusip": "04045U102",
+      "shares": 257416,
+      "value": 9498650.4,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Knight-Swift Transportation Ho",
+      "cusip": "499049104",
+      "shares": 177813,
+      "value": 9431201.52,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Sweetgreen Inc",
+      "cusip": "87043Q108",
+      "shares": 291157,
+      "value": 9334493.42,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "California Resources Corp",
+      "cusip": "13057Q305",
+      "shares": 178000,
+      "value": 9236420,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Hayward Holdings Inc",
+      "cusip": "421298100",
+      "shares": 592000,
+      "value": 9051680,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "QuidelOrtho Corp",
+      "cusip": "219798105",
+      "shares": 201000,
+      "value": 8954550,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Tenet Healthcare Corp",
+      "cusip": "88033G407",
+      "shares": 70766,
+      "value": 8932792.18,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Core & Main Inc",
+      "cusip": "21874C102",
+      "shares": 169000,
+      "value": 8603790,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "CACI International Inc",
+      "cusip": "127190304",
+      "shares": 21200,
+      "value": 8566072,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Planet Labs PBC",
+      "cusip": "72703X106",
+      "shares": 2078958,
+      "value": 8398990.32,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Cars.com Inc",
+      "cusip": "14575E105",
+      "shares": 475000,
+      "value": 8231750,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "CEVA Inc",
+      "cusip": "157210105",
+      "shares": 254677,
+      "value": 8035059.35,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Toro Co/The",
+      "cusip": "891092108",
+      "shares": 99493,
+      "value": 7969389.3,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Lucky Strike Entertainment Cor",
+      "cusip": "10258P102",
+      "shares": 781803,
+      "value": 7825848.03,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Ranpak Holdings Corp",
+      "cusip": "75321W103",
+      "shares": 1130000,
+      "value": 7774400,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Advanced Micro Devices Inc",
+      "cusip": "007903107",
+      "shares": 63000,
+      "value": 7609770,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Legend Biotech Corp",
+      "cusip": "52490G102",
+      "shares": 233821,
+      "value": 7608535.34,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "BlackBerry Ltd",
+      "cusip": "09228F103",
+      "shares": 1911833,
+      "value": 7226728.74,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Adeia Inc",
+      "cusip": "00676P107",
+      "shares": 509000,
+      "value": 7115820,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "VF Corp",
+      "cusip": "918204108",
+      "shares": 327000,
+      "value": 7017420,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "APA Corp",
+      "cusip": "03743Q108",
+      "shares": 302125,
+      "value": 6976066.25,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "DigitalBridge Group Inc",
+      "cusip": "25401T603",
+      "shares": 582121,
+      "value": 6566324.88,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
     },
     {
       "name": "ACV Auctions Inc",
       "cusip": "00091G104",
-      "shares": 13594,
-      "value": 293630.4
+      "shares": 287000,
+      "value": 6199200,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
     },
     {
-      "name": "Alexandria Real Estate Equitie",
-      "cusip": "015271109",
-      "shares": 2941,
-      "value": 286894.55
-    },
-    {
-      "name": "PayPal Holdings Inc",
-      "cusip": "70450Y103",
-      "shares": 3160,
-      "value": 269706
-    },
-    {
-      "name": "Sirius XM Holdings Inc",
-      "cusip": "829933100",
-      "shares": 11515,
-      "value": 262542
-    },
-    {
-      "name": "Verizon Communications Inc",
-      "cusip": "92343V104",
-      "shares": 5892,
-      "value": 235621.08
-    },
-    {
-      "name": "NIKE Inc",
-      "cusip": "654106103",
-      "shares": 3025,
-      "value": 228901.75
-    },
-    {
-      "name": "Liberty Media Corp-Liberty Liv",
-      "cusip": "531229748",
-      "shares": 3237,
-      "value": 215454.72
-    },
-    {
-      "name": "GLOBALFOUNDRIES Inc",
+      "name": "Ambarella Inc",
       "cusip": "000000000",
-      "shares": 4200,
-      "value": 180222
+      "shares": 85000,
+      "value": 6182900,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
     },
     {
-      "name": "Madison Square Garden Entertai",
-      "cusip": "558256103",
-      "shares": 4977,
-      "value": 177181.2
+      "name": "Universal Insurance Holdings I",
+      "cusip": "91359V107",
+      "shares": 285000,
+      "value": 6002100,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
     },
     {
-      "name": "Sally Beauty Holdings Inc",
-      "cusip": "79546E104",
-      "shares": 12600,
-      "value": 131670
+      "name": "Constellium SE",
+      "cusip": "000000000",
+      "shares": 578913,
+      "value": 5945436.51,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "VSE Corp",
+      "cusip": "918284100",
+      "shares": 60000,
+      "value": 5706000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "PlayAGS Inc",
+      "cusip": "72814N104",
+      "shares": 493622,
+      "value": 5691461.66,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Levi Strauss & Co",
+      "cusip": "52736R102",
+      "shares": 321000,
+      "value": 5553300,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "U-Haul Holding Co",
+      "cusip": "023586100",
+      "shares": 75800,
+      "value": 5237022,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Orion SA",
+      "cusip": "000000000",
+      "shares": 313188,
+      "value": 4945238.52,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "nLight Inc",
+      "cusip": "65487K100",
+      "shares": 433988,
+      "value": 4552534.12,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Alexander & Baldwin Inc",
+      "cusip": "014491104",
+      "shares": 248000,
+      "value": 4399520,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Navitas Semiconductor Corp",
+      "cusip": "63942X106",
+      "shares": 1194000,
+      "value": 4262580,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "New Gold Inc",
+      "cusip": "644535106",
+      "shares": 1695000,
+      "value": 4203600,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Zevia PBC",
+      "cusip": "98955K104",
+      "shares": 1000000,
+      "value": 4190000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Crescent Energy Co",
+      "cusip": "44952J104",
+      "shares": 285572,
+      "value": 4172206.92,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Fox Factory Holding Corp",
+      "cusip": "35138V102",
+      "shares": 125000,
+      "value": 3783750,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "American Superconductor Corp",
+      "cusip": "030111207",
+      "shares": 146432,
+      "value": 3606620.16,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "LiveRamp Holdings Inc",
+      "cusip": "53815P108",
+      "shares": 115314,
+      "value": 3502086.18,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "SpringWorks Therapeutics Inc",
+      "cusip": "85205L107",
+      "shares": 93000,
+      "value": 3360090,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "ORIC Pharmaceuticals Inc",
+      "cusip": "68622P109",
+      "shares": 370000,
+      "value": 2985900,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Radius Recycling Inc",
+      "cusip": "806882106",
+      "shares": 186000,
+      "value": 2830920,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "NexGen Energy Ltd",
+      "cusip": "65340P106",
+      "shares": 214655,
+      "value": 1416723,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "ZENAS BIOPHARMA COMMON STOCK",
+      "cusip": "000000000",
+      "shares": 133812,
+      "value": 931532.24,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Zenas Biopharma Inc",
+      "cusip": "98937L105",
+      "shares": 50000,
+      "value": 409500,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Fyllo Series C3",
+      "cusip": "000000000",
+      "shares": 2158895,
+      "value": 360751.35,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "ALBIREO PHARMA INC",
+      "cusip": "000000000",
+      "shares": 150750,
+      "value": 349740,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
     }
   ],
-  "totalValue": 62294092.87999999,
-  "positionsCount": 67
+  "totalValue": 598575799.7100003,
+  "positionsCount": 68,
+  "portfolioSummary": {
+    "byType": {
+      "STOCK": 598575799.7099999
+    },
+    "percentages": {
+      "STOCK": "100.0%"
+    }
+  }
 }

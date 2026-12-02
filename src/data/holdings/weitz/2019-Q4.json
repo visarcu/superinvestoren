@@ -1,266 +1,1027 @@
 {
-  "form": "NPORT-P",
-  "date": "2019-11-07",
-  "period": "2019-11-07",
+  "form": "13F-HR",
+  "date": "2019-11-13",
+  "period": "2019-09-30",
+  "accession": "0000891804-19-000403",
+  "quarterKey": "2019-Q4",
   "positions": [
     {
-      "name": "Qurate Retail Inc",
-      "cusip": "74915M100",
-      "shares": 550000,
-      "value": 5673250,
-      "pctOfPortfolio": 246.51433356719997
+      "name": "BERKSHIRE HATHAWAY INC DEL",
+      "cusip": "084670108",
+      "shares": 558,
+      "value": 174002000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
-      "name": "Gardner Denver Holdings Inc",
-      "cusip": "36555P107",
-      "shares": 230000,
-      "value": 6506700,
-      "pctOfPortfolio": 282.72944330350003
+      "name": "BERKSHIRE HATHAWAY INC DEL",
+      "cusip": "084670702",
+      "shares": 803807,
+      "value": 167208000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL B NEW",
+      "putCall": null
     },
     {
-      "name": "TREASURY BILL",
-      "cusip": "912796VZ9",
-      "shares": 3000000,
-      "value": 2997969.03,
-      "pctOfPortfolio": 130.2678953836
-    },
-    {
-      "name": "State Street Global Advisors",
-      "cusip": "857492706",
-      "shares": 3149078.67,
-      "value": 3149078.67,
-      "pctOfPortfolio": 136.8339187742
-    },
-    {
-      "name": "LKQ Corp",
-      "cusip": "501889208",
-      "shares": 225000,
-      "value": 7076250,
-      "pctOfPortfolio": 307.4775574679
-    },
-    {
-      "name": "ACI Worldwide Inc",
-      "cusip": "004498101",
-      "shares": 240000,
-      "value": 7518000,
-      "pctOfPortfolio": 326.6724998472
-    },
-    {
-      "name": "Liberty Media Corp-Liberty Formula One",
-      "cusip": "531229854",
-      "shares": 50000,
-      "value": 2079500,
-      "pctOfPortfolio": 90.3585346411
-    },
-    {
-      "name": "Axalta Coating Systems Ltd",
-      "cusip": "000000000",
-      "shares": 300000,
-      "value": 9045000,
-      "pctOfPortfolio": 393.0237777491
-    },
-    {
-      "name": "Liberty Media Corp-Liberty SiriusXM",
-      "cusip": "531229607",
-      "shares": 180000,
-      "value": 7552800,
-      "pctOfPortfolio": 328.1846311314
-    },
-    {
-      "name": "LICT Corp",
-      "cusip": "50187G104",
-      "shares": 800,
-      "value": 15680000,
-      "pctOfPortfolio": 681.3281188619001
-    },
-    {
-      "name": "Markel Corp",
-      "cusip": "570535104",
-      "shares": 2000,
-      "value": 2363800,
-      "pctOfPortfolio": 102.71195200030002
-    },
-    {
-      "name": "Liberty Latin America Ltd",
-      "cusip": "000000000",
-      "shares": 325000,
-      "value": 5555875,
-      "pctOfPortfolio": 241.4141493866
-    },
-    {
-      "name": "GCI Liberty Inc",
-      "cusip": "36164V305",
-      "shares": 157500,
-      "value": 9776025,
-      "pctOfPortfolio": 424.7883114284
-    },
-    {
-      "name": "CarMax Inc",
-      "cusip": "143130102",
-      "shares": 100000,
-      "value": 8800000,
-      "pctOfPortfolio": 382.3780258919
-    },
-    {
-      "name": "Liberty Media Corp-Liberty Braves",
-      "cusip": "531229706",
-      "shares": 11000,
-      "value": 306130,
-      "pctOfPortfolio": 13.3019755757
-    },
-    {
-      "name": "TREASURY BILL",
-      "cusip": "912796WE5",
-      "shares": 3000000,
-      "value": 2992782.72,
-      "pctOfPortfolio": 130.0425395905
-    },
-    {
-      "name": "Colfax Corp",
-      "cusip": "194014106",
-      "shares": 300000,
-      "value": 8718000,
-      "pctOfPortfolio": 378.81495792329997
-    },
-    {
-      "name": "Liberty Media Corp-Liberty SiriusXM",
-      "cusip": "531229409",
-      "shares": 50000,
-      "value": 2078500,
-      "pctOfPortfolio": 90.31508259270001
-    },
-    {
-      "name": "Vulcan Materials Co",
-      "cusip": "929160109",
-      "shares": 26000,
-      "value": 3932240,
-      "pctOfPortfolio": 170.8638827878
-    },
-    {
-      "name": "Guidewire Software Inc",
-      "cusip": "40171V100",
-      "shares": 90000,
-      "value": 9484200,
-      "pctOfPortfolio": 412.107917405
-    },
-    {
-      "name": "Liberty Broadband Corp",
+      "name": "LIBERTY BROADBAND CORP",
       "cusip": "530307305",
-      "shares": 145000,
-      "value": 15177150,
-      "pctOfPortfolio": 659.4782563256
+      "shares": 1154900,
+      "value": 120883000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM SER C",
+      "putCall": null
     },
     {
-      "name": "Liberty Media Corp-Liberty Braves",
-      "cusip": "531229888",
-      "shares": 105000,
-      "value": 2913750,
-      "pctOfPortfolio": 126.60840601620001
+      "name": "ALPHABET INC",
+      "cusip": "02079K107",
+      "shares": 98505,
+      "value": 120078000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CAP STK CL C",
+      "putCall": null
     },
     {
-      "name": "Black Knight Inc",
+      "name": "LABORATORY CORP AMER HLDGS",
+      "cusip": "50540R409",
+      "shares": 563325,
+      "value": 94639000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM NEW",
+      "putCall": null
+    },
+    {
+      "name": "MASTERCARD INC",
+      "cusip": "57636Q104",
+      "shares": 336840,
+      "value": 91476000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
+    },
+    {
+      "name": "VISA INC",
+      "cusip": "92826C839",
+      "shares": 531540,
+      "value": 91430000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM CL A",
+      "putCall": null
+    },
+    {
+      "name": "INTELLIGENT SYS CORP NEW",
+      "cusip": "45816D100",
+      "shares": 2165000,
+      "value": 89934000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "LIBERTY GLOBAL PLC",
+      "cusip": "G5480U120",
+      "shares": 3677400,
+      "value": 87485000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS CL C",
+      "putCall": null
+    },
+    {
+      "name": "FACEBOOK INC",
+      "cusip": "30303M102",
+      "shares": 403100,
+      "value": 71784000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
+    },
+    {
+      "name": "CARMAX INC",
+      "cusip": "143130102",
+      "shares": 812550,
+      "value": 71504000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "LIBERTY MEDIA CORP DELAWARE",
+      "cusip": "531229607",
+      "shares": 1648250,
+      "value": 69161000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM C SIRIUSXM",
+      "putCall": null
+    },
+    {
+      "name": "THE CHARLES SCHWAB CORPORATI",
+      "cusip": "808513105",
+      "shares": 1536300,
+      "value": 64263000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "REDWOOD TR INC",
+      "cusip": "758075402",
+      "shares": 3400500,
+      "value": 55802000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "BOOKING HLDGS INC",
+      "cusip": "09857L108",
+      "shares": 25730,
+      "value": 50498000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "VULCAN MATLS CO",
+      "cusip": "929160109",
+      "shares": 313710,
+      "value": 47446000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "ORACLE CORP",
+      "cusip": "68389X105",
+      "shares": 821720,
+      "value": 45219000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "TEXAS INSTRS INC",
+      "cusip": "882508104",
+      "shares": 339950,
+      "value": 43935000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "BLACK KNIGHT INC",
       "cusip": "09215C105",
-      "shares": 155000,
-      "value": 9464300,
-      "pctOfPortfolio": 411.2432216419
+      "shares": 714900,
+      "value": 43652000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Expedia Group Inc",
-      "cusip": "30212P303",
-      "shares": 54000,
-      "value": 7258140,
-      "pctOfPortfolio": 315.3810505508
+      "name": "SUMMIT MATLS INC",
+      "cusip": "86614U100",
+      "shares": 1923450,
+      "value": 42701000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
-      "name": "Marvell Technology Group Ltd",
-      "cusip": "000000000",
-      "shares": 175000,
-      "value": 4369750,
-      "pctOfPortfolio": 189.8745884819
+      "name": "AON PLC",
+      "cusip": "G0408V102",
+      "shares": 213000,
+      "value": 41230000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS CL A",
+      "putCall": null
     },
     {
-      "name": "Fortune Brands Home & Security Inc",
-      "cusip": "34964C106",
-      "shares": 75000,
-      "value": 4102500,
-      "pctOfPortfolio": 178.2620285479
+      "name": "COLFAX CORP",
+      "cusip": "194014106",
+      "shares": 1393250,
+      "value": 40488000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Liberty Broadband Corp",
+      "name": "THERMO FISHER SCIENTIFIC INC",
+      "cusip": "883556102",
+      "shares": 110000,
+      "value": 32040000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "LINDE PLC",
+      "cusip": "G5494J103",
+      "shares": 163000,
+      "value": 31576000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS",
+      "putCall": null
+    },
+    {
+      "name": "AMAZON COM INC",
+      "cusip": "023135106",
+      "shares": 17500,
+      "value": 30378000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "QURATE RETAIL INC",
+      "cusip": "74915M100",
+      "shares": 2943848,
+      "value": 30366000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM SER A",
+      "putCall": null
+    },
+    {
+      "name": "DANAHER CORPORATION",
+      "cusip": "235851102",
+      "shares": 200000,
+      "value": 28886000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "JPMORGAN CHASE & CO",
+      "cusip": "46625H100",
+      "shares": 243500,
+      "value": 28658000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "DOLLAR TREE INC",
+      "cusip": "256746108",
+      "shares": 250000,
+      "value": 28540000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "ANALOG DEVICES INC",
+      "cusip": "032654105",
+      "shares": 255000,
+      "value": 28491000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "COMCAST CORP NEW",
+      "cusip": "20030N101",
+      "shares": 605000,
+      "value": 27273000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
+    },
+    {
+      "name": "BOX INC",
+      "cusip": "10316T104",
+      "shares": 1643100,
+      "value": 27210000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
+    },
+    {
+      "name": "LIBERTY LATIN AMERICA LTD",
+      "cusip": "G9001E128",
+      "shares": 1498400,
+      "value": 25615000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM CL C",
+      "putCall": null
+    },
+    {
+      "name": "GUIDEWIRE SOFTWARE INC",
+      "cusip": "40171V100",
+      "shares": 238875,
+      "value": 25173000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "AXALTA COATING SYS LTD",
+      "cusip": "G0750C108",
+      "shares": 813575,
+      "value": 24529000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "MARKEL CORP",
+      "cusip": "570535104",
+      "shares": 20000,
+      "value": 23638000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "LKQ CORP",
+      "cusip": "501889208",
+      "shares": 750900,
+      "value": 23616000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "GCI LIBERTY INC",
+      "cusip": "36164V305",
+      "shares": 357500,
+      "value": 22190000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM CLASS A",
+      "putCall": null
+    },
+    {
+      "name": "ACI WORLDWIDE INC",
+      "cusip": "004498101",
+      "shares": 704125,
+      "value": 22057000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "DIAGEO P L C",
+      "cusip": "25243Q205",
+      "shares": 127500,
+      "value": 20849000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SPON ADR NEW",
+      "putCall": null
+    },
+    {
+      "name": "SALESFORCE COM INC",
+      "cusip": "79466L302",
+      "shares": 140000,
+      "value": 20782000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "LIBERTY BROADBAND CORP",
       "cusip": "530307107",
-      "shares": 27500,
-      "value": 2874300,
-      "pctOfPortfolio": 124.89422270690001
+      "shares": 192500,
+      "value": 20120000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM SER A",
+      "putCall": null
     },
     {
-      "name": "Equity Commonwealth",
+      "name": "ACCENTURE PLC IRELAND",
+      "cusip": "G1151C101",
+      "shares": 102000,
+      "value": 19620000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS CLASS A",
+      "putCall": null
+    },
+    {
+      "name": "MARVELL TECHNOLOGY GROUP LTD",
+      "cusip": "G5876H105",
+      "shares": 716600,
+      "value": 17894000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "ORD",
+      "putCall": null
+    },
+    {
+      "name": "DXC TECHNOLOGY CO",
+      "cusip": "23355L106",
+      "shares": 600000,
+      "value": 17700000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "MARTIN MARIETTA MATLS INC",
+      "cusip": "573284106",
+      "shares": 63530,
+      "value": 17414000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "LIBERTY MEDIA CORP DELAWARE",
+      "cusip": "531229409",
+      "shares": 395000,
+      "value": 16420000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM A SIRIUSXM",
+      "putCall": null
+    },
+    {
+      "name": "RWT HLDGS INC",
+      "cusip": "749772AB5",
+      "shares": 16000000,
+      "value": 16059000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "NOTE 5.625%11/1",
+      "putCall": null
+    },
+    {
+      "name": "TRANSDIGM GROUP INC",
+      "cusip": "893641100",
+      "shares": 28355,
+      "value": 14764000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "STANLEY BLACK & DECKER INC",
+      "cusip": "854502101",
+      "shares": 97795,
+      "value": 14123000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "PERSPECTA INC",
+      "cusip": "715347100",
+      "shares": 530000,
+      "value": 13844000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "REDWOOD TR INC",
+      "cusip": "758075AC9",
+      "shares": 10350000,
+      "value": 10340000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "NOTE 4.750% 8/1",
+      "putCall": null
+    },
+    {
+      "name": "EQUITY COMWLTH",
       "cusip": "294628102",
       "shares": 250000,
-      "value": 8562500,
-      "pctOfPortfolio": 372.0581643976
+      "value": 8563000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM SH BEN INT",
+      "putCall": null
     },
     {
-      "name": "Myers Industries Inc",
+      "name": "EXPEDIA GROUP INC",
+      "cusip": "30212P303",
+      "shares": 54000,
+      "value": 7258000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM NEW",
+      "putCall": null
+    },
+    {
+      "name": "REDWOOD TR INC",
+      "cusip": "758075AD7",
+      "shares": 7000000,
+      "value": 7125000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "NOTE 5.625% 7/1",
+      "putCall": null
+    },
+    {
+      "name": "GARDNER DENVER HLDGS INC",
+      "cusip": "36555P107",
+      "shares": 230000,
+      "value": 6507000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "EAGLE MATERIALS INC",
+      "cusip": "26969P108",
+      "shares": 57500,
+      "value": 5176000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "FORTUNE BRANDS HOME & SEC IN",
+      "cusip": "34964C106",
+      "shares": 75000,
+      "value": 4103000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "MYERS INDS INC",
       "cusip": "628464109",
       "shares": 211200,
-      "value": 3727680,
-      "pctOfPortfolio": 161.9753317678
+      "value": 3728000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Eagle Materials Inc",
-      "cusip": "26969P108",
-      "shares": 42500,
-      "value": 3825425,
-      "pctOfPortfolio": 166.2225522383
+      "name": "LIBERTY MEDIA CORP DELAWARE",
+      "cusip": "531229888",
+      "shares": 105000,
+      "value": 2914000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM C BRAVES GRP",
+      "putCall": null
     },
     {
-      "name": "Liberty Global PLC",
-      "cusip": "000000000",
-      "shares": 250000,
-      "value": 5947500,
-      "pctOfPortfolio": 258.43105784
+      "name": "CHARTER COMMUNICATIONS INC N",
+      "cusip": "16119P108",
+      "shares": 6000,
+      "value": 2473000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
-      "name": "Perspecta Inc",
-      "cusip": "715347100",
-      "shares": 180000,
-      "value": 4701600,
-      "pctOfPortfolio": 204.2941507424
+      "name": "MICROSOFT CORP",
+      "cusip": "594918104",
+      "shares": 17500,
+      "value": 2433000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Laboratory Corp of America Holdings",
-      "cusip": "50540R409",
-      "shares": 63000,
-      "value": 10584000,
-      "pctOfPortfolio": 459.8964802318
+      "name": "LIBERTY MEDIA CORP DELAWARE",
+      "cusip": "531229854",
+      "shares": 50000,
+      "value": 2080000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM SER C FRMLA",
+      "putCall": null
     },
     {
-      "name": "Redwood Trust Inc",
-      "cusip": "758075402",
-      "shares": 580000,
-      "value": 9517800,
-      "pctOfPortfolio": 413.5679062311
+      "name": "VANGUARD INDEX FDS",
+      "cusip": "922908769",
+      "shares": 8068,
+      "value": 1218000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "TOTAL STK MKT",
+      "putCall": null
     },
     {
-      "name": "Box Inc",
-      "cusip": "10316T104",
-      "shares": 300000,
-      "value": 4968000,
-      "pctOfPortfolio": 215.8697764353
-    },
-    {
-      "name": "Liberty Media Corp-Liberty Formula One",
+      "name": "LIBERTY MEDIA CORP DELAWARE",
       "cusip": "531229870",
       "shares": 27500,
-      "value": 1088725,
-      "pctOfPortfolio": 47.3073313908
+      "value": 1089000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM SER A FRMLA",
+      "putCall": null
     },
     {
-      "name": "Summit Materials Inc",
-      "cusip": "86614U100",
-      "shares": 450000,
-      "value": 9990000,
-      "pctOfPortfolio": 434.08596348410003
+      "name": "VANGUARD TAX MANAGED INTL FD",
+      "cusip": "921943858",
+      "shares": 16555,
+      "value": 680000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "FTSE DEV MKT ETF",
+      "putCall": null
+    },
+    {
+      "name": "VANGUARD BD INDEX FD INC",
+      "cusip": "921937827",
+      "shares": 4692,
+      "value": 379000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHORT TRM BOND",
+      "putCall": null
+    },
+    {
+      "name": "LIBERTY MEDIA CORP DELAWARE",
+      "cusip": "531229706",
+      "shares": 11000,
+      "value": 306000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM A BRAVES GRP",
+      "putCall": null
+    },
+    {
+      "name": "ISHARES TR",
+      "cusip": "464287622",
+      "shares": 1648,
+      "value": 271000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "RUS 1000 ETF",
+      "putCall": null
+    },
+    {
+      "name": "VANGUARD BD INDEX FD INC",
+      "cusip": "921937819",
+      "shares": 2371,
+      "value": 209000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "INTERMED TERM",
+      "putCall": null
+    },
+    {
+      "name": "SPDR S&P 500 ETF TR",
+      "cusip": "78462F103",
+      "shares": 180,
+      "value": 53000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "TR UNIT",
+      "putCall": null
+    },
+    {
+      "name": "APPLE INC",
+      "cusip": "037833100",
+      "shares": 140,
+      "value": 31000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     }
-  ]
+  ],
+  "totalValue": 2461579000,
+  "positionsCount": 72,
+  "portfolioSummary": {
+    "byType": {
+      "STOCK": 2461579000
+    },
+    "percentages": {
+      "STOCK": "100.0%"
+    }
+  }
 }

@@ -2,14 +2,14 @@
   "form": "NPORT-P",
   "date": "2023-11-21",
   "period": "2023-09-29",
-  "accession": "0001752724-23-260148",
+  "accession": "0001752724-23-260135",
   "quarterKey": "2023-Q4",
   "positions": [
     {
-      "name": "Nestle SA",
-      "cusip": "000000000",
-      "shares": 2535079,
-      "value": 287133381.28,
+      "name": "Dreyfus Government Securities Cash Management",
+      "cusip": "262006885",
+      "shares": 41810404.8,
+      "value": 41810404.8,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -20,20 +20,8 @@
     {
       "name": "TotalEnergies SE",
       "cusip": "000000000",
-      "shares": 3831330,
-      "value": 252264897.17,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Berkshire Hathaway Inc",
-      "cusip": "084670108",
-      "shares": 418,
-      "value": 222157386,
+      "shares": 220848,
+      "value": 14541216.24,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -44,20 +32,8 @@
     {
       "name": "Safran SA",
       "cusip": "000000000",
-      "shares": 1375040,
-      "value": 215787176.2,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Alphabet Inc",
-      "cusip": "02079K305",
-      "shares": 1509760,
-      "value": 197567193.6,
+      "shares": 77539,
+      "value": 12168316.45,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -68,8 +44,8 @@
     {
       "name": "BAE Systems PLC",
       "cusip": "000000000",
-      "shares": 16182566,
-      "value": 196720555.61,
+      "shares": 997937,
+      "value": 12131247.98,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -78,178 +54,10 @@
       }
     },
     {
-      "name": "Diageo PLC",
-      "cusip": "000000000",
-      "shares": 5296459,
-      "value": 195342521.18,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Heineken Holding NV",
-      "cusip": "000000000",
-      "shares": 2160839,
-      "value": 163074542.3,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "United Overseas Bank Ltd",
-      "cusip": "000000000",
-      "shares": 7345990,
-      "value": 153238497.78,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Roche Holding AG",
-      "cusip": "000000000",
-      "shares": 539210,
-      "value": 147293435.22,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "DBS Group Holdings Ltd",
-      "cusip": "000000000",
-      "shares": 5536500,
-      "value": 136183727.14,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "CNH Industrial NV",
-      "cusip": "000000000",
-      "shares": 11010735,
-      "value": 133856065.67,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Novartis AG",
-      "cusip": "000000000",
-      "shares": 1284801,
-      "value": 131293871.77,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "SOL SpA",
-      "cusip": "000000000",
-      "shares": 4365000,
-      "value": 123474282.98,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Ionis Pharmaceuticals Inc",
-      "cusip": "462222100",
-      "shares": 2589316,
-      "value": 117451373.76,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Johnson & Johnson",
-      "cusip": "478160104",
-      "shares": 750927,
-      "value": 116956880.25,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Deutsche Post AG",
-      "cusip": "000000000",
-      "shares": 2644654,
-      "value": 107460499.63,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Zurich Insurance Group AG",
-      "cusip": "000000000",
-      "shares": 220831,
-      "value": 101103231.99,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "TREASURY BILL",
-      "cusip": "912797FA0",
-      "shares": 100000000,
-      "value": 99853542,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Trelleborg AB",
-      "cusip": "000000000",
-      "shares": 3901988,
-      "value": 97495675.13,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Coca-Cola Femsa SAB de CV",
-      "cusip": "191241108",
-      "shares": 1167170,
-      "value": 91552814.8,
+      "name": "Berkshire Hathaway Inc",
+      "cusip": "084670702",
+      "shares": 34135,
+      "value": 11957490.5,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -260,8 +68,32 @@
     {
       "name": "SCOR SE",
       "cusip": "000000000",
-      "shares": 2895521,
-      "value": 90024381.27,
+      "shares": 382960,
+      "value": 11906574.69,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Nestle SA",
+      "cusip": "000000000",
+      "shares": 97015,
+      "value": 10988314.36,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Diageo PLC",
+      "cusip": "000000000",
+      "shares": 291588,
+      "value": 10754267.16,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -272,140 +104,8 @@
     {
       "name": "Fresenius SE & Co KGaA",
       "cusip": "000000000",
-      "shares": 2540809,
-      "value": 79030081.36,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Teleperformance SE",
-      "cusip": "000000000",
-      "shares": 623563,
-      "value": 78403389.91,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Henkel AG & Co KGaA",
-      "cusip": "000000000",
-      "shares": 1219727,
-      "value": 77014948.91,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "National Bank of Canada",
-      "cusip": "633067103",
-      "shares": 1124700,
-      "value": 75060414.94,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Munich Re",
-      "cusip": "000000000",
-      "shares": 190558,
-      "value": 74318641.72,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Baidu Inc",
-      "cusip": "000000000",
-      "shares": 4349576,
-      "value": 73197872.3,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Husqvarna AB",
-      "cusip": "000000000",
-      "shares": 9470920,
-      "value": 72682263.73,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Alibaba Group Holding Ltd",
-      "cusip": "000000000",
-      "shares": 6558340,
-      "value": 71098573.84,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "FMC Corp",
-      "cusip": "302491303",
-      "shares": 1041025,
-      "value": 69717444.25,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Autoliv Inc",
-      "cusip": "052800109",
-      "shares": 704365,
-      "value": 67957135.2,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "SKF AB",
-      "cusip": "000000000",
-      "shares": 3801500,
-      "value": 63467168.16,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "LG Corp",
-      "cusip": "000000000",
-      "shares": 998776,
-      "value": 62085945.11,
+      "shares": 315180,
+      "value": 9803452.78,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -415,9 +115,9 @@
     },
     {
       "name": "Alphabet Inc",
-      "cusip": "02079K107",
-      "shares": 454640,
-      "value": 59944284,
+      "cusip": "02079K305",
+      "shares": 70070,
+      "value": 9169360.2,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -426,10 +126,34 @@
       }
     },
     {
-      "name": "Tencent Holdings Ltd",
+      "name": "Ionis Pharmaceuticals Inc",
+      "cusip": "462222100",
+      "shares": 198422,
+      "value": 9000421.92,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Johnson & Johnson",
+      "cusip": "478160104",
+      "shares": 55496,
+      "value": 8643502,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Deutsche Post AG",
       "cusip": "000000000",
-      "shares": 1485150,
-      "value": 57563678.43,
+      "shares": 204604,
+      "value": 8313695.5,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -438,10 +162,10 @@
       }
     },
     {
-      "name": "Unilever PLC",
+      "name": "Trelleborg AB",
       "cusip": "000000000",
-      "shares": 1156067,
-      "value": 57208029.48,
+      "shares": 323568,
+      "value": 8084720.05,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -450,34 +174,10 @@
       }
     },
     {
-      "name": "Dreyfus Treasury Securities Cash Management",
-      "cusip": "261941108",
-      "shares": 55929486.45,
-      "value": 55929486.45,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Rubis SCA",
+      "name": "Roche Holding AG",
       "cusip": "000000000",
-      "shares": 2392742,
-      "value": 53665139.38,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Krones AG",
-      "cusip": "000000000",
-      "shares": 486959,
-      "value": 50184681.78,
+      "shares": 27580,
+      "value": 7533897.63,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -488,8 +188,8 @@
     {
       "name": "Inchcape PLC",
       "cusip": "000000000",
-      "shares": 5273360,
-      "value": 48587865.28,
+      "shares": 802205,
+      "value": 7391383.95,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -498,10 +198,10 @@
       }
     },
     {
-      "name": "Kemira Oyj",
+      "name": "DBS Group Holdings Ltd",
       "cusip": "000000000",
-      "shares": 2919753,
-      "value": 45462874.99,
+      "shares": 297855,
+      "value": 7326470.52,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -510,10 +210,10 @@
       }
     },
     {
-      "name": "TX Group AG",
+      "name": "United Overseas Bank Ltd",
       "cusip": "000000000",
-      "shares": 429703,
-      "value": 43449417.91,
+      "shares": 350605,
+      "value": 7313675.01,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -522,22 +222,10 @@
       }
     },
     {
-      "name": "Winpak Ltd",
-      "cusip": "97535P104",
-      "shares": 1456214,
-      "value": 41607652.97,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Kuraray Co Ltd",
+      "name": "Novartis AG",
       "cusip": "000000000",
-      "shares": 3363180,
-      "value": 39898266.61,
+      "shares": 69216,
+      "value": 7073186.14,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -546,202 +234,10 @@
       }
     },
     {
-      "name": "KBC Group NV",
+      "name": "CNH Industrial NV",
       "cusip": "000000000",
-      "shares": 552008,
-      "value": 34414911.78,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Ubisoft Entertainment SA",
-      "cusip": "000000000",
-      "shares": 1030724,
-      "value": 33449887.16,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Sumitomo Heavy Industries Ltd",
-      "cusip": "000000000",
-      "shares": 1284760,
-      "value": 32581035.64,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Computacenter PLC",
-      "cusip": "000000000",
-      "shares": 1043507,
-      "value": 32143480.67,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Samsung Electronics Co Ltd",
-      "cusip": "000000000",
-      "shares": 618300,
-      "value": 31257620.95,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "KSB SE & Co KGaA",
-      "cusip": "000000000",
-      "shares": 42354,
-      "value": 30426160.01,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Grafton Group PLC",
-      "cusip": "000000000",
-      "shares": 2704933,
-      "value": 29854521.46,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Mitsubishi Gas Chemical Co Inc",
-      "cusip": "000000000",
-      "shares": 2113385,
-      "value": 28446952.76,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Alten SA",
-      "cusip": "000000000",
-      "shares": 207355,
-      "value": 27247999.86,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Phoenix Mecano AG",
-      "cusip": "000000000",
-      "shares": 68178,
-      "value": 26829995.63,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Johnson Service Group PLC",
-      "cusip": "000000000",
-      "shares": 15698026,
-      "value": 25931257.77,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Nabtesco Corp",
-      "cusip": "000000000",
-      "shares": 1368360,
-      "value": 24659518.43,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Dentsu Group Inc",
-      "cusip": "000000000",
-      "shares": 821635,
-      "value": 24200480.51,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Aalberts NV",
-      "cusip": "000000000",
-      "shares": 660210,
-      "value": 24124229.49,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Lassonde Industries Inc",
-      "cusip": "517907101",
-      "shares": 251390,
-      "value": 23435795.56,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Embotelladora Andina SA",
-      "cusip": "000000000",
-      "shares": 11044000,
-      "value": 21013702.58,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Babcock International Group PL",
-      "cusip": "000000000",
-      "shares": 4003983,
-      "value": 20131286.89,
+      "shares": 581487,
+      "value": 7069061.43,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -752,8 +248,8 @@
     {
       "name": "Megacable Holdings SAB de CV",
       "cusip": "000000000",
-      "shares": 9067593,
-      "value": 20088173.92,
+      "shares": 2625871,
+      "value": 5817304.92,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -762,58 +258,10 @@
       }
     },
     {
-      "name": "Niterra Co Ltd",
+      "name": "Baidu Inc",
       "cusip": "000000000",
-      "shares": 820800,
-      "value": 18604313.5,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Hang Lung Group Ltd",
-      "cusip": "000000000",
-      "shares": 12583508,
-      "value": 17707348.06,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Howden Joinery Group PLC",
-      "cusip": "000000000",
-      "shares": 1968375,
-      "value": 17618614.4,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Rheinmetall AG",
-      "cusip": "000000000",
-      "shares": 65633,
-      "value": 16908142.18,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Buzzi SpA",
-      "cusip": "000000000",
-      "shares": 616566,
-      "value": 16872923.86,
+      "shares": 340680,
+      "value": 5733214.26,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -824,8 +272,8 @@
     {
       "name": "Tarkett SADIR",
       "cusip": "000000000",
-      "shares": 1527083,
-      "value": 16572191.04,
+      "shares": 517117,
+      "value": 5611850.64,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -834,10 +282,10 @@
       }
     },
     {
-      "name": "HAITIAN INT'L",
-      "cusip": "000000000",
-      "shares": 7729285,
-      "value": 16313506.28,
+      "name": "AutoZone Inc",
+      "cusip": "053332102",
+      "shares": 2200,
+      "value": 5587978,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -846,10 +294,10 @@
       }
     },
     {
-      "name": "Fagron",
+      "name": "LG Corp",
       "cusip": "000000000",
-      "shares": 926488,
-      "value": 15777581.64,
+      "shares": 89851,
+      "value": 5585320.69,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -858,10 +306,190 @@
       }
     },
     {
-      "name": "Brenntag SE",
+      "name": "Heineken Holding NV",
       "cusip": "000000000",
-      "shares": 203190,
-      "value": 15744480.67,
+      "shares": 71375,
+      "value": 5386539.88,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "SKF AB",
+      "cusip": "000000000",
+      "shares": 317975,
+      "value": 5308686.78,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Rheinmetall AG",
+      "cusip": "000000000",
+      "shares": 19138,
+      "value": 4930264.12,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Husqvarna AB",
+      "cusip": "000000000",
+      "shares": 593318,
+      "value": 4553274.16,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "GSK PLC",
+      "cusip": "000000000",
+      "shares": 251542,
+      "value": 4553028.34,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Kemira Oyj",
+      "cusip": "000000000",
+      "shares": 287855,
+      "value": 4482131.15,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Winpak Ltd",
+      "cusip": "97535P104",
+      "shares": 141655,
+      "value": 4047435.39,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Coca-Cola Femsa SAB de CV",
+      "cusip": "191241108",
+      "shares": 51161,
+      "value": 4013068.84,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Zurich Insurance Group AG",
+      "cusip": "000000000",
+      "shares": 8759,
+      "value": 4010139.92,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Autoliv Inc",
+      "cusip": "052800109",
+      "shares": 38380,
+      "value": 3702902.4,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Rubis SCA",
+      "cusip": "000000000",
+      "shares": 162140,
+      "value": 3636524.83,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Munich Re",
+      "cusip": "000000000",
+      "shares": 9197,
+      "value": 3586879.31,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Kuraray Co Ltd",
+      "cusip": "000000000",
+      "shares": 288625,
+      "value": 3424032.37,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Tencent Holdings Ltd",
+      "cusip": "000000000",
+      "shares": 87160,
+      "value": 3378278.43,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Heineken NV",
+      "cusip": "000000000",
+      "shares": 37400,
+      "value": 3301919.25,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "KBC Group NV",
+      "cusip": "000000000",
+      "shares": 46370,
+      "value": 2890935.38,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -872,8 +500,8 @@
     {
       "name": "ADEKA Corp",
       "cusip": "000000000",
-      "shares": 891970,
-      "value": 15253207.88,
+      "shares": 166700,
+      "value": 2850667.35,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -882,10 +510,82 @@
       }
     },
     {
-      "name": "Fuso Chemical Co Ltd",
+      "name": "Sumitomo Heavy Industries Ltd",
       "cusip": "000000000",
-      "shares": 564220,
-      "value": 14826208.35,
+      "shares": 108745,
+      "value": 2757732.74,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Howden Joinery Group PLC",
+      "cusip": "000000000",
+      "shares": 306936,
+      "value": 2747335.76,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Teleperformance SE",
+      "cusip": "000000000",
+      "shares": 21095,
+      "value": 2652369.54,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "TX Group AG",
+      "cusip": "000000000",
+      "shares": 25789,
+      "value": 2607654.68,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Computacenter PLC",
+      "cusip": "000000000",
+      "shares": 82845,
+      "value": 2551901.1,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Grafton Group PLC",
+      "cusip": "000000000",
+      "shares": 229117,
+      "value": 2528779.23,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Ubisoft Entertainment SA",
+      "cusip": "000000000",
+      "shares": 77420,
+      "value": 2512496.33,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -896,8 +596,140 @@
     {
       "name": "Vertu Motors PLC",
       "cusip": "000000000",
-      "shares": 16292379,
-      "value": 14807401.72,
+      "shares": 2741248,
+      "value": 2491395.54,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Johnson Service Group PLC",
+      "cusip": "000000000",
+      "shares": 1504280,
+      "value": 2484890.29,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Inaba Denki Sangyo Co Ltd",
+      "cusip": "000000000",
+      "shares": 111630,
+      "value": 2417670,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Samsung Electronics Co Ltd",
+      "cusip": "000000000",
+      "shares": 47060,
+      "value": 2379077.54,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "E-L Financial Corp Ltd",
+      "cusip": "268575107",
+      "shares": 3500,
+      "value": 2306582.84,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "HAITIAN INT'L",
+      "cusip": "000000000",
+      "shares": 1004050,
+      "value": 2119157.98,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Mitsubishi Gas Chemical Co Inc",
+      "cusip": "000000000",
+      "shares": 155995,
+      "value": 2099751.06,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "CHOW SANG SANG",
+      "cusip": "000000000",
+      "shares": 1663100,
+      "value": 2041722.41,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Dentsu Group Inc",
+      "cusip": "000000000",
+      "shares": 68445,
+      "value": 2015982.63,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Nabtesco Corp",
+      "cusip": "000000000",
+      "shares": 111685,
+      "value": 2012700.11,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Lassonde Industries Inc",
+      "cusip": "517907101",
+      "shares": 21490,
+      "value": 2003402.07,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Phoenix Mecano AG",
+      "cusip": "000000000",
+      "shares": 5015,
+      "value": 1973546.13,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -908,8 +740,8 @@
     {
       "name": "Transcosmos Inc",
       "cusip": "000000000",
-      "shares": 588565,
-      "value": 12587000.29,
+      "shares": 92200,
+      "value": 1971781.24,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -918,10 +750,10 @@
       }
     },
     {
-      "name": "WH Group Ltd",
+      "name": "Alten SA",
       "cusip": "000000000",
-      "shares": 22047485,
-      "value": 11538726.66,
+      "shares": 14845,
+      "value": 1950744.17,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -932,8 +764,8 @@
     {
       "name": "U-PRESID CHINA",
       "cusip": "000000000",
-      "shares": 15974780,
-      "value": 11212860.21,
+      "shares": 2729475,
+      "value": 1915846.2,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -942,10 +774,10 @@
       }
     },
     {
-      "name": "Fuji Seal International Inc",
+      "name": "SOL SpA",
       "cusip": "000000000",
-      "shares": 907464,
-      "value": 10822382.27,
+      "shares": 66455,
+      "value": 1879835.85,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -954,10 +786,10 @@
       }
     },
     {
-      "name": "Coltene Holding AG",
+      "name": "Aalberts NV",
       "cusip": "000000000",
-      "shares": 142761,
-      "value": 10377794.6,
+      "shares": 50405,
+      "value": 1841810.62,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -966,130 +798,22 @@
       }
     },
     {
-      "name": "Adris Grupa DD",
+      "name": "FMC Corp",
+      "cusip": "302491303",
+      "shares": 26970,
+      "value": 1806180.9,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Embotelladora Andina SA",
       "cusip": "000000000",
-      "shares": 166388,
-      "value": 10041307.82,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Norma Group SE",
-      "cusip": "000000000",
-      "shares": 537857,
-      "value": 9952366.58,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Great Eagle Holdings Ltd",
-      "cusip": "000000000",
-      "shares": 5542142,
-      "value": 9374371.66,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "CHASE SECURITIES INTERNATIONAL LIMITED",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 8715214.57,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Taikisha Ltd",
-      "cusip": "000000000",
-      "shares": 271950,
-      "value": 8228349.87,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "CHASE SECURITIES INTERNATIONAL LIMITED",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 6777124.09,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Binggrae Co Ltd",
-      "cusip": "000000000",
-      "shares": 160642,
-      "value": 6643287.64,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "SMEIC",
-      "cusip": "000000000",
-      "shares": 6463000,
-      "value": 6490409.58,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Kenvue Inc",
-      "cusip": "49177J102",
-      "shares": 293905,
-      "value": 5901612.4,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Nifco Inc/Japan",
-      "cusip": "654101104",
-      "shares": 221220,
-      "value": 5727532.58,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "LX Holdings Corp",
-      "cusip": "000000000",
-      "shares": 991707,
-      "value": 5514248.64,
+      "shares": 940000,
+      "value": 1788562.15,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1100,8 +824,8 @@
     {
       "name": "Alliance Global Group Inc",
       "cusip": "000000000",
-      "shares": 22609020,
-      "value": 4923344.29,
+      "shares": 6997100,
+      "value": 1523689.76,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1110,10 +834,10 @@
       }
     },
     {
-      "name": "The Northern Trust Company",
+      "name": "Nihon Kohden Corp",
       "cusip": "000000000",
-      "shares": 1,
-      "value": 4323720.63,
+      "shares": 57855,
+      "value": 1430302.23,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1122,10 +846,10 @@
       }
     },
     {
-      "name": "State Street Bank and Trust Company",
+      "name": "Fagron",
       "cusip": "000000000",
-      "shares": 1,
-      "value": 4298012.65,
+      "shares": 79510,
+      "value": 1354011.62,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1134,10 +858,10 @@
       }
     },
     {
-      "name": "TAI Cheung Holdings Ltd",
+      "name": "Taikisha Ltd",
       "cusip": "000000000",
-      "shares": 9389578,
-      "value": 3974716.14,
+      "shares": 44060,
+      "value": 1333116.73,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1146,10 +870,10 @@
       }
     },
     {
-      "name": "The Northern Trust Company",
+      "name": "Fuji Seal International Inc",
       "cusip": "000000000",
-      "shares": 1,
-      "value": 3703760.77,
+      "shares": 111200,
+      "value": 1326167.11,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1158,10 +882,22 @@
       }
     },
     {
-      "name": "State Street Bank and Trust Company",
+      "name": "Brenntag SE",
       "cusip": "000000000",
-      "shares": 1,
-      "value": 3625632.4,
+      "shares": 15490,
+      "value": 1200265.79,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Binggrae Co Ltd",
+      "cusip": "000000000",
+      "shares": 27787,
+      "value": 1149120.61,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1172,8 +908,8 @@
     {
       "name": "Okamoto Industries Inc",
       "cusip": "000000000",
-      "shares": 104825,
-      "value": 3558782.49,
+      "shares": 33045,
+      "value": 1121869.47,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1182,10 +918,58 @@
       }
     },
     {
-      "name": "State Street Bank and Trust Company",
+      "name": "Fuso Chemical Co Ltd",
       "cusip": "000000000",
-      "shares": 1,
-      "value": 3515461.96,
+      "shares": 42405,
+      "value": 1114291.17,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Hankook & Co Co Ltd",
+      "cusip": "000000000",
+      "shares": 132823,
+      "value": 1089433.11,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Hang Lung Group Ltd",
+      "cusip": "000000000",
+      "shares": 734000,
+      "value": 1032875.21,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "WH Group Ltd",
+      "cusip": "000000000",
+      "shares": 1908970,
+      "value": 999074.64,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "Buzzi SpA",
+      "cusip": "000000000",
+      "shares": 35576,
+      "value": 973571.59,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1196,92 +980,8 @@
     {
       "name": "Johnson Electric Holdings Ltd",
       "cusip": "000000000",
-      "shares": 2791715,
-      "value": 3422118.56,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "CHASE SECURITIES INTERNATIONAL LIMITED",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 2884822.96,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "The Northern Trust Company",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 2847007.68,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Nippon Kanzai Holdings Co Ltd",
-      "cusip": "000000000",
-      "shares": 164400,
-      "value": 2828028.6,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "State Street Bank and Trust Company",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 2681261.22,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "CHASE SECURITIES INTERNATIONAL LIMITED",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 2483482.65,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "State Street Bank and Trust Company",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 2245919.53,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "The Bank of New York Mellon",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 2142961.59,
+      "shares": 536600,
+      "value": 657770.88,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1292,8 +992,8 @@
     {
       "name": "Kangnam Jevisco Co Ltd",
       "cusip": "000000000",
-      "shares": 131339,
-      "value": 2123356.37,
+      "shares": 37361,
+      "value": 604014.93,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1302,10 +1002,10 @@
       }
     },
     {
-      "name": "Philip Morris CR AS",
+      "name": "LX Holdings Corp",
       "cusip": "000000000",
-      "shares": 2800,
-      "value": 2087634.85,
+      "shares": 107457,
+      "value": 597499.68,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1314,10 +1014,10 @@
       }
     },
     {
-      "name": "CHASE SECURITIES INTERNATIONAL LIMITED",
+      "name": "China Banking Corp",
       "cusip": "000000000",
-      "shares": 1,
-      "value": 1995955.24,
+      "shares": 937800,
+      "value": 503114.85,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1326,10 +1026,10 @@
       }
     },
     {
-      "name": "The Northern Trust Company",
+      "name": "Norma Group SE",
       "cusip": "000000000",
-      "shares": 1,
-      "value": 1969024.64,
+      "shares": 25285,
+      "value": 467867.09,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1338,10 +1038,10 @@
       }
     },
     {
-      "name": "The Northern Trust Company",
+      "name": "Fukuda Denshi Co Ltd",
       "cusip": "000000000",
-      "shares": 1,
-      "value": 1705878.6,
+      "shares": 12000,
+      "value": 436352.71,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1350,10 +1050,10 @@
       }
     },
     {
-      "name": "State Street Bank and Trust Company",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 1626564.22,
+      "name": "Kenvue Inc",
+      "cusip": "49177J102",
+      "shares": 21719,
+      "value": 436117.52,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1362,10 +1062,10 @@
       }
     },
     {
-      "name": "YAMABIKO Corp",
+      "name": "Kamigumi Co Ltd",
       "cusip": "000000000",
-      "shares": 164305,
-      "value": 1582414.77,
+      "shares": 20600,
+      "value": 424847.47,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1374,10 +1074,34 @@
       }
     },
     {
-      "name": "The Northern Trust Company",
+      "name": "Lumax International Corp Ltd",
       "cusip": "000000000",
-      "shares": 1,
-      "value": 1553483.44,
+      "shares": 148500,
+      "value": 390356.91,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "KSB SE & Co KGaA",
+      "cusip": "000000000",
+      "shares": 648,
+      "value": 390334.8,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      }
+    },
+    {
+      "name": "SMEIC",
+      "cusip": "000000000",
+      "shares": 357122,
+      "value": 358636.55,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1388,8 +1112,8 @@
     {
       "name": "EMPEROR E HOTEL",
       "cusip": "000000000",
-      "shares": 25880073,
-      "value": 1503531.5,
+      "shares": 3969927,
+      "value": 230637.31,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1398,286 +1122,10 @@
       }
     },
     {
-      "name": "The Bank of New York Mellon",
+      "name": "LUK FOOK HOLD",
       "cusip": "000000000",
-      "shares": 1,
-      "value": 1495364.47,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "The Northern Trust Company",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 1479888.15,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "The Northern Trust Company",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 1465139.24,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "State Street Bank and Trust Company",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 1334655.45,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "CHASE SECURITIES INTERNATIONAL LIMITED",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 1333705.38,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "State Street Bank and Trust Company",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 1122945.82,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "The Northern Trust Company",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 1063518.49,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "State Street Bank and Trust Company",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 1052285.21,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "CHASE SECURITIES INTERNATIONAL LIMITED",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 970277.03,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "State Street Bank and Trust Company",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 862333.1,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "The Northern Trust Company",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 840439.75,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "CHASE SECURITIES INTERNATIONAL LIMITED",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 830767.33,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "State Street Bank and Trust Company",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 782619.8,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "CHASE SECURITIES INTERNATIONAL LIMITED",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 677111.19,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "CHASE SECURITIES INTERNATIONAL LIMITED",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 591984.4,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "CHASE SECURITIES INTERNATIONAL LIMITED",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 583430.93,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "Neue Zuercher Zeitung AG",
-      "cusip": "000000000",
-      "shares": 80,
-      "value": 525142.11,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "CHASE SECURITIES INTERNATIONAL LIMITED",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 375473.72,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "The Northern Trust Company",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 326239.1,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "The Bank of New York Mellon",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 245942.36,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "The Northern Trust Company",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 171342.58,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "CHASE SECURITIES INTERNATIONAL LIMITED",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 151860.25,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "State Street Bank and Trust Company",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 108306.94,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      }
-    },
-    {
-      "name": "The Northern Trust Company",
-      "cusip": "000000000",
-      "shares": 1,
-      "value": 105831.24,
+      "shares": 45710,
+      "value": 118228.32,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1686,11 +1134,11 @@
       }
     }
   ],
-  "totalValue": 5710072191.340002,
-  "positionsCount": 140,
+  "totalValue": 398495512.89,
+  "positionsCount": 94,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 5710072191.340001
+      "STOCK": 398495512.8900001
     },
     "percentages": {
       "STOCK": "100.0%"

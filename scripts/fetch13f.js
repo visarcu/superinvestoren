@@ -33,6 +33,24 @@ const minQuarterBySlug = {
   ackman: '2026-Q3', // Pershing Square Inc. (CIK 2026053) meldet erst ab Periode Q2/2026 alles; davor nur Howard Hughes
 };
 
+// Fonds (Form NPORT-P): Eine Fondsgesellschaft meldet unter einer einzigen CIK für jeden ihrer
+// Fonds einzeln. Welche Meldung zu welchem Fonds gehört, steht nur im Kopf der Meldung (seriesId),
+// die Meldungsliste der SEC nennt es nicht. Ohne diese Zuordnung landete je Quartal der zuletzt
+// eingereichte Fonds in der Datei: unter "Meridian Contrarian" lagen Hedged Equity, Growth und
+// Small Cap Growth, kein einziges Mal der Contrarian Fund.
+// Ein Fonds-Slug ohne Eintrag hier wird nicht abgerufen.
+const fundSeriesBySlug = {
+  ariel_appreciation: 'S000005025', // Ariel Appreciation Fund
+  ariel_focus: 'S000005026', // Ariel Focus Fund
+  meridiancontrarian: 'S000001463', // Meridian Contrarian Fund
+  cunniff_sequoia: 'S000012155', // Sequoia Fund
+  tweedy_browne_fund_inc: 'S000026835', // Tweedy, Browne International Value Fund II - Currency Unhedged
+}
+
+// Wie viele Quartale je Lauf verarbeitet werden. Für einen Nachlauf älterer Quartale
+// lässt sich das Fenster über FETCH13F_QUARTERS vergrößern.
+const QUARTERS_PER_RUN = Number(process.env.FETCH13F_QUARTERS) || 8
+
 async function fetchUrl(url) {
   const res = await fetch(url, {
     headers: { 'User-Agent': 'Dein Name <deine.email@beispiel.de>' },
@@ -437,6 +455,19 @@ function getFilingPriority(form) {
   return priorities[form] || 0
 }
 
+// Serie (Fonds) einer NPORT-Meldung aus dem Kopf der vollständigen Meldung. Die ersten 24 KB
+// reichen, die Meldung selbst ist oft mehrere MB groß.
+async function fetchNportSeriesId(cik, rawAccession) {
+  const url = `https://www.sec.gov/Archives/edgar/data/${Number(cik)}/${rawAccession.replace(/-/g, '')}/${rawAccession}.txt`
+  const res = await fetch(url, {
+    headers: { 'User-Agent': 'Dein Name <deine.email@beispiel.de>', Range: 'bytes=0-23999' },
+  })
+  if (!res.ok && res.status !== 206) throw new Error(`HTTP ${res.status} bei ${url}`)
+  const head = (await res.text()).slice(0, 24000)
+  const match = head.match(/<seriesId>([^<]+)<\/seriesId>/i) || head.match(/<SERIES-ID>\s*([^\s<]+)/)
+  return match ? match[1].trim() : null
+}
+
 // NEU: Test mehrere URL-Varianten für NPORT Filings
 async function tryNportUrls(cik, accession, slug, quarterKey) {
   const baseAccession = accession.replace(/-/g, '')
@@ -537,7 +568,7 @@ async function run() {
       }
 
       // 3) Relevante Filings filtern
-      const relevantFilings = allFilings
+      let relevantFilings = allFilings
       .filter(f => f.form && (f.form === '13F-HR' || f.form.startsWith('NPORT'))) // ✅ f.form && hinzugefügt
       .map(f => ({
         form: f.form,
@@ -551,6 +582,28 @@ async function run() {
       }))
       .filter(f => f.quarterKey && f.form) // ✅ Zusätzliche Validierung
       .sort((a, b) => new Date(b.date) - new Date(a.date))
+
+      // Fonds: nur die Meldungen des gemeinten Fonds behalten (siehe fundSeriesBySlug)
+      if (relevantFilings.some(f => f.form.startsWith('NPORT'))) {
+        const wantedSeries = fundSeriesBySlug[slug]
+        const hasOwn13F = relevantFilings.some(f => f.form === '13F-HR')
+        if (!wantedSeries && !hasOwn13F) {
+          console.error(`❌ ${slug}: Fondsmeldungen (NPORT) ohne Eintrag in fundSeriesBySlug. Erst den gemeinten Fonds festlegen.`)
+          continue
+        }
+        const quartersInWindow = [...new Set(relevantFilings.map(f => f.quarterKey))].sort().reverse().slice(0, QUARTERS_PER_RUN)
+        const kept = []
+        for (const filing of relevantFilings) {
+          if (!filing.form.startsWith('NPORT')) { kept.push(filing); continue }
+          if (!wantedSeries || !quartersInWindow.includes(filing.quarterKey)) continue
+          try {
+            if ((await fetchNportSeriesId(cik, filing.rawAccession)) === wantedSeries) kept.push(filing)
+          } catch (err) {
+            console.warn(`  ⚠ Serie von ${filing.rawAccession} nicht lesbar: ${err.message}`)
+          }
+        }
+        relevantFilings = kept
+      }
 
       console.log(`📋 Relevante Filings: ${relevantFilings.length}`)
       console.log(`   13F-HR: ${relevantFilings.filter(f => f.form === '13F-HR').length}`)
@@ -579,7 +632,7 @@ async function run() {
           return yearB - yearA || quarterB - quarterA
         })
 
-      sortedQuarters.slice(0, 8).forEach(([quarterKey, filing]) => {
+      sortedQuarters.slice(0, QUARTERS_PER_RUN).forEach(([quarterKey, filing]) => {
         const priority = filing.form === '13F-HR' ? '🎯' : '📋'
         console.log(`   ${priority} ${quarterKey}: ${filing.form} vom ${filing.date} (${filing.rawAccession})`)
       })
@@ -591,7 +644,7 @@ async function run() {
           const [yearB, quarterB] = b[0].split('-Q').map(Number)
           return yearB - yearA || quarterB - quarterA
         })
-        .slice(0, 8) // Nur die letzten 8 Quartale für bessere Performance
+        .slice(0, QUARTERS_PER_RUN) // Nur die letzten Quartale für bessere Performance
 
       for (const [quarterKey, filing] of recentQuarters) {
         if (minQuarterBySlug[slug] && quarterKey < minQuarterBySlug[slug]) {
