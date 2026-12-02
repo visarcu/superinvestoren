@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getReportingCurrencyInfo } from '@/lib/fmpCurrency'
 
 // Die Schätzungen werden hier in die Handelswährung umgerechnet, weil alle
-// Abnehmer (Übersicht, Schätzungsseiten, ForwardPETable,
-// ProfessionalValuationTable) Kurs / EPS rechnen oder die Werte neben dem
+// Abnehmer (Übersicht, Schätzungsseiten, Tab Multiples in
+// StockValuationClient) Kurs / EPS rechnen oder die Werte neben dem
 // Kurs zeigen. Siehe lib/fmpCurrency: ohne Umrechnung zeigt TSM ein
 // Forward-KGV von 0,7 und Umsätze in TWD mit Dollarzeichen.
 //

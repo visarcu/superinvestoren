@@ -248,6 +248,13 @@ table.st-fin tr.st-fin-sub td:first-child { padding-left: 24px; color: var(--col
   table.st-fin th:first-child, table.st-fin td:first-child { min-width: 148px; max-width: 168px; white-space: normal; }
   table.st-fin th, table.st-fin td { padding-left: 10px; padding-right: 10px; }
 }
+/* Tab Multiples: dieselbe Gliederung mit kurzen Namen und nur drei Zahlenspalten. Die erste
+   Spalte ist so breit wie ihr Text, sonst passt die Tabelle nicht in eine halbe Seitenbreite. */
+table.st-fin--slim th:first-child, table.st-fin--slim td:first-child { min-width: 0; }
+
+/* Zwei Spalten mit Karten nebeneinander, sobald jede Platz für eine schmale Tabelle hat */
+.st-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+@container stock (min-width: 960px) { .st-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Feld mit festem Titel statt Auswahl (Tab Wachstum) */
 .st-mtitle { align-self: flex-start; padding: 2px 0; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--color-text-primary); }
