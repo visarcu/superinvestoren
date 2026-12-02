@@ -1,131 +1,138 @@
 {
   "form": "13F-HR",
   "date": "2025-02-14",
-  "period": "2025-02-14",
+  "period": "2024-12-31",
   "accession": "0001085146-25-001521",
   "quarterKey": "2025-Q1",
+  "amendments": [
+    {
+      "accession": "0001085146-25-001626",
+      "date": "2025-02-14",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
       "name": "APPLE INC",
       "cusip": "037833100",
       "shares": 40864577,
       "value": 10233307372,
-      "optionType": "PUT",
+      "optionType": "STOCK",
       "typeInfo": {
-        "label": "Put Option",
-        "badge": "bg-orange-100 text-orange-800 border-orange-200",
-        "strategy": "hedging_or_short"
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
       },
       "titleOfClass": "COM",
-      "putCall": "Put"
+      "putCall": null
     },
     {
       "name": "BERKSHIRE HATHAWAY INC DEL",
       "cusip": "084670702",
       "shares": 3621100,
       "value": 1641372208,
-      "optionType": "PUT",
+      "optionType": "STOCK",
       "typeInfo": {
-        "label": "Put Option",
-        "badge": "bg-orange-100 text-orange-800 border-orange-200",
-        "strategy": "hedging_or_short"
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
       },
       "titleOfClass": "CL B NEW",
-      "putCall": "Put"
+      "putCall": null
     },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K107",
       "shares": 3766500,
       "value": 717292260,
-      "optionType": "PUT",
+      "optionType": "STOCK",
       "typeInfo": {
-        "label": "Put Option",
-        "badge": "bg-orange-100 text-orange-800 border-orange-200",
-        "strategy": "hedging_or_short"
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
       },
       "titleOfClass": "CAP STK CL C",
-      "putCall": "Put"
+      "putCall": null
     },
     {
       "name": "PDD HOLDINGS INC",
       "cusip": "722304102",
       "shares": 7228700,
       "value": 701111613,
-      "optionType": "PUT",
+      "optionType": "STOCK",
       "typeInfo": {
-        "label": "Put Option",
-        "badge": "bg-orange-100 text-orange-800 border-orange-200",
-        "strategy": "hedging_or_short"
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
       },
       "titleOfClass": "SPONSORED ADS",
-      "putCall": "Put"
+      "putCall": null
     },
     {
       "name": "OCCIDENTAL PETE CORP",
       "cusip": "674599105",
       "shares": 13577000,
       "value": 670839570,
-      "optionType": "PUT",
+      "optionType": "STOCK",
       "typeInfo": {
-        "label": "Put Option",
-        "badge": "bg-orange-100 text-orange-800 border-orange-200",
-        "strategy": "hedging_or_short"
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
       },
       "titleOfClass": "COM",
-      "putCall": "Put"
+      "putCall": null
     },
     {
       "name": "ALIBABA GROUP HLDG LTD",
       "cusip": "01609W102",
       "shares": 5450830,
       "value": 462175876,
-      "optionType": "PUT",
+      "optionType": "STOCK",
       "typeInfo": {
-        "label": "Put Option",
-        "badge": "bg-orange-100 text-orange-800 border-orange-200",
-        "strategy": "hedging_or_short"
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
       },
       "titleOfClass": "SPONSORED ADS",
-      "putCall": "Put"
+      "putCall": null
     },
     {
       "name": "DISNEY WALT CO",
       "cusip": "254687106",
       "shares": 746000,
       "value": 83067100,
-      "optionType": "PUT",
+      "optionType": "STOCK",
       "typeInfo": {
-        "label": "Put Option",
-        "badge": "bg-orange-100 text-orange-800 border-orange-200",
-        "strategy": "hedging_or_short"
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
       },
       "titleOfClass": "COM",
-      "putCall": "Put"
+      "putCall": null
     },
     {
       "name": "MODERNA INC",
       "cusip": "60770K107",
       "shares": 163000,
       "value": 6777540,
-      "optionType": "PUT",
+      "optionType": "STOCK",
       "typeInfo": {
-        "label": "Put Option",
-        "badge": "bg-orange-100 text-orange-800 border-orange-200",
-        "strategy": "hedging_or_short"
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
       },
       "titleOfClass": "COM",
-      "putCall": "Put"
+      "putCall": null
     }
   ],
   "totalValue": 14515943539,
   "positionsCount": 8,
   "portfolioSummary": {
     "byType": {
-      "PUT": 14515943539
+      "STOCK": 14515943539
     },
     "percentages": {
-      "PUT": "100.0%"
+      "STOCK": "100.0%"
     }
   }
 }

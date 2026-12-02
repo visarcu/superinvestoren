@@ -19,6 +19,14 @@ const DOLLAR_SEIT = '2023-01-03'
 // Schlüssel: Accession-Nummer der Meldung. Wert: 1 (Dollar) oder 1000 (Tausend Dollar).
 const valueFactorOverrides = {}
 
+// Einzelne Zeilen, die ein Melder in Tausend Dollar angegeben hat, obwohl der Rest der Meldung
+// in Dollar steht. Schlüssel: Accession-Nummer der Meldung, darunter die CUSIP. Wert: Faktor.
+const rowFactorOverrides = {
+  // Southeastern (Hawkins), Stichtag 30.09.2024: CNH Industrial mit 42.974 und 11.704 statt rund
+  // 43 und 11,7 Mio. $ (3.871.492 Stück mal Schlusskurs 11,10 $). Die SEC hat dazu keinen Nachtrag.
+  '0001398344-24-020733': { N20944109: 1000 },
+}
+
 // Investoren mit CIK-Wechsel: neue CIK liefert erst ab diesem Quartal das volle Portfolio.
 // Ältere Quartals-Dateien stammen von der alten CIK und dürfen nicht überschrieben werden.
 const minQuarterBySlug = {
@@ -179,6 +187,182 @@ async function readPreviousPositions(invDir, quarterKey) {
   return null
 }
 
+// ---------------------------------------------------------------------------------------------
+// Nachträge (13F-HR/A)
+//
+// Ein Melder kann seine Meldung nachträglich ändern. Die Art steht auf dem Deckblatt:
+//  - RESTATEMENT ersetzt die bisherige Fassung vollständig.
+//  - NEW HOLDINGS ergänzt sie um weitere Zeilen (meist Positionen, die zuerst vertraulich waren).
+// Ohne die Nachträge fehlen Positionen (Buffett: Chubb, Nucor) oder es bleiben Tippfehler stehen
+// (First Eagle 2026: 20 Mrd. Stück Strategy Inc., H&H 2025: alle Positionen als Put).
+//
+// Zwei Fallen, beide bei der SEC belegt:
+//  - Manche Melder schicken unter NEW HOLDINGS die ganze Liste noch einmal (Akre, ValueAct,
+//    First Eagle). Anhängen würde alles doppelt zählen, deshalb ersetzt so ein Nachtrag.
+//  - Manche Nachträge sind selbst kaputt (Donald Smith 2017: 67 Zeilen, das Deckblatt nennt 77,
+//    die CUSIPs sind verrutscht). Die bleiben draußen.
+// ---------------------------------------------------------------------------------------------
+
+function rowShares(pos) {
+  return Number(String(pos.shrsOrPrnAmt?.sshPrnamt ?? '0').replace(/,/g, '') || 0)
+}
+
+function rowRawValue(pos) {
+  return Number(String(pos.value ?? '0').replace(/,/g, '') || 0)
+}
+
+// Ein Titel ist CUSIP plus Put/Call. Hier in Großschreibung, unabhängig von normalizeCusip.
+function rowKey(pos) {
+  const cusip = String(pos.cusip || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+  return `${cusip}|${String(pos.putCall || '').toUpperCase()}`
+}
+
+// rows: [{ pos, factor }] -> Map Titel -> { shares, value in Dollar }
+function aggregateRows(rows) {
+  const map = new Map()
+  for (const { pos, factor } of rows) {
+    const key = rowKey(pos)
+    const entry = map.get(key) || { shares: 0, value: 0 }
+    entry.shares += rowShares(pos)
+    entry.value += rowRawValue(pos) * factor
+    map.set(key, entry)
+  }
+  return map
+}
+
+/**
+ * Einheit eines Nachtrags: 1 (Dollar) oder 1000 (Tausend Dollar).
+ * Nachtrag und bisherige Fassung gelten für denselben Stichtag, der Kurs je Stück ist also
+ * derselbe. Zuerst wird der Wert je Stück verglichen. Hat der Nachtrag gerade die Stückzahl
+ * korrigiert (Daily Journal 2019: hundertfach), entscheidet der Wert selbst. Gibt es keine
+ * gemeinsamen Titel, bleibt der Wert je Stück für sich und zuletzt die Einheit der Erstmeldung.
+ */
+function detectAmendmentFactor(amendArr, current, fallbackFactor) {
+  const amend = aggregateRows(amendArr.map(pos => ({ pos, factor: 1 })))
+  const perShare = []
+  const perValue = []
+  for (const [key, a] of amend) {
+    const c = current.get(key)
+    if (!c || !(a.value > 0) || !(c.value > 0)) continue
+    perValue.push(Math.log10(c.value / a.value))
+    if (a.shares > 0 && c.shares > 0) perShare.push(Math.log10(c.value / c.shares / (a.value / a.shares)))
+  }
+  const near = (x, target) => x !== null && Math.abs(x - target) < 0.5
+  const byShare = lowerMedian(perShare)
+  const byValue = lowerMedian(perValue)
+  if (near(byShare, 0)) return 1
+  if (near(byShare, 3)) return 1000
+  if (near(byValue, 0)) return 1
+  if (near(byValue, 3)) return 1000
+
+  const stock = amendArr.filter(pos => {
+    const isShares = (pos.shrsOrPrnAmt?.sshPrnamtType || 'SH').trim().toUpperCase() === 'SH'
+    return isShares && !isOptionRow(pos.titleOfClass || '', pos.putCall || '') && rowShares(pos) > 0 && rowRawValue(pos) > 0
+  })
+  const median = lowerMedian(stock.map(pos => rowRawValue(pos) / rowShares(pos)))
+  if (median !== null && median < 1) return 1000
+  if (median !== null && median >= 5) return 1
+  return fallbackFactor
+}
+
+/**
+ * Wendet einen Nachtrag auf die bisherige Fassung an.
+ *
+ * @param rows      bisherige Fassung, [{ pos, factor, accession }]
+ * @param amendment { arr, type, entryTotal, rawAccession }
+ * @returns { rows, effect: 'ersetzt' | 'ergänzt' | 'übersprungen', note }
+ */
+function apply13fAmendment(rows, amendment, fallbackFactor) {
+  const { arr, type, entryTotal, rawAccession } = amendment
+  if (type !== 'RESTATEMENT' && type !== 'NEW HOLDINGS') {
+    return { rows, effect: 'übersprungen', note: `Art des Nachtrags nicht erkennbar (${type || 'leer'})` }
+  }
+  if (entryTotal > 0 && arr.length !== entryTotal) {
+    return { rows, effect: 'übersprungen', note: `Tabelle hat ${arr.length} Zeilen, das Deckblatt nennt ${entryTotal}` }
+  }
+  if (arr.length === 0) return { rows, effect: 'übersprungen', note: 'keine Zeilen' }
+
+  const current = aggregateRows(rows)
+  const factor = detectAmendmentFactor(arr, current, fallbackFactor)
+  const amendRows = arr.map(pos => ({ pos, factor, accession: rawAccession }))
+  const unit = factor === 1000 ? 'Tausend Dollar' : 'Dollar'
+
+  if (type === 'RESTATEMENT') {
+    return { rows: amendRows, effect: 'ersetzt', note: `RESTATEMENT, ${arr.length} Zeilen in ${unit}` }
+  }
+
+  // NEW HOLDINGS: Stehen alle Zeilen schon genau so in der bisherigen Fassung, bringt er nichts Neues
+  const signature = r => `${rowKey(r.pos)}|${rowShares(r.pos)}|${rowRawValue(r.pos) * r.factor}`
+  const known = new Set(rows.map(signature))
+  if (amendRows.length < rows.length && amendRows.every(r => known.has(signature(r)))) {
+    return { rows, effect: 'übersprungen', note: `NEW HOLDINGS, alle ${arr.length} Zeilen stehen schon in der bisherigen Fassung` }
+  }
+
+  // NEW HOLDINGS mit der ganzen Liste: mindestens die Hälfte der Titel unverändert vorhanden
+  const amendAgg = aggregateRows(amendRows)
+  let unchanged = 0
+  for (const [key, a] of amendAgg) {
+    const c = current.get(key)
+    if (c && c.shares === a.shares) unchanged++
+  }
+  if (unchanged >= 0.5 * amendAgg.size) {
+    return {
+      rows: amendRows,
+      effect: 'ersetzt',
+      note: `NEW HOLDINGS mit der ganzen Liste (${unchanged} von ${amendAgg.size} Titeln unverändert), ${arr.length} Zeilen in ${unit}`,
+    }
+  }
+
+  return { rows: rows.concat(amendRows), effect: 'ergänzt', note: `NEW HOLDINGS, ${arr.length} neue Zeilen in ${unit}` }
+}
+
+// Positionstabelle einer 13F-Meldung als Liste von Zeilen, null wenn die Meldung keine Tabelle enthält
+async function parseInfoTable(raw) {
+  const infoMatch = raw.match(/<(?:\w+:)?informationTable\b[\s\S]*?<\/(?:\w+:)?informationTable>/i)
+  if (!infoMatch) return null
+  const parsed = await parseStringPromise(`<root>${infoMatch[0]}</root>`, {
+    explicitArray: false,
+    tagNameProcessors: [processors.stripPrefix],
+  })
+  const table = parsed.root.informationTable?.infoTable
+  if (!table) return []
+  return Array.isArray(table) ? table : [table]
+}
+
+// Vollständige 13F-Meldung laden. Die SEC legt sie je nach Jahrgang unter verschiedenen Namen ab.
+async function fetch13fRaw(cik, accession, rawAccession) {
+  const urls = [
+    `https://www.sec.gov/Archives/edgar/data/${cik}/${accession}/${rawAccession}.xml`,
+    `https://www.sec.gov/Archives/edgar/data/${cik}/${accession}/${rawAccession}.txt`,
+    `https://www.sec.gov/Archives/edgar/data/${cik}/${accession}/form13fInfoTable.xml`,
+    `https://www.sec.gov/Archives/edgar/data/${cik}/${accession}/primary_doc.xml`,
+  ]
+  for (const url of urls) {
+    try {
+      const raw = await fetchUrl(url)
+      if (raw.includes('informationTable') || raw.includes('13F')) {
+        return { raw, source: url.split('/').pop() }
+      }
+    } catch {
+      continue
+    }
+  }
+  return null
+}
+
+// Deckblatt-Angaben eines Nachtrags
+function readAmendmentCover(raw) {
+  const tag = name => {
+    const m = raw.match(new RegExp(`<(?:\\w+:)?${name}\\b[^>]*>([^<]*)</(?:\\w+:)?${name}>`, 'i'))
+    return m ? m[1].trim() : null
+  }
+  return {
+    type: (tag('amendmentType') || '').toUpperCase(),
+    number: Number(tag('amendmentNo') || 0),
+    entryTotal: Number(tag('tableEntryTotal') || 0),
+  }
+}
+
 // ✅ PROFESSIONELLE Option Type Detection (ohne Emojis)
 function detectOptionType(titleOfClass, putCall) {
   // Direkte put/call Angabe (wenn verfügbar)
@@ -326,16 +510,31 @@ async function run() {
       const histFiles = Array.isArray(meta.filings?.files) ? meta.filings.files : []
       let recent = []
       if (meta.filings?.recent) {
-        const { form = [], filingDate = [], accessionNumber = [], periodOfReport = [] } =
+        // Die SEC nennt den Stichtag einer Meldung reportDate. Ein Feld periodOfReport gibt es in
+        // dieser Liste nicht, deshalb stand in period früher immer das Meldedatum.
+        const { form = [], filingDate = [], accessionNumber = [], reportDate = [] } =
           meta.filings.recent
         recent = form.map((fm, i) => ({
           form: fm,
           filingDate: filingDate[i],
           accessionNumber: accessionNumber[i],
-          periodOfReport: periodOfReport[i],
+          reportDate: reportDate[i],
         }))
       }
       const allFilings = histFiles.concat(recent)
+
+      // Nachträge je Stichtag sammeln, angewendet werden sie weiter unten auf die Erstmeldung
+      const amendmentsByPeriod = new Map()
+      for (const f of allFilings) {
+        if (f.form !== '13F-HR/A' || !f.reportDate || !f.accessionNumber) continue
+        const list = amendmentsByPeriod.get(f.reportDate) || []
+        list.push({
+          date: f.filingDate,
+          accession: f.accessionNumber.replace(/-/g, ''),
+          rawAccession: f.accessionNumber,
+        })
+        amendmentsByPeriod.set(f.reportDate, list)
+      }
 
       // 3) Relevante Filings filtern
       const relevantFilings = allFilings
@@ -343,7 +542,7 @@ async function run() {
       .map(f => ({
         form: f.form,
         date: f.filingDate,
-        period: f.periodOfReport || f.filingDate,
+        period: f.reportDate || f.filingDate,
         accession: f.accessionNumber?.replace(/-/g, '') || '', // ✅ Null-safe
         rawAccession: f.accessionNumber || '', // ✅ Null-safe
         priority: getFilingPriority(f.form),
@@ -409,32 +608,14 @@ async function run() {
 
         if (filing.form === '13F-HR') {
           // Verschiedene 13F-HR URL-Patterns versuchen
-          const urls = [
-            `https://www.sec.gov/Archives/edgar/data/${cik}/${filing.accession}/${filing.rawAccession}.xml`,
-            `https://www.sec.gov/Archives/edgar/data/${cik}/${filing.accession}/${filing.rawAccession}.txt`,
-            `https://www.sec.gov/Archives/edgar/data/${cik}/${filing.accession}/form13fInfoTable.xml`,
-            `https://www.sec.gov/Archives/edgar/data/${cik}/${filing.accession}/primary_doc.xml`
-          ]
-          
-          let success = false
-          for (const url of urls) {
-            try {
-              raw = await fetchUrl(url)
-              if (raw.includes('informationTable') || raw.includes('13F')) {
-                console.log(`  ✅ 13F-HR erfolgreich geladen: ${url.split('/').pop()}`)
-                success = true
-                break
-              }
-            } catch {
-              continue
-            }
-          }
-          
-          if (!success) {
+          const loaded = await fetch13fRaw(cik, filing.accession, filing.rawAccession)
+          if (!loaded) {
             console.warn(`  ⚠ Alle 13F-HR URLs fehlgeschlagen für ${quarterKey}`)
             continue
           }
-          
+          raw = loaded.raw
+          console.log(`  ✅ 13F-HR erfolgreich geladen: ${loaded.source}`)
+
         } else if (filing.form.startsWith('NPORT')) {
           // NPORT: Teste verschiedene URL-Patterns
           try {
@@ -447,23 +628,17 @@ async function run() {
 
         let positions = []
         let totalValue = 0
+        const appliedAmendments = []
+        const corrections = []
 
         if (filing.form === '13F-HR') {
           // 13F-HR Verarbeitung - ERWEITERT für Options
-          const infoMatch = raw.match(/<(?:\w+:)?informationTable\b[\s\S]*?<\/(?:\w+:)?informationTable>/i)
-          if (!infoMatch) {
-            console.warn(`  ⚠ Keine informationTable für ${quarterKey}`)
-            continue
-          }
-          
           try {
-            const parsed = await parseStringPromise(`<root>${infoMatch[0]}</root>`, {
-              explicitArray: false,
-              tagNameProcessors: [processors.stripPrefix],
-            })
-            
-            const table = parsed.root.informationTable.infoTable
-            const arr = Array.isArray(table) ? table : [table]
+            const arr = await parseInfoTable(raw)
+            if (!arr) {
+              console.warn(`  ⚠ Keine informationTable für ${quarterKey}`)
+              continue
+            }
             
             console.log(`  📊 13F-HR Positionen gefunden: ${arr.length}`)
 
@@ -486,16 +661,51 @@ async function run() {
             }
             console.log(`  💱 Einheit der Meldung: ${unit.note}`)
 
+            // Nachträge zum selben Stichtag laden und anwenden (siehe apply13fAmendment)
+            let rows = arr.map(pos => ({ pos, factor: unit.factor, accession: filing.rawAccession }))
+            const amendments = []
+            const candidates = (amendmentsByPeriod.get(filing.period) || []).filter(a => a.date >= filing.date)
+            for (const candidate of candidates) {
+              const loadedAmendment = await fetch13fRaw(cik, candidate.accession, candidate.rawAccession)
+              const amendArr = loadedAmendment ? await parseInfoTable(loadedAmendment.raw) : null
+              if (!amendArr) {
+                console.warn(`  ⚠ Nachtrag ${candidate.rawAccession} vom ${candidate.date} nicht lesbar, bleibt unberücksichtigt`)
+                continue
+              }
+              amendments.push({ ...candidate, arr: amendArr, ...readAmendmentCover(loadedAmendment.raw) })
+            }
+            amendments.sort(
+              (a, b) => a.date.localeCompare(b.date) || a.number - b.number || a.rawAccession.localeCompare(b.rawAccession)
+            )
+            for (const amendment of amendments) {
+              const result = apply13fAmendment(rows, amendment, unit.factor)
+              rows = result.rows
+              console.log(`  📎 Nachtrag ${amendment.rawAccession} vom ${amendment.date} ${result.effect}: ${result.note}`)
+              if (result.effect !== 'übersprungen') {
+                appliedAmendments.push({ accession: amendment.rawAccession, date: amendment.date, type: amendment.type })
+              }
+            }
+
             // ✅ ERWEITERT: Option Type Detection
             let stockCount = 0, callCount = 0, putCount = 0, optionCount = 0
 
-            positions = arr.map(pos => {
+            positions = rows.map(({ pos, factor, accession }) => {
               try {
                 const name = normalizeCompanyName(pos.nameOfIssuer)
                 const cusip = normalizeCusip(pos.cusip, name)
                 const shares = Number(pos.shrsOrPrnAmt?.sshPrnamt?.replace(/,/g, '') || 0)
                 const rawValue = pos.value?.replace(/,/g, '') || '0'
-                const value = normalizeValue(rawValue, filing.form, unit.factor)
+                const rowFactor = rowFactorOverrides[accession]?.[cusip] ?? 1
+                const value = normalizeValue(rawValue, filing.form, factor * rowFactor)
+                if (rowFactor !== 1) {
+                  corrections.push({
+                    cusip,
+                    name,
+                    reportedValue: Number(rawValue) * factor,
+                    value,
+                    note: 'Wert in der Meldung in Tausend Dollar angegeben, der Rest der Meldung in Dollar',
+                  })
+                }
                 
                 // ✅ NEU: Option Type Detection
                 const titleOfClass = pos.titleOfClass || ''
@@ -635,6 +845,9 @@ async function run() {
           period: actualPeriod,
           accession: filing.rawAccession,
           quarterKey,
+          // nur vorhanden, wenn Nachträge eingearbeitet oder einzelne Zeilen korrigiert wurden
+          ...(appliedAmendments.length ? { amendments: appliedAmendments } : {}),
+          ...(corrections.length ? { corrections } : {}),
           positions: positions.sort((a, b) => b.value - a.value),
           totalValue,
           positionsCount: positions.length,

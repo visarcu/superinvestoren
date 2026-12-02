@@ -1,47 +1,124 @@
 {
   "form": "13F-HR",
   "date": "2022-02-14",
-  "period": "2022-02-14",
+  "period": "2021-12-31",
   "accession": "0001172661-22-000776",
   "quarterKey": "2022-Q1",
+  "amendments": [
+    {
+      "accession": "0001172661-22-001013",
+      "date": "2022-03-07",
+      "type": "NEW HOLDINGS"
+    }
+  ],
   "positions": [
     {
       "name": "LOWES COS INC",
       "cusip": "548661107",
       "shares": 10236471,
-      "value": 2645923000
+      "value": 2645923000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "HILTON WORLDWIDE HLDGS INC",
       "cusip": "43300A203",
       "shares": 12594336,
-      "value": 1964590000
+      "value": 1964590000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "CHIPOTLE MEXICAN GRILL INC",
       "cusip": "169656105",
       "shares": 1114725,
-      "value": 1948818000
+      "value": 1948818000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "RESTAURANT BRANDS INTL INC",
       "cusip": "76131D103",
       "shares": 23937248,
-      "value": 1452512000
+      "value": 1452512000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "HOWARD HUGHES CORP",
       "cusip": "44267D107",
       "shares": 13620164,
-      "value": 1386260000
+      "value": 1386260000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "DOMINOS PIZZA INC",
       "cusip": "25754A201",
       "shares": 2092202,
-      "value": 1180692000
+      "value": 1180692000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "CANADIAN PAC RY LTD",
+      "cusip": "13645T100",
+      "shares": 2813747,
+      "value": 202421000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     }
   ],
-  "totalValue": 10578795000,
-  "positionsCount": 6
+  "totalValue": 10781216000,
+  "positionsCount": 7,
+  "portfolioSummary": {
+    "byType": {
+      "STOCK": 10781216000
+    },
+    "percentages": {
+      "STOCK": "100.0%"
+    }
+  }
 }

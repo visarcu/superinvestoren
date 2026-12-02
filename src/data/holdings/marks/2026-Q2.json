@@ -1,9 +1,21 @@
 {
   "form": "13F-HR",
   "date": "2026-05-15",
-  "period": "2026-05-15",
+  "period": "2026-03-31",
   "accession": "0000949509-26-000002",
   "quarterKey": "2026-Q2",
+  "amendments": [
+    {
+      "accession": "0000949509-26-000003",
+      "date": "2026-05-19",
+      "type": "RESTATEMENT"
+    },
+    {
+      "accession": "0000949509-26-000004",
+      "date": "2026-05-20",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
       "name": "TORM PLC",
@@ -76,6 +88,20 @@
       "putCall": null
     },
     {
+      "name": "INDIVIOR PHARMACEUTICALS INC",
+      "cusip": "45579U109",
+      "shares": 6984102,
+      "value": 212875428,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COMMON STOCK",
+      "putCall": null
+    },
+    {
       "name": "STATE STREET SPDR S&P OIL & GAS EXPLORATION & PRODUCTION ETF",
       "cusip": "78468R556",
       "shares": 1000000,
@@ -120,8 +146,8 @@
     {
       "name": "CORE SCIENTIFIC INC",
       "cusip": "21874A106",
-      "shares": 9400708,
-      "value": 139896591,
+      "shares": 9350708,
+      "value": 139886591,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -874,6 +900,20 @@
       "putCall": null
     },
     {
+      "name": "SHARONAI HOLDINGS INC",
+      "cusip": "778920306",
+      "shares": 1000000,
+      "value": 22730000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COMMON STOCK",
+      "putCall": null
+    },
+    {
       "name": "OAKTREE SPECIALTY LENDING CORP",
       "cusip": "67401P405",
       "shares": 1852456,
@@ -986,6 +1026,20 @@
       "putCall": null
     },
     {
+      "name": "MAYFAIR GOLD CORP",
+      "cusip": "57808L305",
+      "shares": 4500000,
+      "value": 13865501,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COMMON STOCK",
+      "putCall": null
+    },
+    {
       "name": "BLACKSTONE MORTGAGE TRUST INC",
       "cusip": "09257WAE0",
       "shares": 12959000,
@@ -1042,6 +1096,20 @@
       "putCall": null
     },
     {
+      "name": "ARROWHEAD PHARMACEUTICALS INC",
+      "cusip": "04280AAC4",
+      "shares": 11055000,
+      "value": 11465140,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CONVERTIBLE BOND",
+      "putCall": null
+    },
+    {
       "name": "SMARTRENT INC",
       "cusip": "83193G107",
       "shares": 7505294,
@@ -1081,6 +1149,20 @@
         "strategy": "equity"
       },
       "titleOfClass": "CONVERTIBLE BOND",
+      "putCall": null
+    },
+    {
+      "name": "BLUE MOON METALS INC",
+      "cusip": "09570Q509",
+      "shares": 1685000,
+      "value": 10878757,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COMMON STOCK",
       "putCall": null
     },
     {
@@ -1322,6 +1404,20 @@
       "putCall": null
     },
     {
+      "name": "ILLUMINATION ACQUISITION CORP I",
+      "cusip": "G470AU126",
+      "shares": 750000,
+      "value": 7440000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COMMON STOCK",
+      "putCall": null
+    },
+    {
       "name": "LIBERTY LATIN AMERICA LTD",
       "cusip": "G9001E102",
       "shares": 839020,
@@ -1340,20 +1436,6 @@
       "cusip": "629377508",
       "shares": 49028,
       "value": 7164951,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "COMMON STOCK",
-      "putCall": null
-    },
-    {
-      "name": "Indivior Pharmaceuticals Inc",
-      "cusip": "04546C106",
-      "shares": 212875428,
-      "value": 6984102,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1868,20 +1950,6 @@
       "putCall": null
     },
     {
-      "name": "ALVOTECH SA",
-      "cusip": "L01800116",
-      "shares": 4669508,
-      "value": 1332056,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "WARRANT",
-      "putCall": null
-    },
-    {
       "name": "RIVIAN AUTOMOTIVE INC",
       "cusip": "76954AAD5",
       "shares": 1300000,
@@ -1893,6 +1961,20 @@
         "strategy": "equity"
       },
       "titleOfClass": "CONVERTIBLE BOND",
+      "putCall": null
+    },
+    {
+      "name": "ALVOTECH SA",
+      "cusip": "L01800116",
+      "shares": 4666667,
+      "value": 1190000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "WARRANT",
       "putCall": null
     },
     {
@@ -1954,8 +2036,8 @@
     {
       "name": "ALVOTECH SA",
       "cusip": "L01800108",
-      "shares": 97982,
-      "value": 336078,
+      "shares": 240038,
+      "value": 338919,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1994,18 +2076,18 @@
       "putCall": null
     }
   ],
-  "totalValue": 6284997721,
-  "positionsCount": 142,
+  "totalValue": 6557119230,
+  "positionsCount": 147,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 5633650621,
+      "STOCK": 5905772130,
       "PUT": 551102600,
       "CALL": 100244500
     },
     "percentages": {
-      "STOCK": "89.6%",
-      "PUT": "8.8%",
-      "CALL": "1.6%"
+      "STOCK": "90.1%",
+      "PUT": "8.4%",
+      "CALL": "1.5%"
     }
   }
 }

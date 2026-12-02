@@ -1,9 +1,16 @@
 {
   "form": "13F-HR",
   "date": "2024-05-13",
-  "period": "2024-05-13",
+  "period": "2024-03-31",
   "accession": "0001112520-24-000010",
   "quarterKey": "2024-Q2",
+  "amendments": [
+    {
+      "accession": "0001112520-24-000012",
+      "date": "2024-05-23",
+      "type": "NEW HOLDINGS"
+    }
+  ],
   "positions": [
     {
       "name": "MASTERCARD INCORPORATED",
@@ -272,6 +279,20 @@
       "putCall": null
     },
     {
+      "name": "SOPHIA GENETICS SA",
+      "cusip": "H82027105",
+      "shares": 287699,
+      "value": 1418356,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "ORDINARY SHARES",
+      "putCall": null
+    },
+    {
       "name": "DOLLAR TREE INC",
       "cusip": "256746108",
       "shares": 2229,
@@ -286,11 +307,11 @@
       "putCall": null
     }
   ],
-  "totalValue": 12087745994,
-  "positionsCount": 20,
+  "totalValue": 12089164350,
+  "positionsCount": 21,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 12087745994
+      "STOCK": 12089164350
     },
     "percentages": {
       "STOCK": "100.0%"

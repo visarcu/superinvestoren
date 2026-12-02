@@ -1,335 +1,782 @@
 {
   "form": "13F-HR",
   "date": "2023-05-12",
-  "period": "2023-05-12",
+  "period": "2023-03-31",
   "accession": "0001099281-23-000010",
   "quarterKey": "2023-Q2",
+  "amendments": [
+    {
+      "accession": "0001099281-23-000012",
+      "date": "2023-05-16",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
-      "name": "Tidewater Inc",
+      "name": "TIDEWATER INC NEW",
       "cusip": "88642R109",
       "shares": 1394007,
-      "value": 61447829
+      "value": 61447829,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Warrior Met Coal Inc",
+      "name": "WARRIOR MET COAL INC",
       "cusip": "93627C101",
       "shares": 1343267,
-      "value": 49311332
+      "value": 49311332,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Deutsche Bank AG",
+      "name": "DEUTSCHE BANK AG",
       "cusip": "D18190898",
       "shares": 3011103,
-      "value": 30607336
+      "value": 30607336,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Lennar Corp - Class B",
+      "name": "LENNAR CORP CL B",
       "cusip": "526057302",
       "shares": 273468,
-      "value": 24423427
+      "value": 24423427,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL B",
+      "putCall": null
     },
     {
-      "name": "Proassurance Corp",
-      "cusip": "74267C106",
+      "name": "PROLOGIS INC",
+      "cusip": "74340W103",
       "shares": 168166,
-      "value": 20982072
+      "value": 20982072,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Comerica Inc",
+      "name": "COMERICA INCORPORATED",
       "cusip": "200340107",
       "shares": 480358,
-      "value": 20857144
+      "value": 20857144,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "MYR Group Inc",
-      "cusip": "55405W104",
+      "name": "OLD REP INTL CORP",
+      "cusip": "680223104",
       "shares": 834431,
-      "value": 20835742
+      "value": 20835742,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Valaris Ltd",
+      "name": "VALARIS LIMITED",
       "cusip": "G9460G101",
       "shares": 309204,
-      "value": 20116812
+      "value": 20116812,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "DR Horton Inc",
+      "name": "D R HORTON INC",
       "cusip": "23331A109",
       "shares": 199374,
-      "value": 19476846
+      "value": 19476846,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Lazard Ltd",
+      "name": "LAZARD LTD",
       "cusip": "G54050102",
       "shares": 547950,
-      "value": 18142625
+      "value": 18142625,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Brookfield Corp",
+      "name": "BROOKFIELD CORP",
       "cusip": "11271J107",
       "shares": 521226,
-      "value": 16986755
+      "value": 16986755,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "U-Haul Holding Company",
+      "name": "U-HAUL HOLDING COMPANY",
       "cusip": "023586506",
       "shares": 312444,
-      "value": 16200221
+      "value": 16200221,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Prosperity Bancshares Inc",
-      "cusip": "743606105",
+      "name": "RAYONIER INC",
+      "cusip": "754907103",
       "shares": 446276,
-      "value": 14843140
+      "value": 14843140,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Weyerhaeuser Company",
+      "name": "WEYERHAEUSER CO",
       "cusip": "962166104",
       "shares": 485347,
-      "value": 14623505
+      "value": 14623505,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Hawaiian Holdings Inc",
+      "name": "HAWAIIAN HOLDINGS INC",
       "cusip": "419879101",
       "shares": 1556133,
-      "value": 14254178
+      "value": 14254178,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "CBRE Group, Inc",
+      "name": "CBRE GROUP",
       "cusip": "12504L109",
       "shares": 181221,
-      "value": 13194701
+      "value": 13194701,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Inventrust Properties Corp",
+      "name": "INVENTRUST PPTYS CORP",
       "cusip": "46124J201",
       "shares": 542852,
-      "value": 12702737
+      "value": 12702737,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Lowe's Companies Inc",
+      "name": "LOWE'S COMPANIES INC",
       "cusip": "548661107",
       "shares": 62159,
-      "value": 12429935
+      "value": 12429935,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "American Homes 4 Rent",
+      "name": "AMERICAN HOMES 4 RENT",
       "cusip": "02665T306",
       "shares": 355823,
-      "value": 11190633
+      "value": 11190633,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
-      "name": "Madison Square Garden Entertainment",
-      "cusip": "55826T102",
+      "name": "MYR GRP INC",
+      "cusip": "55405W104",
       "shares": 87201,
-      "value": 10988198
+      "value": 10988198,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "FNF Group",
-      "cusip": "31620R303",
+      "name": "FIVE POINT HOLDINGS LLC",
+      "cusip": "33833Q106",
       "shares": 3752600,
-      "value": 8856136
+      "value": 8856136,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Retail Opportunity Investments Corp",
-      "cusip": "76131N101",
+      "name": "SEABOARD CORP DEL",
+      "cusip": "811543107",
       "shares": 2336,
-      "value": 8806743
+      "value": 8806743,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "UMB Financial Corporation",
+      "name": "UMB FINL CORP",
       "cusip": "902788108",
       "shares": 149423,
-      "value": 8624696
+      "value": 8624696,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Five Point Holdings LLC - CL A",
-      "cusip": "33833Q106",
+      "name": "FIRST INDUSTRIAL REALTY TRUST, INC",
+      "cusip": "32054K103",
       "shares": 158010,
-      "value": 8406132
+      "value": 8406132,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Potlatchdeltic Corp",
-      "cusip": "737630103",
+      "name": "PROASSURANCE CORP",
+      "cusip": "74267C106",
       "shares": 444085,
-      "value": 8206691
+      "value": 8206691,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Jones Lang Lasalle",
+      "name": "JONES LANG LASALLE INCORPORATED",
       "cusip": "48020Q107",
       "shares": 51235,
-      "value": 7454180
+      "value": 7454180,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "FRP Holdings Inc",
+      "name": "FRP HOLDINGS INC",
       "cusip": "30292L107",
       "shares": 126671,
-      "value": 7331717
+      "value": 7331717,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Washington Trust Bancorp.",
+      "name": "WASHINGTON TST BCP",
       "cusip": "940610108",
       "shares": 204314,
-      "value": 7081523
+      "value": 7081523,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "ICF International, Inc",
+      "name": "ICF INTERNATIONAL",
       "cusip": "44925C103",
       "shares": 63802,
-      "value": 6999079
+      "value": 6999079,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Seaboard Corp",
-      "cusip": "811543107",
+      "name": "SOUTHSIDE BANCSHARES INC",
+      "cusip": "84470P109",
       "shares": 209426,
-      "value": 6952943
+      "value": 6952943,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Encore Capital Group Inc",
+      "name": "ENCORE CAPITAL GROUP INC",
       "cusip": "292554102",
       "shares": 132837,
-      "value": 6701627
+      "value": 6701627,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Tri Pointe Group Inc",
+      "name": "TRI POINTE HOMES INC",
       "cusip": "87265H109",
       "shares": 259463,
-      "value": 6569603
+      "value": 6569603,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Prologis Inc",
-      "cusip": "74340W103",
+      "name": "PROSPERITY BANCSHA",
+      "cusip": "743606105",
       "shares": 101965,
-      "value": 6272887
+      "value": 6272887,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Liberty Media Corp - Braves A",
+      "name": "LIBERTY MEDIA CORPORATION",
       "cusip": "531229706",
       "shares": 174128,
-      "value": 6021346
+      "value": 6021346,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Alamo Group, Inc",
+      "name": "ALAMO GROUP INC",
       "cusip": "011311107",
       "shares": 31880,
-      "value": 5871021
+      "value": 5871021,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Hamilton Beach Brand",
+      "name": "HAMILTON BEACH BRANDS HLDG CO",
       "cusip": "40701T104",
       "shares": 570298,
-      "value": 5839852
+      "value": 5839852,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "EMCOR Group, Inc",
+      "name": "EMCOR GROUP INC",
       "cusip": "29084Q100",
       "shares": 32597,
-      "value": 5299946
+      "value": 5299946,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Kaiser Aluminum Corp",
+      "name": "KAISER ALUMINIUM CORPORATION",
       "cusip": "483007704",
       "shares": 64315,
-      "value": 4799828
+      "value": 4799828,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Southside Bancshares Inc",
-      "cusip": "84470P109",
+      "name": "SPHERE ENTERTAINMENT CO",
+      "cusip": "55826T102",
       "shares": 81238,
-      "value": 4798729
+      "value": 4798729,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Brookfield Asset Mgmt. CL A",
+      "name": "BROOKFIELD ASSET MANAGMT LTD",
       "cusip": "113004105",
       "shares": 130646,
-      "value": 4274737
+      "value": 4274737,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "First Industrial Realty Trust, Inc",
-      "cusip": "32054K103",
+      "name": "FIDELITY NATIONAL FINANCIAL, INC",
+      "cusip": "31620R303",
       "shares": 121428,
-      "value": 4241480
+      "value": 4241480,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Chase Corp",
+      "name": "CHASE CORP(MASS)",
       "cusip": "16150R104",
       "shares": 40292,
-      "value": 4219781
+      "value": 4219781,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Comfort Systems USA Inc",
+      "name": "COMFORT SYSTEMS US",
       "cusip": "199908104",
       "shares": 28902,
-      "value": 4218536
+      "value": 4218536,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Central Securities Corporation",
+      "name": "CENTRAL SECS CORP",
       "cusip": "155123102",
       "shares": 111210,
-      "value": 3868240
+      "value": 3868240,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "UniFirst Corporation",
+      "name": "UNIFIRST CORP",
       "cusip": "904708104",
       "shares": 14942,
-      "value": 2633229
+      "value": 2633229,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Trinity Place Holdings",
+      "name": "TRINITY PLACE HOLDINGS INC",
       "cusip": "89656D101",
       "shares": 5127786,
-      "value": 2461337
+      "value": 2461337,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Rayonier Inc",
-      "cusip": "754907103",
+      "name": "RETAIL OPPORTUNITY INVESTMENTS CORP",
+      "cusip": "76131N101",
       "shares": 75000,
-      "value": 1047000
+      "value": 1047000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "CTO Realty Growth, Inc",
+      "name": "CTO RLTY GROWTH INC",
       "cusip": "22948Q101",
       "shares": 57879,
-      "value": 998992
+      "value": 998992,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Old Republic International Corp",
-      "cusip": "680223104",
+      "name": "POTLATCHDELTIC CORP",
+      "cusip": "737630103",
       "shares": 20000,
-      "value": 990000
+      "value": 990000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Stewart Information Services Corp",
+      "name": "STEWART INFORMATION SVCS CORP",
       "cusip": "860372101",
       "shares": 17000,
-      "value": 685950
+      "value": 685950,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "The RMR Group Inc",
+      "name": "THE RMR GROUP INC",
       "cusip": "74967R106",
       "shares": 26000,
-      "value": 682240
+      "value": 682240,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Green Brick Partners",
+      "name": "GREEN BRICK PARTNERS INC",
       "cusip": "392709101",
       "shares": 5000,
-      "value": 175300
+      "value": 175300,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "U-Haul Holding Company",
+      "name": "U-HAUL HOLDING COMPANY",
       "cusip": "023586100",
       "shares": 1508,
-      "value": 89952
+      "value": 89952,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "Supernus Pharmaceuticals, Inc",
+      "name": "SUPERNUS PHARMACEUTICALS, INC",
       "cusip": "868459108",
       "shares": 2460,
-      "value": 89126
+      "value": 89126,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     }
   ],
   "totalValue": 585185747,
-  "positionsCount": 54
+  "positionsCount": 54,
+  "portfolioSummary": {
+    "byType": {
+      "STOCK": 585185747
+    },
+    "percentages": {
+      "STOCK": "100.0%"
+    }
+  }
 }

@@ -1,9 +1,16 @@
 {
   "form": "13F-HR",
   "date": "2024-02-09",
-  "period": "2024-02-09",
+  "period": "2023-12-31",
   "accession": "0001641864-24-000003",
   "quarterKey": "2024-Q1",
+  "amendments": [
+    {
+      "accession": "0001641864-24-000011",
+      "date": "2024-08-23",
+      "type": "NEW HOLDINGS"
+    }
+  ],
   "positions": [
     {
       "name": "BERKSHIRE HATHAWAY INC DEL",
@@ -622,6 +629,20 @@
       "putCall": null
     },
     {
+      "name": "DREAM FINDERS HOMES",
+      "cusip": "26154D100",
+      "shares": 32202,
+      "value": 1144137,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
       "name": "OLD DOMINION FREIGHT LINE IN",
       "cusip": "679580100",
       "shares": 2362,
@@ -818,11 +839,11 @@
       "putCall": null
     }
   ],
-  "totalValue": 2127597034,
-  "positionsCount": 58,
+  "totalValue": 2128741171,
+  "positionsCount": 59,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 2127597034
+      "STOCK": 2128741171
     },
     "percentages": {
       "STOCK": "100.0%"

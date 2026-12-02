@@ -110,8 +110,6 @@ export const investorNames: Record<string, string> = {
   bobrinskoy: 'Charles Bobrinskoy - Ariel Focus Fund',
   baron_partners_fund: 'Ron Baron - Baron Partners Fund',
   ark_innovation_etf: 'Catherine Wood - ARK Innovation ETF',
-  'samantha-mclemore': 'Samantha McLemore - Patient Capital Management',
-  'tom-bancroft': 'Tom Bancroft - Makaira Partners',
 
   //mutual funds
   cunniff_sequoia: 'Ruane Cunniff – Sequoia Fund',

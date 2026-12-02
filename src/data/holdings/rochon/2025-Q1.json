@@ -1,9 +1,16 @@
 {
   "form": "13F-HR",
   "date": "2025-02-13",
-  "period": "2025-02-13",
+  "period": "2024-12-31",
   "accession": "0001641864-25-000002",
   "quarterKey": "2025-Q1",
+  "amendments": [
+    {
+      "accession": "0001641864-25-000005",
+      "date": "2025-08-12",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
       "name": "BERKSHIRE HATHAWAY INC DEL",
@@ -45,20 +52,6 @@
         "strategy": "equity"
       },
       "titleOfClass": "COM",
-      "putCall": null
-    },
-    {
-      "name": "ALPHABET INC C",
-      "cusip": "02079K107",
-      "shares": 755342,
-      "value": 143847330,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "CAP STK CL C",
       "putCall": null
     },
     {
@@ -129,6 +122,20 @@
         "strategy": "equity"
       },
       "titleOfClass": "COM CL A",
+      "putCall": null
+    },
+    {
+      "name": "ALPHABET INC C",
+      "cusip": "02079K107",
+      "shares": 655037,
+      "value": 124745246,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CAP STK CL C",
       "putCall": null
     },
     {
@@ -258,6 +265,20 @@
       "putCall": null
     },
     {
+      "name": "ALPHABET INC",
+      "cusip": "02079K305",
+      "shares": 356828,
+      "value": 67547540,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CAP STK CL A",
+      "putCall": null
+    },
+    {
       "name": "LULULEMON ATHLETICA INC",
       "cusip": "550021109",
       "shares": 143368,
@@ -297,20 +318,6 @@
         "strategy": "equity"
       },
       "titleOfClass": "COM",
-      "putCall": null
-    },
-    {
-      "name": "ALPHABET INC",
-      "cusip": "02079K305",
-      "shares": 256523,
-      "value": 48559804,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "CAP STK CL A",
       "putCall": null
     },
     {
@@ -874,11 +881,11 @@
       "putCall": null
     }
   ],
-  "totalValue": 2736075423,
+  "totalValue": 2735961075,
   "positionsCount": 62,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 2736075423
+      "STOCK": 2735961075
     },
     "percentages": {
       "STOCK": "100.0%"

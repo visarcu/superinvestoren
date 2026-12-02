@@ -1,9 +1,25 @@
 {
   "form": "13F-HR",
   "date": "2024-11-14",
-  "period": "2024-11-14",
+  "period": "2024-09-30",
   "accession": "0001398344-24-020733",
   "quarterKey": "2024-Q4",
+  "corrections": [
+    {
+      "cusip": "N20944109",
+      "name": "CNH INDL N V",
+      "reportedValue": 11704,
+      "value": 11704000,
+      "note": "Wert in der Meldung in Tausend Dollar angegeben, der Rest der Meldung in Dollar"
+    },
+    {
+      "cusip": "N20944109",
+      "name": "CNH INDL N V",
+      "reportedValue": 42974,
+      "value": 42974000,
+      "note": "Wert in der Meldung in Tausend Dollar angegeben, der Rest der Meldung in Dollar"
+    }
+  ],
   "positions": [
     {
       "name": "CNX RES CORP",
@@ -269,6 +285,20 @@
         "strategy": "equity"
       },
       "titleOfClass": "CL A",
+      "putCall": null
+    },
+    {
+      "name": "CNH INDL N V",
+      "cusip": "N20944109",
+      "shares": 3871492,
+      "value": 42974000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS",
       "putCall": null
     },
     {
@@ -619,6 +649,20 @@
         "strategy": "equity"
       },
       "titleOfClass": "SPONSORED ADS",
+      "putCall": null
+    },
+    {
+      "name": "CNH INDL N V",
+      "cusip": "N20944109",
+      "shares": 1054411,
+      "value": 11704000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS",
       "putCall": null
     },
     {
@@ -1056,20 +1100,6 @@
       "putCall": null
     },
     {
-      "name": "CNH INDL N V",
-      "cusip": "N20944109",
-      "shares": 3871492,
-      "value": 42974,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "SHS",
-      "putCall": null
-    },
-    {
       "name": "ATLANTA BRAVES HLDGS INC",
       "cusip": "047726302",
       "shares": 1026,
@@ -1210,20 +1240,6 @@
       "putCall": null
     },
     {
-      "name": "CNH INDL N V",
-      "cusip": "N20944109",
-      "shares": 1054411,
-      "value": 11704,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "SHS",
-      "putCall": null
-    },
-    {
       "name": "LIBERTY MEDIA CORP DEL",
       "cusip": "531229748",
       "shares": 181,
@@ -1266,11 +1282,11 @@
       "putCall": null
     }
   ],
-  "totalValue": 2120175071,
+  "totalValue": 2174798393,
   "positionsCount": 90,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 2120175071
+      "STOCK": 2174798393
     },
     "percentages": {
       "STOCK": "100.0%"

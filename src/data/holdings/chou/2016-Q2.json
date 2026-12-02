@@ -1,167 +1,376 @@
 {
   "form": "13F-HR",
   "date": "2016-05-13",
-  "period": "2016-05-13",
+  "period": "2016-03-31",
   "accession": "0001144204-16-101581",
   "quarterKey": "2016-Q2",
-  "positions": [
+  "amendments": [
     {
-      "name": "WESTMORELAND COAL CO",
-      "cusip": "960878106",
-      "shares": 2523000,
-      "value": 147161000
-    },
+      "accession": "0001144204-16-103344",
+      "date": "2016-05-18",
+      "type": "RESTATEMENT"
+    }
+  ],
+  "positions": [
     {
       "name": "ASCENT CAP GROUP INC",
       "cusip": "043632AA6",
       "shares": 2683000,
-      "value": 39788000
+      "value": 39788000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "NOTE 4.000% 7/1",
+      "putCall": null
     },
     {
       "name": "BERKSHIRE HATHAWAY INC DEL",
       "cusip": "084670108",
       "shares": 150,
-      "value": 32060000
+      "value": 32060000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
       "name": "RESOLUTE FST PRODS INC",
       "cusip": "76117W109",
       "shares": 4904752,
-      "value": 27061000
+      "value": 27061000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "VALEANT PHARMACEUTICALS INT INC",
       "cusip": "91911K102",
       "shares": 976843,
-      "value": 25725000
+      "value": 25725000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "NOKIA CORP",
       "cusip": "654902204",
       "shares": 3750000,
-      "value": 22192000
+      "value": 22192000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SPONSORED ADR",
+      "putCall": null
     },
     {
       "name": "ASCENT CAP GROUP INC",
       "cusip": "43632108",
       "shares": 340000,
-      "value": 21172000
+      "value": 21172000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "JPMORGAN CHASE & CO",
       "cusip": "46634E114",
       "shares": 1126347,
-      "value": 19963000
+      "value": 19963000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "W EXP 10/28/201",
+      "putCall": null
     },
     {
       "name": "CITIGROUP INC",
       "cusip": "172967424",
       "shares": 410000,
-      "value": 17140000
+      "value": 17140000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM NEW",
+      "putCall": null
     },
     {
       "name": "SANOFI",
       "cusip": "80105N105",
       "shares": 410000,
-      "value": 16488000
+      "value": 16488000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SPONSORED ADR",
+      "putCall": null
     },
     {
       "name": "SEARS HLDGS CORP",
       "cusip": "812350106",
       "shares": 1031610,
-      "value": 15815000
+      "value": 15815000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "WELLS FARGO & CO NEW",
       "cusip": "949746119",
       "shares": 997500,
-      "value": 15642000
+      "value": 15642000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "W EXP 10/28/201",
+      "putCall": null
     },
     {
       "name": "GOLDMAN SACHS GROUP INC",
       "cusip": "38141G104",
       "shares": 75000,
-      "value": 11789000
+      "value": 11789000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "MBIA INC",
       "cusip": "55262C100",
       "shares": 1080797,
-      "value": 9578000
+      "value": 9578000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "SEARS HOMETOWN & OUTLET STOR",
       "cusip": "812362101",
       "shares": 1322209,
-      "value": 8500000
+      "value": 8500000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "OVERSTOCK COM INC DEL",
       "cusip": "690370101",
       "shares": 582271,
-      "value": 8384000
+      "value": 8384000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "BLACKBERRY LTD",
       "cusip": "09228F103",
       "shares": 529040,
-      "value": 4299000
+      "value": 4299000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "BANK OF AMERICA CORPORATION",
       "cusip": "060505146",
       "shares": 836825,
-      "value": 3260000
+      "value": 3260000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "W EXP 01/16/201",
+      "putCall": null
     },
     {
       "name": "CHICAGO BRIDGE & IRON CO N C",
       "cusip": "16725109",
       "shares": 67446,
-      "value": 2471000
+      "value": 2471000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "SEARS CDA INC",
       "cusip": "81234D109",
       "shares": 775149,
-      "value": 2173000
+      "value": 2173000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "RYANAIR HLDGS PLC",
       "cusip": "783513203",
       "shares": 16575,
-      "value": 1424000
+      "value": 1424000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SPONSORED ADR",
+      "putCall": null
     },
     {
       "name": "POSCO",
       "cusip": "693483109",
       "shares": 21000,
-      "value": 995000
+      "value": 995000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SPONSORED ADR",
+      "putCall": null
     },
     {
       "name": "ASTRAZENECA PLC",
       "cusip": "046353108",
       "shares": 13000,
-      "value": 730000
+      "value": 730000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SPONSORED ADR",
+      "putCall": null
     },
     {
       "name": "CHINA YUCHAI INTL LTD",
       "cusip": "G21082105",
       "shares": 73364,
-      "value": 724000
+      "value": 724000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "GLAXOSMITHKLINE PLC",
       "cusip": "37733W105",
       "shares": 18000,
-      "value": 366000
+      "value": 366000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SPONSORED ADR",
+      "putCall": null
     },
     {
       "name": "BP PLC",
       "cusip": "055622104",
       "shares": 10000,
-      "value": 302000
+      "value": 302000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SPONSORED ADR",
+      "putCall": null
     }
   ],
-  "totalValue": 455202000,
-  "positionsCount": 26
+  "totalValue": 308041000,
+  "positionsCount": 25,
+  "portfolioSummary": {
+    "byType": {
+      "STOCK": 308041000
+    },
+    "percentages": {
+      "STOCK": "100.0%"
+    }
+  }
 }

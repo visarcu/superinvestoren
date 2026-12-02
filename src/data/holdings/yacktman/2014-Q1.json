@@ -1,371 +1,740 @@
 {
   "form": "13F-HR",
   "date": "2014-01-31",
-  "period": "2014-01-31",
+  "period": "2013-12-31",
   "accession": "0000905567-14-000001",
   "quarterKey": "2014-Q1",
+  "amendments": [
+    {
+      "accession": "0000905567-14-000002",
+      "date": "2014-02-13",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
       "name": "PepsiCo, Inc",
       "cusip": "713448108",
       "shares": 31899219,
-      "value": 2645721000
+      "value": 2645721000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "TwentyFirst Cen Fox A",
       "cusip": "90130A101",
       "shares": 62371951,
-      "value": 2194245000
+      "value": 2194245000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Procter & Gamble",
       "cusip": "742718109",
       "shares": 25808953,
-      "value": 2101107000
+      "value": 2101107000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Coca-Cola Co.",
       "cusip": "191216100",
       "shares": 43243371,
-      "value": 1786384000
+      "value": 1786384000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Cisco Systems Inc",
       "cusip": "17275R102",
       "shares": 62455320,
-      "value": 1402122000
+      "value": 1402122000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Microsoft Corp",
       "cusip": "594918104",
       "shares": 34218647,
-      "value": 1280804000
+      "value": 1280804000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Sysco Corporation",
       "cusip": "871829107",
       "shares": 32096635,
-      "value": 1158689000
+      "value": 1158689000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Oracle Corporation",
       "cusip": "68389X105",
       "shares": 27883057,
-      "value": 1066806000
+      "value": 1066806000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Bard, Inc, C.R.",
       "cusip": "067383109",
       "shares": 7755464,
-      "value": 1038767000
+      "value": 1038767000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Stryker Corporation",
       "cusip": "863667101",
       "shares": 11957213,
-      "value": 898465000
+      "value": 898465000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Johnson & Johnson",
       "cusip": "478160104",
       "shares": 9610642,
-      "value": 880239000
+      "value": 880239000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Viacom Inc Cl B",
       "cusip": "92553P201",
       "shares": 9432671,
-      "value": 823850000
+      "value": 823850000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Exxon Mobil Corp",
       "cusip": "30231G102",
       "shares": 7284749,
-      "value": 737217000
+      "value": 737217000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Clorox Company",
       "cusip": "189054109",
       "shares": 6135661,
-      "value": 569144000
+      "value": 569144000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "U.S. Bancorp",
       "cusip": "902973304",
-      "shares": 12702496,
-      "value": 513181000
+      "shares": 12701521,
+      "value": 513141000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Ebay Inc",
       "cusip": "278642103",
       "shares": 8259107,
-      "value": 453342000
+      "value": 453342000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "ConocoPhillips",
       "cusip": "20825C104",
       "shares": 6210313,
-      "value": 438759000
+      "value": 438759000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Comcast Corp A",
       "cusip": "20030N200",
       "shares": 8523974,
-      "value": 425176000
+      "value": 425176000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "CH Robinson WW",
       "cusip": "12541W209",
       "shares": 6528658,
-      "value": 380882000
+      "value": 380882000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "WellPoint, Inc",
       "cusip": "94973V107",
       "shares": 3607114,
-      "value": 333261000
+      "value": 333261000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Avon Products, Inc",
       "cusip": "054303102",
       "shares": 18800116,
-      "value": 323738000
+      "value": 323738000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "BNY Mellon Corp",
       "cusip": "064058100",
       "shares": 7754105,
-      "value": 270928000
+      "value": 270928000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Corning Inc",
       "cusip": "219350105",
       "shares": 14422259,
-      "value": 257005000
+      "value": 257005000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Wal-Mart Stores",
       "cusip": "931142103",
       "shares": 3250604,
-      "value": 255790000
+      "value": 255790000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Sigma-Aldrich Corp",
       "cusip": "826552101",
       "shares": 2403515,
-      "value": 225954000
+      "value": 225954000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Wells Fargo & Co",
       "cusip": "949746101",
       "shares": 4787309,
-      "value": 217344000
+      "value": 217344000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Apollo Education Grp",
       "cusip": "037604105",
       "shares": 7459620,
-      "value": 203797000
+      "value": 203797000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Becton Dickinson",
       "cusip": "075887109",
       "shares": 1752710,
-      "value": 193657000
+      "value": 193657000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "State Street Corp",
       "cusip": "857477103",
       "shares": 2236200,
-      "value": 164115000
+      "value": 164115000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Hewlett-Packard",
       "cusip": "428236103",
       "shares": 5856243,
-      "value": 163858000
+      "value": 163858000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Patterson Companies",
       "cusip": "703395103",
       "shares": 3034000,
-      "value": 125001000
+      "value": 125001000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Covidien Plc.",
       "cusip": "G2554F113",
       "shares": 1790375,
-      "value": 121925000
+      "value": 121925000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Goldman Sachs Grp",
       "cusip": "38141G104",
       "shares": 657200,
-      "value": 116495000
-    },
-    {
-      "name": "Aggreko Plc",
-      "cusip": "00B4WQ2Z2",
-      "shares": 3981000,
-      "value": 112904000
+      "value": 116495000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Colgate-Palmolive",
       "cusip": "194162103",
       "shares": 1530000,
-      "value": 99771000
+      "value": 99771000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Bank of America Corp",
       "cusip": "060505104",
       "shares": 5690000,
-      "value": 88593000
+      "value": 88593000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Liberty Int. Corp",
       "cusip": "53071M104",
       "shares": 2941301,
-      "value": 86327000
+      "value": 86327000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Intel Corporation",
       "cusip": "458140100",
       "shares": 2625000,
-      "value": 68145000
+      "value": 68145000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Lancaster Colony",
       "cusip": "513847103",
       "shares": 525000,
-      "value": 46279000
+      "value": 46279000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "News Corp Cl A",
       "cusip": "65249B109",
       "shares": 2520074,
-      "value": 45412000
+      "value": 45412000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Blackberry Ltd",
       "cusip": "09228F103",
       "shares": 5883446,
-      "value": 43832000
+      "value": 43832000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Staples Inc",
       "cusip": "855030102",
       "shares": 2280000,
-      "value": 36229000
+      "value": 36229000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Northern Trust Corp",
       "cusip": "665859104",
       "shares": 556800,
-      "value": 34460000
-    },
-    {
-      "name": "Samsung Electronics",
-      "cusip": "006773812",
-      "shares": 26100,
-      "value": 25101000
+      "value": 34460000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "TwentyFirst Cen Fox B",
       "cusip": "90130A200",
       "shares": 532000,
-      "value": 18407000
+      "value": 18407000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Resource America",
       "cusip": "761195205",
       "shares": 1509476,
-      "value": 14129000
+      "value": 14129000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Bancorp Inc, The",
       "cusip": "05969A105",
       "shares": 529745,
-      "value": 9488000
+      "value": 9488000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Berkshire Hath A",
       "cusip": "084670108",
       "shares": 30,
-      "value": 5337000
+      "value": 5337000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Philip Morris Intl",
       "cusip": "718172109",
       "shares": 38689,
-      "value": 3371000
+      "value": 3371000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Berkshire Hath B",
       "cusip": "084670702",
       "shares": 16079,
-      "value": 1906000
+      "value": 1906000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "Altria Group Inc",
       "cusip": "02209S103",
       "shares": 35400,
-      "value": 1359000
+      "value": 1359000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "News Corp CL B",
       "cusip": "65249B208",
       "shares": 33500,
-      "value": 597000
+      "value": 597000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     },
     {
       "name": "SPDR S&P 500 ETF",
       "cusip": "78462F103",
       "shares": 1870,
-      "value": 345000
-    },
-    {
-      "name": "Lamprell Plc",
-      "cusip": "B1CL524",
-      "shares": 31000,
-      "value": 72000
-    },
-    {
-      "name": "Maxim Power Corp",
-      "cusip": "B131K95",
-      "shares": 20000,
-      "value": 60000
-    },
-    {
-      "name": "Automodular Corp Cmn",
-      "cusip": "B07LVC4",
-      "shares": 21000,
-      "value": 48000
-    },
-    {
-      "name": "Emeco Holdings Ltd",
-      "cusip": "B1978V5",
-      "shares": 225000,
-      "value": 45000
-    },
-    {
-      "name": "BENTHAM IMF LTD ORDINARY FULLY",
-      "cusip": "6209748",
-      "shares": 26000,
-      "value": 41000
-    },
-    {
-      "name": "Lai Sun Dev",
-      "cusip": "6503655",
-      "shares": 700000,
-      "value": 19000
-    },
-    {
-      "name": "Nam Lee Pressed Metal",
-      "cusip": "6180650",
-      "shares": 70000,
-      "value": 18000
+      "value": 345000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "common",
+      "putCall": null
     }
   ],
-  "totalValue": 24510063000,
-  "positionsCount": 60
+  "totalValue": 24371715000,
+  "positionsCount": 51,
+  "portfolioSummary": {
+    "byType": {
+      "STOCK": 24371715000
+    },
+    "percentages": {
+      "STOCK": "100.0%"
+    }
+  }
 }

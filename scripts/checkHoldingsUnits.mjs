@@ -23,11 +23,9 @@ import path from 'path'
 const HOLDINGS_DIR = path.join(process.cwd(), 'src/data/holdings')
 
 // Meldungen, die auffallen, obwohl die Werte stimmen. Jeder Eintrag braucht einen Grund.
-const KNOWN_EXCEPTIONS = {
-  // Im SEC-Original stehen die Stückzahlen hundertfach (230 Mio. statt 2,3 Mio. Bank of America),
-  // der Wert je Stück ist deshalb um den Faktor 100 zu klein. Die Werte selbst stimmen.
-  'munger/2019-Q3': 'Stückzahlen im SEC-Original hundertfach',
-}
+// Früher stand hier munger/2019-Q3 (Stückzahlen hundertfach). Der Melder hat das am 08.07.2019
+// selbst per Nachtrag korrigiert, fetch13f.js arbeitet Nachträge jetzt ein.
+const KNOWN_EXCEPTIONS = {}
 
 const isOption = p => !!p.putCall || (p.optionType && p.optionType !== 'STOCK')
 const lowerMedian = values => {

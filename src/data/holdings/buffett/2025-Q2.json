@@ -1,9 +1,16 @@
 {
   "form": "13F-HR",
   "date": "2025-05-15",
-  "period": "2025-05-15",
+  "period": "2025-03-31",
   "accession": "0000950123-25-005701",
   "quarterKey": "2025-Q2",
+  "amendments": [
+    {
+      "accession": "0000950123-25-008361",
+      "date": "2025-08-14",
+      "type": "NEW HOLDINGS"
+    }
+  ],
   "positions": [
     {
       "name": "AMERICAN EXPRESS CO",
@@ -580,6 +587,20 @@
       "putCall": null
     },
     {
+      "name": "NUCOR CORP",
+      "cusip": "670346105",
+      "shares": 5756510,
+      "value": 692738413,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
       "name": "APPLE INC",
       "cusip": "037833100",
       "shares": 2724000,
@@ -916,6 +937,20 @@
       "putCall": null
     },
     {
+      "name": "LENNAR CORP",
+      "cusip": "526057104",
+      "shares": 1929972,
+      "value": 221522186,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
+    },
+    {
       "name": "LIBERTY MEDIA CORP DEL",
       "cusip": "531229748",
       "shares": 3284775,
@@ -927,6 +962,20 @@
         "strategy": "equity"
       },
       "titleOfClass": "COM LBTY LIV S A",
+      "putCall": null
+    },
+    {
+      "name": "D R HORTON INC",
+      "cusip": "23331A109",
+      "shares": 1512371,
+      "value": 192267725,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
       "putCall": null
     },
     {
@@ -1544,13 +1593,27 @@
       },
       "titleOfClass": "COM SER C",
       "putCall": null
+    },
+    {
+      "name": "LENNAR CORP",
+      "cusip": "526057302",
+      "shares": 202,
+      "value": 22032,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL B",
+      "putCall": null
     }
   ],
-  "totalValue": 258701144516,
-  "positionsCount": 110,
+  "totalValue": 259807694872,
+  "positionsCount": 114,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 258701144516
+      "STOCK": 259807694872
     },
     "percentages": {
       "STOCK": "100.0%"

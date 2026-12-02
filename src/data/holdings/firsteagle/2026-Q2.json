@@ -1,24 +1,17 @@
 {
   "form": "13F-HR",
   "date": "2026-05-12",
-  "period": "2026-05-12",
+  "period": "2026-03-31",
   "accession": "0001325447-26-000009",
   "quarterKey": "2026-Q2",
-  "positions": [
+  "amendments": [
     {
-      "name": "STRATEGY INC",
-      "cusip": "594972AS0",
-      "shares": 20000000000,
-      "value": 16590000000,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "NOTE12/0",
-      "putCall": null
-    },
+      "accession": "0001325447-26-000018",
+      "date": "2026-05-14",
+      "type": "RESTATEMENT"
+    }
+  ],
+  "positions": [
     {
       "name": "ALPHABET INC",
       "cusip": "02079K107",
@@ -2005,6 +1998,20 @@
         "strategy": "equity"
       },
       "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "STRATEGY INC",
+      "cusip": "594972AS0",
+      "shares": 20000000,
+      "value": 16590000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "NOTE12/0",
       "putCall": null
     },
     {
@@ -8378,11 +8385,11 @@
       "putCall": null
     }
   ],
-  "totalValue": 75573354938,
+  "totalValue": 58999944938,
   "positionsCount": 598,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 75573354938
+      "STOCK": 58999944938
     },
     "percentages": {
       "STOCK": "100.0%"

@@ -1,10 +1,31 @@
 {
   "form": "13F-HR",
   "date": "2024-08-14",
-  "period": "2024-08-14",
+  "period": "2024-06-30",
   "accession": "0001556785-24-000014",
   "quarterKey": "2024-Q3",
+  "amendments": [
+    {
+      "accession": "0001556785-24-000016",
+      "date": "2024-08-15",
+      "type": "NEW HOLDINGS"
+    }
+  ],
   "positions": [
+    {
+      "name": "GENPACT LIMITED",
+      "cusip": "G3922B107",
+      "shares": 1567428,
+      "value": 504556000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "EQUITY",
+      "putCall": null
+    },
     {
       "name": "AMAZON COM INC",
       "cusip": "023135106",
@@ -622,11 +643,11 @@
       "putCall": null
     }
   ],
-  "totalValue": 6549624000,
-  "positionsCount": 44,
+  "totalValue": 7054180000,
+  "positionsCount": 45,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 6549624000
+      "STOCK": 7054180000
     },
     "percentages": {
       "STOCK": "100.0%"

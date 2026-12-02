@@ -1,89 +1,222 @@
 {
   "form": "13F-HR",
   "date": "2022-02-14",
-  "period": "2022-02-14",
+  "period": "2021-12-31",
   "accession": "0001858353-22-000002",
   "quarterKey": "2022-Q1",
+  "amendments": [
+    {
+      "accession": "0001858353-22-000008",
+      "date": "2022-10-14",
+      "type": "NEW HOLDINGS"
+    }
+  ],
   "positions": [
+    {
+      "name": "HASBRO INC",
+      "cusip": "418056107",
+      "shares": 789501,
+      "value": 80355000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K305",
       "shares": 7750,
-      "value": 22452000
+      "value": 22452000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CAP STK CL A",
+      "putCall": null
     },
     {
       "name": "DASEKE INC",
       "cusip": "23753F107",
       "shares": 1450659,
-      "value": 14565000
+      "value": 14565000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "XPEL INC",
       "cusip": "98379L100",
       "shares": 174441,
-      "value": 11911000
+      "value": 11911000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "IDT CORP",
       "cusip": "448947507",
       "shares": 235692,
-      "value": 10408000
+      "value": 10408000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL B NEW",
+      "putCall": null
     },
     {
       "name": "RED VIOLET INC",
       "cusip": "75704L104",
       "shares": 245207,
-      "value": 9732000
+      "value": 9732000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "CALLAWAY GOLF CO",
       "cusip": "131193104",
       "shares": 347800,
-      "value": 9544000
+      "value": 9544000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "SYLVAMO CORP",
       "cusip": "871332102",
       "shares": 300000,
-      "value": 8367000
+      "value": 8367000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COMMON STOCK",
+      "putCall": null
     },
     {
       "name": "EMBRAER S.A.",
       "cusip": "29082A107",
       "shares": 460502,
-      "value": 8174000
+      "value": 8174000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SPONSORED ADS",
+      "putCall": null
     },
     {
       "name": "AMAZON COM INC",
       "cusip": "023135106",
       "shares": 1775,
-      "value": 5918000
+      "value": 5918000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "KNIGHT-SWIFT TRANSN HLDGS IN",
       "cusip": "499049104",
       "shares": 79556,
-      "value": 4848000
+      "value": 4848000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
       "name": "NEOGAMES S A",
       "cusip": "L6673X107",
       "shares": 132314,
-      "value": 3676000
+      "value": 3676000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS",
+      "putCall": null
     },
     {
       "name": "MAMAMANCINI S HLDGS INC",
       "cusip": "56146T103",
       "shares": 1686799,
-      "value": 3390000
+      "value": 3390000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "XPONENTIAL FITNESS INC",
       "cusip": "98422X101",
       "shares": 124522,
-      "value": 2545000
+      "value": 2545000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM CL A",
+      "putCall": null
     }
   ],
-  "totalValue": 115530000,
-  "positionsCount": 13
+  "totalValue": 195885000,
+  "positionsCount": 14,
+  "portfolioSummary": {
+    "byType": {
+      "STOCK": 195885000
+    },
+    "percentages": {
+      "STOCK": "100.0%"
+    }
+  }
 }

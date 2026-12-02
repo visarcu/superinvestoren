@@ -1,9 +1,16 @@
 {
   "form": "13F-HR",
   "date": "2025-08-14",
-  "period": "2025-08-14",
+  "period": "2025-06-30",
   "accession": "0001420506-25-001997",
   "quarterKey": "2025-Q3",
+  "amendments": [
+    {
+      "accession": "0001420506-25-002187",
+      "date": "2025-08-14",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
       "name": "AMAZON COM INC",
@@ -21,7 +28,7 @@
     },
     {
       "name": "BROOKFIELD CORP CL A LTD VT SH",
-      "cusip": "112585104",
+      "cusip": "11271J107",
       "shares": 952215,
       "value": 58894498,
       "optionType": "STOCK",

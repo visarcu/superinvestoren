@@ -1,12 +1,19 @@
 {
   "form": "13F-HR",
   "date": "2023-11-13",
-  "period": "2023-11-13",
+  "period": "2023-09-30",
   "accession": "0001641864-23-000007",
   "quarterKey": "2023-Q4",
+  "amendments": [
+    {
+      "accession": "0001641864-24-000002",
+      "date": "2024-01-25",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
-      "name": "BERKSHIRE HATHAWAY INC DEL",
+      "name": "BERKSHIREHATHAWAYINCDEL",
       "cusip": "084670702",
       "shares": 476290,
       "value": 166844387,
@@ -16,11 +23,11 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "CL B NEW",
+      "titleOfClass": "CLBNEW",
       "putCall": null
     },
     {
-      "name": "AMETEK INC",
+      "name": "AMETEKINC",
       "cusip": "031100100",
       "shares": 897056,
       "value": 132548995,
@@ -34,7 +41,7 @@
       "putCall": null
     },
     {
-      "name": "MARKEL CORP",
+      "name": "MARKELCORP",
       "cusip": "570535104",
       "shares": 84525,
       "value": 124462217,
@@ -44,11 +51,11 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "COMMON STOCK",
+      "titleOfClass": "COMMONSTOCK",
       "putCall": null
     },
     {
-      "name": "ALPHABET INC",
+      "name": "ALPHABETINC",
       "cusip": "02079K107",
       "shares": 906324,
       "value": 119498819,
@@ -58,11 +65,11 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "CAP STK CL C",
+      "titleOfClass": "CAPSTKCLC",
       "putCall": null
     },
     {
-      "name": "CARMAX INC",
+      "name": "CARMAXINC",
       "cusip": "143130102",
       "shares": 1520438,
       "value": 107540580,
@@ -76,7 +83,7 @@
       "putCall": null
     },
     {
-      "name": "FIVE BELOW INC",
+      "name": "FIVEBELOWINC",
       "cusip": "33829M101",
       "shares": 644566,
       "value": 103710669,
@@ -90,21 +97,21 @@
       "putCall": null
     },
     {
-      "name": "HEICO CORP NEW",
+      "name": "HEICOCORPNEW",
       "cusip": "422806208",
-      "shares": 718453,
-      "value": 92838497,
+      "shares": 712453,
+      "value": 92063177,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "CL A",
+      "titleOfClass": "CLA",
       "putCall": null
     },
     {
-      "name": "VISA INC",
+      "name": "VISAINC",
       "cusip": "92826C839",
       "shares": 371370,
       "value": 85418814,
@@ -114,11 +121,11 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "COM CL A",
+      "titleOfClass": "COMCLA",
       "putCall": null
     },
     {
-      "name": "META PLATFORMS INC",
+      "name": "METAPLATFORMSINC",
       "cusip": "30303M102",
       "shares": 282449,
       "value": 84794014,
@@ -128,11 +135,11 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "CL A",
+      "titleOfClass": "CLA",
       "putCall": null
     },
     {
-      "name": "NVR INC",
+      "name": "NVRINC",
       "cusip": "62944T105",
       "shares": 12674,
       "value": 75578864,
@@ -146,7 +153,7 @@
       "putCall": null
     },
     {
-      "name": "PROGRESSIVE CORP",
+      "name": "PROGRESSIVECORP",
       "cusip": "743315103",
       "shares": 501431,
       "value": 69849338,
@@ -160,7 +167,7 @@
       "putCall": null
     },
     {
-      "name": "KEYSIGHT TECHNOLOGIES INC",
+      "name": "KEYSIGHTTECHNOLOGIESINC",
       "cusip": "49338L103",
       "shares": 469888,
       "value": 62170881,
@@ -174,7 +181,7 @@
       "putCall": null
     },
     {
-      "name": "FORTUNE BRANDS HOME & SEC IN",
+      "name": "FORTUNEBRANDSHOME&SECIN",
       "cusip": "34964C106",
       "shares": 900458,
       "value": 55972469,
@@ -188,7 +195,7 @@
       "putCall": null
     },
     {
-      "name": "INSTALLED BLDG PRODS INC",
+      "name": "INSTALLEDBLDGPRODSINC",
       "cusip": "45780R101",
       "shares": 432898,
       "value": 54064631,
@@ -202,7 +209,7 @@
       "putCall": null
     },
     {
-      "name": "LULULEMON ATHLETICA INC",
+      "name": "LULULEMONATHLETICAINC",
       "cusip": "550021109",
       "shares": 120589,
       "value": 46500324,
@@ -216,7 +223,7 @@
       "putCall": null
     },
     {
-      "name": "SCHWAB CHARLES CORP",
+      "name": "SCHWABCHARLESCORP",
       "cusip": "808513105",
       "shares": 804561,
       "value": 44170399,
@@ -230,7 +237,7 @@
       "putCall": null
     },
     {
-      "name": "M & T BK CORP",
+      "name": "M&TBKCORP",
       "cusip": "55261F104",
       "shares": 342119,
       "value": 43260948,
@@ -244,7 +251,7 @@
       "putCall": null
     },
     {
-      "name": "FISERV INC",
+      "name": "FISERVINC",
       "cusip": "337738108",
       "shares": 319094,
       "value": 36044858,
@@ -258,7 +265,7 @@
       "putCall": null
     },
     {
-      "name": "ANALOG DEVICES INC",
+      "name": "ANALOGDEVICESINC",
       "cusip": "032654105",
       "shares": 186113,
       "value": 32586525,
@@ -272,7 +279,7 @@
       "putCall": null
     },
     {
-      "name": "ALPHABET INC",
+      "name": "ALPHABETINC",
       "cusip": "02079K305",
       "shares": 234124,
       "value": 30637467,
@@ -282,11 +289,11 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "CAP STK CL A",
+      "titleOfClass": "CAPSTKCLA",
       "putCall": null
     },
     {
-      "name": "EDWARDS LIFESCIENCES CORP",
+      "name": "EDWARDSLIFESCIENCESCORP",
       "cusip": "28176E108",
       "shares": 440602,
       "value": 30524907,
@@ -300,7 +307,7 @@
       "putCall": null
     },
     {
-      "name": "CIENA CORP",
+      "name": "CIENACORP",
       "cusip": "171779309",
       "shares": 635463,
       "value": 30031981,
@@ -310,11 +317,11 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "COM NEW",
+      "titleOfClass": "COMNEW",
       "putCall": null
     },
     {
-      "name": "BANK AMERICA CORP",
+      "name": "BANKAMERICACORP",
       "cusip": "060505104",
       "shares": 1027404,
       "value": 28130322,
@@ -328,7 +335,7 @@
       "putCall": null
     },
     {
-      "name": "FLOOR & DECOR HLDGS INC",
+      "name": "FLOOR&DECORHLDGSINC",
       "cusip": "339750101",
       "shares": 283455,
       "value": 25652678,
@@ -338,11 +345,11 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "CL A",
+      "titleOfClass": "CLA",
       "putCall": null
     },
     {
-      "name": "COHERENT CORP",
+      "name": "COHERENTCORP",
       "cusip": "19247G107",
       "shares": 707710,
       "value": 23099654,
@@ -356,7 +363,7 @@
       "putCall": null
     },
     {
-      "name": "LITTELFUSE INC",
+      "name": "LITTELFUSEINC",
       "cusip": "537008104",
       "shares": 76018,
       "value": 18800772,
@@ -370,7 +377,7 @@
       "putCall": null
     },
     {
-      "name": "DISNEY WALT CO",
+      "name": "DISNEYWALTCO",
       "cusip": "254687106",
       "shares": 230818,
       "value": 18707799,
@@ -384,7 +391,7 @@
       "putCall": null
     },
     {
-      "name": "ARISTA NETWORKS INC",
+      "name": "ARISTANETWORKSINC",
       "cusip": "040413106",
       "shares": 98700,
       "value": 18153891,
@@ -398,7 +405,7 @@
       "putCall": null
     },
     {
-      "name": "MASTERBRAND INC",
+      "name": "MASTERBRANDINC",
       "cusip": "57638P104",
       "shares": 909378,
       "value": 11048943,
@@ -412,7 +419,7 @@
       "putCall": null
     },
     {
-      "name": "AUTOHOME INC",
+      "name": "AUTOHOMEINC",
       "cusip": "05278C107",
       "shares": 343137,
       "value": 10414208,
@@ -422,11 +429,11 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "SP ADS RP CL A",
+      "titleOfClass": "SPADSRPCLA",
       "putCall": null
     },
     {
-      "name": "CREDIT ACCEP CORP MICH",
+      "name": "CREDITACCEPCORPMICH",
       "cusip": "225310101",
       "shares": 22104,
       "value": 10170492,
@@ -440,7 +447,7 @@
       "putCall": null
     },
     {
-      "name": "BANK OZK LITTLE ROCK ARK",
+      "name": "BANKOZKLITTLEROCKARK",
       "cusip": "06417N103",
       "shares": 235926,
       "value": 8745777,
@@ -454,7 +461,7 @@
       "putCall": null
     },
     {
-      "name": "MASTERCARD INCORPORATED",
+      "name": "MASTERCARDINCORPORATED",
       "cusip": "57636Q104",
       "shares": 20760,
       "value": 8219092,
@@ -464,11 +471,11 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "CL A",
+      "titleOfClass": "CLA",
       "putCall": null
     },
     {
-      "name": "JPMORGAN CHASE & CO",
+      "name": "JPMORGANCHASE&CO",
       "cusip": "46625H100",
       "shares": 36606,
       "value": 5308602,
@@ -482,7 +489,7 @@
       "putCall": null
     },
     {
-      "name": "FERGUSON PLC NEW F",
+      "name": "FERGUSONPLCNEWF",
       "cusip": "G3421J106",
       "shares": 26185,
       "value": 4306647,
@@ -496,7 +503,7 @@
       "putCall": null
     },
     {
-      "name": "BERKSHIRE HATHAWAY INC DEL",
+      "name": "BERKSHIREHATHAWAYINCDEL",
       "cusip": "084670108",
       "shares": 6,
       "value": 3188862,
@@ -506,11 +513,11 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "CL A",
+      "titleOfClass": "CLA",
       "putCall": null
     },
     {
-      "name": "APPLE INC",
+      "name": "APPLEINC",
       "cusip": "037833100",
       "shares": 14349,
       "value": 2456692,
@@ -524,7 +531,7 @@
       "putCall": null
     },
     {
-      "name": "SPDR S&P 500 ETF TR",
+      "name": "SPDRS&P500ETFTR",
       "cusip": "78462F103",
       "shares": 4752,
       "value": 2031385,
@@ -534,11 +541,11 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "TR UNIT",
+      "titleOfClass": "TRUNIT",
       "putCall": null
     },
     {
-      "name": "OLD DOMINION FREIGHT LINE IN",
+      "name": "OLDDOMINIONFREIGHTLINEIN",
       "cusip": "679580100",
       "shares": 4067,
       "value": 1663972,
@@ -552,7 +559,7 @@
       "putCall": null
     },
     {
-      "name": "COPART INC",
+      "name": "COPARTINC",
       "cusip": "217204106",
       "shares": 27484,
       "value": 1184286,
@@ -566,7 +573,7 @@
       "putCall": null
     },
     {
-      "name": "MICROSOFT CORP",
+      "name": "MICROSOFTCORP",
       "cusip": "594918104",
       "shares": 3600,
       "value": 1136700,
@@ -580,7 +587,7 @@
       "putCall": null
     },
     {
-      "name": "NOVO-NORDISK A S",
+      "name": "NOVO-NORDISKAS",
       "cusip": "670100205",
       "shares": 12400,
       "value": 1127656,
@@ -594,7 +601,7 @@
       "putCall": null
     },
     {
-      "name": "ISHARES TR",
+      "name": "ISHARESTR",
       "cusip": "464288752",
       "shares": 13962,
       "value": 1095877,
@@ -604,11 +611,39 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "US HOME CONS ETF",
+      "titleOfClass": "USHOMECONSETF",
       "putCall": null
     },
     {
-      "name": "TJX COS INC NEW",
+      "name": "KINSALECAPITALGROUPINC",
+      "cusip": "49714P108",
+      "shares": 2555,
+      "value": 1058102,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "MEDPACEHOLDINGSINC",
+      "cusip": "58506Q109",
+      "shares": 3760,
+      "value": 910409,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "TJXCOSINCNEW",
       "cusip": "872540109",
       "shares": 8697,
       "value": 772989,
@@ -622,7 +657,7 @@
       "putCall": null
     },
     {
-      "name": "SPDR GOLD TR",
+      "name": "SPDRGOLDTR",
       "cusip": "78463V107",
       "shares": 4206,
       "value": 721119,
@@ -632,11 +667,11 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "GOLD SHS",
+      "titleOfClass": "GOLDSHS",
       "putCall": null
     },
     {
-      "name": "TAIWAN SEMICONDUCTOR MFG LTD",
+      "name": "TAIWANSEMICONDUCTORMFGLTD",
       "cusip": "874039100",
       "shares": 8240,
       "value": 716056,
@@ -646,11 +681,11 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "SPONSORED ADS",
+      "titleOfClass": "SPONSOREDADS",
       "putCall": null
     },
     {
-      "name": "BOOT BARN HLDGS INC",
+      "name": "BOOTBARNHLDGSINC",
       "cusip": "099406100",
       "shares": 8253,
       "value": 670061,
@@ -664,7 +699,7 @@
       "putCall": null
     },
     {
-      "name": "ROPER TECHNOLOGIES INC",
+      "name": "ROPERTECHNOLOGIESINC",
       "cusip": "776696106",
       "shares": 1335,
       "value": 646514,
@@ -678,7 +713,7 @@
       "putCall": null
     },
     {
-      "name": "SITEONE LANDSCAPE SUPPLY INC",
+      "name": "SITEONELANDSCAPESUPPLYINC",
       "cusip": "82982L103",
       "shares": 3753,
       "value": 613428,
@@ -692,7 +727,7 @@
       "putCall": null
     },
     {
-      "name": "STARBUCKS CORP",
+      "name": "STARBUCKSCORP",
       "cusip": "855244109",
       "shares": 6213,
       "value": 567061,
@@ -706,7 +741,7 @@
       "putCall": null
     },
     {
-      "name": "FASTENAL CO",
+      "name": "FASTENALCO",
       "cusip": "311900104",
       "shares": 8954,
       "value": 489247,
@@ -720,7 +755,7 @@
       "putCall": null
     },
     {
-      "name": "ISHARES SILVER TR",
+      "name": "ISHARESSILVERTR",
       "cusip": "46428Q109",
       "shares": 23000,
       "value": 467820,
@@ -734,7 +769,7 @@
       "putCall": null
     },
     {
-      "name": "BROOKFIELD CORP",
+      "name": "BROOKFIELDCORP",
       "cusip": "11271J107",
       "shares": 14671,
       "value": 458762,
@@ -744,11 +779,11 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "CL A LTD VT SH",
+      "titleOfClass": "CLALTDVTSH",
       "putCall": null
     },
     {
-      "name": "ALIBABA GROUP HLDG LTD",
+      "name": "ALIBABAGROUPHLDGLTD",
       "cusip": "01609W102",
       "shares": 5004,
       "value": 434047,
@@ -758,11 +793,11 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "SPONSORED ADS",
+      "titleOfClass": "SPONSOREDADS",
       "putCall": null
     },
     {
-      "name": "KNIGHT-SWIFT TRANSN HLDGS IN",
+      "name": "KNIGHT-SWIFTTRANSNHLDGSIN",
       "cusip": "499049104",
       "shares": 7789,
       "value": 390618,
@@ -772,11 +807,11 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "CL A",
+      "titleOfClass": "CLA",
       "putCall": null
     },
     {
-      "name": "CGI INC",
+      "name": "CGIINC",
       "cusip": "12532H104",
       "shares": 1678,
       "value": 224651,
@@ -786,11 +821,11 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "CL A SUB VTG",
+      "titleOfClass": "CLASUBVTG",
       "putCall": null
     },
     {
-      "name": "ISHARES TR",
+      "name": "ISHARESTR",
       "cusip": "464287788",
       "shares": 2803,
       "value": 209552,
@@ -800,15 +835,15 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "U.S. FINLS ETF",
+      "titleOfClass": "U.S.FINLSETF",
       "putCall": null
     }
   ],
-  "totalValue": 1841076816,
-  "positionsCount": 57,
+  "totalValue": 1842270007,
+  "positionsCount": 59,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 1841076816
+      "STOCK": 1842270007
     },
     "percentages": {
       "STOCK": "100.0%"

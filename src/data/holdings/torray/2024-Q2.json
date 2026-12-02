@@ -1,14 +1,21 @@
 {
   "form": "13F-HR",
   "date": "2024-05-09",
-  "period": "2024-05-09",
+  "period": "2024-03-31",
   "accession": "0000950123-24-004192",
   "quarterKey": "2024-Q2",
+  "amendments": [
+    {
+      "accession": "0000950123-24-004341",
+      "date": "2024-05-10",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
       "name": "Berkshire Hathaway B",
       "cusip": "084670702",
-      "shares": 14222,
+      "shares": 64106,
       "value": 26957855,
       "optionType": "STOCK",
       "typeInfo": {
@@ -22,7 +29,7 @@
     {
       "name": "Alphabet Class A",
       "cusip": "02079K305",
-      "shares": 13609,
+      "shares": 178578,
       "value": 26952778,
       "optionType": "STOCK",
       "typeInfo": {
@@ -36,7 +43,7 @@
     {
       "name": "Fiserv",
       "cusip": "337738108",
-      "shares": 151850,
+      "shares": 151451,
       "value": 24204899,
       "optionType": "STOCK",
       "typeInfo": {
@@ -50,7 +57,7 @@
     {
       "name": "Royalty Pharma Plc",
       "cusip": "G7709Q104",
-      "shares": 7377,
+      "shares": 670060,
       "value": 20349722,
       "optionType": "STOCK",
       "typeInfo": {
@@ -64,7 +71,7 @@
     {
       "name": "Phillips 66",
       "cusip": "718546104",
-      "shares": 7023,
+      "shares": 115085,
       "value": 18798056,
       "optionType": "STOCK",
       "typeInfo": {
@@ -78,7 +85,7 @@
     {
       "name": "EOG Resources",
       "cusip": "26875P101",
-      "shares": 118060,
+      "shares": 146554,
       "value": 18735463,
       "optionType": "STOCK",
       "typeInfo": {
@@ -92,7 +99,7 @@
     {
       "name": "JPMorgan Chase",
       "cusip": "46625H100",
-      "shares": 12869,
+      "shares": 92547,
       "value": 18537164,
       "optionType": "STOCK",
       "typeInfo": {
@@ -106,7 +113,7 @@
     {
       "name": "Qualcomm",
       "cusip": "747525103",
-      "shares": 140751,
+      "shares": 107829,
       "value": 18255487,
       "optionType": "STOCK",
       "typeInfo": {
@@ -120,7 +127,7 @@
     {
       "name": "Home Depot",
       "cusip": "437076102",
-      "shares": 35577,
+      "shares": 47442,
       "value": 18198786,
       "optionType": "STOCK",
       "typeInfo": {
@@ -134,7 +141,7 @@
     {
       "name": "Marsh McLennan",
       "cusip": "571748102",
-      "shares": 65884,
+      "shares": 87022,
       "value": 17924792,
       "optionType": "STOCK",
       "typeInfo": {
@@ -148,7 +155,7 @@
     {
       "name": "Microsoft",
       "cusip": "594918104",
-      "shares": 2041,
+      "shares": 40811,
       "value": 17170004,
       "optionType": "STOCK",
       "typeInfo": {
@@ -162,7 +169,7 @@
     {
       "name": "Lennar Corp Cl B",
       "cusip": "526057302",
-      "shares": 23920,
+      "shares": 109629,
       "value": 16902599,
       "optionType": "STOCK",
       "typeInfo": {
@@ -176,7 +183,7 @@
     {
       "name": "General Dynamics Corp",
       "cusip": "369550108",
-      "shares": 56052,
+      "shares": 56115,
       "value": 15851926,
       "optionType": "STOCK",
       "typeInfo": {
@@ -190,7 +197,7 @@
     {
       "name": "American Express",
       "cusip": "025816109",
-      "shares": 83729,
+      "shares": 65025,
       "value": 14805542,
       "optionType": "STOCK",
       "typeInfo": {
@@ -204,7 +211,7 @@
     {
       "name": "Amazon.com",
       "cusip": "023135106",
-      "shares": 314805,
+      "shares": 81360,
       "value": 14675717,
       "optionType": "STOCK",
       "typeInfo": {
@@ -218,7 +225,7 @@
     {
       "name": "Eaton",
       "cusip": "G29183103",
-      "shares": 69976,
+      "shares": 46503,
       "value": 14540558,
       "optionType": "STOCK",
       "typeInfo": {
@@ -232,7 +239,7 @@
     {
       "name": "W.R. Berkley",
       "cusip": "084423102",
-      "shares": 25405,
+      "shares": 162245,
       "value": 14348948,
       "optionType": "STOCK",
       "typeInfo": {
@@ -246,7 +253,7 @@
     {
       "name": "Chubb Limited",
       "cusip": "H1467J104",
-      "shares": 11783,
+      "shares": 53427,
       "value": 13844539,
       "optionType": "STOCK",
       "typeInfo": {
@@ -260,7 +267,7 @@
     {
       "name": "Johnson & Johnson",
       "cusip": "478160104",
-      "shares": 102159,
+      "shares": 87362,
       "value": 13819795,
       "optionType": "STOCK",
       "typeInfo": {
@@ -274,7 +281,7 @@
     {
       "name": "SLB",
       "cusip": "806857108",
-      "shares": 40073,
+      "shares": 247868,
       "value": 13585645,
       "optionType": "STOCK",
       "typeInfo": {
@@ -288,7 +295,7 @@
     {
       "name": "UnitedHealth Group",
       "cusip": "91324P102",
-      "shares": 660,
+      "shares": 26852,
       "value": 13283684,
       "optionType": "STOCK",
       "typeInfo": {
@@ -302,7 +309,7 @@
     {
       "name": "Applied Materials",
       "cusip": "038222105",
-      "shares": 65541,
+      "shares": 59125,
       "value": 12193349,
       "optionType": "STOCK",
       "typeInfo": {
@@ -316,7 +323,7 @@
     {
       "name": "Honeywell",
       "cusip": "438516106",
-      "shares": 26005,
+      "shares": 58708,
       "value": 12049817,
       "optionType": "STOCK",
       "typeInfo": {
@@ -330,7 +337,7 @@
     {
       "name": "T. Rowe Price Group",
       "cusip": "74144T108",
-      "shares": 11479,
+      "shares": 96267,
       "value": 11736873,
       "optionType": "STOCK",
       "typeInfo": {
@@ -344,7 +351,7 @@
     {
       "name": "Texas Instruments",
       "cusip": "882508104",
-      "shares": 16561,
+      "shares": 66614,
       "value": 11604825,
       "optionType": "STOCK",
       "typeInfo": {
@@ -358,7 +365,7 @@
     {
       "name": "Apple",
       "cusip": "037833100",
-      "shares": 5641,
+      "shares": 61728,
       "value": 10585117,
       "optionType": "STOCK",
       "typeInfo": {
@@ -372,7 +379,7 @@
     {
       "name": "Broadcom Limited",
       "cusip": "11135F101",
-      "shares": 53357,
+      "shares": 7705,
       "value": 10212284,
       "optionType": "STOCK",
       "typeInfo": {
@@ -386,7 +393,7 @@
     {
       "name": "Keysight Technologies",
       "cusip": "49338L103",
-      "shares": 76890,
+      "shares": 59936,
       "value": 9372792,
       "optionType": "STOCK",
       "typeInfo": {
@@ -400,7 +407,7 @@
     {
       "name": "American Tower",
       "cusip": "03027X100",
-      "shares": 74201,
+      "shares": 46849,
       "value": 9256938,
       "optionType": "STOCK",
       "typeInfo": {
@@ -414,7 +421,7 @@
     {
       "name": "ServiceNow",
       "cusip": "81762P102",
-      "shares": 198961,
+      "shares": 11075,
       "value": 8443580,
       "optionType": "STOCK",
       "typeInfo": {
@@ -428,7 +435,7 @@
     {
       "name": "Copart",
       "cusip": "217204106",
-      "shares": 862,
+      "shares": 139674,
       "value": 8089918,
       "optionType": "STOCK",
       "typeInfo": {
@@ -442,7 +449,7 @@
     {
       "name": "O'Reilly Automotive",
       "cusip": "67103H107",
-      "shares": 20775,
+      "shares": 6891,
       "value": 7779112,
       "optionType": "STOCK",
       "typeInfo": {
@@ -456,7 +463,7 @@
     {
       "name": "Ansys",
       "cusip": "03662Q105",
-      "shares": 61117,
+      "shares": 21605,
       "value": 7500392,
       "optionType": "STOCK",
       "typeInfo": {
@@ -470,7 +477,7 @@
     {
       "name": "Constellation Software",
       "cusip": "21037X100",
-      "shares": 15030,
+      "shares": 2664,
       "value": 7279764,
       "optionType": "STOCK",
       "typeInfo": {
@@ -484,7 +491,7 @@
     {
       "name": "Visa",
       "cusip": "92826C839",
-      "shares": 20764,
+      "shares": 25260,
       "value": 7049561,
       "optionType": "STOCK",
       "typeInfo": {
@@ -498,7 +505,7 @@
     {
       "name": "KLA",
       "cusip": "482480100",
-      "shares": 8735,
+      "shares": 10021,
       "value": 7000370,
       "optionType": "STOCK",
       "typeInfo": {
@@ -512,7 +519,7 @@
     {
       "name": "Amphenol",
       "cusip": "032095101",
-      "shares": 14380,
+      "shares": 60250,
       "value": 6949838,
       "optionType": "STOCK",
       "typeInfo": {
@@ -526,7 +533,7 @@
     {
       "name": "Adobe",
       "cusip": "00724F101",
-      "shares": 14196,
+      "shares": 13310,
       "value": 6716226,
       "optionType": "STOCK",
       "typeInfo": {
@@ -540,7 +547,7 @@
     {
       "name": "Lonza Group ADR",
       "cusip": "54338V101",
-      "shares": 5848,
+      "shares": 109698,
       "value": 6572007,
       "optionType": "STOCK",
       "typeInfo": {
@@ -554,7 +561,7 @@
     {
       "name": "Vertex Pharmaceuticals",
       "cusip": "92532F100",
-      "shares": 23702,
+      "shares": 13899,
       "value": 5809921,
       "optionType": "STOCK",
       "typeInfo": {
@@ -568,7 +575,7 @@
     {
       "name": "Sherwin-Williams",
       "cusip": "824348106",
-      "shares": 43173,
+      "shares": 16353,
       "value": 5679887,
       "optionType": "STOCK",
       "typeInfo": {
@@ -582,7 +589,7 @@
     {
       "name": "Verisk Analytics",
       "cusip": "92345Y106",
-      "shares": 19156,
+      "shares": 23542,
       "value": 5549556,
       "optionType": "STOCK",
       "typeInfo": {
@@ -596,7 +603,7 @@
     {
       "name": "Veeva Systems",
       "cusip": "922475108",
-      "shares": 10748,
+      "shares": 22631,
       "value": 5243376,
       "optionType": "STOCK",
       "typeInfo": {
@@ -610,7 +617,7 @@
     {
       "name": "Arthur J. Gallagher",
       "cusip": "363576109",
-      "shares": 76014,
+      "shares": 20924,
       "value": 5231837,
       "optionType": "STOCK",
       "typeInfo": {
@@ -624,7 +631,7 @@
     {
       "name": "Danaher",
       "cusip": "235851102",
-      "shares": 19434,
+      "shares": 19973,
       "value": 4987658,
       "optionType": "STOCK",
       "typeInfo": {
@@ -638,7 +645,7 @@
     {
       "name": "Pool",
       "cusip": "73278L105",
-      "shares": 20470,
+      "shares": 12094,
       "value": 4879944,
       "optionType": "STOCK",
       "typeInfo": {
@@ -652,7 +659,7 @@
     {
       "name": "Tyler Technologies",
       "cusip": "902252105",
-      "shares": 66344,
+      "shares": 10977,
       "value": 4665335,
       "optionType": "STOCK",
       "typeInfo": {
@@ -666,7 +673,7 @@
     {
       "name": "Blackstone Group",
       "cusip": "09260D107",
-      "shares": 24791,
+      "shares": 34751,
       "value": 4565239,
       "optionType": "STOCK",
       "typeInfo": {
@@ -680,7 +687,7 @@
     {
       "name": "Amgen",
       "cusip": "031162100",
-      "shares": 25972,
+      "shares": 15153,
       "value": 4308356,
       "optionType": "STOCK",
       "typeInfo": {
@@ -694,7 +701,7 @@
     {
       "name": "Morgan Stanley",
       "cusip": "617446448",
-      "shares": 41406,
+      "shares": 44623,
       "value": 4201746,
       "optionType": "STOCK",
       "typeInfo": {
@@ -708,7 +715,7 @@
     {
       "name": "United Parcel Service",
       "cusip": "911312106",
-      "shares": 9674,
+      "shares": 27371,
       "value": 4068152,
       "optionType": "STOCK",
       "typeInfo": {
@@ -722,7 +729,7 @@
     {
       "name": "Abbvie",
       "cusip": "00287Y109",
-      "shares": 21190,
+      "shares": 21251,
       "value": 3869807,
       "optionType": "STOCK",
       "typeInfo": {
@@ -736,7 +743,7 @@
     {
       "name": "Enbridge",
       "cusip": "29250N105",
-      "shares": 74775,
+      "shares": 106684,
       "value": 3859841,
       "optionType": "STOCK",
       "typeInfo": {
@@ -750,7 +757,7 @@
     {
       "name": "Vail Resorts",
       "cusip": "91879Q109",
-      "shares": 26823,
+      "shares": 16587,
       "value": 3696081,
       "optionType": "STOCK",
       "typeInfo": {
@@ -764,7 +771,7 @@
     {
       "name": "Digital Realty Trust",
       "cusip": "253868103",
-      "shares": 25007,
+      "shares": 24394,
       "value": 3513712,
       "optionType": "STOCK",
       "typeInfo": {
@@ -778,7 +785,7 @@
     {
       "name": "Cisco Systems",
       "cusip": "17275R102",
-      "shares": 2667,
+      "shares": 68424,
       "value": 3415042,
       "optionType": "STOCK",
       "typeInfo": {
@@ -792,7 +799,7 @@
     {
       "name": "Kraft Heinz",
       "cusip": "500754106",
-      "shares": 10353,
+      "shares": 90025,
       "value": 3321923,
       "optionType": "STOCK",
       "typeInfo": {
@@ -806,7 +813,7 @@
     {
       "name": "Genmab ADR",
       "cusip": "372303206",
-      "shares": 262180,
+      "shares": 107934,
       "value": 3228306,
       "optionType": "STOCK",
       "typeInfo": {
@@ -820,7 +827,7 @@
     {
       "name": "Union Pacific",
       "cusip": "907818108",
-      "shares": 23416,
+      "shares": 13079,
       "value": 3216548,
       "optionType": "STOCK",
       "typeInfo": {
@@ -834,7 +841,7 @@
     {
       "name": "Lockheed Martin",
       "cusip": "539830109",
-      "shares": 109629,
+      "shares": 6570,
       "value": 2988520,
       "optionType": "STOCK",
       "typeInfo": {
@@ -848,7 +855,7 @@
     {
       "name": "Altria Group",
       "cusip": "02209S103",
-      "shares": 7238,
+      "shares": 66943,
       "value": 2920054,
       "optionType": "STOCK",
       "typeInfo": {
@@ -862,7 +869,7 @@
     {
       "name": "Monolithic Power Systems",
       "cusip": "609839105",
-      "shares": 1160,
+      "shares": 3406,
       "value": 2307293,
       "optionType": "STOCK",
       "typeInfo": {
@@ -876,7 +883,7 @@
     {
       "name": "RBC Bearings",
       "cusip": "75524B104",
-      "shares": 111278,
+      "shares": 7579,
       "value": 2048983,
       "optionType": "STOCK",
       "typeInfo": {
@@ -890,7 +897,7 @@
     {
       "name": "Ryan Specialty Holdings",
       "cusip": "78351F107",
-      "shares": 60177,
+      "shares": 36225,
       "value": 2010488,
       "optionType": "STOCK",
       "typeInfo": {
@@ -904,7 +911,7 @@
     {
       "name": "ICF International",
       "cusip": "44925C103",
-      "shares": 49394,
+      "shares": 13287,
       "value": 2001421,
       "optionType": "STOCK",
       "typeInfo": {
@@ -918,7 +925,7 @@
     {
       "name": "Entegris",
       "cusip": "29362U104",
-      "shares": 13377,
+      "shares": 13900,
       "value": 1953506,
       "optionType": "STOCK",
       "typeInfo": {
@@ -932,7 +939,7 @@
     {
       "name": "Halozyme Therapeutics",
       "cusip": "40637H109",
-      "shares": 104516,
+      "shares": 47573,
       "value": 1935270,
       "optionType": "STOCK",
       "typeInfo": {
@@ -946,7 +953,7 @@
     {
       "name": "Blueprint Medicines",
       "cusip": "09627Y109",
-      "shares": 8678,
+      "shares": 19420,
       "value": 1842181,
       "optionType": "STOCK",
       "typeInfo": {
@@ -960,7 +967,7 @@
     {
       "name": "Tradeweb Markets",
       "cusip": "892672106",
-      "shares": 127213,
+      "shares": 17204,
       "value": 1792141,
       "optionType": "STOCK",
       "typeInfo": {
@@ -974,7 +981,7 @@
     {
       "name": "SBA Communications",
       "cusip": "78410G104",
-      "shares": 412633,
+      "shares": 7820,
       "value": 1694594,
       "optionType": "STOCK",
       "typeInfo": {
@@ -988,7 +995,7 @@
     {
       "name": "Dynatrace",
       "cusip": "268150109",
-      "shares": 34774,
+      "shares": 35737,
       "value": 1659626,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1002,7 +1009,7 @@
     {
       "name": "Mettler Toledo",
       "cusip": "592688105",
-      "shares": 87022,
+      "shares": 1245,
       "value": 1657456,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1016,7 +1023,7 @@
     {
       "name": "Rocket Pharmaceuticals",
       "cusip": "77313F106",
-      "shares": 8689,
+      "shares": 60933,
       "value": 1641535,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1030,7 +1037,7 @@
     {
       "name": "Jack Henry & Associates",
       "cusip": "426281101",
-      "shares": 9392,
+      "shares": 9375,
       "value": 1628719,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1044,7 +1051,7 @@
     {
       "name": "Aspen Technology",
       "cusip": "29109X106",
-      "shares": 20731,
+      "shares": 7480,
       "value": 1595334,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1058,7 +1065,7 @@
     {
       "name": "Natera",
       "cusip": "632307104",
-      "shares": 3312,
+      "shares": 17336,
       "value": 1585551,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1072,7 +1079,7 @@
     {
       "name": "Lantheus Holdings",
       "cusip": "516544103",
-      "shares": 269215,
+      "shares": 24518,
       "value": 1526000,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1086,7 +1093,7 @@
     {
       "name": "Qualys",
       "cusip": "74758T303",
-      "shares": 13451,
+      "shares": 8892,
       "value": 1483808,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1100,7 +1107,7 @@
     {
       "name": "Sapiens",
       "cusip": "G7T16G103",
-      "shares": 6439,
+      "shares": 45662,
       "value": 1468490,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1114,7 +1121,7 @@
     {
       "name": "Cooper Companies",
       "cusip": "216648501",
-      "shares": 152944,
+      "shares": 14121,
       "value": 1432717,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1128,7 +1135,7 @@
     {
       "name": "BWX Technologies",
       "cusip": "05605H100",
-      "shares": 64106,
+      "shares": 13426,
       "value": 1377776,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1142,7 +1149,7 @@
     {
       "name": "Church & Dwight",
       "cusip": "171340102",
-      "shares": 49866,
+      "shares": 12755,
       "value": 1330474,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1156,7 +1163,7 @@
     {
       "name": "BioMarin Pharmaceuticals",
       "cusip": "09061G101",
-      "shares": 29516,
+      "shares": 14836,
       "value": 1295776,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1170,7 +1177,7 @@
     {
       "name": "Vanguard Total Bond Market ETF",
       "cusip": "921937835",
-      "shares": 3333,
+      "shares": 16325,
       "value": 1185685,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1184,7 +1191,7 @@
     {
       "name": "Alphabet Class C",
       "cusip": "02079K107",
-      "shares": 180608,
+      "shares": 7748,
       "value": 1179710,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1198,7 +1205,7 @@
     {
       "name": "Axsome Therapeutics",
       "cusip": "05464T104",
-      "shares": 6359,
+      "shares": 10538,
       "value": 840932,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1212,7 +1219,7 @@
     {
       "name": "Costco",
       "cusip": "22160K105",
-      "shares": 37144,
+      "shares": 662,
       "value": 485001,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1226,7 +1233,7 @@
     {
       "name": "United Rentals",
       "cusip": "911363109",
-      "shares": 11877,
+      "shares": 660,
       "value": 475933,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1240,7 +1247,7 @@
     {
       "name": "iShares Russell 1000 Growth",
       "cusip": "464287614",
-      "shares": 162245,
+      "shares": 1298,
       "value": 437491,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1254,7 +1261,7 @@
     {
       "name": "Merck",
       "cusip": "58933Y105",
-      "shares": 33061,
+      "shares": 1705,
       "value": 224975,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1268,7 +1275,7 @@
     {
       "name": "Idexx Laboratories",
       "cusip": "45168D104",
-      "shares": 58518,
+      "shares": 384,
       "value": 207333,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1282,7 +1289,7 @@
     {
       "name": "Abbott Labs",
       "cusip": "002824100",
-      "shares": 2250,
+      "shares": 1800,
       "value": 204588,
       "optionType": "STOCK",
       "typeInfo": {

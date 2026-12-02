@@ -1,9 +1,21 @@
 {
   "form": "13F-HR",
   "date": "2023-11-14",
-  "period": "2023-11-14",
+  "period": "2023-09-30",
   "accession": "0000950123-23-010898",
   "quarterKey": "2023-Q4",
+  "amendments": [
+    {
+      "accession": "0000950123-23-011029",
+      "date": "2023-11-16",
+      "type": "RESTATEMENT"
+    },
+    {
+      "accession": "0000950123-24-005653",
+      "date": "2024-05-15",
+      "type": "NEW HOLDINGS"
+    }
+  ],
   "positions": [
     {
       "name": "APPLE INC",
@@ -304,6 +316,20 @@
       "cusip": "23918K108",
       "shares": 18513482,
       "value": 1750079453,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "CHUBB LIMITED",
+      "cusip": "H1467J104",
+      "shares": 8143530,
+      "value": 1695320075,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -2134,11 +2160,11 @@
       "putCall": null
     }
   ],
-  "totalValue": 313257308189,
-  "positionsCount": 152,
+  "totalValue": 314952628264,
+  "positionsCount": 153,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 313257308189
+      "STOCK": 314952628264
     },
     "percentages": {
       "STOCK": "100.0%"

@@ -1,15 +1,27 @@
 {
   "form": "13F-HR",
   "date": "2024-02-13",
-  "period": "2024-02-13",
+  "period": "2023-12-31",
   "accession": "0001172661-24-000776",
   "quarterKey": "2024-Q1",
+  "amendments": [
+    {
+      "accession": "0001172661-24-001616",
+      "date": "2024-02-20",
+      "type": "RESTATEMENT"
+    },
+    {
+      "accession": "0001172661-24-002148",
+      "date": "2024-05-10",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
       "name": "AMAZON COM INC",
       "cusip": "023135106",
-      "shares": 36273885,
-      "value": 5511765894,
+      "shares": 36275937,
+      "value": 5512077675,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -22,8 +34,8 @@
     {
       "name": "MICROSOFT CORP",
       "cusip": "594918104",
-      "shares": 9955582,
-      "value": 3743948896,
+      "shares": 9956252,
+      "value": 3744200843,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -36,8 +48,8 @@
     {
       "name": "SERVICENOW INC",
       "cusip": "81762P102",
-      "shares": 3796229,
-      "value": 2682093155,
+      "shares": 3796364,
+      "value": 2682188531,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -50,8 +62,8 @@
     {
       "name": "ALPHABET INC",
       "cusip": "02079K107",
-      "shares": 18793122,
-      "value": 2648754225,
+      "shares": 18794822,
+      "value": 2648993806,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -64,8 +76,8 @@
     {
       "name": "ADOBE INC",
       "cusip": "00724F101",
-      "shares": 4154987,
-      "value": 2479043938,
+      "shares": 4155287,
+      "value": 2479222918,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -92,8 +104,8 @@
     {
       "name": "MASTERCARD INCORPORATED",
       "cusip": "57636Q104",
-      "shares": 4646427,
-      "value": 1981894632,
+      "shares": 4646772,
+      "value": 1982041778,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -120,8 +132,8 @@
     {
       "name": "VISA INC",
       "cusip": "92826C839",
-      "shares": 7291221,
-      "value": 1898415207,
+      "shares": 7291781,
+      "value": 1898561003,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -134,8 +146,8 @@
     {
       "name": "ACCENTURE PLC IRELAND",
       "cusip": "G1151C101",
-      "shares": 4800627,
-      "value": 1684707351,
+      "shares": 4800967,
+      "value": 1684826660,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -148,8 +160,8 @@
     {
       "name": "ABBOTT LABS",
       "cusip": "002824100",
-      "shares": 13486848,
-      "value": 1484658077,
+      "shares": 13488308,
+      "value": 1484818780,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -204,8 +216,8 @@
     {
       "name": "AUTODESK INC",
       "cusip": "052769106",
-      "shares": 5121819,
-      "value": 1247131207,
+      "shares": 5122109,
+      "value": 1247201817,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -218,8 +230,8 @@
     {
       "name": "THERMO FISHER SCIENTIFIC INC",
       "cusip": "883556102",
-      "shares": 2032950,
-      "value": 1079159556,
+      "shares": 2033120,
+      "value": 1079249790,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -232,8 +244,8 @@
     {
       "name": "WORKDAY INC",
       "cusip": "98138H101",
-      "shares": 3768173,
-      "value": 1040412937,
+      "shares": 3768793,
+      "value": 1040584094,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -330,8 +342,8 @@
     {
       "name": "AON PLC",
       "cusip": "G0403H108",
-      "shares": 819186,
-      "value": 238524750,
+      "shares": 819616,
+      "value": 238649889,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -358,8 +370,8 @@
     {
       "name": "AUTOMATIC DATA PROCESSING IN",
       "cusip": "053015103",
-      "shares": 502832,
-      "value": 117247353,
+      "shares": 503272,
+      "value": 117349860,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -470,8 +482,8 @@
     {
       "name": "MSCI INC",
       "cusip": "55354G100",
-      "shares": 135183,
-      "value": 76535703,
+      "shares": 135306,
+      "value": 76605278,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -511,20 +523,6 @@
     },
     {
       "name": "ISHARES TR",
-      "cusip": "46436E718",
-      "shares": 5005,
-      "value": 67858652,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "0-3 MNTH TREASRY",
-      "putCall": null
-    },
-    {
-      "name": "ISHARES TR",
       "cusip": "464287614",
       "shares": 415395,
       "value": 67858652,
@@ -535,6 +533,20 @@
         "strategy": "equity"
       },
       "titleOfClass": "RUS 1000 GRW ETF",
+      "putCall": null
+    },
+    {
+      "name": "ISHARES TR",
+      "cusip": "46436E718",
+      "shares": 5005,
+      "value": 67858652,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "0-3 MNTH TREASRY",
       "putCall": null
     },
     {
@@ -622,8 +634,8 @@
       "putCall": null
     },
     {
-      "name": "FLOOR & DECOR HLDGS INC",
-      "cusip": "339750101",
+      "name": "FORUM ENERGY TECHNOLOGIES IN",
+      "cusip": "34984VAC4",
       "shares": 25153049,
       "value": 24373736,
       "optionType": "STOCK",
@@ -632,7 +644,7 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "CL A",
+      "titleOfClass": "NOTE 9.000% 8/0",
       "putCall": null
     },
     {
@@ -972,6 +984,20 @@
       "putCall": null
     },
     {
+      "name": "ICON PLC",
+      "cusip": "G4705A100",
+      "shares": 1192170,
+      "value": 5328335,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS",
+      "putCall": null
+    },
+    {
       "name": "ENDAVA PLC",
       "cusip": "29260V105",
       "shares": 66498,
@@ -988,7 +1014,7 @@
     {
       "name": "GLOBANT S A",
       "cusip": "L44385109",
-      "shares": 357810,
+      "shares": 357970,
       "value": 5171232,
       "optionType": "STOCK",
       "typeInfo": {
@@ -1011,20 +1037,6 @@
         "strategy": "equity"
       },
       "titleOfClass": "SPONSORED ADS",
-      "putCall": null
-    },
-    {
-      "name": "ICON PLC",
-      "cusip": "G4705A100",
-      "shares": 1191615,
-      "value": 5171232,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "SHS",
       "putCall": null
     },
     {
@@ -1479,7 +1491,7 @@
       "name": "GLOBAL X FDS",
       "cusip": "37954Y889",
       "shares": 5388,
-      "value": 350527,
+      "value": 388604,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -1504,11 +1516,11 @@
       "putCall": null
     }
   ],
-  "totalValue": 41488412793,
+  "totalValue": 41490887814,
   "positionsCount": 107,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 41488412793
+      "STOCK": 41490887814
     },
     "percentages": {
       "STOCK": "100.0%"

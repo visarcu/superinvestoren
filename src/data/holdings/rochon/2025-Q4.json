@@ -1,9 +1,21 @@
 {
   "form": "13F-HR",
   "date": "2025-11-14",
-  "period": "2025-11-14",
+  "period": "2025-09-30",
   "accession": "0001641864-25-000010",
   "quarterKey": "2025-Q4",
+  "amendments": [
+    {
+      "accession": "0001641864-25-000011",
+      "date": "2025-11-14",
+      "type": "RESTATEMENT"
+    },
+    {
+      "accession": "0001641864-25-000012",
+      "date": "2025-11-17",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
       "name": "BERKSHIRE HATHAWAY INC DEL",
@@ -31,20 +43,6 @@
         "strategy": "equity"
       },
       "titleOfClass": "CL A",
-      "putCall": null
-    },
-    {
-      "name": "BUILDERS FIRSTSOURCE INC",
-      "cusip": "12008R107",
-      "shares": 87096,
-      "value": 194920848,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "COM",
       "putCall": null
     },
     {
@@ -143,20 +141,6 @@
         "strategy": "equity"
       },
       "titleOfClass": "COM",
-      "putCall": null
-    },
-    {
-      "name": "TAIWAN SEMICONDUCTOR MFG LTD",
-      "cusip": "874039100",
-      "shares": 458603,
-      "value": 128083232,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "SPONSORED ADS",
       "putCall": null
     },
     {
@@ -454,6 +438,20 @@
       "putCall": null
     },
     {
+      "name": "BUILDERS FIRSTSOURCE INC",
+      "cusip": "12008R107",
+      "shares": 87096,
+      "value": 10560390,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
       "name": "BERKSHIRE HATHAWAY INC DEL",
       "cusip": "084670108",
       "shares": 11,
@@ -535,6 +533,20 @@
         "strategy": "equity"
       },
       "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "TAIWAN SEMICONDUCTOR MFG LTD",
+      "cusip": "874039100",
+      "shares": 8163,
+      "value": 2279844,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SPONSORED ADS",
       "putCall": null
     },
     {
@@ -734,11 +746,11 @@
       "putCall": null
     }
   ],
-  "totalValue": 3261307109,
+  "totalValue": 2951143263,
   "positionsCount": 52,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 3261307109
+      "STOCK": 2951143263
     },
     "percentages": {
       "STOCK": "100.0%"

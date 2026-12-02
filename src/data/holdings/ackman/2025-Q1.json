@@ -1,9 +1,16 @@
 {
   "form": "13F-HR",
   "date": "2025-02-14",
-  "period": "2025-02-14",
+  "period": "2024-12-31",
   "accession": "0001172661-25-001119",
   "quarterKey": "2025-Q1",
+  "amendments": [
+    {
+      "accession": "0001172661-25-001497",
+      "date": "2025-04-16",
+      "type": "NEW HOLDINGS"
+    }
+  ],
   "positions": [
     {
       "name": "BROOKFIELD CORP",
@@ -144,13 +151,27 @@
       },
       "titleOfClass": "COMMON STOCK",
       "putCall": null
+    },
+    {
+      "name": "HERTZ GLOBAL HLDGS INC",
+      "cusip": "42806J700",
+      "shares": 12713963,
+      "value": 46533105,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM NEW",
+      "putCall": null
     }
   ],
-  "totalValue": 12614560346,
-  "positionsCount": 10,
+  "totalValue": 12661093451,
+  "positionsCount": 11,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 12614560346
+      "STOCK": 12661093451
     },
     "percentages": {
       "STOCK": "100.0%"

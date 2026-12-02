@@ -1,9 +1,16 @@
 {
   "form": "13F-HR",
   "date": "2025-05-13",
-  "period": "2025-05-13",
+  "period": "2025-03-31",
   "accession": "0001641864-25-000003",
   "quarterKey": "2025-Q2",
+  "amendments": [
+    {
+      "accession": "0001641864-25-000006",
+      "date": "2025-08-12",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
       "name": "BERKSHIRE HATHAWAY INC DEL",
@@ -120,8 +127,8 @@
     {
       "name": "ALPHABET INC C",
       "cusip": "02079K107",
-      "shares": 755109,
-      "value": 117970679,
+      "shares": 651446,
+      "value": 101775409,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -258,6 +265,20 @@
       "putCall": null
     },
     {
+      "name": "ALPHABET INC",
+      "cusip": "02079K305",
+      "shares": 359603,
+      "value": 55609008,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CAP STK CL A",
+      "putCall": null
+    },
+    {
       "name": "BANK OZK LITTLE ROCK ARK",
       "cusip": "06417N103",
       "shares": 1209513,
@@ -325,20 +346,6 @@
         "strategy": "equity"
       },
       "titleOfClass": "COM",
-      "putCall": null
-    },
-    {
-      "name": "ALPHABET INC",
-      "cusip": "02079K305",
-      "shares": 255940,
-      "value": 39578562,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "CAP STK CL A",
       "putCall": null
     },
     {
@@ -762,11 +769,11 @@
       "putCall": null
     }
   ],
-  "totalValue": 2712831115,
+  "totalValue": 2712666291,
   "positionsCount": 54,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 2712831115
+      "STOCK": 2712666291
     },
     "percentages": {
       "STOCK": "100.0%"

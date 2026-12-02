@@ -1,9 +1,16 @@
 {
   "form": "13F-HR",
   "date": "2024-02-15",
-  "period": "2024-02-15",
+  "period": "2023-12-31",
   "accession": "0000950123-24-002669",
   "quarterKey": "2024-Q1",
+  "amendments": [
+    {
+      "accession": "0000950123-24-002715",
+      "date": "2024-02-22",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
       "name": "The Charles Schwab Corp",
@@ -1266,6 +1273,20 @@
       "putCall": null
     },
     {
+      "name": "Liberty Global, Ltd",
+      "cusip": "G61188127",
+      "shares": 8786768,
+      "value": 163785356,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM CL C",
+      "putCall": null
+    },
+    {
       "name": "Jackson Financial, Inc",
       "cusip": "46817M107",
       "shares": 3071598,
@@ -1319,6 +1340,20 @@
         "strategy": "equity"
       },
       "titleOfClass": "SPONSORED ADR",
+      "putCall": null
+    },
+    {
+      "name": "Liberty Global, Ltd",
+      "cusip": "G61188101",
+      "shares": 4767561,
+      "value": 84719559,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM CL A",
       "putCall": null
     },
     {
@@ -2736,11 +2771,11 @@
       "putCall": null
     }
   ],
-  "totalValue": 157303974821,
-  "positionsCount": 195,
+  "totalValue": 157552479736,
+  "positionsCount": 197,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 157303974821
+      "STOCK": 157552479736
     },
     "percentages": {
       "STOCK": "100.0%"

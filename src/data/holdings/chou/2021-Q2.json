@@ -1,125 +1,308 @@
 {
   "form": "13F-HR",
   "date": "2021-05-14",
-  "period": "2021-05-14",
+  "period": "2021-03-31",
   "accession": "0001104659-21-066764",
   "quarterKey": "2021-Q2",
+  "amendments": [
+    {
+      "accession": "0001104659-21-070456",
+      "date": "2021-05-21",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
-      "name": "BERKSHIRE HATHAWAY INC DEL",
-      "cusip": "084670108",
-      "shares": 150,
-      "value": 40800000
+      "name": "RESOLUTE FST PRODS INC",
+      "cusip": "76117W109",
+      "shares": 4559460,
+      "value": 49894000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "BAUSCH HEALTH COS INC",
       "cusip": "071734107",
-      "shares": 1558992,
-      "value": 24164000
+      "shares": 1495000,
+      "value": 47421000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "BERKSHIRE HATHAWAY INC DEL",
+      "cusip": "084670108",
+      "shares": 100,
+      "value": 38545000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
+    },
+    {
+      "name": "RESOLUTE FST PRODS INC",
+      "cusip": "76117W909",
+      "shares": 2075000,
+      "value": 22707000,
+      "optionType": "CALL",
+      "typeInfo": {
+        "label": "Call Option",
+        "badge": "bg-green-100 text-green-800 border-green-200",
+        "strategy": "leveraged_long"
+      },
+      "titleOfClass": "CALL",
+      "putCall": "Call"
+    },
+    {
+      "name": "BAUSCH HEALTH COS INC",
+      "cusip": "071734907",
+      "shares": 600000,
+      "value": 19032000,
+      "optionType": "CALL",
+      "typeInfo": {
+        "label": "Call Option",
+        "badge": "bg-green-100 text-green-800 border-green-200",
+        "strategy": "leveraged_long"
+      },
+      "titleOfClass": "CALL",
+      "putCall": "Call"
     },
     {
       "name": "WELLS FARGO CO NEW",
       "cusip": "949746101",
-      "shares": 209542,
-      "value": 6014000
-    },
-    {
-      "name": "RESOLUTE FST PRODS INC",
-      "cusip": "76117W109",
-      "shares": 4571960,
-      "value": 5761000
+      "shares": 169542,
+      "value": 6620000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "MBIA INC",
       "cusip": "55262C100",
-      "shares": 652531,
-      "value": 4659000
-    },
-    {
-      "name": "GOLDMAN SACHS GROUP INC",
-      "cusip": "38141G104",
-      "shares": 20000,
-      "value": 3092000
+      "shares": 599530,
+      "value": 5764000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "JPMORGAN CHASE & CO",
       "cusip": "46625H100",
       "shares": 34275,
-      "value": 3086000
+      "value": 5214000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "CITIGROUP INC",
       "cusip": "172967424",
       "shares": 67695,
-      "value": 2851000
+      "value": 4922000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM NEW",
+      "putCall": null
     },
     {
-      "name": "DAVITA INC",
-      "cusip": "23918K108",
-      "shares": 32743,
-      "value": 2490000
+      "name": "GOLDMAN SACHS GROUP INC",
+      "cusip": "38141G104",
+      "shares": 14000,
+      "value": 4575000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "MBIA INC",
+      "cusip": "55262C900",
+      "shares": 400000,
+      "value": 3846000,
+      "optionType": "CALL",
+      "typeInfo": {
+        "label": "Call Option",
+        "badge": "bg-green-100 text-green-800 border-green-200",
+        "strategy": "leveraged_long"
+      },
+      "titleOfClass": "CALL",
+      "putCall": "Call"
     },
     {
       "name": "BLACKBERRY LTD",
       "cusip": "09228F103",
-      "shares": 529040,
-      "value": 2169000
+      "shares": 400000,
+      "value": 3353000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "SANOFI",
-      "cusip": "80105N105",
-      "shares": 20000,
-      "value": 874000
-    },
-    {
-      "name": "CHINA YUCHAI INTL LTD",
-      "cusip": "G21082105",
-      "shares": 73364,
-      "value": 789000
-    },
-    {
-      "name": "POSCO",
-      "cusip": "693483109",
-      "shares": 21000,
-      "value": 686000
-    },
-    {
-      "name": "SPIRIT AIRLS INC",
-      "cusip": "848577102",
-      "shares": 50000,
-      "value": 645000
+      "name": "BLACKBERRY LTD",
+      "cusip": "09228F903",
+      "shares": 400000,
+      "value": 3353000,
+      "optionType": "CALL",
+      "typeInfo": {
+        "label": "Call Option",
+        "badge": "bg-green-100 text-green-800 border-green-200",
+        "strategy": "leveraged_long"
+      },
+      "titleOfClass": "CALL",
+      "putCall": "Call"
     },
     {
       "name": "MAGNA INTL INC",
       "cusip": "559222401",
       "shares": 20000,
-      "value": 638000
+      "value": 1760000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "BANK AMER CORP",
-      "cusip": "060505104",
-      "shares": 18376,
-      "value": 390000
+      "name": "POSCO",
+      "cusip": "693483109",
+      "shares": 21000,
+      "value": 1515000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SPONSORED ADR",
+      "putCall": null
     },
     {
-      "name": "ALLEGIANT TRAVEL CO",
-      "cusip": "01748X102",
-      "shares": 4317,
-      "value": 353000
+      "name": "CHINA YUCHAI INTL LTD",
+      "cusip": "G21082105",
+      "shares": 73364,
+      "value": 1135000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "STELLANTIS",
+      "cusip": "N82405106",
+      "shares": 30000,
+      "value": 533000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "RYANAIR HLDGS PLC",
       "cusip": "783513203",
       "shares": 4575,
-      "value": 243000
+      "value": 526000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SPONSORED ADR NE",
+      "putCall": null
     },
     {
-      "name": "FIAT CHRYSLER AUTOMOBILES N",
-      "cusip": "N31738102",
-      "shares": 30000,
-      "value": 216000
+      "name": "BANK AMER CORP",
+      "cusip": "060505104",
+      "shares": 8376,
+      "value": 324000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "LIBERTY GLOBAL PLC",
+      "cusip": "G5480U104",
+      "shares": 12000,
+      "value": 308000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     }
   ],
-  "totalValue": 99920000,
-  "positionsCount": 19
+  "totalValue": 221347000,
+  "positionsCount": 20,
+  "portfolioSummary": {
+    "byType": {
+      "STOCK": 172409000,
+      "CALL": 48938000
+    },
+    "percentages": {
+      "STOCK": "77.9%",
+      "CALL": "22.1%"
+    }
+  }
 }

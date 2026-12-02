@@ -1,43 +1,22 @@
 {
   "form": "13F-HR",
   "date": "2026-05-15",
-  "period": "2026-05-15",
+  "period": "2026-03-31",
   "accession": "0001193125-26-225133",
   "quarterKey": "2026-Q2",
+  "amendments": [
+    {
+      "accession": "0001193125-26-230412",
+      "date": "2026-05-19",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
       "name": "BREAD FINANCIAL HOLDINGS INC",
       "cusip": "018581108",
-      "shares": 4975507,
-      "value": 372615719,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "COM",
-      "putCall": null
-    },
-    {
-      "name": "CELANESE",
-      "cusip": "150870103",
-      "shares": 4589684,
-      "value": 301863517,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "COM",
-      "putCall": null
-    },
-    {
-      "name": "ATS CORP",
-      "cusip": "00217Y104",
-      "shares": 10385819,
-      "value": 292880096,
+      "shares": 2431102,
+      "value": 182065229,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -50,8 +29,8 @@
     {
       "name": "COLLIERS INTERNATIONAL GROUP INC",
       "cusip": "194693107",
-      "shares": 2426714,
-      "value": 259391459,
+      "shares": 1633556,
+      "value": 174610801,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -62,38 +41,10 @@
       "putCall": null
     },
     {
-      "name": "FLOOR & DECOR",
-      "cusip": "339750101",
-      "shares": 4640376,
-      "value": 235731101,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "COM",
-      "putCall": null
-    },
-    {
-      "name": "EURONET WORLDWIDE INC",
-      "cusip": "298736109",
-      "shares": 3080536,
-      "value": 204455174,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "COM",
-      "putCall": null
-    },
-    {
-      "name": "INGERSOLL-RAND INC",
-      "cusip": "45687V106",
-      "shares": 2297279,
-      "value": 184057993,
+      "name": "CELANESE",
+      "cusip": "150870103",
+      "shares": 2547744,
+      "value": 167565123,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -106,22 +57,8 @@
     {
       "name": "FISERV INC",
       "cusip": "337738108",
-      "shares": 2841901,
-      "value": 158578076,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "COM",
-      "putCall": null
-    },
-    {
-      "name": "COGENT COMMUNICATIONS HOLDINGS",
-      "cusip": "19239V302",
-      "shares": 8252844,
-      "value": 155483581,
+      "shares": 2643668,
+      "value": 147516674,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -160,10 +97,10 @@
       "putCall": null
     },
     {
-      "name": "WILLSCOT HOLDINGS",
-      "cusip": "971378104",
-      "shares": 7870039,
-      "value": 136623877,
+      "name": "FLOOR & DECOR",
+      "cusip": "339750101",
+      "shares": 2757643,
+      "value": 140088264,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -174,10 +111,24 @@
       "putCall": null
     },
     {
-      "name": "BRUNSWICK CORP",
-      "cusip": "117043109",
-      "shares": 1832978,
-      "value": 133367479,
+      "name": "ATS CORP",
+      "cusip": "00217Y104",
+      "shares": 4896669,
+      "value": 138086066,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "WILLSCOT HOLDINGS",
+      "cusip": "971378104",
+      "shares": 7870039,
+      "value": 136623877,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -202,10 +153,10 @@
       "putCall": null
     },
     {
-      "name": "ENSIGN GROUP INC",
-      "cusip": "29358P101",
-      "shares": 587029,
-      "value": 118286344,
+      "name": "EURONET WORLDWIDE INC",
+      "cusip": "298736109",
+      "shares": 1847040,
+      "value": 122588045,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -230,10 +181,10 @@
       "putCall": null
     },
     {
-      "name": "GILDAN ACTIVEWEAR INC",
-      "cusip": "375916103",
-      "shares": 1869960,
-      "value": 104063274,
+      "name": "INGERSOLL-RAND INC",
+      "cusip": "45687V106",
+      "shares": 1301517,
+      "value": 104277542,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -272,10 +223,10 @@
       "putCall": null
     },
     {
-      "name": "ENCORE CAPITAL GROUP INC",
-      "cusip": "292554102",
-      "shares": 1318445,
-      "value": 92449363,
+      "name": "COGENT COMMUNICATIONS HOLDINGS",
+      "cusip": "19239V302",
+      "shares": 4348897,
+      "value": 81933219,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -314,10 +265,10 @@
       "putCall": null
     },
     {
-      "name": "BRP INC",
-      "cusip": "05577W200",
-      "shares": 938106,
-      "value": 67365392,
+      "name": "MEDPACE HLDGS INC",
+      "cusip": "58506Q109",
+      "shares": 135570,
+      "value": 65099358,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -328,10 +279,24 @@
       "putCall": null
     },
     {
-      "name": "MEDPACE HLDGS INC",
-      "cusip": "58506Q109",
-      "shares": 135570,
-      "value": 65099358,
+      "name": "BRUNSWICK CORP",
+      "cusip": "117043109",
+      "shares": 788155,
+      "value": 57346158,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "ENSIGN GROUP INC",
+      "cusip": "29358P101",
+      "shares": 257160,
+      "value": 51817740,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -356,6 +321,20 @@
       "putCall": null
     },
     {
+      "name": "GILDAN ACTIVEWEAR INC",
+      "cusip": "375916103",
+      "shares": 817805,
+      "value": 45510848,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
       "name": "MAGNA INTERNATIONAL INC",
       "cusip": "559222401",
       "shares": 599801,
@@ -370,10 +349,10 @@
       "putCall": null
     },
     {
-      "name": "BORGWARNER INC",
-      "cusip": "099724106",
-      "shares": 397398,
-      "value": 21562815,
+      "name": "ENCORE CAPITAL GROUP INC",
+      "cusip": "292554102",
+      "shares": 388213,
+      "value": 27221496,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -398,10 +377,24 @@
       "putCall": null
     },
     {
+      "name": "BRP INC",
+      "cusip": "05577W200",
+      "shares": 235010,
+      "value": 16876068,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
       "name": "BUILDERS FIRSTSOURCE INC",
       "cusip": "12008R107",
-      "shares": 162630,
-      "value": 13389328,
+      "shares": 94990,
+      "value": 7820527,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -524,20 +517,6 @@
       "putCall": null
     },
     {
-      "name": "DOCEBO INC",
-      "cusip": "25609L105",
-      "shares": 36500,
-      "value": 637655,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "COM",
-      "putCall": null
-    },
-    {
       "name": "OPEN TEXT CORP",
       "cusip": "683715106",
       "shares": 26610,
@@ -552,10 +531,24 @@
       "putCall": null
     },
     {
+      "name": "DOCEBO INC",
+      "cusip": "25609L105",
+      "shares": 21200,
+      "value": 370364,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
       "name": "CLEARWATER PAPER CORP",
       "cusip": "18538R103",
-      "shares": 28700,
-      "value": 412706,
+      "shares": 16000,
+      "value": 230080,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -566,11 +559,11 @@
       "putCall": null
     }
   ],
-  "totalValue": 3923807737,
-  "positionsCount": 40,
+  "totalValue": 2673140909,
+  "positionsCount": 39,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 3923807737
+      "STOCK": 2673140909
     },
     "percentages": {
       "STOCK": "100.0%"

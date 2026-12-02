@@ -1,9 +1,16 @@
 {
   "form": "13F-HR",
   "date": "2025-02-14",
-  "period": "2025-02-14",
+  "period": "2024-12-31",
   "accession": "0001540866-25-000002",
   "quarterKey": "2025-Q1",
+  "amendments": [
+    {
+      "accession": "0001540866-25-000003",
+      "date": "2025-02-26",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
       "name": "CHARTER COMMUNICATIONS CL A ORD",
@@ -76,6 +83,20 @@
       "putCall": null
     },
     {
+      "name": "DOMINOS PIZZA ORD",
+      "cusip": "25754A201",
+      "shares": 138439,
+      "value": 58111155,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
       "name": "FLUTTER ENTERTAINMENT ORD",
       "cusip": "G3643J108",
       "shares": 198435,
@@ -134,7 +155,7 @@
     {
       "name": "LIBERTY BROADBAND SRS C ORD",
       "cusip": "530307305",
-      "shares": 1244270,
+      "shares": 167681,
       "value": 12535832,
       "optionType": "STOCK",
       "typeInfo": {
@@ -143,20 +164,6 @@
         "strategy": "equity"
       },
       "titleOfClass": "COM SER C",
-      "putCall": null
-    },
-    {
-      "name": "DOMINOS PIZZA ORD",
-      "cusip": "25754A201",
-      "shares": 138439,
-      "value": 3572577,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "COM",
       "putCall": null
     },
     {
@@ -174,11 +181,11 @@
       "putCall": null
     }
   ],
-  "totalValue": 586537169,
+  "totalValue": 641075747,
   "positionsCount": 12,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 586537169
+      "STOCK": 641075747
     },
     "percentages": {
       "STOCK": "100.0%"

@@ -1,35 +1,82 @@
 {
   "form": "13F-HR",
   "date": "2019-07-05",
-  "period": "2019-07-05",
+  "period": "2019-06-30",
   "accession": "0001437749-19-013596",
   "quarterKey": "2019-Q3",
+  "amendments": [
+    {
+      "accession": "0001437749-19-013604",
+      "date": "2019-07-08",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
       "name": "Wells Fargo &amp; Co",
       "cusip": "949746101",
-      "shares": 159180000,
-      "value": 75324000
+      "shares": 1591800,
+      "value": 75324000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "Common Stock",
+      "putCall": null
     },
     {
       "name": "Bank of America Corp",
       "cusip": "060505104",
-      "shares": 230000000,
-      "value": 66700000
+      "shares": 2300000,
+      "value": 66700000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "Common Stock",
+      "putCall": null
     },
     {
       "name": "US Bancorp",
       "cusip": "902973304",
-      "shares": 14000000,
-      "value": 7336000
+      "shares": 140000,
+      "value": 7336000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "Common Stock",
+      "putCall": null
     },
     {
       "name": "Posco ADR",
       "cusip": "693483109",
-      "shares": 974500,
-      "value": 517000
+      "shares": 9745,
+      "value": 517000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "Sponsored ADR",
+      "putCall": null
     }
   ],
   "totalValue": 149877000,
-  "positionsCount": 4
+  "positionsCount": 4,
+  "portfolioSummary": {
+    "byType": {
+      "STOCK": 149877000
+    },
+    "percentages": {
+      "STOCK": "100.0%"
+    }
+  }
 }

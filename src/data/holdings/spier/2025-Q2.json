@@ -1,9 +1,16 @@
 {
   "form": "13F-HR",
   "date": "2025-04-11",
-  "period": "2025-04-11",
+  "period": "2025-03-31",
   "accession": "0001953324-25-000003",
   "quarterKey": "2025-Q2",
+  "amendments": [
+    {
+      "accession": "0001953324-25-000005",
+      "date": "2025-07-18",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
       "name": "BERKSHIRE HATHAWAY INC DEL",
@@ -190,7 +197,7 @@
     {
       "name": "CORE NATURAL RESOURCES INC",
       "cusip": "218937100",
-      "shares": 8100,
+      "shares": 10740,
       "value": 828000,
       "optionType": "STOCK",
       "typeInfo": {

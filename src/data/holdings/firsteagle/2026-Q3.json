@@ -1,9 +1,16 @@
 {
   "form": "13F-HR",
   "date": "2026-08-05",
-  "period": "2026-08-05",
+  "period": "2026-06-30",
   "accession": "0001325447-26-000020",
   "quarterKey": "2026-Q3",
+  "amendments": [
+    {
+      "accession": "0001325447-26-000033",
+      "date": "2026-08-24",
+      "type": "NEW HOLDINGS"
+    }
+  ],
   "positions": [
     {
       "name": "ALPHABET INC",
@@ -346,6 +353,20 @@
       "cusip": "09857L108",
       "shares": 4816454,
       "value": 858484761,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "EXXON MOBIL CORP",
+      "cusip": "30231G102",
+      "shares": 5925899,
+      "value": 810188911,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -2397,6 +2418,20 @@
         "strategy": "equity"
       },
       "titleOfClass": "SHS",
+      "putCall": null
+    },
+    {
+      "name": "EXXON MOBIL CORP",
+      "cusip": "30231G102",
+      "shares": 131170,
+      "value": 17933620,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
       "putCall": null
     },
     {
@@ -8602,11 +8637,11 @@
       "putCall": null
     }
   ],
-  "totalValue": 59922860164,
-  "positionsCount": 614,
+  "totalValue": 60750982695,
+  "positionsCount": 616,
   "portfolioSummary": {
     "byType": {
-      "STOCK": 59922860164
+      "STOCK": 60750982695
     },
     "percentages": {
       "STOCK": "100.0%"

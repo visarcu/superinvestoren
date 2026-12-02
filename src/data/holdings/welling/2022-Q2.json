@@ -1,59 +1,154 @@
 {
   "form": "13F-HR",
   "date": "2022-05-16",
-  "period": "2022-05-16",
+  "period": "2022-03-31",
   "accession": "0000921895-22-001668",
   "quarterKey": "2022-Q2",
+  "amendments": [
+    {
+      "accession": "0000921895-22-001720",
+      "date": "2022-05-18",
+      "type": "NEW HOLDINGS"
+    }
+  ],
   "positions": [
     {
       "name": "BRC INC",
       "cusip": "05601U105",
       "shares": 16025000,
-      "value": 334442000
+      "value": 334442000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM CL A",
+      "putCall": null
     },
     {
       "name": "EVOLENT HEALTH INC",
       "cusip": "30050B101",
       "shares": 7146395,
-      "value": 230829000
+      "value": 230829000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
       "name": "NCR CORP NEW",
       "cusip": "62886E108",
       "shares": 4452456,
-      "value": 178944000
+      "value": 178944000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "NEW RELIC INC",
       "cusip": "64829B100",
       "shares": 999270,
-      "value": 66831000
+      "value": 66831000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "RENT A CTR INC NEW",
       "cusip": "76009N100",
       "shares": 2355730,
-      "value": 59341000
+      "value": 59341000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "HAIN CELESTIAL GROUP INC",
       "cusip": "405217100",
       "shares": 1231261,
-      "value": 42355000
+      "value": 42355000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "NEW RELIC INC",
+      "cusip": "64829B100",
+      "shares": 600000,
+      "value": 40128000,
+      "optionType": "CALL",
+      "typeInfo": {
+        "label": "Call Option",
+        "badge": "bg-green-100 text-green-800 border-green-200",
+        "strategy": "leveraged_long"
+      },
+      "titleOfClass": "COM",
+      "putCall": "Call"
     },
     {
       "name": "QUOTIENT TECHNOLOGY INC",
       "cusip": "749119103",
       "shares": 6107150,
-      "value": 38964000
+      "value": 38964000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "SUNOPTA INC",
       "cusip": "8676EP108",
       "shares": 7132245,
-      "value": 35804000
+      "value": 35804000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     }
   ],
-  "totalValue": 987510000,
-  "positionsCount": 8
+  "totalValue": 1027638000,
+  "positionsCount": 9,
+  "portfolioSummary": {
+    "byType": {
+      "STOCK": 987510000,
+      "CALL": 40128000
+    },
+    "percentages": {
+      "STOCK": "96.1%",
+      "CALL": "3.9%"
+    }
+  }
 }

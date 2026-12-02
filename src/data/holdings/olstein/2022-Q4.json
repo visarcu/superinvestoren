@@ -1,611 +1,1426 @@
 {
   "form": "13F-HR",
   "date": "2022-10-19",
-  "period": "2022-10-19",
+  "period": "2022-09-30",
   "accession": "0001567619-22-018615",
   "quarterKey": "2022-Q4",
+  "amendments": [
+    {
+      "accession": "0001567619-22-018819",
+      "date": "2022-10-27",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
       "name": "WARNER BROS DISCOVERY INC",
       "cusip": "934423104",
       "shares": 963700,
-      "value": 11083000
+      "value": 11083000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM SER A",
+      "putCall": null
     },
     {
-      "name": "SCOTTS MIRACLE-GRO CO",
-      "cusip": "810186106",
+      "name": "SENSATA TECHNOLOGIES HLDNG P",
+      "cusip": "G8060N102",
       "shares": 280000,
-      "value": 10438000
+      "value": 10438000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS",
+      "putCall": null
     },
     {
       "name": "ALPHABET INC",
       "cusip": "02079K107",
       "shares": 104000,
-      "value": 10000000
+      "value": 10000000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CAP STK CL C",
+      "putCall": null
     },
     {
       "name": "CISCO SYS INC",
       "cusip": "17275R102",
       "shares": 249000,
-      "value": 9960000
+      "value": 9960000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "GATES INDUSTRIAL CORPRATIN P",
-      "cusip": "G39108108",
+      "name": "GENERAC HLDGS INC",
+      "cusip": "368736104",
       "shares": 54750,
-      "value": 9753000
+      "value": 9753000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "WESCO INTL INC",
       "cusip": "95082P105",
       "shares": 81000,
-      "value": 9670000
+      "value": 9670000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "DINE BRANDS GLOBAL INC",
       "cusip": "254423106",
       "shares": 151000,
-      "value": 9598000
+      "value": 9598000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "JOHNSON & JOHNSON",
+      "cusip": "478160104",
+      "shares": 58000,
+      "value": 9475000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "INVESCO LTD",
       "cusip": "G491BT108",
-      "shares": 58000,
-      "value": 9475000
-    },
-    {
-      "name": "INTEL CORP",
-      "cusip": "458140100",
       "shares": 677200,
-      "value": 9278000
+      "value": 9278000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS",
+      "putCall": null
     },
     {
       "name": "ZIMMER BIOMET HOLDINGS INC",
       "cusip": "98956P102",
       "shares": 88500,
-      "value": 9253000
+      "value": 9253000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "KIMBERLY CLARK CORP",
-      "cusip": "494368103",
+      "name": "KULICKE & SOFFA INDS INC",
+      "cusip": "501242101",
       "shares": 238400,
-      "value": 9186000
+      "value": 9186000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "BAXTER INTL INC",
       "cusip": "071813109",
       "shares": 167000,
-      "value": 8995000
+      "value": 8995000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "RAYTHEON TECHNOLOGIES CORP",
-      "cusip": "75513E101",
+      "name": "REYNOLDS CONSUMER PRODS INC",
+      "cusip": "76171L106",
       "shares": 336750,
-      "value": 8759000
+      "value": 8759000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "JOHNSON & JOHNSON",
-      "cusip": "478160104",
+      "name": "JONES LANG LASALLE INC",
+      "cusip": "48020Q107",
       "shares": 56500,
-      "value": 8535000
+      "value": 8535000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "CORNING INC",
       "cusip": "219350105",
       "shares": 294000,
-      "value": 8532000
+      "value": 8532000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "MILLER INDS INC TENN",
-      "cusip": "600551204",
+      "name": "MOHAWK INDS INC",
+      "cusip": "608190104",
       "shares": 93000,
-      "value": 8481000
+      "value": 8481000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "WABASH NATL CORP",
-      "cusip": "929566107",
+      "name": "WALGREENS BOOTS ALLIANCE INC",
+      "cusip": "931427108",
       "shares": 266000,
-      "value": 8352000
+      "value": 8352000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "PROSPERITY BANCSHARES INC",
-      "cusip": "743606105",
+      "name": "QUEST DIAGNOSTICS INC",
+      "cusip": "74834L100",
       "shares": 67400,
-      "value": 8269000
+      "value": 8269000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "BECTON DICKINSON & CO",
       "cusip": "075887109",
       "shares": 37000,
-      "value": 8245000
+      "value": 8245000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "TRAVELERS COMPANIES INC",
-      "cusip": "89417E109",
+      "name": "UNITED PARCEL SERVICE INC",
+      "cusip": "911312106",
       "shares": 50000,
-      "value": 8077000
+      "value": 8077000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL B",
+      "putCall": null
     },
     {
-      "name": "SOUTHWEST AIRLS CO",
-      "cusip": "844741108",
+      "name": "SS&C TECHNOLOGIES HLDGS INC",
+      "cusip": "78467J100",
       "shares": 169000,
-      "value": 8070000
+      "value": 8070000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "GENERAL MTRS CO",
-      "cusip": "37045V100",
+      "name": "GOLDMAN SACHS GROUP INC",
+      "cusip": "38141G104",
       "shares": 27500,
-      "value": 8059000
+      "value": 8059000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "WALGREENS BOOTS ALLIANCE INC",
-      "cusip": "931427108",
+      "name": "DISNEY WALT CO",
+      "cusip": "254687106",
       "shares": 85000,
-      "value": 8018000
+      "value": 8018000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "CUMMINS INC",
       "cusip": "231021106",
       "shares": 39300,
-      "value": 7998000
+      "value": 7998000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "ABM INDS INC",
       "cusip": "000957100",
       "shares": 208000,
-      "value": 7952000
+      "value": 7952000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "WESTROCK CO",
       "cusip": "96145D105",
       "shares": 255050,
-      "value": 7878000
+      "value": 7878000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "MOODYS CORP",
-      "cusip": "615369105",
+      "name": "OMNICOM GROUP INC",
+      "cusip": "681919106",
       "shares": 124000,
-      "value": 7823000
+      "value": 7823000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "INTEGRA LIFESCIENCES HLDGS",
-      "cusip": "457985208",
+      "name": "INTEL CORP",
+      "cusip": "458140100",
       "shares": 301000,
-      "value": 7757000
+      "value": 7757000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "DELTA AIR LINES INC DEL",
       "cusip": "247361702",
       "shares": 276000,
-      "value": 7745000
+      "value": 7745000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM NEW",
+      "putCall": null
     },
     {
       "name": "CITIZENS FINL GROUP INC",
       "cusip": "174610105",
       "shares": 225000,
-      "value": 7731000
+      "value": 7731000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "CORTEVA INC",
       "cusip": "22052L104",
       "shares": 134000,
-      "value": 7658000
+      "value": 7658000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "FEDEX CORP",
-      "cusip": "31428X106",
+      "name": "FIDELITY NATL INFORMATION SV",
+      "cusip": "31620M106",
       "shares": 100500,
-      "value": 7595000
+      "value": 7595000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "WILLIS TOWERS WATSON PLC LTD",
       "cusip": "G96629103",
       "shares": 37000,
-      "value": 7435000
+      "value": 7435000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS",
+      "putCall": null
     },
     {
       "name": "WINNEBAGO INDS INC",
       "cusip": "974637100",
       "shares": 139287,
-      "value": 7411000
+      "value": 7411000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "DENNYS CORP",
       "cusip": "24869P104",
       "shares": 784170,
-      "value": 7379000
+      "value": 7379000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "CRACKER BARREL OLD CTRY STOR",
       "cusip": "22410J106",
       "shares": 79000,
-      "value": 7314000
+      "value": 7314000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "CVS HEALTH CORP",
       "cusip": "126650100",
       "shares": 76000,
-      "value": 7248000
+      "value": 7248000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "QUEST DIAGNOSTICS INC",
-      "cusip": "74834L100",
+      "name": "RAYTHEON TECHNOLOGIES CORP",
+      "cusip": "75513E101",
       "shares": 87000,
-      "value": 7122000
+      "value": 7122000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "WELLS FARGO CO NEW",
       "cusip": "949746101",
       "shares": 177000,
-      "value": 7119000
+      "value": 7119000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "META PLATFORMS INC",
-      "cusip": "30303M102",
+      "name": "MICROSOFT CORP",
+      "cusip": "594918104",
       "shares": 30000,
-      "value": 6987000
+      "value": 6987000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "FEDERAL SIGNAL CORP",
-      "cusip": "313855108",
+      "name": "FEDEX CORP",
+      "cusip": "31428X106",
       "shares": 47000,
-      "value": 6978000
+      "value": 6978000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "CARRIER GLOBAL CORPORATION",
       "cusip": "14448C104",
       "shares": 195000,
-      "value": 6934000
+      "value": 6934000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "BOOKING HLDGS INC",
       "cusip": "09857L108",
       "shares": 4200,
-      "value": 6901000
+      "value": 6901000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "STANLEY BLACK & DECKER INC",
-      "cusip": "854502101",
+      "name": "TAPESTRY INC",
+      "cusip": "876030107",
       "shares": 242000,
-      "value": 6880000
+      "value": 6880000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "EBAY INC",
-      "cusip": "278642103",
+      "name": "EQUIFAX INC",
+      "cusip": "294429105",
       "shares": 40000,
-      "value": 6857000
+      "value": 6857000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "AXALTA COATING SYS LTD",
       "cusip": "G0750C108",
       "shares": 325450,
-      "value": 6854000
+      "value": 6854000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "GENERAC HLDGS INC",
-      "cusip": "368736104",
+      "name": "GENERAL MTRS CO",
+      "cusip": "37045V100",
       "shares": 212000,
-      "value": 6803000
+      "value": 6803000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "APPLE INC",
       "cusip": "037833100",
       "shares": 48500,
-      "value": 6703000
+      "value": 6703000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "UNIVERSAL HLTH SVCS INC",
-      "cusip": "913903100",
+      "name": "US BANCORP DEL",
+      "cusip": "902973304",
       "shares": 163000,
-      "value": 6572000
+      "value": 6572000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM NEW",
+      "putCall": null
     },
     {
-      "name": "JONES LANG LASALLE INC",
-      "cusip": "48020Q107",
+      "name": "KIMBERLY CLARK CORP",
+      "cusip": "494368103",
       "shares": 58000,
-      "value": 6527000
+      "value": 6527000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "PRESTIGE CONSMR HEALTHCARE",
-      "cusip": "74112D101",
+      "name": "PROSPERITY BANCSHARES INC",
+      "cusip": "743606105",
       "shares": 97889,
-      "value": 6527000
+      "value": 6527000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "MCDONALDS CORP",
-      "cusip": "580135101",
+      "name": "META PLATFORMS INC",
+      "cusip": "30303M102",
       "shares": 48000,
-      "value": 6513000
+      "value": 6513000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
-      "name": "OMNICOM GROUP INC",
-      "cusip": "681919106",
+      "name": "ORACLE CORP",
+      "cusip": "68389X105",
       "shares": 106000,
-      "value": 6473000
+      "value": 6473000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "CBRE GROUP INC",
       "cusip": "12504L109",
       "shares": 95000,
-      "value": 6413000
+      "value": 6413000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
       "name": "COMCAST CORP NEW",
       "cusip": "20030N101",
       "shares": 218000,
-      "value": 6394000
+      "value": 6394000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
-      "name": "EASTMAN CHEM CO",
-      "cusip": "277432100",
+      "name": "EBAY INC",
+      "cusip": "278642103",
       "shares": 173000,
-      "value": 6368000
+      "value": 6368000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "MASTERCARD INC",
-      "cusip": "57636Q104",
+      "name": "MEDTRONIC PLC",
+      "cusip": "G5960L103",
       "shares": 77000,
-      "value": 6218000
+      "value": 6218000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS",
+      "putCall": null
     },
     {
-      "name": "SS&C TECHNOLOGIES HLDGS INC",
-      "cusip": "78467J100",
+      "name": "STANLEY BLACK & DECKER INC",
+      "cusip": "854502101",
       "shares": 79000,
-      "value": 5942000
+      "value": 5942000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "L3HARRIS TECHNOLOGIES INC",
-      "cusip": "502431109",
+      "name": "LKQ CORP",
+      "cusip": "501889208",
       "shares": 126000,
-      "value": 5941000
+      "value": 5941000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "AMERICAN EXPRESS CO",
       "cusip": "025816109",
       "shares": 44000,
-      "value": 5936000
+      "value": 5936000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "GRAHAM CORP",
-      "cusip": "384556106",
+      "name": "HOLOGIC INC",
+      "cusip": "436440101",
       "shares": 92000,
-      "value": 5936000
+      "value": 5936000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "US BANCORP DEL",
-      "cusip": "902973304",
+      "name": "VISA INC",
+      "cusip": "92826C839",
       "shares": 33000,
-      "value": 5862000
+      "value": 5862000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM CL A",
+      "putCall": null
+    },
+    {
+      "name": "SCOTTS MIRACLE-GRO CO",
+      "cusip": "810186106",
+      "shares": 137000,
+      "value": 5857000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
+    },
+    {
+      "name": "FIFTH THIRD BANCORP",
+      "cusip": "316773100",
+      "shares": 182000,
+      "value": 5817000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "UNIVERSAL HLTH SVCS INC",
+      "cusip": "913903100",
+      "shares": 63000,
+      "value": 5555000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL B",
+      "putCall": null
+    },
+    {
+      "name": "EASTMAN CHEM CO",
+      "cusip": "277432100",
+      "shares": 75000,
+      "value": 5329000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "SOUTHWEST AIRLS CO",
+      "cusip": "844741108",
+      "shares": 172000,
+      "value": 5304000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "SCHLUMBERGER LTD",
       "cusip": "806857108",
-      "shares": 137000,
-      "value": 5857000
-    },
-    {
-      "name": "FIDELITY NATL INFORMATION SV",
-      "cusip": "31620M106",
-      "shares": 182000,
-      "value": 5817000
-    },
-    {
-      "name": "UNITEDHEALTH GROUP INC",
-      "cusip": "91324P102",
-      "shares": 63000,
-      "value": 5555000
-    },
-    {
-      "name": "DISNEY WALT CO",
-      "cusip": "254687106",
-      "shares": 75000,
-      "value": 5329000
-    },
-    {
-      "name": "SHYFT GROUP INC",
-      "cusip": "825698103",
-      "shares": 172000,
-      "value": 5304000
-    },
-    {
-      "name": "S&P GLOBAL INC",
-      "cusip": "78409V104",
       "shares": 140000,
-      "value": 5026000
+      "value": 5026000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "CUSHMAN WAKEFIELD PLC",
       "cusip": "G2717B108",
       "shares": 429000,
-      "value": 4912000
+      "value": 4912000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "SHS",
+      "putCall": null
     },
     {
-      "name": "LKQ CORP",
-      "cusip": "501889208",
+      "name": "MASTERCARD INC",
+      "cusip": "57636Q104",
       "shares": 17000,
-      "value": 4834000
+      "value": 4834000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
-      "name": "UNITED PARCEL SERVICE INC",
-      "cusip": "911312106",
+      "name": "UNITEDHEALTH GROUP INC",
+      "cusip": "91324P102",
       "shares": 8700,
-      "value": 4394000
+      "value": 4394000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "TAPESTRY INC",
-      "cusip": "876030107",
+      "name": "TEXAS INSTRS INC",
+      "cusip": "882508104",
       "shares": 27000,
-      "value": 4179000
+      "value": 4179000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "KONTOOR BRANDS INC",
-      "cusip": "50050N103",
+      "name": "L3HARRIS TECHNOLOGIES INC",
+      "cusip": "502431109",
       "shares": 20000,
-      "value": 4157000
+      "value": 4157000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "TIMKEN CO",
-      "cusip": "887389104",
+      "name": "TRAVELERS COMPANIES INC",
+      "cusip": "89417E109",
       "shares": 27000,
-      "value": 4136000
+      "value": 4136000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "MOHAWK INDS INC",
-      "cusip": "608190104",
+      "name": "MOODYS CORP",
+      "cusip": "615369105",
       "shares": 17000,
-      "value": 4133000
+      "value": 4133000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "MARSH & MCLENNAN COS INC",
-      "cusip": "571748102",
+      "name": "MCDONALDS CORP",
+      "cusip": "580135101",
       "shares": 15000,
-      "value": 3461000
+      "value": 3461000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "FIRST HAWAIIAN INC",
-      "cusip": "32051X108",
+      "name": "FORTIVE CORP",
+      "cusip": "34959J108",
       "shares": 54059,
-      "value": 3152000
+      "value": 3152000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "HOME BANCSHARES INC",
-      "cusip": "436893200",
+      "name": "HORMEL FOODS CORP",
+      "cusip": "440452100",
       "shares": 67000,
-      "value": 3044000
+      "value": 3044000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "BERKSHIRE HATHAWAY INC DEL",
       "cusip": "084670702",
       "shares": 11000,
-      "value": 2937000
+      "value": 2937000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL B NEW",
+      "putCall": null
     },
     {
       "name": "CENTRAL GARDEN & PET CO",
       "cusip": "153527205",
       "shares": 81000,
-      "value": 2767000
+      "value": 2767000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A NON-VTG",
+      "putCall": null
     },
     {
-      "name": "ORACLE CORP",
-      "cusip": "68389X105",
+      "name": "PRESTIGE CONSMR HEALTHCARE",
+      "cusip": "74112D101",
       "shares": 55000,
-      "value": 2741000
+      "value": 2741000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "REYNOLDS CONSUMER PRODS INC",
-      "cusip": "76171L106",
+      "name": "S&P GLOBAL INC",
+      "cusip": "78409V104",
       "shares": 8500,
-      "value": 2595000
+      "value": 2595000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "VISA INC",
-      "cusip": "92826C839",
+      "name": "VISHAY INTERTECHNOLOGY INC",
+      "cusip": "928298108",
       "shares": 145000,
-      "value": 2580000
+      "value": 2580000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "LIFETIME BRANDS INC",
-      "cusip": "53222Q103",
+      "name": "MARSH & MCLENNAN COS INC",
+      "cusip": "571748102",
       "shares": 17000,
-      "value": 2538000
+      "value": 2538000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "SENSATA TECHNOLOGIES HLDNG P",
-      "cusip": "G8060N102",
+      "name": "SHYFT GROUP INC",
+      "cusip": "825698103",
       "shares": 116000,
-      "value": 2370000
+      "value": 2370000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "BRADY CORP",
       "cusip": "104674106",
       "shares": 56000,
-      "value": 2337000
+      "value": 2337000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
-      "name": "HOLOGIC INC",
-      "cusip": "436440101",
+      "name": "HOME BANCSHARES INC",
+      "cusip": "436893200",
       "shares": 99000,
-      "value": 2228000
+      "value": 2228000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "VISHAY INTERTECHNOLOGY INC",
-      "cusip": "928298108",
+      "name": "WABASH NATL CORP",
+      "cusip": "929566107",
       "shares": 140000,
-      "value": 2178000
+      "value": 2178000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "FORTIVE CORP",
-      "cusip": "34959J108",
+      "name": "GATES INDUSTRIAL CORPRATIN P",
+      "cusip": "G39108108",
       "shares": 205000,
-      "value": 2001000
-    },
-    {
-      "name": "JOHNSON OUTDOORS INC",
-      "cusip": "479167108",
-      "shares": 55000,
-      "value": 1970000
-    },
-    {
-      "name": "HORMEL FOODS CORP",
-      "cusip": "440452100",
-      "shares": 46000,
-      "value": 1949000
+      "value": 2001000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "ORD SHS",
+      "putCall": null
     },
     {
       "name": "KEURIG DR PEPPER INC",
       "cusip": "49271V100",
+      "shares": 55000,
+      "value": 1970000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "INTEGRA LIFESCIENCES HLDGS",
+      "cusip": "457985208",
+      "shares": 46000,
+      "value": 1949000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM NEW",
+      "putCall": null
+    },
+    {
+      "name": "KONTOOR BRANDS INC",
+      "cusip": "50050N103",
       "shares": 58000,
-      "value": 1949000
+      "value": 1949000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "INVESCO LTD",
-      "cusip": "G491BT108",
+      "name": "JOHNSON OUTDOORS INC",
+      "cusip": "479167108",
       "shares": 33000,
-      "value": 1693000
+      "value": 1693000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
-      "name": "MICROSOFT CORP",
-      "cusip": "594918104",
+      "name": "MILLER INDS INC TENN",
+      "cusip": "600551204",
       "shares": 79000,
-      "value": 1682000
+      "value": 1682000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM NEW",
+      "putCall": null
     },
     {
       "name": "BLUE BIRD CORP",
       "cusip": "095306106",
       "shares": 199000,
-      "value": 1662000
+      "value": 1662000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "TEXAS INSTRS INC",
-      "cusip": "882508104",
+      "name": "TIMKEN CO",
+      "cusip": "887389104",
       "shares": 24000,
-      "value": 1417000
+      "value": 1417000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "GOLDMAN SACHS GROUP INC",
-      "cusip": "38141G104",
+      "name": "GRAHAM CORP",
+      "cusip": "384556106",
       "shares": 161000,
-      "value": 1415000
+      "value": 1415000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "FIFTH THIRD BANCORP",
-      "cusip": "316773100",
+      "name": "FIRST HAWAIIAN INC",
+      "cusip": "32051X108",
       "shares": 54000,
-      "value": 1330000
+      "value": 1330000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "EQUIFAX INC",
-      "cusip": "294429105",
+      "name": "FEDERAL SIGNAL CORP",
+      "cusip": "313855108",
       "shares": 34000,
-      "value": 1269000
+      "value": 1269000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "KULICKE & SOFFA INDS INC",
-      "cusip": "501242101",
+      "name": "LIFETIME BRANDS INC",
+      "cusip": "53222Q103",
       "shares": 144528,
-      "value": 978000
+      "value": 978000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     }
   ],
   "totalValue": 596646000,
-  "positionsCount": 100
+  "positionsCount": 100,
+  "portfolioSummary": {
+    "byType": {
+      "STOCK": 596646000
+    },
+    "percentages": {
+      "STOCK": "100.0%"
+    }
+  }
 }

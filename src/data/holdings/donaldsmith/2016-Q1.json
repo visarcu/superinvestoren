@@ -1,461 +1,1076 @@
 {
   "form": "13F-HR",
   "date": "2016-02-09",
-  "period": "2016-02-09",
+  "period": "2015-12-31",
   "accession": "0000814375-16-000040",
   "quarterKey": "2016-Q1",
+  "amendments": [
+    {
+      "accession": "0000814375-17-000033",
+      "date": "2017-08-29",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
       "name": "AERCAP HOLDINGS",
       "cusip": "N00985106",
       "shares": 9474010,
-      "value": 408898000
+      "value": 408898000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "UNUM GROUP",
       "cusip": "91529Y106",
       "shares": 6708463,
-      "value": 223325000
+      "value": 223325000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "MICRON TECHNOLOGY",
       "cusip": "595112103",
       "shares": 14122146,
-      "value": 199970000
+      "value": 199970000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "XL GROUP",
       "cusip": "G98290102",
       "shares": 4672960,
-      "value": 183087000
+      "value": 183087000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "INGRAM MICRO",
       "cusip": "457153104",
       "shares": 5633606,
-      "value": 171149000
+      "value": 171149000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "JETBLUE AIRWAYS",
       "cusip": "477143101",
       "shares": 6534476,
-      "value": 148006000
+      "value": 148006000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "SANMINA CORPORATION",
       "cusip": "801056102",
       "shares": 7013950,
-      "value": 144347000
+      "value": 144347000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "AMERICAN NATIONAL",
       "cusip": "028591105",
       "shares": 1363157,
-      "value": 139410000
+      "value": 139410000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "AIR FRANCE-KLM",
       "cusip": "009119108",
       "shares": 17745294,
-      "value": 133391000
+      "value": 133391000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "KINROSS GOLD CORP",
       "cusip": "496902404",
       "shares": 70081480,
-      "value": 127548000
+      "value": 127548000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "AMERICAN INTERNATIONAL GROUP",
       "cusip": "026874784",
-      "shares": 1675788,
-      "value": 103849000
+      "shares": 1676788,
+      "value": 103911000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "GRANITE REAL ESTATE INVESTMENT TRUST",
       "cusip": "387437114",
       "shares": 3516308,
-      "value": 96698000
+      "value": 96698000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "CNA FINANCIAL CORP",
       "cusip": "126117100",
       "shares": 2307715,
-      "value": 81116000
+      "value": 81116000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "LOEWS CORP",
       "cusip": "540424108",
       "shares": 2042913,
-      "value": 78448000
+      "value": 78448000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "ASPEN INSURANCE HOLDINGS",
+      "name": "ASPEN INSURANCE",
       "cusip": "G05384105",
       "shares": 1597797,
-      "value": 77174000
+      "value": 77174000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "TOYOTA MOTOR CORP",
       "cusip": "892331307",
       "shares": 614498,
-      "value": 75608000
+      "value": 75608000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "PHOTRONICS",
       "cusip": "719405102",
       "shares": 6000998,
-      "value": 74712000
+      "value": 74712000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "EVEREST RE GROUP",
       "cusip": "G3223R108",
       "shares": 384064,
-      "value": 70318000
+      "value": 70318000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "YAMANA GOLD",
       "cusip": "98462Y100",
       "shares": 36918041,
-      "value": 68668000
+      "value": 68668000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "KOREA ELECTRIC POWER CORP",
       "cusip": "500631106",
       "shares": 3231195,
-      "value": 68404000
+      "value": 68404000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "RESOLUTE FOREST PRODUCTS",
       "cusip": "76117W109",
       "shares": 8685617,
-      "value": 65750000
+      "value": 65750000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "CITIGROUP",
       "cusip": "172967424",
       "shares": 1258442,
-      "value": 65124000
+      "value": 65124000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "ENDURANCE SPECIALTY HOLDINGS",
       "cusip": "G30397106",
       "shares": 906142,
-      "value": 57984000
+      "value": 57984000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "KB HOME",
       "cusip": "48666K109",
       "shares": 4603214,
-      "value": 56758000
+      "value": 56758000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "WPX ENERGY INC",
       "cusip": "98212B103",
       "shares": 9516120,
-      "value": 54623000
+      "value": 54623000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "CELESTICA",
       "cusip": "15101Q108",
       "shares": 4835879,
-      "value": 53340000
+      "value": 53340000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "HORACE MANN EDUCATORS",
       "cusip": "440327104",
       "shares": 1564994,
-      "value": 51927000
+      "value": 51927000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "ALAMOS GOLD",
-      "cusip": "011527108",
+      "cusip": "011532108",
       "shares": 15027646,
-      "value": 49441000
+      "value": 49441000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "VALIDUS HOLDINGS",
       "cusip": "G9319H102",
-      "shares": 990723,
-      "value": 45861000
+      "shares": 993185,
+      "value": 45975000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "NOBLE CORP",
       "cusip": "G65431101",
       "shares": 4029252,
-      "value": 42509000
+      "value": 42509000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "ADVANTAGE OIL AND GAS",
+      "name": "ADVANTAGE OIL & GAS",
       "cusip": "00765F101",
-      "shares": 8290328,
-      "value": 42115000
+      "shares": 8314328,
+      "value": 42237000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "MFA FINANCIAL INC",
       "cusip": "55272X102",
       "shares": 5842272,
-      "value": 38559000
+      "value": 38559000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "TECHDATA",
       "cusip": "878237106",
       "shares": 577346,
-      "value": 38324000
+      "value": 38324000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "AIRCASTLE",
       "cusip": "G0129K104",
       "shares": 1784972,
-      "value": 37288000
+      "value": 37288000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "AXIS CAPITAL HOLDINGS",
       "cusip": "G0692U109",
       "shares": 630308,
-      "value": 35436000
+      "value": 35436000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "ARDMORE SHIPPING CORP",
       "cusip": "Y0207T100",
-      "shares": 2620958,
-      "value": 33339000
+      "shares": 2624958,
+      "value": 33389000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "COEUR MINING",
       "cusip": "192108504",
       "shares": 13252541,
-      "value": 32866000
+      "value": 32866000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "AXCELIS TECHNOLOGY",
       "cusip": "054540109",
       "shares": 11464613,
-      "value": 29693000
+      "value": 29693000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "RUBY TUESDAY",
       "cusip": "781182100",
       "shares": 5266593,
-      "value": 29019000
+      "value": 29019000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "ROYAL CARIBBEAN CRUISES",
       "cusip": "V7780T103",
       "shares": 230866,
-      "value": 23366000
+      "value": 23366000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "M/I HOMES",
       "cusip": "55305B101",
       "shares": 921576,
-      "value": 20201000
+      "value": 20201000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "FLY LEASING",
       "cusip": "34407D109",
       "shares": 1445297,
-      "value": 19728000
+      "value": 19728000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "VERITIV CORP",
       "cusip": "923454102",
-      "shares": 523212,
-      "value": 18951000
+      "shares": 523231,
+      "value": 18951000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "NEW GOLD INC",
       "cusip": "644535106",
       "shares": 7533842,
-      "value": 17479000
+      "value": 17479000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "NRG ENERGY",
       "cusip": "629377508",
       "shares": 1372068,
-      "value": 16149000
+      "value": 16149000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "DANA HOLDING CORP",
       "cusip": "235825205",
       "shares": 1138576,
-      "value": 15712000
+      "value": 15712000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "KIMBALL ELECTRONICS",
       "cusip": "49428J109",
       "shares": 1260814,
-      "value": 13856000
+      "value": 13856000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "BLUE CAPITAL REINSURANCE",
       "cusip": "G1190F107",
-      "shares": 789173,
-      "value": 13534000
+      "shares": 791173,
+      "value": 13569000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "NEWS CORP - CLASS B",
       "cusip": "65249B208",
       "shares": 861955,
-      "value": 12033000
+      "value": 12033000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "PAN AMERICAN SILVER",
       "cusip": "697900108",
-      "shares": 1696453,
-      "value": 11027000
+      "shares": 1697453,
+      "value": 11033000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "ALLIANCE ONE",
-      "cusip": "018772103",
+      "cusip": "018772301",
       "shares": 944054,
-      "value": 10828000
+      "value": 10828000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "EURONAV SA",
       "cusip": "B38564108",
       "shares": 781255,
-      "value": 10711000
+      "value": 10711000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "MATTSON TECHNOLOGY",
       "cusip": "577223100",
       "shares": 3029460,
-      "value": 10694000
+      "value": 10694000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "SEACOR HOLDINGS",
       "cusip": "811904101",
       "shares": 193572,
-      "value": 10174000
+      "value": 10174000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "PARKER DRILLING COMPANY",
       "cusip": "701081101",
       "shares": 5375768,
-      "value": 9784000
+      "value": 9784000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "NABORS INDUSTRIES",
       "cusip": "G6359F103",
       "shares": 953601,
-      "value": 8115000
+      "value": 8115000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "KELLY SERVICES INC",
       "cusip": "488152208",
       "shares": 488834,
-      "value": 7895000
+      "value": 7895000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "TIDEWATER INC",
       "cusip": "886423102",
       "shares": 1039651,
-      "value": 7236000
+      "value": 7236000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "GENERAL MOTORS",
       "cusip": "37045V100",
-      "shares": 196973,
-      "value": 6699000
+      "shares": 197463,
+      "value": 6716000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "VALERO ENERGY CORP",
       "cusip": "91913Y100",
       "shares": 92249,
-      "value": 6523000
+      "value": 6523000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "PRIMERO MINING CORP",
       "cusip": "74164W106",
       "shares": 2547024,
-      "value": 5807000
+      "value": 5807000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "NATUZZI SPA",
       "cusip": "63905A101",
       "shares": 3018084,
-      "value": 4859000
+      "value": 4859000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "KIMBALL INTERNATIONAL",
       "cusip": "494274103",
       "shares": 457861,
-      "value": 4473000
+      "value": 4473000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "HUDBAY MINERALS INC",
       "cusip": "443628102",
       "shares": 968000,
-      "value": 3698000
+      "value": 3698000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "BRIDGEPOINT EDUCATION",
       "cusip": "10807M105",
       "shares": 473296,
-      "value": 3602000
+      "value": 3602000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "ASANKO GOLD",
       "cusip": "04341Y105",
       "shares": 2000000,
-      "value": 2920000
+      "value": 2920000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "KANSAS CITY LIFE",
-      "cusip": "484836101",
+      "cusip": "484836200",
       "shares": 73734,
-      "value": 2823000
+      "value": 2823000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "AURICO METALS",
       "cusip": "05157J108",
       "shares": 6352874,
-      "value": 2743000
+      "value": 2743000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "B2GOLD CORP",
       "cusip": "11777Q209",
       "shares": 1974100,
-      "value": 2014000
+      "value": 2014000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "CLOUD PEAK ENERGY",
       "cusip": "18911Q102",
       "shares": 756000,
-      "value": 1572000
+      "value": 1572000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "NORTHERN DYNASTY MINERALS",
+      "name": "NORTHERN DYNASTY MINERALS (restricted)",
       "cusip": "66510M204",
-      "shares": 5014531,
-      "value": 1534000
+      "shares": 5018531,
+      "value": 1536000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "PARAGON OFFSHORE LTD",
       "cusip": "G6S01W108",
       "shares": 7698316,
-      "value": 724000
+      "value": 724000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "STANLEY FURNITURE",
       "cusip": "854305208",
       "shares": 121292,
-      "value": 338000
+      "value": 338000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "IMATION CORP",
       "cusip": "45245A107",
       "shares": 83229,
-      "value": 114000
+      "value": 114000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "RENAISSANCERE HOLDINGS",
       "cusip": "G7496G103",
       "shares": 160,
-      "value": 18000
+      "value": 18000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     }
   ],
-  "totalValue": 3842016000,
-  "positionsCount": 75
+  "totalValue": 3842424000,
+  "positionsCount": 75,
+  "portfolioSummary": {
+    "byType": {
+      "STOCK": 3842424000
+    },
+    "percentages": {
+      "STOCK": "100.0%"
+    }
+  }
 }

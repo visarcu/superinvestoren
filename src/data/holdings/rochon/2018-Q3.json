@@ -1,227 +1,530 @@
 {
   "form": "13F-HR",
   "date": "2018-08-13",
-  "period": "2018-08-13",
+  "period": "2018-06-30",
   "accession": "0001641864-18-000005",
   "quarterKey": "2018-Q3",
+  "amendments": [
+    {
+      "accession": "0001641864-18-000006",
+      "date": "2018-08-14",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
       "name": "BERKSHIRE HATHAWAY-B-NEW",
       "cusip": "084670702",
-      "shares": 877758,
-      "value": 163834000
+      "shares": 761430,
+      "value": 142121000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL B",
+      "putCall": null
     },
     {
       "name": "CARMAX INC",
       "cusip": "143130102",
-      "shares": 1269874,
-      "value": 92536000
+      "shares": 1107901,
+      "value": 80733000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "BANK OF THE OZARKS INC",
       "cusip": "063904106",
-      "shares": 1480528,
-      "value": 66683000
+      "shares": 1281286,
+      "value": 57709000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "AMETEK INC",
       "cusip": "031100100",
-      "shares": 834467,
-      "value": 60215000
+      "shares": 720986,
+      "value": 52026000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "VISA INC CLASS-A",
       "cusip": "92826C839",
-      "shares": 396592,
-      "value": 52529000
+      "shares": 343809,
+      "value": 45538000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
       "name": "UNION PACIFIC CORP",
       "cusip": "907818108",
-      "shares": 317678,
-      "value": 45009000
+      "shares": 272920,
+      "value": 38667000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "MARKEL CORP HOLDING",
       "cusip": "570535104",
-      "shares": 37653,
-      "value": 40829000
+      "shares": 32319,
+      "value": 35045000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "ALPHABET INC CL-C",
       "cusip": "02079K107",
-      "shares": 35945,
-      "value": 40102000
+      "shares": 30718,
+      "value": 34271000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL C",
+      "putCall": null
     },
     {
       "name": "DISNEY WALT COMPANY",
       "cusip": "254687106",
-      "shares": 336712,
-      "value": 35291000
+      "shares": 290271,
+      "value": 30423000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "HEICO CORP CLASS A",
       "cusip": "422806208",
-      "shares": 531120,
-      "value": 32372000
+      "shares": 458891,
+      "value": 27969000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
       "name": "O'REILLY AUTOMOTIVE",
       "cusip": "67103H107",
-      "shares": 110770,
-      "value": 30303000
+      "shares": 95478,
+      "value": 26120000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "EDWARDS LIFESCIENCES CORP",
       "cusip": "28176E108",
-      "shares": 198137,
-      "value": 28843000
+      "shares": 172508,
+      "value": 25112000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "LIBERTY MEDIA-C LIB FORM",
       "cusip": "531229854",
-      "shares": 766753,
-      "value": 28470000
+      "shares": 656785,
+      "value": 24386000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL C",
+      "putCall": null
     },
     {
       "name": "MOHAWK INDS INC",
       "cusip": "608190104",
-      "shares": 127622,
-      "value": 27346000
+      "shares": 109587,
+      "value": 23481000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "LITTELFUSE INC",
       "cusip": "537008104",
-      "shares": 104973,
-      "value": 23953000
+      "shares": 91338,
+      "value": 20842000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "FACEBOOK INC CL-A",
       "cusip": "30303M102",
-      "shares": 120428,
-      "value": 23402000
+      "shares": 104672,
+      "value": 20340000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
       "name": "M & T BANK CORP",
       "cusip": "55261F104",
-      "shares": 130646,
-      "value": 22229000
+      "shares": 112212,
+      "value": 19093000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "WELLS FARGO CO",
       "cusip": "949746101",
-      "shares": 398950,
-      "value": 22118000
+      "shares": 341577,
+      "value": 18937000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "FORTUNE BRNDS HME&SEC",
       "cusip": "34964C106",
-      "shares": 387156,
-      "value": 20786000
+      "shares": 333639,
+      "value": 17913000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "LKQ CORP",
       "cusip": "501889208",
-      "shares": 453020,
-      "value": 14451000
+      "shares": 382743,
+      "value": 12210000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "ALPHABET INC CL-A",
       "cusip": "02079K305",
-      "shares": 6346,
-      "value": 7166000
-    },
-    {
-      "name": "BERKSHIRE HATHAWAY-A-NEW",
-      "cusip": "084670108",
-      "shares": 6,
-      "value": 1692000
+      "shares": 5737,
+      "value": 6478000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
       "name": "JP MORGAN CHASE & CO",
       "cusip": "46625H100",
       "shares": 14757,
-      "value": 1538000
+      "value": 1538000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "SPDR S&P 500 ETF TR",
       "cusip": "78462F103",
       "shares": 5264,
-      "value": 1428000
+      "value": 1428000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "TR UNIT",
+      "putCall": null
     },
     {
       "name": "FIVE BELOW INC",
       "cusip": "33829M101",
       "shares": 11009,
-      "value": 1076000
+      "value": 1076000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
-      "name": "MASTERCARD INC CL-A",
-      "cusip": "57636Q104",
-      "shares": 4794,
-      "value": 942000
-    },
-    {
-      "name": "TJX COMPANIES INC CM",
-      "cusip": "872540109",
-      "shares": 7148,
-      "value": 680000
-    },
-    {
-      "name": "LULULEMON ATHLETICA INC CO",
-      "cusip": "550021109",
-      "shares": 4600,
-      "value": 574000
+      "name": "BERKSHIRE HATHAWAY-A-NEW",
+      "cusip": "084670108",
+      "shares": 3,
+      "value": 846000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
     },
     {
       "name": "STANTEC INC",
       "cusip": "85472N109",
       "shares": 21329,
-      "value": 547000
+      "value": 721000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "BROOKFIELD ASSET MGT-A LV",
       "cusip": "112585104",
-      "shares": 13223,
-      "value": 536000
+      "shares": 12938,
+      "value": 690000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
+    },
+    {
+      "name": "MASTERCARD INC CL-A",
+      "cusip": "57636Q104",
+      "shares": 3149,
+      "value": 619000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "CL A",
+      "putCall": null
+    },
+    {
+      "name": "LULULEMON ATHLETICA INC CO",
+      "cusip": "550021109",
+      "shares": 4600,
+      "value": 574000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "TJX COMPANIES INC CM",
+      "cusip": "872540109",
+      "shares": 5467,
+      "value": 520000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "CREDIT ACCEP CORP MICH",
       "cusip": "225310101",
       "shares": 992,
-      "value": 351000
+      "value": 351000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "RYANAIR HLDGS PLC",
       "cusip": "783513203",
       "shares": 2500,
-      "value": 286000
+      "value": 286000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "HANESBRANDS INC",
       "cusip": "410345102",
       "shares": 12264,
-      "value": 270000
+      "value": 270000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "BALCHEM CORP",
       "cusip": "057665200",
       "shares": 2266,
-      "value": 222000
-    },
-    {
-      "name": "BOOKING HOLDINGS INC",
-      "cusip": "09857L108",
-      "shares": 100,
-      "value": 203000
+      "value": 222000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "SOUTHWEST AIRLINES CO",
       "cusip": "844741108",
       "shares": 3961,
-      "value": 202000
+      "value": 202000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
+    },
+    {
+      "name": "BOOKING HOLDINGS INC",
+      "cusip": "09857L108",
+      "shares": 50,
+      "value": 101000,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     }
   ],
-  "totalValue": 889014000,
-  "positionsCount": 36
+  "totalValue": 768858000,
+  "positionsCount": 36,
+  "portfolioSummary": {
+    "byType": {
+      "STOCK": 768858000
+    },
+    "percentages": {
+      "STOCK": "100.0%"
+    }
+  }
 }

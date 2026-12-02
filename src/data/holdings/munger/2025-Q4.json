@@ -1,9 +1,16 @@
 {
   "form": "13F-HR",
   "date": "2025-10-08",
-  "period": "2025-10-08",
+  "period": "2025-09-30",
   "accession": "0001437749-25-030667",
   "quarterKey": "2025-Q4",
+  "amendments": [
+    {
+      "accession": "0001437749-25-030873",
+      "date": "2025-10-14",
+      "type": "RESTATEMENT"
+    }
+  ],
   "positions": [
     {
       "name": "Wells Fargo & Co",
@@ -36,7 +43,7 @@
     {
       "name": "Alibaba Group Holding Ltd",
       "cusip": "01609W102",
-      "shares": 19500,
+      "shares": 195000,
       "value": 34852350,
       "optionType": "STOCK",
       "typeInfo": {
@@ -44,7 +51,7 @@
         "badge": "bg-blue-100 text-blue-800 border-blue-200",
         "strategy": "equity"
       },
-      "titleOfClass": "\tSponsored ADS",
+      "titleOfClass": "Sponsored ADS",
       "putCall": null
     },
     {

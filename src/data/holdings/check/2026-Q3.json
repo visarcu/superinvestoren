@@ -1,15 +1,22 @@
 {
   "form": "13F-HR",
   "date": "2026-08-03",
-  "period": "2026-08-03",
+  "period": "2026-06-30",
   "accession": "0001032814-26-000005",
   "quarterKey": "2026-Q3",
+  "amendments": [
+    {
+      "accession": "0001032814-26-000006",
+      "date": "2026-08-05",
+      "type": "NEW HOLDINGS"
+    }
+  ],
   "positions": [
     {
       "name": "Berkshire Hathaway",
       "cusip": "084670702",
-      "shares": 1525600,
-      "value": 763394984,
+      "shares": 1526600,
+      "value": 763895374,
       "optionType": "CALL",
       "typeInfo": {
         "label": "Call Option",
@@ -18,6 +25,20 @@
       },
       "titleOfClass": "COM",
       "putCall": "Call"
+    },
+    {
+      "name": "Berkshire Hathaway",
+      "cusip": "084670702",
+      "shares": 1119075,
+      "value": 559973704,
+      "optionType": "STOCK",
+      "typeInfo": {
+        "label": "Stock",
+        "badge": "bg-blue-100 text-blue-800 border-blue-200",
+        "strategy": "equity"
+      },
+      "titleOfClass": "COM",
+      "putCall": null
     },
     {
       "name": "Berkshire Hathaway",
@@ -36,8 +57,8 @@
     {
       "name": "Berkshire Hathaway",
       "cusip": "084670702",
-      "shares": 923500,
-      "value": 462110165,
+      "shares": 923600,
+      "value": 462160204,
       "optionType": "CALL",
       "typeInfo": {
         "label": "Call Option",
@@ -48,24 +69,10 @@
       "putCall": "Call"
     },
     {
-      "name": "Berkshire Hathaway",
-      "cusip": "084670702",
-      "shares": 836370,
-      "value": 418510949,
-      "optionType": "STOCK",
-      "typeInfo": {
-        "label": "Stock",
-        "badge": "bg-blue-100 text-blue-800 border-blue-200",
-        "strategy": "equity"
-      },
-      "titleOfClass": "COM",
-      "putCall": null
-    },
-    {
       "name": "Alphabet",
       "cusip": "38259706",
-      "shares": 667737,
-      "value": 235931646,
+      "shares": 667772,
+      "value": 235944012,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -78,8 +85,8 @@
     {
       "name": "Brookfield Corp",
       "cusip": "11271J107",
-      "shares": 4402984,
-      "value": 187523088,
+      "shares": 4409171,
+      "value": 187786592,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -134,8 +141,8 @@
     {
       "name": "First Citizens",
       "cusip": "31946M103",
-      "shares": 44353,
-      "value": 92288904,
+      "shares": 44355,
+      "value": 92293066,
       "optionType": "STOCK",
       "typeInfo": {
         "label": "Stock",
@@ -944,16 +951,16 @@
       "putCall": null
     }
   ],
-  "totalValue": 3636261923,
+  "totalValue": 3778555139,
   "positionsCount": 67,
   "portfolioSummary": {
     "byType": {
-      "CALL": 2009716357,
-      "STOCK": 1626545566
+      "CALL": 2010266786,
+      "STOCK": 1768288353
     },
     "percentages": {
-      "CALL": "55.3%",
-      "STOCK": "44.7%"
+      "CALL": "53.2%",
+      "STOCK": "46.8%"
     }
   }
 }
