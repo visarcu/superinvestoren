@@ -45,7 +45,7 @@ export default function ErrorState({ error, onRetry, compact }: Props) {
 const s = StyleSheet.create({
   wrap: { alignItems: 'center', justifyContent: 'center', paddingVertical: 48, paddingHorizontal: 32, gap: 8 },
   wrapCompact: { paddingVertical: 24, gap: 6 },
-  title: { color: theme.text.primary, fontSize: theme.font.title2, fontWeight: theme.weight.semibold, marginTop: 4 },
+  title: { color: theme.text.primary, fontSize: theme.font.title2, fontWeight: theme.weight.semibold, marginTop: 4, fontFamily: theme.family.display },
   titleCompact: { fontSize: theme.font.body },
   desc: { color: theme.text.tertiary, fontSize: theme.font.body, textAlign: 'center', lineHeight: 19 },
   btn: {

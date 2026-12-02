@@ -1,15 +1,17 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, ActivityIndicator,
-  RefreshControl, StyleSheet, Modal, Pressable, Alert,
+  View, Text, ScrollView, TouchableOpacity, RefreshControl,
+  StyleSheet, Modal, Pressable, Alert,
 } from 'react-native';
 import { router, useFocusEffect, Stack } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { supabase } from '../../lib/auth';
-import { theme, tabularStyle, perfColor } from '../../lib/theme';
+import { theme, type, tabularStyle, perfColor } from '../../lib/theme';
 import { getBrokerConfig, getBrokerDisplayName, getBrokerColor, BrokerType } from '../../lib/brokerConfig';
+import { Card, SectionHeader, Button, EmptyState } from '../../components/ui/Controls';
+import { LoadingBlock } from '../../components/ui/QuarterMark';
 
 const BASE_URL = 'https://finclue.de';
 
@@ -35,13 +37,14 @@ interface DepotStats {
 function fmtDE(v: number, d = 2) {
   return Math.abs(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
-function fmtCurrency(v: number) { return `${fmtDE(v)} €`; }
+function fmtCurrency(v: number) { return `${v < 0 ? '−' : ''}${fmtDE(v)} €`; }
 function fmtPct(v: number) {
-  return `${v >= 0 ? '+' : '-'}${fmtDE(Math.abs(v))} %`;
+  return `${v >= 0 ? '+' : '−'}${fmtDE(v)} %`;
 }
 function fmtBig(v: number) {
-  if (Math.abs(v) >= 1e9) return `${fmtDE(v / 1e9, 1)} Mrd. €`;
-  if (Math.abs(v) >= 1e6) return `${fmtDE(v / 1e6, 1)} Mio. €`;
+  const sign = v < 0 ? '−' : '';
+  if (Math.abs(v) >= 1e9) return `${sign}${fmtDE(v / 1e9, 1)} Mrd. €`;
+  if (Math.abs(v) >= 1e6) return `${sign}${fmtDE(v / 1e6, 1)} Mio. €`;
   return fmtCurrency(v);
 }
 
@@ -53,6 +56,9 @@ export default function DepotsScreen() {
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<Depot | null>(null);
   const [deleting, setDeleting] = useState(false);
+  // Name bleibt stehen, während das Blatt nach unten fährt
+  const deleteName = useRef('');
+  if (confirmDelete) deleteName.current = confirmDelete.name;
 
   useFocusEffect(useCallback(() => { loadDepots(); }, []));
 
@@ -73,10 +79,11 @@ export default function DepotsScreen() {
       const list = (data as Depot[]) || [];
       setDepots(list);
 
-      // Stats pro Depot vom Server (gleicher Endpoint wie Portfolio-Tab)
+      // Werte je Depot vom Server (dieselbe Route wie der Depot-Reiter)
       const statsResults = await Promise.allSettled(
         list.map(d =>
           fetch(`${BASE_URL}/api/portfolio/summary?portfolioId=${d.id}`, {
+            cache: 'no-store',
             headers: { Authorization: `Bearer ${session.access_token}` },
           }).then(r => r.ok ? r.json() : null)
         )
@@ -86,18 +93,22 @@ export default function DepotsScreen() {
       statsResults.forEach((r, i) => {
         if (r.status !== 'fulfilled' || !r.value) return;
         const d = r.value;
-        const cost = d.totalCost || 0;
-        const value = d.totalValue || 0;
-        const gain = value - cost;
+        const cost = Number(d.totalCost) || 0;
+        const value = Number(d.totalValue) || 0;
+        // Der Gewinn bezieht sich auf die Wertpapiere. totalValue enthält auch
+        // das Bargeld: Wert minus Einstand hätte Bargeld als Gewinn gezählt.
+        const stockValue = Number(d.stockValue) || 0;
+        const gain = typeof d.totalGainLoss === 'number' ? d.totalGainLoss : stockValue - cost;
         statsMap[list[i].id] = {
           value, cost, gain,
-          gainPct: cost > 0 ? (gain / cost) * 100 : 0,
+          gainPct: typeof d.totalGainLossPercent === 'number' ? d.totalGainLossPercent : (cost > 0 ? (gain / cost) * 100 : 0),
           count: d.holdings?.length || 0,
         };
       });
       setStats(statsMap);
     } catch (e: any) {
-      setError(e.message || 'Fehler beim Laden');
+      console.error(e);
+      setError('Prüfe dein Netz und versuche es erneut.');
     } finally {
       setLoading(false); setRefreshing(false);
     }
@@ -111,13 +122,19 @@ export default function DepotsScreen() {
       if (!session) return;
 
       // Alle anderen auf false, dann dieses auf true
-      await supabase.from('portfolios')
+      const { error: clearErr } = await supabase.from('portfolios')
         .update({ is_default: false }).eq('user_id', session.user.id);
-      await supabase.from('portfolios')
+      if (clearErr) throw clearErr;
+      const { error: setErr } = await supabase.from('portfolios')
         .update({ is_default: true }).eq('id', depot.id);
+      if (setErr) throw setErr;
 
       setDepots(prev => prev.map(d => ({ ...d, is_default: d.id === depot.id })));
-    } catch {/* silent */}
+    } catch (e) {
+      console.error(e);
+      Alert.alert('Nicht gespeichert', 'Das Standard-Depot konnte nicht geändert werden.');
+      loadDepots();
+    }
   }
 
   async function handleDelete() {
@@ -128,7 +145,7 @@ export default function DepotsScreen() {
       if (!session) return;
       const id = confirmDelete.id;
 
-      // 1. Holdings 2. Transactions 3. Portfolio (Reihenfolge wichtig – kein DB-Cascade)
+      // Erst Positionen und Transaktionen, dann das Depot
       await supabase.from('portfolio_holdings').delete().eq('portfolio_id', id);
       await supabase.from('portfolio_transactions').delete().eq('portfolio_id', id);
       const { error: delErr } = await supabase
@@ -140,282 +157,192 @@ export default function DepotsScreen() {
       setConfirmDelete(null);
       await loadDepots();
     } catch (e: any) {
-      Alert.alert('Fehler', e.message || 'Depot konnte nicht gelöscht werden');
+      console.error(e);
+      Alert.alert('Nicht gelöscht', 'Das Depot konnte nicht gelöscht werden. Bitte versuche es erneut.');
     } finally {
       setDeleting(false);
     }
   }
 
   return (
-    <>
-      <Stack.Screen options={{ title: 'Meine Depots' }} />
-      <SafeAreaView style={s.container} edges={['bottom']}>
-        <ScrollView
-          contentContainerStyle={{ paddingBottom: 40 }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadDepots(); }} tintColor={theme.accent.positive} />}
-        >
-          {loading ? (
-            <ActivityIndicator color={theme.accent.positive} style={{ marginTop: 80 }} />
-          ) : error ? (
-            <View style={s.emptyState}>
-              <Ionicons name="alert-circle-outline" size={40} color={theme.accent.negative} />
-              <Text style={s.emptyTitle}>Fehler</Text>
-              <Text style={s.emptyText}>{error}</Text>
-            </View>
-          ) : depots.length === 0 ? (
-            <View style={s.emptyState}>
-              <View style={s.emptyIcon}>
-                <Ionicons name="briefcase-outline" size={28} color={theme.text.tertiary} />
-              </View>
-              <Text style={s.emptyTitle}>Noch keine Depots</Text>
-              <Text style={s.emptyText}>Lege dein erstes Depot an, um Positionen zu tracken.</Text>
-              <TouchableOpacity style={s.primaryBtn} onPress={() => router.push('/depots/neu')}>
-                <Ionicons name="add-circle-outline" size={18} color={theme.text.inverse} />
-                <Text style={s.primaryBtnText}>Erstes Depot anlegen</Text>
-              </TouchableOpacity>
-            </View>
-          ) : (
-            <View style={{ paddingHorizontal: theme.space.lg, paddingTop: theme.space.lg }}>
-              {/* Header */}
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.space.lg }}>
-                <View>
-                  <Text style={s.h1}>Meine Depots</Text>
-                  <Text style={s.subtitle}>{depots.length} {depots.length === 1 ? 'Depot' : 'Depots'}</Text>
-                </View>
-                <TouchableOpacity style={s.addBtn} onPress={() => router.push('/depots/neu')}>
-                  <Ionicons name="add" size={22} color={theme.text.primary} />
-                </TouchableOpacity>
-              </View>
+    <SafeAreaView style={s.container} edges={['bottom']}>
+      <Stack.Screen options={{
+        headerRight: () => (
+          // iOS zeichnet um Knöpfe in der Kopfzeile selbst eine Kapsel, deshalb ohne eigenen Rahmen
+          <TouchableOpacity onPress={() => router.push('/depots/neu')} hitSlop={12} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Neues Depot anlegen">
+            <Ionicons name="add" size={24} color={theme.text.primary} />
+          </TouchableOpacity>
+        ),
+      }} />
 
-              {/* Depot Cards */}
-              {depots.map((depot) => {
-                const stat = stats[depot.id];
-                const broker = getBrokerConfig(depot.broker_type);
-                const brokerColor = getBrokerColor(depot.broker_type, depot.broker_color);
-                const brokerLabel = getBrokerDisplayName(depot.broker_type, depot.broker_name);
-                return (
-                  <View key={depot.id} style={s.card}>
-                    {/* Header Row */}
-                    <View style={s.cardHeader}>
-                      <View style={[s.brokerDot, { backgroundColor: brokerColor }]}>
-                        <Ionicons name={broker.ionIcon as any} size={16} color="#fff" />
-                      </View>
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                          <Text style={s.depotName} numberOfLines={1}>{depot.name}</Text>
-                          {depot.is_default && <Ionicons name="star" size={12} color={theme.accent.warning} />}
-                        </View>
-                        <Text style={s.depotBroker} numberOfLines={1}>{brokerLabel}</Text>
-                      </View>
+      <ScrollView
+        contentContainerStyle={s.content}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadDepots(); }} tintColor={theme.text.tertiary} />}
+      >
+        {loading ? (
+          <LoadingBlock />
+        ) : error ? (
+          <>
+            <EmptyState title="Depots konnten nicht geladen werden" text={error} />
+            <Button label="Erneut versuchen" variant="secondary" onPress={() => { setLoading(true); loadDepots(); }} />
+          </>
+        ) : depots.length === 0 ? (
+          <EmptyState
+            mark={0}
+            title="Noch kein Depot"
+            text="Lege dein erstes Depot an. Danach trägst du deine Käufe ein und siehst Wert und Rendite."
+            action="Depot anlegen"
+            onAction={() => router.push('/depots/neu')}
+          />
+        ) : (
+          <>
+            <SectionHeader title={depots.length === 1 ? 'Dein Depot' : 'Deine Depots'} meta={depots.length > 1 ? String(depots.length) : undefined} />
+
+            {depots.map((depot) => {
+              const stat = stats[depot.id];
+              const broker = getBrokerConfig(depot.broker_type);
+              const brokerColor = getBrokerColor(depot.broker_type, depot.broker_color);
+              const brokerLabel = getBrokerDisplayName(depot.broker_type, depot.broker_name);
+              const cash = Number(depot.cash_position) || 0;
+              return (
+                <Card key={depot.id} style={s.card}>
+                  <TouchableOpacity
+                    style={s.cardHead}
+                    onPress={() => router.push(`/depots/${depot.id}/edit`)}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${depot.name} bearbeiten`}
+                  >
+                    <View style={[s.brokerTile, { backgroundColor: brokerColor }]}>
+                      <Ionicons name={broker.ionIcon as any} size={16} color={theme.text.primary} />
                     </View>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={s.depotName} numberOfLines={1}>{depot.name}</Text>
+                      <Text style={s.depotBroker} numberOfLines={1}>{brokerLabel}</Text>
+                    </View>
+                    {depot.is_default ? <Text style={s.tag}>Standard</Text> : null}
+                  </TouchableOpacity>
 
-                    {/* Stats Row */}
-                    {stat && (
-                      <View style={s.statsRow}>
-                        <View style={s.statCell}>
-                          <Text style={s.statLabel}>Wert</Text>
-                          <Text style={s.statValue}>{fmtBig(stat.value)}</Text>
-                        </View>
-                        <View style={s.statCell}>
-                          <Text style={s.statLabel}>G/V</Text>
-                          <Text style={[s.statValue, { color: perfColor(stat.gain) }]}>
-                            {fmtPct(stat.gainPct)}
-                          </Text>
-                        </View>
-                        <View style={s.statCell}>
-                          <Text style={s.statLabel}>Positionen</Text>
-                          <Text style={s.statValue}>{stat.count}</Text>
-                        </View>
+                  {stat ? (
+                    <View style={s.statsRow}>
+                      <View style={s.statCell}>
+                        <Text style={s.statLabel}>Wert</Text>
+                        <Text style={s.statValue} numberOfLines={1} adjustsFontSizeToFit>{fmtBig(stat.value)}</Text>
                       </View>
-                    )}
-
-                    {depot.cash_position > 0 && (
-                      <View style={s.cashRow}>
-                        <Ionicons name="cash-outline" size={12} color={theme.text.tertiary} />
-                        <Text style={s.cashText}>Cash: {fmtCurrency(depot.cash_position)}</Text>
-                      </View>
-                    )}
-
-                    {/* Action Row */}
-                    <View style={s.actionRow}>
-                      <TouchableOpacity
-                        style={s.actionBtn}
-                        onPress={() => setAsDefault(depot)}
-                        disabled={depot.is_default}
-                      >
-                        <Ionicons
-                          name={depot.is_default ? 'star' : 'star-outline'}
-                          size={15}
-                          color={depot.is_default ? theme.accent.warning : theme.text.secondary}
-                        />
-                        <Text style={[s.actionText, depot.is_default && { color: theme.accent.warning }]}>
-                          {depot.is_default ? 'Standard' : 'Als Standard'}
+                      <View style={s.statCell}>
+                        <Text style={s.statLabel}>Rendite</Text>
+                        <Text style={[s.statValue, stat.cost > 0 && { color: perfColor(stat.gain) }]} numberOfLines={1}>
+                          {stat.cost > 0 ? fmtPct(stat.gainPct) : '–'}
                         </Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity style={s.actionBtn} onPress={() => router.push(`/depots/${depot.id}/edit`)}>
-                        <Ionicons name="create-outline" size={15} color={theme.text.secondary} />
-                        <Text style={s.actionText}>Bearbeiten</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity style={s.actionBtn} onPress={() => setConfirmDelete(depot)}>
-                        <Ionicons name="trash-outline" size={15} color={theme.accent.negative} />
-                        <Text style={[s.actionText, { color: theme.accent.negative }]}>Löschen</Text>
-                      </TouchableOpacity>
+                      </View>
+                      <View style={s.statCell}>
+                        <Text style={s.statLabel}>Positionen</Text>
+                        <Text style={s.statValue}>{stat.count}</Text>
+                      </View>
                     </View>
-                  </View>
-                );
-              })}
-
-              {/* New Depot CTA */}
-              <TouchableOpacity style={s.newDepotCta} onPress={() => router.push('/depots/neu')}>
-                <Ionicons name="add-circle-outline" size={18} color={theme.text.primary} />
-                <Text style={s.newDepotCtaText}>Neues Depot anlegen</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-        </ScrollView>
-
-        {/* Delete Confirmation Modal */}
-        <Modal visible={!!confirmDelete} transparent animationType="fade" onRequestClose={() => setConfirmDelete(null)}>
-          <Pressable style={s.modalOverlay} onPress={() => !deleting && setConfirmDelete(null)}>
-            <Pressable style={s.confirmCard} onPress={e => e.stopPropagation()}>
-              <View style={s.confirmIcon}>
-                <Ionicons name="warning-outline" size={28} color={theme.accent.negative} />
-              </View>
-              <Text style={s.confirmTitle}>Depot wirklich löschen?</Text>
-              <Text style={s.confirmText}>
-                „{confirmDelete?.name}" und alle dazugehörigen Positionen sowie Transaktionen werden unwiderruflich gelöscht.
-              </Text>
-              <View style={s.confirmActions}>
-                <TouchableOpacity
-                  style={[s.confirmBtn, s.confirmCancel]}
-                  onPress={() => setConfirmDelete(null)}
-                  disabled={deleting}
-                >
-                  <Text style={s.confirmCancelText}>Abbrechen</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[s.confirmBtn, s.confirmDelete]}
-                  onPress={handleDelete}
-                  disabled={deleting}
-                >
-                  {deleting ? (
-                    <ActivityIndicator color={theme.text.primary} size="small" />
                   ) : (
-                    <Text style={s.confirmDeleteText}>Löschen</Text>
+                    <View style={s.infoRow}>
+                      <Text style={s.infoText}>Der Wert ist gerade nicht abrufbar.</Text>
+                    </View>
                   )}
-                </TouchableOpacity>
-              </View>
-            </Pressable>
+
+                  {cash !== 0 && (
+                    <View style={s.infoRow}>
+                      <Text style={s.infoText}>Bargeld</Text>
+                      <Text style={s.infoValue}>{fmtCurrency(cash)}</Text>
+                    </View>
+                  )}
+
+                  <View style={s.actionRow}>
+                    <Button
+                      small
+                      variant="ghost"
+                      label={depot.is_default ? 'Ist Standard' : 'Als Standard'}
+                      onPress={() => setAsDefault(depot)}
+                      disabled={depot.is_default}
+                      style={s.actionBtn}
+                    />
+                    <Button small variant="secondary" label="Bearbeiten" onPress={() => router.push(`/depots/${depot.id}/edit`)} style={s.actionBtn} />
+                    <Button small variant="danger" label="Löschen" onPress={() => setConfirmDelete(depot)} style={s.actionBtn} />
+                  </View>
+                </Card>
+              );
+            })}
+
+            <Button label="Neues Depot anlegen" variant="secondary" icon="add" onPress={() => router.push('/depots/neu')} style={{ marginTop: 4 }} />
+          </>
+        )}
+      </ScrollView>
+
+      {/* Löschen bestätigen */}
+      <Modal visible={!!confirmDelete} transparent animationType="slide" onRequestClose={() => !deleting && setConfirmDelete(null)}>
+        <Pressable style={s.sheetOverlay} onPress={() => !deleting && setConfirmDelete(null)}>
+          <Pressable style={s.sheet} onPress={e => e.stopPropagation()}>
+            <View style={s.sheetHandle} />
+            <Text style={s.sheetTitle}>Depot löschen?</Text>
+            <Text style={s.sheetText}>
+              „{deleteName.current}“ wird mit allen Positionen und Transaktionen gelöscht. Das lässt sich nicht rückgängig machen.
+            </Text>
+            <Button label="Depot löschen" variant="danger" icon="trash-outline" onPress={handleDelete} loading={deleting} style={{ marginTop: 20 }} />
+            <Button label="Abbrechen" variant="secondary" onPress={() => setConfirmDelete(null)} disabled={deleting} style={{ marginTop: 10 }} />
           </Pressable>
-        </Modal>
-      </SafeAreaView>
-    </>
+        </Pressable>
+      </Modal>
+    </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.bg.base },
+  content: { paddingHorizontal: theme.space.lg, paddingTop: theme.space.lg, paddingBottom: 40 },
 
-  h1: { color: theme.text.primary, fontSize: 22, fontWeight: theme.weight.bold, letterSpacing: theme.tracking.tight },
-  subtitle: { color: theme.text.tertiary, fontSize: theme.font.body, marginTop: 2 },
-  addBtn: {
-    width: 34, height: 34, borderRadius: theme.radius.full,
-    backgroundColor: theme.bg.card, borderWidth: 1, borderColor: theme.border.default,
+  card: { marginBottom: 12 },
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  brokerTile: {
+    width: 36, height: 36, borderRadius: 9,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: theme.border.strong,
     alignItems: 'center', justifyContent: 'center',
   },
-
-  card: {
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.lg, padding: theme.space.lg,
-    borderWidth: 1, borderColor: theme.border.default,
-    marginBottom: theme.space.md,
-  },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: theme.space.md, marginBottom: theme.space.lg },
-  brokerDot: {
-    width: 36, height: 36, borderRadius: theme.radius.md,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  depotName: { color: theme.text.primary, fontSize: theme.font.title1, fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.normal },
-  depotBroker: { color: theme.text.tertiary, fontSize: theme.font.body, marginTop: 2 },
+  depotName: { ...type.h3, fontSize: 16 },
+  depotBroker: { color: theme.text.tertiary, fontSize: 12.5, marginTop: 2 },
+  tag: { ...type.eyebrow },
 
   statsRow: {
-    flexDirection: 'row', gap: theme.space.md,
-    paddingTop: theme.space.md,
-    borderTopWidth: 1, borderTopColor: theme.border.default,
+    flexDirection: 'row', gap: 12,
+    paddingHorizontal: 14, paddingVertical: 12,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default,
   },
-  statCell: { flex: 1 },
-  statLabel: {
-    color: theme.text.tertiary, fontSize: theme.font.captionSm,
-    fontWeight: theme.weight.medium, letterSpacing: theme.tracking.wide,
-    textTransform: 'uppercase', marginBottom: 4,
-  },
-  statValue: { color: theme.text.primary, fontSize: theme.font.title2, fontWeight: theme.weight.semibold, ...tabularStyle },
+  statCell: { flex: 1, minWidth: 0 },
+  statLabel: { ...type.eyebrow, marginBottom: 5 },
+  statValue: { color: theme.text.primary, fontSize: 15, fontWeight: theme.weight.medium, ...tabularStyle },
 
-  cashRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    marginTop: theme.space.md, paddingTop: theme.space.md - 2,
-    borderTopWidth: 1, borderTopColor: theme.border.default,
+  infoRow: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+    paddingHorizontal: 14, paddingVertical: 11,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default,
   },
-  cashText: { color: theme.text.tertiary, fontSize: theme.font.caption, ...tabularStyle },
+  infoText: { color: theme.text.secondary, fontSize: 13 },
+  infoValue: { color: theme.text.primary, fontSize: 13, ...type.num },
 
   actionRow: {
-    flexDirection: 'row', gap: theme.space.xs,
-    marginTop: theme.space.md, paddingTop: theme.space.md - 2,
-    borderTopWidth: 1, borderTopColor: theme.border.default,
+    flexDirection: 'row', gap: 8,
+    paddingHorizontal: 14, paddingVertical: 12,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default,
   },
-  actionBtn: {
-    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 5, paddingVertical: theme.space.sm + 2,
-    borderRadius: theme.radius.sm,
-    backgroundColor: theme.bg.cardHover,
-  },
-  actionText: { color: theme.text.secondary, fontSize: theme.font.caption, fontWeight: theme.weight.semibold },
+  actionBtn: { flex: 1, paddingHorizontal: 6 },
 
-  newDepotCta: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: theme.space.sm, marginTop: theme.space.sm,
-    paddingVertical: theme.space.lg,
-    backgroundColor: theme.bg.card, borderRadius: theme.radius.lg,
-    borderWidth: 1, borderColor: theme.border.default, borderStyle: 'dashed' as any,
+  // Bottom-Sheet
+  sheetOverlay: { flex: 1, backgroundColor: theme.bg.overlay, justifyContent: 'flex-end' },
+  sheet: {
+    backgroundColor: theme.bg.cardElevated,
+    borderTopLeftRadius: 22, borderTopRightRadius: 22,
+    paddingHorizontal: theme.space.xl, paddingTop: theme.space.md, paddingBottom: 34,
   },
-  newDepotCtaText: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
-
-  emptyState: { alignItems: 'center', justifyContent: 'center', paddingVertical: 80, paddingHorizontal: 32, gap: 10 },
-  emptyIcon: {
-    width: 56, height: 56, borderRadius: theme.radius.lg,
-    backgroundColor: theme.bg.card, borderWidth: 1, borderColor: theme.border.default,
-    alignItems: 'center', justifyContent: 'center', marginBottom: theme.space.md,
+  sheetHandle: {
+    width: 36, height: 4, borderRadius: 2, backgroundColor: theme.border.strong,
+    alignSelf: 'center', marginBottom: theme.space.lg,
   },
-  emptyTitle: { color: theme.text.primary, fontSize: theme.font.title1, fontWeight: theme.weight.semibold },
-  emptyText: { color: theme.text.tertiary, fontSize: theme.font.title3, textAlign: 'center', lineHeight: 20 },
-  primaryBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: theme.text.primary,
-    borderRadius: theme.radius.md,
-    paddingHorizontal: theme.space.xl, paddingVertical: theme.space.md + 2,
-    marginTop: theme.space.lg,
-  },
-  primaryBtnText: { color: theme.text.inverse, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
-
-  modalOverlay: { flex: 1, backgroundColor: theme.bg.overlay, alignItems: 'center', justifyContent: 'center', padding: theme.space.xl },
-  confirmCard: {
-    width: '100%', backgroundColor: theme.bg.cardElevated,
-    borderRadius: theme.radius.xl, padding: theme.space.xl,
-    borderWidth: 1, borderColor: theme.border.default,
-    alignItems: 'center',
-  },
-  confirmIcon: {
-    width: 56, height: 56, borderRadius: 28,
-    backgroundColor: theme.accent.negativeSoft,
-    alignItems: 'center', justifyContent: 'center',
-    marginBottom: theme.space.md,
-  },
-  confirmTitle: { color: theme.text.primary, fontSize: theme.font.title1, fontWeight: theme.weight.semibold, marginBottom: theme.space.sm, textAlign: 'center' },
-  confirmText: { color: theme.text.tertiary, fontSize: theme.font.body, textAlign: 'center', lineHeight: 19, marginBottom: theme.space.lg },
-  confirmActions: { flexDirection: 'row', gap: theme.space.sm, width: '100%' },
-  confirmBtn: { flex: 1, paddingVertical: theme.space.md + 2, borderRadius: theme.radius.md, alignItems: 'center' },
-  confirmCancel: { backgroundColor: theme.bg.card, borderWidth: 1, borderColor: theme.border.default },
-  confirmCancelText: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
-  confirmDelete: { backgroundColor: theme.accent.negative },
-  confirmDeleteText: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
+  sheetTitle: { ...type.h2 },
+  sheetText: { color: theme.text.secondary, fontSize: 14, lineHeight: 20.5, marginTop: 8 },
 });

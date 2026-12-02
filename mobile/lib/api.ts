@@ -12,57 +12,67 @@ export async function apiFetch(path: string, options?: RequestInit) {
   return res.json();
 }
 
-// Quotes
-export async function getQuote(ticker: string) {
-  return apiFetch(`/api/quote/${ticker}`);
+export interface SearchHit {
+  symbol: string;
+  name: string;
+  exchangeShortName?: string;
+  /** 'stock' oder 'etf', wenn die Quelle es nennt */
+  type?: string;
+  isin?: string;
 }
 
-export async function getMultipleQuotes(tickers: string[]) {
-  return apiFetch(`/api/quotes?symbols=${tickers.join(',')}`);
+/** Wie gut passt ein Treffer zum Suchtext? Kleiner ist besser. */
+function matchRank(hit: SearchHit, q: string): number {
+  const symbol = hit.symbol.toLowerCase();
+  const name = hit.name.toLowerCase();
+  if (symbol === q) return 0;
+  // Gleiches Kürzel an einer anderen Börse: deutsche Notierungen zuerst
+  if (symbol.split('.')[0] === q) return /\.(de|f)$/.test(symbol) ? 0.2 : 0.6;
+  if (hit.isin && hit.isin.toLowerCase() === q) return 0;
+  // Bei gleichem Namen die deutsche Notierung vor ADR und Auslandsbörse
+  const home = /\.(de|f)$/.test(symbol) ? -0.1 : 0;
+  if (name === q || name.startsWith(`${q} `) || name.startsWith(`${q},`)) return 1 + home;
+  if (name.startsWith(q)) return 2 + home;
+  if (name.includes(q)) return 3 + home;
+  return 4;
 }
 
-// Company
-export async function getCompanyProfile(ticker: string) {
-  return apiFetch(`/api/company-profile/${ticker}`);
-}
+/**
+ * Suche nach Aktien und ETFs (öffentlich). Zwei Quellen zusammen: /api/search
+ * kennt die US-Börsen und sortiert bekannte Namen gut, /api/v1/search-instruments
+ * (die Suche des Web-Depots) kennt Xetra, ETFs und ISINs. Vorher fand die App
+ * deutsche Aktien und ETFs nur über das exakte Kürzel.
+ */
+export async function searchStocks(query: string): Promise<SearchHit[]> {
+  const text = query.trim();
+  if (text.length < 2) return [];
+  const q = encodeURIComponent(text);
+  const [us, wide] = await Promise.allSettled([
+    apiFetch(`/api/search?query=${q}`),
+    apiFetch(`/api/v1/search-instruments?q=${q}&limit=10`),
+  ]);
+  if (us.status === 'rejected' && wide.status === 'rejected') throw us.reason;
 
-// Search
-export async function searchStocks(query: string) {
-  return apiFetch(`/api/search?query=${encodeURIComponent(query)}`);
-}
+  const hits: SearchHit[] = [];
+  const seen = new Set<string>();
+  const add = (hit: SearchHit) => {
+    if (!hit.symbol || !hit.name || seen.has(hit.symbol)) return;
+    seen.add(hit.symbol);
+    hits.push(hit);
+  };
 
-// Watchlist (authenticated)
-export async function getWatchlist(token: string) {
-  return apiFetch('/api/watchlist', {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-}
+  if (us.status === 'fulfilled') {
+    const rows: any[] = Array.isArray(us.value) ? us.value : (us.value?.results ?? []);
+    rows.forEach(r => add({ symbol: r.symbol, name: r.name, exchangeShortName: r.exchangeShortName }));
+  }
+  if (wide.status === 'fulfilled') {
+    const rows: any[] = Array.isArray(wide.value?.data) ? wide.value.data : [];
+    rows.forEach(r => add({ symbol: r.ticker, name: r.name, exchangeShortName: r.exchange || undefined, type: r.type, isin: r.isin || undefined }));
+  }
 
-export async function addToWatchlist(ticker: string, token: string) {
-  return apiFetch('/api/watchlist', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ ticker }),
-  });
-}
-
-// Portfolio (authenticated)
-export async function getPortfolio(token: string) {
-  return apiFetch('/api/portfolio', {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-}
-
-// Superinvestors
-export async function getSuperinvestors() {
-  return apiFetch('/api/investor/list');
-}
-
-export async function getInvestorPortfolio(slug: string) {
-  return apiFetch(`/api/investor/${slug}`);
-}
-
-// Market Overview
-export async function getMarketQuotes() {
-  return apiFetch('/api/quotes?symbols=SPY,QQQ,DIA,BTC/USD');
+  const needle = text.toLowerCase();
+  return hits
+    .map((hit, i) => ({ hit, i, rank: matchRank(hit, needle) }))
+    .sort((a, b) => a.rank - b.rank || a.i - b.i)
+    .map(x => x.hit);
 }

@@ -1,17 +1,24 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  ActivityIndicator, RefreshControl, Image,
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { supabase } from '../../lib/auth';
+import { fetchJson } from '../../lib/net';
+import StockLogo from '../../components/StockLogo';
+import SideDrawer, { DrawerButton } from '../../components/SideDrawer';
+import ErrorState from '../../components/ErrorState';
+import { LoadingBlock } from '../../components/ui/QuarterMark';
+import { Card, SectionHeader, Segmented, UnderlineTabs, IconButton, EmptyState } from '../../components/ui/Controls';
+import { theme, type, tabularStyle } from '../../lib/theme';
+import { countedDepots } from '../../lib/depots';
 
 const BASE_URL = 'https://finclue.de';
 
 const FREQ_DE: Record<string, string> = {
-  Monthly: 'Monatlich', Quarterly: 'Quartalsweise',
-  'Semi-Annual': 'Halbjährlich', Annual: 'Jährlich',
+  Monthly: 'monatlich', Quarterly: 'vierteljährlich',
+  'Semi-Annual': 'halbjährlich', Annual: 'jährlich',
 };
 const MONTHS_DE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const DAYS_DE = ['Mo','Di','Mi','Do','Fr','Sa','So'];
@@ -19,12 +26,23 @@ const DAYS_DE = ['Mo','Di','Mi','Do','Fr','Sa','So'];
 type MainTab = 'dividends' | 'earnings';
 type SourceFilter = 'portfolio' | 'watchlist' | 'both';
 
+const MAIN_TABS: { key: MainTab; label: string }[] = [
+  { key: 'dividends', label: 'Dividenden' },
+  { key: 'earnings', label: 'Quartalszahlen' },
+];
+const SOURCES: { key: SourceFilter; label: string }[] = [
+  { key: 'portfolio', label: 'Depot' },
+  { key: 'watchlist', label: 'Watchlist' },
+  { key: 'both', label: 'Beide' },
+];
+
 interface DividendEvent {
   symbol: string;
   paymentDate: string;
   exDividendDate: string;
+  /** Betrag je Aktie in der Währung der Notierung */
   dividend: number;
-  currency?: string;
+  currency: string;
   frequency?: string;
 }
 
@@ -33,16 +51,187 @@ interface EarningsEvent {
   companyName: string;
   date: string;
   time: string;
+  /** Geschäftsquartal, z. B. "Q4 2026"; leer, wenn die Quelle keines nennt */
   quarter: string;
   estimatedEPS: number | null;
   actualEPS: number | null;
 }
 
-function fmtCurrency(val: number, currency = 'USD') {
-  return val.toLocaleString('de-DE', { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// ── Helfer ────────────────────────────────────────────────
+
+/** Kalendertag in Ortszeit. toISOString() rechnet in UTC und liegt nachts einen Tag daneben. */
+function isoLocal(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** Termine sind reine Kalendertage: mittags verankert, damit keine Zeitzone den Tag verschiebt */
+function dayDate(dateStr: string): Date {
+  return new Date(`${dateStr}T12:00:00`);
+}
+
+function fmtNum(v: number, min = 2, max = 2): string {
+  return v.toLocaleString('de-DE', { minimumFractionDigits: min, maximumFractionDigits: max });
+}
+
+/** Betrag je Aktie in seiner eigenen Währung, z. B. "0,26 $" oder "3,80 €" */
+function fmtAmount(value: number, currency: string): string {
+  try {
+    return value.toLocaleString('de-DE', { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  } catch {
+    return `${fmtNum(value, 2, 4)} ${currency}`;
+  }
+}
+
+function earningsTime(time: string): string {
+  if (time === 'bmo') return 'vor Börsenstart';
+  if (time === 'amc') return 'nach Börsenschluss';
+  if (time === 'dmh') return 'während des Handels';
+  return '';
+}
+
+function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+function activeTickersFor(pf: string[], wl: string[], filter: SourceFilter): string[] {
+  if (filter === 'portfolio') return pf;
+  if (filter === 'watchlist') return wl;
+  return [...new Set([...pf, ...wl])];
+}
+
+// ── Laden ─────────────────────────────────────────────────
+
+async function fetchTickers(userId: string): Promise<{ pf: string[]; wl: string[] }> {
+  const [pfRes, wlRes] = await Promise.all([
+    supabase.from('portfolios').select('id, broker_name').eq('user_id', userId),
+    supabase.from('watchlists').select('ticker').eq('user_id', userId),
+  ]);
+  // supabase-js wirft nicht, sondern liefert den Fehler mit. Ohne diese
+  // Prüfung sähe ein Ausfall aus wie ein leeres Depot.
+  if (pfRes.error) throw new Error(pfRes.error.message);
+  if (wlRes.error) throw new Error(wlRes.error.message);
+
+  const pf: string[] = [];
+  if (pfRes.data && pfRes.data.length > 0) {
+    // Das Beispieldepot zählt nur, solange es kein eigenes Depot gibt (wie in den Summen)
+    const ids = countedDepots(pfRes.data as { id: string; broker_name?: string | null }[]).map(p => p.id);
+    const { data: holdings, error } = await supabase
+      .from('portfolio_holdings').select('symbol').in('portfolio_id', ids);
+    if (error) throw new Error(error.message);
+    holdings?.forEach((h: any) => { if (h.symbol && !pf.includes(h.symbol)) pf.push(h.symbol); });
+  }
+  const wl: string[] = (wlRes.data || []).map((w: any) => w.ticker).filter(Boolean);
+  return { pf, wl };
+}
+
+async function fetchDividends(tickers: string[], token: string): Promise<DividendEvent[]> {
+  if (tickers.length === 0) return [];
+  const data = await fetchJson(
+    `${BASE_URL}/api/dividends-calendar?tickers=${encodeURIComponent(tickers.join(','))}`,
+    { headers: { Authorization: `Bearer ${token}` } },
+    30000,
+  );
+  return (Array.isArray(data) ? data : [])
+    .map((item: any): DividendEvent => ({
+      symbol:         item.ticker || item.symbol || '',
+      paymentDate:    String(item.paymentDate || item.date || '').slice(0, 10),
+      exDividendDate: String(item.exDate || item.date || '').slice(0, 10),
+      dividend:       item.dividend || 0,
+      currency:       item.currency || 'USD',
+      frequency:      item.frequency,
+    }))
+    .filter(e => !!e.paymentDate && !!e.symbol)
+    .sort((a, b) => a.paymentDate.localeCompare(b.paymentDate));
+}
+
+/** Der Kalender schreibt Aktienklassen mit Punkt (BRK.B), Depot und Watchlist mit Bindestrich (BRK-B) */
+function calendarSymbol(ticker: string): string {
+  return ticker.trim().toUpperCase().replace(/-/g, '.');
+}
+
+// Die Route nimmt höchstens 100 Kürzel je Abfrage an
+const EARNINGS_CHUNK = 100;
+
+/**
+ * Quartalszahlen der nächsten 90 Tage aus /api/v1/calendar/earnings.
+ * Antwort: { dates: [{ date, events: [{ ticker, company, time, fiscalQuarter,
+ * fiscalYear, epsEstimate, epsActual, source }] }] }.
+ *
+ * fallback=fmp: Die Tabelle des Kalenders kennt nur US-Notierungen. Mit dem
+ * Schalter ergänzt der Server Termine für die übrigen Kürzel (ALV.DE, SAP.DE),
+ * wie es die alte Route /api/earnings-calendar getan hat.
+ */
+async function fetchEarnings(tickers: string[]): Promise<EarningsEvent[]> {
+  if (tickers.length === 0) return [];
+
+  // Kürzel in beiden Schreibweisen anfragen und auf das eigene zurückführen:
+  // mit Punkt für die Tabelle, unverändert für die Ergänzung.
+  const ownTicker = new Map<string, string>();
+  for (const t of tickers) {
+    ownTicker.set(t.trim().toUpperCase(), t);
+    ownTicker.set(calendarSymbol(t), t);
+  }
+  const symbols = [...ownTicker.keys()];
+  const chunks: string[][] = [];
+  for (let i = 0; i < symbols.length; i += EARNINGS_CHUNK) chunks.push(symbols.slice(i, i + EARNINGS_CHUNK));
+
+  const responses = await Promise.all(chunks.map(chunk => fetchJson(
+    `${BASE_URL}/api/v1/calendar/earnings?tickers=${encodeURIComponent(chunk.join(','))}&days=90&fallback=fmp`,
+    {},
+    30000,
+  )));
+
+  const found: (EarningsEvent & { supplement: boolean })[] = [];
+  for (const data of responses) {
+    for (const day of data?.dates || []) {
+      const date = String(day.date || '').slice(0, 10);
+      if (!date) continue;
+      for (const ev of day.events || []) {
+        if (!ev?.ticker) continue;
+        const supplement = ev.source === 'fmp';
+        found.push({
+          ticker:       ownTicker.get(String(ev.ticker).toUpperCase()) || ev.ticker,
+          companyName:  ev.company || '',
+          date,
+          time:         ev.time || '',
+          // Ergänzte Termine tragen kein Geschäftsquartal: der Server leitet
+          // es dort nur aus dem Monat des Termins ab. Dann lieber keines zeigen.
+          quarter:      !supplement && ev.fiscalQuarter && ev.fiscalYear ? `Q${ev.fiscalQuarter} ${ev.fiscalYear}` : '',
+          estimatedEPS: ev.epsEstimate ?? null,
+          actualEPS:    ev.epsActual ?? null,
+          supplement,
+        });
+      }
+    }
+  }
+
+  // Steht eine Aktie in der Tabelle, zählt nur die Tabelle. Sonst käme eine
+  // Aktienklasse doppelt: einmal mit Punkt, einmal aus der Ergänzung.
+  const inTable = new Set(found.filter(e => !e.supplement).map(e => e.ticker));
+  const seen = new Set<string>();
+  const events: EarningsEvent[] = [];
+  for (const { supplement, ...ev } of found) {
+    if (supplement && inTable.has(ev.ticker)) continue;
+    const key = `${ev.ticker}|${ev.date}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    events.push(ev);
+  }
+  return events.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function groupByDay<T>(events: T[], dayOf: (e: T) => string): Map<string, T[]> {
+  const map = new Map<string, T[]>();
+  for (const e of events) {
+    const day = dayOf(e);
+    const list = map.get(day);
+    if (list) list.push(e); else map.set(day, [e]);
+  }
+  return map;
 }
 
 export default function CalendarScreen() {
+  const [showDrawer, setShowDrawer]     = useState(false);
   const [mainTab, setMainTab]           = useState<MainTab>('dividends');
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('portfolio');
 
@@ -52,554 +241,402 @@ export default function CalendarScreen() {
   const [dividendEvents, setDividendEvents] = useState<DividendEvent[]>([]);
   const [earningsEvents, setEarningsEvents] = useState<EarningsEvent[]>([]);
 
-  const [loading, setLoading]           = useState(true);
-  const [refreshing, setRefreshing]     = useState(false);
+  const [loading, setLoading]       = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  // loadError: Aktienliste nicht ladbar. Die beiden anderen: nur dieser Reiter.
+  const [loadError, setLoadError]           = useState<unknown>(null);
+  const [dividendsError, setDividendsError] = useState<unknown>(null);
+  const [earningsError, setEarningsError]   = useState<unknown>(null);
 
-  const [currentDate, setCurrentDate]   = useState(new Date());
-  const [selectedDay, setSelectedDay]   = useState<string | null>(null);
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
-  const today    = new Date();
-  const todayStr = today.toISOString().split('T')[0];
+  // Nur die jüngste Abfrage darf den Zustand setzen (schneller Wechsel der Quelle)
+  const requestId = useRef(0);
 
-  // ─── Derived ticker list ────────────────────────────────
-  function getActiveTickers(pf: string[], wl: string[], filter: SourceFilter) {
-    if (filter === 'portfolio') return pf;
-    if (filter === 'watchlist') return wl;
-    return [...new Set([...pf, ...wl])];
-  }
+  const todayStr = isoLocal(new Date());
 
-  // ─── Load tickers from Supabase ─────────────────────────
-  async function loadTickers() {
-    const { data: sessionData } = await supabase.auth.getSession();
-    if (!sessionData.session) { router.replace('/(auth)/login'); return { pf: [], wl: [] }; }
-    const userId = sessionData.session.user.id;
-
-    const [{ data: portfolios }, { data: watchlist }] = await Promise.all([
-      supabase.from('portfolios').select('id').eq('user_id', userId),
-      supabase.from('watchlists').select('ticker').eq('user_id', userId),
-    ]);
-
-    const pf: string[] = [];
-    if (portfolios && portfolios.length > 0) {
-      const ids = portfolios.map((p: any) => p.id);
-      const { data: holdings } = await supabase
-        .from('portfolio_holdings').select('symbol').in('portfolio_id', ids);
-      holdings?.forEach((h: any) => { if (!pf.includes(h.symbol)) pf.push(h.symbol); });
-    }
-    const wl: string[] = watchlist?.map((w: any) => w.ticker) || [];
-    return { pf, wl };
-  }
-
-  // ─── Load dividends ──────────────────────────────────────
-  async function loadDividends(tickers: string[], token: string) {
-    if (tickers.length === 0) { setDividendEvents([]); return; }
-    try {
-      const res = await fetch(`${BASE_URL}/api/dividends-calendar?tickers=${tickers.join(',')}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) return;
-      const data = await res.json();
-      const events: DividendEvent[] = (Array.isArray(data) ? data : [])
-        .map((item: any) => ({
-          symbol:          item.ticker || item.symbol || '',
-          paymentDate:     item.paymentDate || item.date || '',
-          exDividendDate:  item.exDate || item.date || '',
-          dividend:        item.dividend || 0,
-          currency:        'USD',
-          frequency:       item.frequency,
-        }))
-        .filter((e: DividendEvent) => !!e.paymentDate && !!e.symbol)
-        .sort((a: DividendEvent, b: DividendEvent) => a.paymentDate.localeCompare(b.paymentDate));
-      setDividendEvents(events);
-    } catch (e) { console.error('[Calendar] dividends', e); }
-  }
-
-  // ─── Load earnings ───────────────────────────────────────
-  async function loadEarnings(tickers: string[]) {
-    if (tickers.length === 0) { setEarningsEvents([]); return; }
-    try {
-      const res = await fetch(`${BASE_URL}/api/earnings-calendar?tickers=${tickers.join(',')}`);
-      if (!res.ok) return;
-      const data = await res.json();
-      setEarningsEvents(Array.isArray(data) ? data : []);
-    } catch (e) { console.error('[Calendar] earnings', e); }
-  }
-
-  // ─── Main load ───────────────────────────────────────────
   async function load(filter: SourceFilter = sourceFilter) {
+    const id = ++requestId.current;
     try {
+      setLoadError(null);
       const { data: sessionData } = await supabase.auth.getSession();
       if (!sessionData.session) { router.replace('/(auth)/login'); return; }
       const token = sessionData.session.access_token;
 
-      const { pf, wl } = await loadTickers();
+      const { pf, wl } = await fetchTickers(sessionData.session.user.id);
+      if (id !== requestId.current) return;
       setPortfolioTickers(pf);
       setWatchlistTickers(wl);
 
-      const tickers = getActiveTickers(pf, wl, filter);
-      await Promise.all([loadDividends(tickers, token), loadEarnings(tickers)]);
+      const tickers = activeTickersFor(pf, wl, filter);
+      const [divRes, earnRes] = await Promise.allSettled([
+        fetchDividends(tickers, token),
+        fetchEarnings(tickers),
+      ]);
+      if (id !== requestId.current) return;
+
+      if (divRes.status === 'fulfilled') { setDividendEvents(divRes.value); setDividendsError(null); }
+      else setDividendsError(divRes.reason);
+
+      if (earnRes.status === 'fulfilled') { setEarningsEvents(earnRes.value); setEarningsError(null); }
+      else setEarningsError(earnRes.reason);
     } catch (e) {
-      console.error('[Calendar]', e);
+      if (id === requestId.current) setLoadError(e);
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (id === requestId.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   }
 
   useEffect(() => { load(); }, []);
 
-  // Reload when source filter changes
-  async function onFilterChange(f: SourceFilter) {
+  function onFilterChange(f: SourceFilter) {
+    if (f === sourceFilter) return;
     setSourceFilter(f);
     setSelectedDay(null);
+    // Termine der alten Auswahl nicht unter der neuen stehen lassen
+    setDividendEvents([]);
+    setEarningsEvents([]);
     setLoading(true);
-    await load(f);
+    load(f);
   }
 
-  const onRefresh = useCallback(() => { setRefreshing(true); load(); }, [sourceFilter]);
+  function retry() { setLoading(true); load(); }
 
-  // ─── Calendar helpers ────────────────────────────────────
-  function buildCalendarDays() {
-    const year = currentDate.getFullYear();
-    const month = currentDate.getMonth();
-    const firstDay = new Date(year, month, 1);
-    const lastDay  = new Date(year, month + 1, 0);
-    let startDow = firstDay.getDay() - 1;
+  function changeMonth(dir: number) {
+    // Immer auf den Monatsersten: vom 31. aus würde setMonth() einen Monat überspringen
+    setCurrentDate(d => new Date(d.getFullYear(), d.getMonth() + dir, 1));
+    setSelectedDay(null);
+  }
+
+  // ── Abgeleitet ──────────────────────────────────────────
+
+  const isDiv = mainTab === 'dividends';
+  const activeTickers = activeTickersFor(portfolioTickers, watchlistTickers, sourceFilter);
+
+  const dividendsByDay = useMemo(() => groupByDay(dividendEvents, e => e.paymentDate), [dividendEvents]);
+  const earningsByDay  = useMemo(() => groupByDay(earningsEvents, e => e.date), [earningsEvents]);
+  const countOn = (day: string) => (isDiv ? dividendsByDay.get(day)?.length : earningsByDay.get(day)?.length) ?? 0;
+
+  const year  = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+  const monthStr = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+  const calDays = useMemo(() => {
+    const last = new Date(year, month + 1, 0).getDate();
+    let startDow = new Date(year, month, 1).getDay() - 1;
     if (startDow < 0) startDow = 6;
     const days: (string | null)[] = [];
     for (let i = 0; i < startDow; i++) days.push(null);
-    for (let d = 1; d <= lastDay.getDate(); d++) {
-      days.push(`${year}-${String(month + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
-    }
+    for (let d = 1; d <= last; d++) days.push(`${monthStr}-${String(d).padStart(2, '0')}`);
     return days;
+  }, [year, month, monthStr]);
+
+  const monthCount = isDiv
+    ? dividendEvents.filter(e => e.paymentDate.startsWith(monthStr)).length
+    : earningsEvents.filter(e => e.date.startsWith(monthStr)).length;
+  const monthMeta = monthCount === 0
+    ? 'keine Termine'
+    : isDiv ? plural(monthCount, 'Zahlung', 'Zahlungen') : plural(monthCount, 'Termin', 'Termine');
+
+  const upcomingDividends = useMemo(
+    () => groupByDay(dividendEvents.filter(e => e.paymentDate >= todayStr).slice(0, 20), e => e.paymentDate),
+    [dividendEvents, todayStr],
+  );
+  const upcomingEarnings = useMemo(
+    () => groupByDay(earningsEvents.filter(e => e.date >= todayStr).slice(0, 30), e => e.date),
+    [earningsEvents, todayStr],
+  );
+
+  const tabError = isDiv ? dividendsError : earningsError;
+  const tabHasEvents = isDiv ? dividendEvents.length > 0 : earningsEvents.length > 0;
+
+  const sourceLabel = sourceFilter === 'portfolio' ? 'Depot' : sourceFilter === 'watchlist' ? 'Watchlist' : 'Depot und Watchlist';
+  const metaLine = loading
+    ? 'Termine werden geladen'
+    : loadError
+      ? 'Daten nicht geladen'
+      : `${plural(activeTickers.length, 'Aktie', 'Aktien')} · ${sourceLabel}`;
+
+  function dayHeading(dateStr: string): string {
+    if (dateStr === todayStr) return 'Heute';
+    return dayDate(dateStr).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   }
 
-  function changeMonth(dir: number) {
-    const d = new Date(currentDate);
-    d.setMonth(d.getMonth() + dir);
-    setCurrentDate(d);
-    setSelectedDay(null);
-  }
-
-  // ─── Dividends calendar ──────────────────────────────────
-  function getDividendDayEvents(dateStr: string) {
-    return dividendEvents.filter(e => e.paymentDate === dateStr);
-  }
-
-  function renderDividendsTab() {
-    const year     = currentDate.getFullYear();
-    const month    = currentDate.getMonth();
-    const monthStr = `${year}-${String(month + 1).padStart(2,'0')}`;
-    const calDays  = buildCalendarDays();
-    const monthEvents = dividendEvents.filter(e => e.paymentDate.startsWith(monthStr));
-    const monthTotal  = monthEvents.reduce((s, e) => s + e.dividend, 0);
-    const selectedEvents = selectedDay ? getDividendDayEvents(selectedDay) : [];
-    const upcoming = dividendEvents.filter(e => e.paymentDate >= todayStr).slice(0, 20);
-    const grouped: Record<string, DividendEvent[]> = {};
-    for (const e of upcoming) {
-      if (!grouped[e.paymentDate]) grouped[e.paymentDate] = [];
-      grouped[e.paymentDate].push(e);
+  function renderRows(day: string) {
+    if (isDiv) {
+      return (dividendsByDay.get(day) || []).map((ev, i) => (
+        <DividendRow key={`${ev.symbol}-${i}`} event={ev} first={i === 0} />
+      ));
     }
+    return (earningsByDay.get(day) || []).map((ev, i) => (
+      <EarningsRow key={`${ev.ticker}-${i}`} event={ev} first={i === 0} />
+    ));
+  }
 
-    if (dividendEvents.length === 0 && !loading) {
+  // ── Inhalt des Reiters ──────────────────────────────────
+
+  function renderContent() {
+    if (loading) return <LoadingBlock />;
+    if (loadError) return <ErrorState error={loadError} onRetry={retry} />;
+    if (tabError && !tabHasEvents) return <ErrorState error={tabError} onRetry={retry} />;
+
+    if (activeTickers.length === 0) {
       return (
-        <View style={s.emptyTab}>
-          <Ionicons name="cash-outline" size={40} color={theme.text.muted} />
-          <Text style={s.emptyTitle}>Keine Dividenden</Text>
-          <Text style={s.emptyText}>Füge Aktien zum {sourceFilter === 'portfolio' ? 'Depot' : 'Watchlist'} hinzu</Text>
-        </View>
+        <EmptyState
+          title={sourceFilter === 'watchlist' ? 'Deine Watchlist ist leer' : sourceFilter === 'portfolio' ? 'Noch keine Aktien im Depot' : 'Noch keine Aktien'}
+          text="Sobald hier Aktien stehen, zeigt der Kalender ihre Dividenden und Quartalszahlen."
+        />
       );
     }
 
+    if (!tabHasEvents) {
+      return isDiv ? (
+        <EmptyState
+          title="Keine Dividenden bekannt"
+          text="Für diese Aktien liegen keine Ausschüttungen vor."
+          mark={2}
+        />
+      ) : (
+        <EmptyState
+          title="Keine Termine in Sicht"
+          text="Für diese Aktien sind in den nächsten Wochen keine Quartalszahlen angekündigt."
+          mark={2}
+        />
+      );
+    }
+
+    const upcoming = isDiv ? [...upcomingDividends.keys()] : [...upcomingEarnings.keys()];
+    const selectedCount = selectedDay ? countOn(selectedDay) : 0;
+
     return (
       <>
-        {/* Month Nav */}
-        <View style={s.monthNav}>
-          <TouchableOpacity onPress={() => changeMonth(-1)} style={s.monthBtn}>
-            <Ionicons name="chevron-back" size={20} color={theme.text.secondary} />
-          </TouchableOpacity>
-          <View style={{ alignItems: 'center' }}>
-            <Text style={s.monthTitle}>{MONTHS_DE[month]} {year}</Text>
-            {monthTotal > 0 && (
-              <Text style={s.monthTotal}>Gesamt: <Text style={{ color: theme.accent.positive }}>{fmtCurrency(monthTotal)}</Text></Text>
+        {/* ── Monat ─────────────────────────────────── */}
+        <View style={s.section}>
+          <Card style={s.calCard}>
+            <View style={s.monthNav}>
+              <IconButton icon="chevron-back" size={34} label="Vorheriger Monat" onPress={() => changeMonth(-1)} />
+              <View style={s.monthHead}>
+                <Text style={s.monthTitle}>{MONTHS_DE[month]} {year}</Text>
+                <Text style={s.monthMeta}>{monthMeta}</Text>
+              </View>
+              <IconButton icon="chevron-forward" size={34} label="Nächster Monat" onPress={() => changeMonth(1)} />
+            </View>
+
+            <View style={s.dowRow}>
+              {DAYS_DE.map(d => <Text key={d} style={s.dowLabel}>{d}</Text>)}
+            </View>
+
+            <View style={s.calGrid}>
+              {calDays.map((dateStr, i) => {
+                if (!dateStr) return <View key={`e-${i}`} style={s.calCell} />;
+                const dayNum    = parseInt(dateStr.slice(8), 10);
+                const hasEvents = countOn(dateStr) > 0;
+                const isToday   = dateStr === todayStr;
+                const isSel     = dateStr === selectedDay;
+                return (
+                  <TouchableOpacity
+                    key={dateStr}
+                    disabled={!hasEvents}
+                    style={s.calCell}
+                    onPress={() => setSelectedDay(isSel ? null : dateStr)}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSel, disabled: !hasEvents }}
+                  >
+                    <View style={[s.calDay, isToday && s.calDayToday, isSel && s.calDaySelected]}>
+                      <Text style={[s.calNum, (hasEvents || isToday) && s.calNumStrong]}>{dayNum}</Text>
+                    </View>
+                    <View style={[s.calDot, hasEvents && s.calDotOn]} />
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </Card>
+        </View>
+
+        {/* ── Gewählter Tag ─────────────────────────── */}
+        {selectedDay ? (
+          <View style={s.section}>
+            <SectionHeader
+              title={dayDate(selectedDay).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}
+              meta={selectedCount > 0 ? String(selectedCount) : undefined}
+            />
+            {selectedCount === 0 ? (
+              <Text style={s.noData}>{isDiv ? 'Keine Dividende an diesem Tag.' : 'Keine Quartalszahlen an diesem Tag.'}</Text>
+            ) : (
+              <Card>{renderRows(selectedDay)}</Card>
             )}
           </View>
-          <TouchableOpacity onPress={() => changeMonth(1)} style={s.monthBtn}>
-            <Ionicons name="chevron-forward" size={20} color={theme.text.secondary} />
-          </TouchableOpacity>
-        </View>
+        ) : null}
 
-        {/* Day headers */}
-        <View style={s.dowRow}>
-          {DAYS_DE.map(d => <Text key={d} style={s.dowLabel}>{d}</Text>)}
-        </View>
-
-        {/* Grid */}
-        <View style={s.calGrid}>
-          {calDays.map((dateStr, i) => {
-            if (!dateStr) return <View key={`e-${i}`} style={s.calCell} />;
-            const dayNum    = parseInt(dateStr.split('-')[2]);
-            const hasEvents = getDividendDayEvents(dateStr).length > 0;
-            const isToday   = dateStr === todayStr;
-            const isSel     = dateStr === selectedDay;
-            return (
-              <TouchableOpacity key={dateStr} disabled={!hasEvents}
-                style={[s.calCell, hasEvents && s.calCellHasEvent, isSel && s.calCellSelected, isToday && !isSel && s.calCellToday]}
-                onPress={() => setSelectedDay(isSel ? null : dateStr)}>
-                <Text style={[s.calDayNum, isToday && s.calDayToday, isSel && s.calDaySelected, hasEvents && !isSel && s.calDayHasEvent]}>{dayNum}</Text>
-                {hasEvents && <View style={[s.calDot, isSel && { backgroundColor: theme.text.inverse }]} />}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        {/* Selected day */}
-        {selectedDay && (
-          <View style={s.dayDetail}>
-            <Text style={s.dayDetailTitle}>
-              {new Date(selectedDay + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-            </Text>
-            {selectedEvents.length === 0
-              ? <Text style={s.noData}>Keine Dividende an diesem Tag</Text>
-              : selectedEvents.map((ev, i) => <DividendRow key={i} event={ev} />)
-            }
-          </View>
-        )}
-
-        {/* Upcoming */}
-        <View style={s.upcomingSection}>
-          <Text style={s.sectionTitle}>KOMMENDE DIVIDENDEN</Text>
-          {Object.keys(grouped).length === 0
-            ? <Text style={s.noData}>Keine kommenden Dividenden</Text>
-            : Object.entries(grouped).map(([dateStr, evs]) => {
-                const isToday2 = dateStr === todayStr;
-                const label = isToday2
-                  ? 'Heute'
-                  : new Date(dateStr + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-                const dayTotal = evs.reduce((s, e) => s + e.dividend, 0);
-                return (
-                  <View key={dateStr} style={s.upcomingGroup}>
-                    <View style={s.upcomingDateRow}>
-                      <Text style={[s.upcomingDate, isToday2 && { color: theme.accent.positive }]}>{label}</Text>
-                      {dayTotal > 0 && <Text style={s.upcomingDayTotal}>{fmtCurrency(dayTotal)}</Text>}
-                    </View>
-                    {evs.map((ev, i) => <DividendRow key={i} event={ev} />)}
-                  </View>
-                );
-              })
-          }
+        {/* ── Kommende Termine ──────────────────────── */}
+        <View style={s.section}>
+          <SectionHeader title={isDiv ? 'Kommende Dividenden' : 'Kommende Quartalszahlen'} />
+          {upcoming.length === 0 ? (
+            <Text style={s.noData}>{isDiv ? 'Keine kommenden Dividenden bekannt.' : 'Keine kommenden Quartalszahlen bekannt.'}</Text>
+          ) : upcoming.map(dateStr => (
+            <View key={dateStr} style={s.group}>
+              <Text style={[s.groupDate, dateStr === todayStr && { color: theme.text.primary }]}>{dayHeading(dateStr)}</Text>
+              <Card>{renderRows(dateStr)}</Card>
+            </View>
+          ))}
         </View>
       </>
     );
   }
 
-  // ─── Earnings calendar ───────────────────────────────────
-  function getEarningsDayEvents(dateStr: string) {
-    return earningsEvents.filter(e => e.date === dateStr);
-  }
-
-  function renderEarningsTab() {
-    const year     = currentDate.getFullYear();
-    const month    = currentDate.getMonth();
-    const calDays  = buildCalendarDays();
-    const upcoming = earningsEvents.filter(e => e.date >= todayStr).slice(0, 30);
-    const grouped: Record<string, EarningsEvent[]> = {};
-    for (const e of upcoming) {
-      if (!grouped[e.date]) grouped[e.date] = [];
-      grouped[e.date].push(e);
-    }
-    const selectedEvents = selectedDay ? getEarningsDayEvents(selectedDay) : [];
-
-    if (earningsEvents.length === 0 && !loading) {
-      return (
-        <View style={s.emptyTab}>
-          <Ionicons name="bar-chart-outline" size={40} color={theme.text.muted} />
-          <Text style={s.emptyTitle}>Keine Quartalszahlen</Text>
-          <Text style={s.emptyText}>Füge Aktien zum {sourceFilter === 'portfolio' ? 'Depot' : 'Watchlist'} hinzu</Text>
-        </View>
-      );
-    }
-
-    return (
-      <>
-        {/* Month Nav */}
-        <View style={s.monthNav}>
-          <TouchableOpacity onPress={() => changeMonth(-1)} style={s.monthBtn}>
-            <Ionicons name="chevron-back" size={20} color={theme.text.secondary} />
-          </TouchableOpacity>
-          <Text style={s.monthTitle}>{MONTHS_DE[month]} {year}</Text>
-          <TouchableOpacity onPress={() => changeMonth(1)} style={s.monthBtn}>
-            <Ionicons name="chevron-forward" size={20} color={theme.text.secondary} />
-          </TouchableOpacity>
-        </View>
-
-        {/* Day headers */}
-        <View style={s.dowRow}>
-          {DAYS_DE.map(d => <Text key={d} style={s.dowLabel}>{d}</Text>)}
-        </View>
-
-        {/* Grid */}
-        <View style={s.calGrid}>
-          {calDays.map((dateStr, i) => {
-            if (!dateStr) return <View key={`e-${i}`} style={s.calCell} />;
-            const dayNum    = parseInt(dateStr.split('-')[2]);
-            const hasEvents = getEarningsDayEvents(dateStr).length > 0;
-            const isToday   = dateStr === todayStr;
-            const isSel     = dateStr === selectedDay;
-            return (
-              <TouchableOpacity key={dateStr} disabled={!hasEvents}
-                style={[s.calCell, hasEvents && s.calCellHasEvent, isSel && s.calCellSelected, isToday && !isSel && s.calCellToday]}
-                onPress={() => setSelectedDay(isSel ? null : dateStr)}>
-                <Text style={[s.calDayNum, isToday && s.calDayToday, isSel && s.calDaySelected, hasEvents && !isSel && s.calDayHasEvent]}>{dayNum}</Text>
-                {hasEvents && <View style={[s.calDot, isSel && { backgroundColor: theme.text.inverse }]} />}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        {/* Selected day */}
-        {selectedDay && (
-          <View style={s.dayDetail}>
-            <Text style={s.dayDetailTitle}>
-              {new Date(selectedDay + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-            </Text>
-            {selectedEvents.length === 0
-              ? <Text style={s.noData}>Keine Quartalszahlen an diesem Tag</Text>
-              : selectedEvents.map((ev, i) => <EarningsRow key={i} event={ev} />)
-            }
-          </View>
-        )}
-
-        {/* Upcoming */}
-        <View style={s.upcomingSection}>
-          <Text style={s.sectionTitle}>KOMMENDE QUARTALSZAHLEN</Text>
-          {Object.keys(grouped).length === 0
-            ? <Text style={s.noData}>Keine bevorstehenden Quartalszahlen</Text>
-            : Object.entries(grouped).map(([dateStr, evs]) => {
-                const isToday2 = dateStr === todayStr;
-                const label = isToday2
-                  ? 'Heute'
-                  : new Date(dateStr + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-                return (
-                  <View key={dateStr} style={s.upcomingGroup}>
-                    <View style={s.upcomingDateRow}>
-                      <Text style={[s.upcomingDate, isToday2 && { color: theme.accent.positive }]}>{label}</Text>
-                    </View>
-                    {evs.map((ev, i) => <EarningsRow key={i} event={ev} />)}
-                  </View>
-                );
-              })
-          }
-        </View>
-      </>
-    );
-  }
-
-  // ─── Render ──────────────────────────────────────────────
+  // ── Seite ───────────────────────────────────────────────
   return (
-    <View style={s.container}>
-      {/* Header */}
-      <View style={s.header}>
-        <TouchableOpacity onPress={() => router.back()} style={s.backBtn}>
-          <Ionicons name="chevron-back" size={22} color={theme.text.primary} />
-        </TouchableOpacity>
-        <Text style={s.headerTitle}>Kalender</Text>
-        <View style={{ width: 36 }} />
-      </View>
+    <SafeAreaView style={s.container} edges={['top']}>
+      <SideDrawer visible={showDrawer} onClose={() => setShowDrawer(false)} />
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.text.tertiary} />
+        }
+      >
+        <View style={s.topBar}>
+          <DrawerButton onPress={() => setShowDrawer(true)} />
+        </View>
 
-      {/* Main tabs */}
-      <View style={s.mainTabBar}>
-        <TouchableOpacity style={[s.mainTabBtn, mainTab === 'dividends' && s.mainTabBtnActive]}
-          onPress={() => { setMainTab('dividends'); setSelectedDay(null); }}>
-          <Text style={[s.mainTabText, mainTab === 'dividends' && s.mainTabTextActive]}>Dividenden</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={[s.mainTabBtn, mainTab === 'earnings' && s.mainTabBtnActive]}
-          onPress={() => { setMainTab('earnings'); setSelectedDay(null); }}>
-          <Text style={[s.mainTabText, mainTab === 'earnings' && s.mainTabTextActive]}>Quartalszahlen</Text>
-        </TouchableOpacity>
-      </View>
+        <View style={s.hello}>
+          <Text style={s.title}>Kalender</Text>
+          <Text style={s.meta}>{metaLine}</Text>
+        </View>
 
-      {/* Source filter */}
-      <View style={s.filterRow}>
-        {(['portfolio','watchlist','both'] as SourceFilter[]).map(f => (
-          <TouchableOpacity key={f} style={[s.filterChip, sourceFilter === f && s.filterChipActive]}
-            onPress={() => onFilterChange(f)}>
-            <Text style={[s.filterChipText, sourceFilter === f && s.filterChipTextActive]}>
-              {f === 'portfolio' ? 'Depot' : f === 'watchlist' ? 'Watchlist' : 'Beide'}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+        <UnderlineTabs
+          options={MAIN_TABS}
+          value={mainTab}
+          onChange={t => { setMainTab(t); setSelectedDay(null); }}
+        />
 
-      {loading ? (
-        <View style={s.center}><ActivityIndicator color={theme.text.tertiary} size="large" /></View>
-      ) : (
-        <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={{ paddingBottom: 40 }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.text.tertiary} />}
-        >
-          {mainTab === 'dividends' ? renderDividendsTab() : renderEarningsTab()}
-        </ScrollView>
-      )}
-    </View>
+        <View style={s.sourceRow}>
+          <Segmented<SourceFilter> options={SOURCES} value={sourceFilter} onChange={onFilterChange} />
+        </View>
+
+        {renderContent()}
+
+        <View style={{ height: 32 }} />
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
-// ─── DividendRow ─────────────────────────────────────────
-function DividendRow({ event }: { event: DividendEvent }) {
-  const [logoErr, setLogoErr] = useState(false);
-  const FREQ_DE: Record<string, string> = {
-    Monthly: 'Monatlich', Quarterly: 'Quartalsweise',
-    'Semi-Annual': 'Halbjährlich', Annual: 'Jährlich',
-  };
+// ── Zeile: Dividende ──────────────────────────────────────
+function DividendRow({ event, first }: { event: DividendEvent; first: boolean }) {
+  const freq = event.frequency ? FREQ_DE[event.frequency] : undefined;
   return (
-    <TouchableOpacity style={s.eventRow} onPress={() => router.push(`/stock/${event.symbol}`)}>
-      <View style={s.eventLogo}>
-        {!logoErr ? (
-          <Image source={{ uri: `https://financialmodelingprep.com/image-stock/${event.symbol}.png` }}
-            style={{ width: 32, height: 32, borderRadius: 8 }} onError={() => setLogoErr(true)} />
-        ) : (
-          <View style={s.eventLogoFallback}>
-            <Text style={s.eventLogoText}>{event.symbol[0]}</Text>
-          </View>
-        )}
+    <TouchableOpacity
+      style={[s.row, !first && s.rowBorder]}
+      onPress={() => router.push(`/stock/${event.symbol}`)}
+      activeOpacity={0.6}
+    >
+      <StockLogo ticker={event.symbol} size={34} borderRadius={9} />
+      <View style={s.rowInfo}>
+        <Text style={s.rowSymbol} numberOfLines={1}>{event.symbol}</Text>
+        <Text style={s.rowMeta} numberOfLines={1}>
+          Ex-Tag {event.exDividendDate
+            ? dayDate(event.exDividendDate).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })
+            : '–'}
+        </Text>
       </View>
-      <View style={{ flex: 1 }}>
-        <Text style={s.eventSymbol}>{event.symbol}</Text>
-        <Text style={s.eventSub}>Ex-Tag: {event.exDividendDate
-          ? new Date(event.exDividendDate + 'T12:00:00').toLocaleDateString('de-DE') : '—'}</Text>
-      </View>
-      <View style={{ alignItems: 'flex-end' }}>
-        <Text style={s.eventValue}>{(event.dividend || 0).toLocaleString('de-DE', { minimumFractionDigits: 4 })} $</Text>
-        {event.frequency && <Text style={s.eventFreq}>{FREQ_DE[event.frequency] || event.frequency}</Text>}
+      <View style={s.rowRight}>
+        <Text style={s.rowValue}>{event.dividend > 0 ? fmtAmount(event.dividend, event.currency) : '–'}</Text>
+        <Text style={s.rowHint}>{['je Aktie', freq].filter(Boolean).join(' · ')}</Text>
       </View>
     </TouchableOpacity>
   );
 }
 
-// ─── EarningsRow ─────────────────────────────────────────
-function EarningsRow({ event }: { event: EarningsEvent }) {
-  const [logoErr, setLogoErr] = useState(false);
-  const timeLabel = event.time === 'bmo' ? 'Vor Börseneröffnung'
-    : event.time === 'amc' ? 'Nach Börsenschluss' : event.time || '';
+// ── Zeile: Quartalszahlen ─────────────────────────────────
+function EarningsRow({ event, first }: { event: EarningsEvent; first: boolean }) {
+  const time = earningsTime(event.time);
+  const hasName = !!event.companyName && event.companyName !== event.ticker;
+  // Kürzel und Geschäftsquartal, z. B. "ADBE · Q4 2026"
+  const meta = [hasName ? event.ticker : '', event.quarter].filter(Boolean).join(' · ');
+  const est = event.estimatedEPS;
+  const act = event.actualEPS;
+  // Grün und Rot nur für den Vergleich mit der Erwartung
+  const actColor = act != null && est != null && act !== est
+    ? (act > est ? theme.accent.positive : theme.accent.negative)
+    : theme.text.primary;
   return (
-    <TouchableOpacity style={s.eventRow} onPress={() => router.push(`/stock/${event.ticker}`)}>
-      <View style={s.eventLogo}>
-        {!logoErr ? (
-          <Image source={{ uri: `https://financialmodelingprep.com/image-stock/${event.ticker}.png` }}
-            style={{ width: 32, height: 32, borderRadius: 8 }} onError={() => setLogoErr(true)} />
+    <TouchableOpacity
+      style={[s.row, !first && s.rowBorder]}
+      onPress={() => router.push(`/stock/${event.ticker}`)}
+      activeOpacity={0.6}
+    >
+      <StockLogo ticker={event.ticker} size={34} borderRadius={9} />
+      <View style={s.rowInfo}>
+        {hasName ? (
+          <Text style={s.rowTitle} numberOfLines={1}>{event.companyName}</Text>
         ) : (
-          <View style={s.eventLogoFallback}>
-            <Text style={s.eventLogoText}>{event.ticker[0]}</Text>
-          </View>
+          <Text style={s.rowSymbol} numberOfLines={1}>{event.ticker}</Text>
         )}
+        {meta ? <Text style={s.rowMeta} numberOfLines={1}>{meta}</Text> : null}
       </View>
-      <View style={{ flex: 1 }}>
-        <Text style={s.eventSymbol}>{event.ticker}</Text>
-        {timeLabel ? <Text style={s.eventSub}>{timeLabel}</Text> : null}
-      </View>
-      <View style={{ alignItems: 'flex-end' }}>
-        <Text style={s.eventQuarter}>{event.quarter}</Text>
-        {event.estimatedEPS != null && (
-          <Text style={s.eventFreq}>EPS est. {event.estimatedEPS.toLocaleString('de-DE', { minimumFractionDigits: 2 })}</Text>
-        )}
-      </View>
+      {act != null || est != null || time ? (
+        <View style={s.rowRight}>
+          {act != null ? (
+            <Text style={[s.rowValue, { color: actColor }]}>EPS {fmtNum(act)}</Text>
+          ) : null}
+          {est != null ? (
+            <Text style={act != null ? s.rowHintMono : s.rowValueDim}>EPS erw. {fmtNum(est)}</Text>
+          ) : null}
+          {act == null && time ? <Text style={s.rowHint}>{time}</Text> : null}
+        </View>
+      ) : null}
     </TouchableOpacity>
   );
 }
-
-import { theme, tabularStyle } from '../../lib/theme';
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.bg.base },
-  header: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: theme.space.lg, paddingTop: 60, paddingBottom: theme.space.md,
-    borderBottomWidth: 1, borderBottomColor: theme.border.default,
-  },
-  backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: theme.text.primary, fontSize: theme.font.title1, fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.normal },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: theme.space.md },
 
-  mainTabBar: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: theme.border.default },
-  mainTabBtn: {
-    flex: 1, paddingVertical: theme.space.md, alignItems: 'center',
-    borderBottomWidth: 2, borderBottomColor: 'transparent',
-  },
-  mainTabBtnActive: { borderBottomColor: theme.text.primary },
-  mainTabText: { color: theme.text.tertiary, fontSize: theme.font.title3, fontWeight: theme.weight.medium },
-  mainTabTextActive: { color: theme.text.primary, fontWeight: theme.weight.semibold },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: theme.space.lg, paddingTop: theme.space.sm },
+  hello: { paddingHorizontal: theme.space.xl, paddingTop: 18, paddingBottom: 14 },
+  title: { fontFamily: theme.family.display, fontSize: 32, lineHeight: 35, letterSpacing: -1.1, color: theme.text.primary },
+  meta: { ...type.meta, fontSize: 11.5, marginTop: 10 },
 
-  filterRow: { flexDirection: 'row', gap: theme.space.sm, paddingHorizontal: theme.space.lg, paddingVertical: theme.space.md },
-  filterChip: {
-    paddingHorizontal: theme.space.md + 2, paddingVertical: theme.space.xs + 2,
-    borderRadius: theme.radius.full,
-    borderWidth: 1, borderColor: theme.border.default, backgroundColor: theme.bg.card,
-  },
-  filterChipActive: { borderColor: theme.border.strong, backgroundColor: theme.bg.cardElevated },
-  filterChipText: { color: theme.text.tertiary, fontSize: theme.font.body, fontWeight: theme.weight.medium },
-  filterChipTextActive: { color: theme.text.primary, fontWeight: theme.weight.semibold },
+  sourceRow: { paddingHorizontal: theme.space.lg, paddingTop: 14, paddingBottom: 16 },
+  section: { paddingHorizontal: theme.space.lg, marginBottom: 26 },
 
-  emptyTab: { alignItems: 'center', justifyContent: 'center', gap: theme.space.md, paddingTop: 80 },
-  emptyTitle: { color: theme.text.primary, fontSize: theme.font.title2, fontWeight: theme.weight.semibold },
-  emptyText: { color: theme.text.tertiary, fontSize: theme.font.title3, textAlign: 'center', lineHeight: 20 },
+  // Monatsblatt
+  calCard: { paddingHorizontal: 8, paddingTop: 12, paddingBottom: 8 },
+  monthNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 6, marginBottom: 12 },
+  monthHead: { alignItems: 'center', gap: 3 },
+  monthTitle: { ...type.h2, fontSize: 17 },
+  monthMeta: { ...type.meta },
+  dowRow: { flexDirection: 'row', marginBottom: 2 },
+  dowLabel: { ...type.meta, flex: 1, textAlign: 'center', color: theme.text.muted },
+  calGrid: { flexDirection: 'row', flexWrap: 'wrap' },
+  calCell: { width: `${100 / 7}%`, height: 46, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  calDay: { width: 32, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'transparent' },
+  calDayToday: { borderColor: theme.border.strong },
+  calDaySelected: { backgroundColor: theme.bg.cardElevated, borderColor: theme.border.strong },
+  calNum: { color: theme.text.muted, fontSize: 13, ...tabularStyle },
+  calNumStrong: { color: theme.text.primary, fontFamily: theme.family.monoMedium },
+  calDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: 'transparent' },
+  calDotOn: { backgroundColor: theme.text.primary },
 
-  monthNav: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: theme.space.xl, paddingVertical: theme.space.lg,
-  },
-  monthBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  monthTitle: { color: theme.text.primary, fontSize: theme.font.title1, fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.normal },
-  monthTotal: { color: theme.text.tertiary, fontSize: theme.font.body, marginTop: 2, ...tabularStyle },
-  dowRow: { flexDirection: 'row', paddingHorizontal: theme.space.sm, marginBottom: theme.space.xs },
-  dowLabel: { flex: 1, textAlign: 'center', color: theme.text.muted, fontSize: theme.font.bodySm, fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.wide, textTransform: 'uppercase' },
-  calGrid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: theme.space.sm },
-  calCell: {
-    width: `${100/7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center',
-    borderRadius: theme.radius.sm, marginVertical: 2,
-  },
-  calCellHasEvent: { backgroundColor: theme.bg.card },
-  calCellSelected: { backgroundColor: theme.text.primary },
-  calCellToday: { borderWidth: 1, borderColor: theme.border.strong },
-  calDayNum: { color: theme.text.tertiary, fontSize: theme.font.title3, ...tabularStyle },
-  calDayHasEvent: { color: theme.text.primary, fontWeight: theme.weight.semibold },
-  calDayToday: { color: theme.text.primary, fontWeight: theme.weight.bold },
-  calDaySelected: { color: theme.text.inverse, fontWeight: theme.weight.bold },
-  calDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: theme.accent.positive, marginTop: 2 },
+  // Terminlisten
+  group: { marginBottom: 14 },
+  groupDate: { ...type.meta, fontSize: 11.5, color: theme.text.secondary, marginBottom: 7, marginLeft: 2 },
+  noData: { color: theme.text.tertiary, fontSize: theme.font.body, paddingVertical: 14, textAlign: 'center' },
 
-  dayDetail: {
-    marginHorizontal: theme.space.lg, marginTop: theme.space.md,
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.md, padding: theme.space.lg,
-    borderWidth: 1, borderColor: theme.border.default,
-  },
-  dayDetailTitle: { color: theme.text.tertiary, fontSize: theme.font.body, fontWeight: theme.weight.semibold, marginBottom: theme.space.md, letterSpacing: theme.tracking.wide, textTransform: 'uppercase' },
-
-  upcomingSection: { marginTop: theme.space.xxl, paddingHorizontal: theme.space.lg },
-  sectionTitle: { color: theme.text.tertiary, fontSize: theme.font.caption, fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.wider, textTransform: 'uppercase', marginBottom: theme.space.md },
-  upcomingGroup: { marginBottom: theme.space.xl },
-  upcomingDateRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.space.sm },
-  upcomingDate: { color: theme.text.secondary, fontSize: theme.font.body, fontWeight: theme.weight.semibold, ...tabularStyle },
-  upcomingDayTotal: { color: theme.accent.positive, fontSize: theme.font.body, fontWeight: theme.weight.semibold, ...tabularStyle },
-
-  eventRow: {
-    flexDirection: 'row', alignItems: 'center', gap: theme.space.md,
-    backgroundColor: theme.bg.card, borderRadius: theme.radius.md, padding: theme.space.md,
-    marginBottom: theme.space.sm, borderWidth: 1, borderColor: theme.border.default,
-  },
-  eventLogo: { width: 32, height: 32, borderRadius: theme.radius.sm, overflow: 'hidden' },
-  eventLogoFallback: {
-    width: 32, height: 32, borderRadius: theme.radius.sm,
-    backgroundColor: theme.bg.cardElevated,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  eventLogoText: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
-  eventSymbol: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
-  eventSub: { color: theme.text.tertiary, fontSize: theme.font.caption, marginTop: 2 },
-  eventValue: { color: theme.accent.positive, fontSize: theme.font.title3, fontWeight: theme.weight.semibold, ...tabularStyle },
-  eventFreq: { color: theme.text.tertiary, fontSize: theme.font.caption, marginTop: 2, ...tabularStyle },
-  eventQuarter: { color: theme.text.secondary, fontSize: theme.font.body, fontWeight: theme.weight.medium, ...tabularStyle },
-
-  noData: { color: theme.text.tertiary, fontSize: theme.font.title3, textAlign: 'center', paddingVertical: theme.space.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11 },
+  rowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default },
+  rowInfo: { flex: 1, minWidth: 0, gap: 2 },
+  rowTitle: { color: theme.text.primary, fontSize: 14, fontWeight: theme.weight.medium },
+  rowSymbol: { ...type.num, color: theme.text.primary, fontSize: 14 },
+  rowMeta: { ...type.meta, fontSize: 11.5 },
+  rowRight: { alignItems: 'flex-end', gap: 2 },
+  rowValue: { color: theme.text.primary, fontSize: 13, fontWeight: theme.weight.medium, ...tabularStyle },
+  rowValueDim: { color: theme.text.secondary, fontSize: 12.5, ...tabularStyle },
+  rowHint: { color: theme.text.tertiary, fontSize: 10.5 },
+  rowHintMono: { ...type.meta },
 });

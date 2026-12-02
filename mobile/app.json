@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#020617"
+      "backgroundColor": "#0D0E0C"
     },
     "ios": {
       "supportsTablet": false,
@@ -23,7 +23,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#020617"
+        "backgroundColor": "#0D0E0C"
       },
       "package": "de.finclue.app",
       "versionCode": 1
@@ -42,9 +42,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#020617",
+          "backgroundColor": "#0D0E0C",
           "image": "./assets/splash.png",
-          "imageWidth": 200
+          "imageWidth": 88
         }
       ],
       "expo-asset",

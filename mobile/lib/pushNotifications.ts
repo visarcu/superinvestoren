@@ -34,10 +34,10 @@ export async function registerForPushNotifications(): Promise<string | null> {
 
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
-      name: 'finclue',
+      name: 'Finclue',
       importance: Notifications.AndroidImportance.MAX,
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#22C55E',
+      lightColor: '#ECEDE8',
     });
   }
 
@@ -46,7 +46,6 @@ export async function registerForPushNotifications(): Promise<string | null> {
       projectId: 'ce42e19f-edb6-4f85-a93b-87a1ec42d03c',
     });
     const token = tokenData.data;
-    console.log('📱 Push Token:', token);
     await saveDeviceToken(token);
     return token;
   } catch (e: any) {
@@ -76,7 +75,7 @@ async function saveDeviceToken(token: string) {
     if (error) {
       console.error('[Push] Upsert error:', error.message, error.details, error.hint);
     } else {
-      console.log('[Push] Token saved for user:', user.id);
+      console.log('[Push] Token saved');
     }
   } catch (e) {
     console.error('[Push] Failed to save token:', e);

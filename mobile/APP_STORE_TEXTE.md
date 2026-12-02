@@ -1,6 +1,6 @@
-# App Store Connect — Texte für Finclue 1.0.0
+# App Store Connect: Texte für Finclue 1.0.0
 
-Alles zum Kopieren. Zeichenzahlen sind Apples harte Grenzen.
+Stand 1. Dezember 2026, passend zur App im neuen Design. Alles zum Kopieren. Die Zeichenzahlen sind Apples harte Grenzen.
 
 ---
 
@@ -10,7 +10,7 @@ Alles zum Kopieren. Zeichenzahlen sind Apples harte Grenzen.
 Finclue
 ```
 
-*7 Zeichen. Kurz ist gut — der Name steht unter dem Icon und wird sonst abgeschnitten.*
+7 Zeichen. Kurz ist gut: Der Name steht unter dem Icon und wird sonst abgeschnitten.
 
 ---
 
@@ -22,86 +22,88 @@ Erste Wahl:
 Aktienanalyse & Depot-Tracker
 ```
 
-*29 Zeichen.*
+29 Zeichen.
 
-Alternativen, falls dir die Betonung nicht passt:
+Alternativen:
 
 ```
 Depot, Aktien & Smart Money
 ```
-*27 Zeichen — stellt die Superinvestoren nach vorn.*
+
+27 Zeichen, stellt die Superinvestoren nach vorn.
 
 ```
 Aktien, Dividenden, Depot
 ```
-*25 Zeichen — für Dividendenjäger.*
 
-Der Untertitel wird von der Suche indexiert. Wörter, die hier stehen, brauchst du nicht in die Keywords.
+25 Zeichen, für Dividendenanleger.
+
+Der Untertitel wird von der Suche erfasst. Wörter, die hier stehen, brauchst du nicht in den Keywords.
 
 ---
 
-## Keywords (max. 100, kommagetrennt, keine Leerzeichen)
+## Keywords (max. 100, mit Komma getrennt, ohne Leerzeichen)
 
 ```
 aktien,börse,depot,dividende,portfolio,etf,buffett,13f,analyse,kurse,finanzen,watchlist,screener
 ```
 
-*96 Zeichen.*
+96 Zeichen.
 
-Bewusst **nicht** enthalten: „Finclue", „Aktienanalyse", „Tracker" — die stehen schon in Name und Untertitel und werden separat indexiert. Doppelt eintragen verschenkt Platz.
+Bewusst nicht enthalten: "Finclue", "Aktienanalyse", "Tracker". Sie stehen schon in Name und Untertitel und werden getrennt erfasst.
 
 ---
 
 ## Werbetext (max. 170)
 
-Änderbar ohne neuen Review — gut für Ankündigungen.
+Lässt sich ohne neue Prüfung ändern, gut für Ankündigungen.
 
 ```
-Sieh, was Buffett, Ackman und über 90 Superinvestoren kaufen. Verfolge dein Depot inklusive Dividenden, Splits und Wertentwicklung — in Euro und in Echtzeit.
+Sieh, was Buffett, Ackman und 100 weitere Superinvestoren kaufen. Dein Depot als Stadt: mit Wertverlauf, Dividenden und Rendite in Euro.
 ```
 
-*156 Zeichen.*
+136 Zeichen.
 
 ---
 
 ## Beschreibung (max. 4000)
 
 ```
-Verfolge, was Warren Buffett, Bill Ackman und über 90 weitere Superinvestoren kaufen und verkaufen. Behalte dein Depot im Blick. Und finde heraus, was hinter einer Aktie wirklich steckt.
+Sieh, was Warren Buffett, Bill Ackman und 100 weitere Superinvestoren kaufen und verkaufen. Behalte dein Depot im Blick. Und finde heraus, was hinter einer Aktie wirklich steckt.
 
 SUPERINVESTOREN UND KONGRESS
-Die Portfolios der bekanntesten Investoren der Welt, direkt aus den 13F-Meldungen an die US-Börsenaufsicht. Sieh, wer neu einsteigt, aufstockt oder verkauft – und welche Aktien bei den Profis am häufigsten im Depot liegen. Dazu die gemeldeten Wertpapiergeschäfte von US-Kongressabgeordneten.
+Die Depots der bekanntesten Investoren der Welt, direkt aus den 13F-Meldungen an die US-Börsenaufsicht. Jedes Depot als Stadt: Je größer die Position, desto höher das Haus. Sieh, wer neu einsteigt, aufstockt oder verkauft und welche Aktien bei den Profis am häufigsten liegen. Dazu die gemeldeten Wertpapiergeschäfte von US-Kongressabgeordneten.
 
 DEIN DEPOT
-Trage deine Positionen ein oder importiere sie direkt aus dem Report deines Brokers. Finclue rechnet alles in Euro um, berücksichtigt Splits und Spin-offs und zeigt dir Wertentwicklung, Sektorverteilung und realisierte Gewinne. Mehrere Depots lassen sich getrennt oder gemeinsam auswerten.
+Trag deine Käufe ein und sieh Wert, Gewinn und Rendite in Euro. Der Wertverlauf zeigt dein Depot im Vergleich mit den großen Indizes, dazu Sektoren, Klumpenrisiko und realisierte Gewinne. Mehrere Depots lassen sich einzeln oder gemeinsam auswerten. Depots aus deinem Finclue-Konto sind nach der Anmeldung sofort da.
 
 DIVIDENDEN
-Wann kommt wie viel? Finclue zeigt anstehende Zahlungen mit Zahltag, deine erwarteten Jahreseinnahmen und die Rendite auf dein eingesetztes Kapital.
+Wann kommt wie viel? Finclue zeigt anstehende Zahlungen mit Zahltag, deine erwarteten Einnahmen im Jahr und die Rendite deines Depots.
 
 JEDE AKTIE IM DETAIL
-Kurse und Charts, Bilanz, Gewinn- und Verlustrechnung und Cashflow über Jahre hinweg. Dazu Bewertungskennzahlen, Analystenschätzungen, Quartalszahlen, Dividendenhistorie, Insidergeschäfte – und welche Superinvestoren die Aktie halten.
+Kurs und Chart, Gewinn- und Verlustrechnung, Bilanz und Cashflow über viele Jahre. Dazu Bewertung, Schätzungen der Analysten, Quartalszahlen, Dividenden, Insidergeschäfte und die Superinvestoren, die die Aktie halten.
 
-WATCHLIST UND SCREENER
-Beobachte deine Kandidaten und finde neue: nach Sektor, Marktkapitalisierung, Bewertung oder Dividendenrendite.
-
-BENACHRICHTIGUNGEN
-Lass dich informieren, wenn ein Superinvestor eine Aktie aus deinem Depot kauft, wenn Quartalszahlen anstehen oder Analysten ihre Einschätzung ändern.
+WATCHLIST, SCREENER, KALENDER
+Beobachte deine Kandidaten, finde neue nach Sektor, Börsenwert, Bewertung oder Dividendenrendite und sieh, wann die nächsten Quartalszahlen anstehen.
 
 FINCLUE AI
-Stell Fragen zu einzelnen Aktien oder zur Marktlage und bekomme eine Antwort, die auf den Daten deiner App beruht.
+Stell deine Frage zu Aktien, Märkten, ETFs, Superinvestoren oder deinem Depot. Die Antwort kommt aus den Daten von Finclue, mit Grafik, Quelle und einer Prüfung jeder genannten Zahl.
 
-—
+NACHRICHTEN UND BENACHRICHTIGUNGEN
+Meldungen und Analysten-Einstufungen zu großen Aktien. Auf Wunsch meldet sich Finclue, wenn eine Aktie deiner Watchlist deutlich fällt, wenn Quartalszahlen anstehen, wenn Analysten ihre Einstufung ändern oder wenn ein Superinvestor eine neue Meldung abgibt.
 
-Finclue ist kostenlos nutzbar. Einzelne Analysefunktionen – die KI-gestützten Aktienanalysen und die Zusammenfassungen von Quartalsberichten – sind Finclue Premium vorbehalten.
+Finclue ist kostenlos nutzbar. Einzelne Funktionen sind Finclue Premium vorbehalten: die Zusammenfassungen von Telefonkonferenzen, die Depot-Analyse und ein größeres Kontingent an Fragen bei Finclue AI.
 
-Finclue ist ein Informationsangebot und keine Anlageberatung. Kurse und Kennzahlen können verzögert oder fehlerhaft sein. Wertpapiere unterliegen Kursschwankungen, Verluste bis zum Totalverlust sind möglich. Anlageentscheidungen triffst du eigenverantwortlich.
+Finclue ist ein Informationsangebot und keine Anlageberatung. Kurse und Kennzahlen können verzögert oder fehlerhaft sein. Wertpapiere schwanken im Kurs, Verluste bis zum Totalverlust sind möglich. Anlageentscheidungen triffst du selbst.
 ```
 
-*Rund 2.100 Zeichen — bewusst unter dem Limit. Nur die ersten zwei bis drei Zeilen sind sichtbar, bevor jemand „mehr" tippen muss; alles Wichtige steht deshalb vorn.*
+Rund 2.400 Zeichen, bewusst unter der Grenze. Sichtbar sind nur die ersten zwei bis drei Zeilen, bevor jemand "mehr" tippt. Alles Wichtige steht deshalb vorn.
 
-**Zur Premium-Zeile:** Die ist absichtlich so formuliert. Sie sagt ehrlich, dass es kostenpflichtige Funktionen gibt, nennt aber weder Preis noch Kaufweg. Ein Hinweis wie „auf finclue.de erhältlich" wäre ein Verstoß gegen Guideline 3.1.1 — auch in den Store-Metadaten, nicht nur in der App.
+**Zur Premium-Zeile:** Sie sagt ehrlich, dass es kostenpflichtige Funktionen gibt, nennt aber weder Preis noch Kaufweg. Ein Hinweis wie "auf finclue.de erhältlich" wäre ein Verstoß gegen Richtlinie 3.1.1, auch in den Store-Angaben und nicht nur in der App.
 
-**Zum Broker-Import:** Ich habe bewusst keine Broker namentlich genannt. Fremde Markennamen in der Beschreibung führen gelegentlich zu Rückfragen im Review, und du müsstest die Liste pflegen. Wenn du sie drin haben willst, ist die Zeile die Stelle.
+**Zum Import:** Der Import aus Broker-Dateien ist eine Funktion der Website. Die App hat ihn nicht, deshalb steht er nicht in der Beschreibung. Apple prüft, ob die Beschreibung zur App passt (Richtlinie 2.3.1).
+
+**Zu "Echtzeit":** Das Wort fehlt absichtlich. Die Kurse können verzögert sein.
 
 ---
 
@@ -110,16 +112,7 @@ Finclue ist ein Informationsangebot und keine Anlageberatung. Kurse und Kennzahl
 Für die Erstveröffentlichung:
 
 ```
-Die erste Version von Finclue für iPhone.
-```
-
-Für spätere Updates ein Muster:
-
-```
-• Depot und Kurse laden jetzt auch bei schlechter Verbindung sauber nach
-• Anstehende Dividenden richten sich nach dem Zahltag statt nach dem Ex-Datum
-• Registrierung direkt in der App
-• Verschiedene Korrekturen an Charts und Benachrichtigungen
+Die erste Version von Finclue für das iPhone.
 ```
 
 ---
@@ -135,15 +128,41 @@ Für spätere Updates ein Muster:
 | Datenschutz-URL | `https://finclue.de/privacy` |
 | Copyright | `2026 Visar Curraj` |
 
-Für die **Altersfreigabe** überall „Nein" — bis auf die Frage nach uneingeschränktem Webzugriff. Die App öffnet Nachrichtenartikel in einer WebView, das ist ehrlicherweise ein „Ja" und führt zu einer Freigabe ab 17. Das ist bei Finanz-Apps üblich.
+**Altersfreigabe:** überall "Nein", bis auf die Frage nach uneingeschränktem Webzugriff. Die App zeigt Nachrichtenartikel in einer eingebetteten Webansicht, in der man Links folgen kann. Das ist ehrlicherweise ein "Ja" und führt zu einer höheren Altersstufe. Bei Finanz-Apps ist das üblich.
+
+**Verschlüsselung:** In der App ist hinterlegt, dass sie nur die übliche Transportverschlüsselung nutzt (`ITSAppUsesNonExemptEncryption: false`). Die Frage dazu entfällt damit.
 
 ---
 
-## App-Review-Informationen
+## Datenschutz-Angaben (App Privacy)
 
-**Wichtig:** Ohne befülltes Demo-Konto sieht der Prüfer eine leere App und kann nicht beurteilen, was sie kann. Das ist ein häufiger Ablehnungsgrund.
+In App Store Connect unter "App-Datenschutz". Die App verfolgt niemanden über Apps hinweg: bei "Tracking" überall Nein.
 
-Lege einen Account an, füge ein Depot mit ein paar Positionen hinzu und trage die Zugangsdaten hier ein:
+| Datenart | Was genau | Zweck | Mit dem Konto verknüpft |
+|---|---|---|---|
+| Kontaktdaten: E-Mail-Adresse | Anmeldung | App-Funktionalität | Ja |
+| Kontaktdaten: Name | Vor- und Nachname im Profil, freiwillig | App-Funktionalität | Ja |
+| Finanzdaten: Sonstige Finanzdaten | Depots, Positionen und Buchungen, die man selbst einträgt | App-Funktionalität | Ja |
+| Kennungen: Benutzer-ID | Konto-Kennung | App-Funktionalität | Ja |
+| Kennungen: Geräte-ID | Kennung für Push-Benachrichtigungen | App-Funktionalität | Ja |
+| Benutzerinhalte: Sonstige Benutzerinhalte | Fragen an Finclue AI, Watchlist | App-Funktionalität | Ja |
+
+Nicht erhoben: Standort, Kontakte, Fotos, Zahlungsdaten, Browserverlauf, Werbedaten.
+
+**Absturzberichte:** Der Baustein dafür ist eingebaut, aber ohne Schlüssel abgeschaltet. Solange das so bleibt, gibt es keine Diagnosedaten. Wird er später eingeschaltet, kommt "Diagnose: Absturzdaten" dazu, verknüpft mit der Benutzer-ID.
+
+**Finclue AI und Depot-Analyse:** Apple verlangt seit Ende 2025, dass Apps offenlegen und vorher fragen, wenn persönliche Daten an einen KI-Anbieter gehen (Richtlinie 5.1.2). Die App tut das an beiden Stellen:
+
+- Finclue AI nennt unter dem Eingabefeld den Empfänger (Anthropic, auch in den USA) und liest das Depot erst nach einer eigenen Einwilligung, die sich jederzeit ausschalten lässt.
+- Die Depot-Analyse nennt vor dem Start, dass Kürzel, Stückzahl und Wert der Positionen an OpenAI gehen.
+
+**Voraussetzung für Finclue AI in der App:** Die App nutzt die neue Finclue AI der Website. Solange sie nur für einzelne Konten offen ist (`AI_BETA_ALLOWLIST`), sehen alle anderen den Menüpunkt nicht. Vor der Einreichung entweder die Beta für alle öffnen (`*`) oder mindestens das Demo-Konto eintragen und den Abschnitt FINCLUE AI aus der Beschreibung nehmen.
+
+---
+
+## Angaben für die Prüfung
+
+**Wichtig:** Ohne Demo-Konto mit gefülltem Depot sieht der Prüfer eine leere App. Das ist ein häufiger Ablehnungsgrund.
 
 ```
 Anmeldedaten erforderlich: Ja
@@ -151,37 +170,39 @@ Benutzername: <Demo-E-Mail>
 Passwort: <Demo-Passwort>
 ```
 
-Notizen an den Prüfer:
+Notizen an den Prüfer (englisch, weil das Prüfteam englisch liest):
 
 ```
-Das Demo-Konto enthält ein Beispiel-Depot, damit alle Funktionen sichtbar sind.
+The demo account contains a sample portfolio so that all features are visible.
 
-Die App ist kostenlos nutzbar. Sie enthält keine In-App-Käufe und bietet
-keinen Kaufweg an. Einzelne Analysefunktionen sind Konten mit einem bereits
-bestehenden Premium-Zugang vorbehalten; das Demo-Konto hat diesen Zugang.
+The app is free to use. It contains no in-app purchases and offers no way to
+buy anything. A few analysis features are reserved for accounts that already
+have Premium access; the demo account has this access.
 
-Das Löschen des Kontos befindet sich unter: Menü oben links →
-"Profil & Einstellungen" → ganz unten "Konto löschen".
+Account deletion: open the menu (top left), choose "Profil und Einstellungen",
+scroll to the bottom and tap "Konto löschen". The account and all its data are
+deleted immediately.
 
-Alle Kurs- und Fundamentaldaten stammen von lizenzierten Anbietern.
-Die App ist ein Informationsangebot und keine Anlageberatung.
+Market and fundamental data come from licensed providers. The app provides
+information only and no investment advice.
 ```
 
-Der Hinweis auf den Löschweg spart erfahrungsgemäß eine Rückfrage — der Prüfer sucht ihn aktiv und findet ihn nicht sofort, weil er hinter dem Seitenmenü liegt.
+Der Hinweis auf den Löschweg spart erfahrungsgemäß eine Rückfrage: Der Prüfer sucht ihn und findet ihn nicht sofort, weil er hinter dem Seitenmenü liegt.
 
 ---
 
 ## Screenshots
 
-Pflicht sind 6.9" (1320 × 2868) und 6.5" (1242 × 2688), je drei bis zehn Stück.
+Nötig ist ein Satz für 6,9 Zoll (1320 × 2868). Apple verkleinert ihn für die anderen Größen. Drei bis zehn Bilder.
 
-Vorschlag für die Reihenfolge — die ersten drei entscheiden:
+Fünf Bilder liegen fertig in `mobile/store-screenshots/6.9-zoll/` (der Ordner wird nicht eingecheckt):
 
-1. **Aktienseite** mit Chart und Kennzahlen — zeigt sofort, worum es geht
-2. **Superinvestoren** mit Buffetts Portfolio — das unterscheidende Merkmal
-3. **Depot-Übersicht** mit Wert und Verteilung
-4. **Dividenden** mit anstehenden Zahlungen
-5. **Smart Money** mit Kongress-Trades
-6. **Watchlist oder Screener**
+1. `01-depot.png`: Depot mit Wert, Rendite und Wertverlauf
+2. `02-allokation.png`: die Allokation als Stadt
+3. `03-investor.png`: Warren Buffett mit Stadt und größten Positionen
+4. `04-aktie.png`: Aktienseite mit Chart und Kennzahlen
+5. `05-finclue-ai.png`: Finclue AI mit Grafik
 
-Für die Screenshots brauchst du ein Konto mit Daten drin — ein leeres Depot verkauft nichts.
+Die Bilder zeigen das Beispieldepot und öffentliche Daten, keine eigenen Positionen. Aufgenommen sind sie auf dem iPhone 17 Pro (1206 × 2622) und um 9 % auf das Pflichtformat vergrößert; das Seitenverhältnis ist dasselbe. Wer sie ganz scharf will, nimmt sie auf einem iPhone 17 Pro Max neu auf.
+
+Ein sechstes Bild der Investoren-Übersicht lohnt sich, sobald die korrigierte Aktivitätsliste (`/api/guru-trades`) live ist.

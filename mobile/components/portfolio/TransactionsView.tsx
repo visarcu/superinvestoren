@@ -1,16 +1,17 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, ActivityIndicator,
-  StyleSheet, Modal, Pressable, Alert,
+  View, Text, TouchableOpacity, StyleSheet, Modal,
+  Pressable, Alert,
 } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { supabase } from '../../lib/auth';
-import { theme, tabularStyle, perfColor } from '../../lib/theme';
-import StockLogo from '../StockLogo';
+import { theme, type, tabularStyle, perfColor } from '../../lib/theme';
 import EditTransactionModal from './EditTransactionModal';
-import RealizedGainsModal from './RealizedGainsModal';
+import { deleteTransaction } from '../../lib/depots';
+import { Card, Button, EmptyState } from '../ui/Controls';
+import { LoadingBlock } from '../ui/QuarterMark';
 
 export type TxType = 'buy' | 'sell' | 'dividend' | 'cash_deposit' | 'cash_withdrawal' | 'transfer_in' | 'transfer_out';
 
@@ -31,6 +32,8 @@ export interface Transaction {
 interface Props {
   portfolioId: string | null;
   refreshKey?: number;
+  /** Nach dem Bearbeiten oder Löschen: Bestand und Depotwert haben sich geändert */
+  onChanged?: () => void;
 }
 
 const TX_LABEL: Record<TxType, string> = {
@@ -39,67 +42,109 @@ const TX_LABEL: Record<TxType, string> = {
   transfer_in: 'Einbuchung', transfer_out: 'Ausbuchung',
 };
 
-const TX_ICON: Record<TxType, string> = {
-  buy: 'arrow-down', sell: 'arrow-up', dividend: 'cash',
-  cash_deposit: 'add-circle', cash_withdrawal: 'remove-circle',
-  transfer_in: 'log-in', transfer_out: 'log-out',
+const TX_ICON: Record<TxType, keyof typeof Ionicons.glyphMap> = {
+  buy: 'arrow-down', sell: 'arrow-up', dividend: 'cash-outline',
+  cash_deposit: 'add', cash_withdrawal: 'remove',
+  transfer_in: 'log-in-outline', transfer_out: 'log-out-outline',
 };
 
-const TX_COLOR: Record<TxType, string> = {
-  buy: theme.accent.positive, sell: theme.accent.negative, dividend: theme.accent.warning,
-  cash_deposit: theme.accent.info, cash_withdrawal: theme.text.tertiary,
-  transfer_in: theme.text.tertiary, transfer_out: theme.text.tertiary,
-};
+const MONTHS_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 
-const MONTHS_DE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+// Kennzeichen des Beispieldepots, wie SAMPLE_DEPOT_BROKER_NAME in
+// src/lib/sampleDepotShared.ts
+const SAMPLE_DEPOT_BROKER_NAME = 'Finclue Beispiel';
+// PostgREST liefert höchstens 1000 Zeilen je Abruf
+const PAGE_SIZE = 1000;
 
 function fmtDE(v: number, d = 2) {
   return Math.abs(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 function fmtCurrency(v: number) { return `${fmtDE(v)} €`; }
+/** Große Summen gekürzt, alles darunter auf den Cent */
 function fmtBig(v: number) {
-  if (Math.abs(v) >= 1e6) return `${fmtDE(v / 1e6, 1)} Mio. €`;
-  if (Math.abs(v) >= 1e3) return `${fmtDE(v / 1e3, 1)} Tsd. €`;
+  if (Math.abs(v) >= 1e6) return `${fmtDE(v / 1e6, 2)} Mio. €`;
   return fmtCurrency(v);
 }
+/** Betrag mit Vorzeichen: "+" und das echte Minuszeichen */
+function fmtSigned(v: number, format: (n: number) => string = fmtCurrency) {
+  return `${v > 0 ? '+' : v < 0 ? '−' : ''}${format(v)}`;
+}
+/** Stückzahl mit Bruchteilen (Sparpläne), ohne angehängte Nullen */
+function fmtQty(v: number) {
+  return v.toLocaleString('de-DE', { maximumFractionDigits: 4 });
+}
+function txTotal(t: Transaction) {
+  return Math.abs(t.total_value || t.quantity * t.price);
+}
+function isCashTx(t: Transaction) {
+  return t.type === 'cash_deposit' || t.type === 'cash_withdrawal';
+}
 
-export default function TransactionsView({ portfolioId, refreshKey = 0 }: Props) {
+/** Symbol in der Zeile: Grün und Rot nur für Kauf und Verkauf */
+function TxIcon({ txType, size = 30 }: { txType: TxType; size?: number }) {
+  const bg = txType === 'buy' ? theme.accent.positiveSoft : txType === 'sell' ? theme.accent.negativeSoft : theme.bg.cardHover;
+  const fg = txType === 'buy' ? theme.accent.positive : txType === 'sell' ? theme.accent.negative : theme.text.secondary;
+  return (
+    <View style={{ width: size, height: size, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: bg }}>
+      <Ionicons name={TX_ICON[txType]} size={Math.round(size * 0.5)} color={fg} />
+    </View>
+  );
+}
+
+export default function TransactionsView({ portfolioId, refreshKey = 0, onChanged }: Props) {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
   const [actionTx, setActionTx] = useState<Transaction | null>(null);
   const [editTx, setEditTx] = useState<Transaction | null>(null);
   const [deleteTx, setDeleteTx] = useState<Transaction | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  const [showRealized, setShowRealized] = useState(false);
+  // Inhalt bleibt stehen, während das Blatt nach unten fährt
+  const lastActionTx = useRef<Transaction | null>(null);
+  if (actionTx) lastActionTx.current = actionTx;
+  const sheetTx = actionTx ?? lastActionTx.current;
 
   const load = useCallback(async () => {
     try {
-      setError(null);
+      setError(false);
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) { router.replace('/(auth)/login'); return; }
 
-      let query = supabase
-        .from('portfolio_transactions')
-        .select('id, type, symbol, name, quantity, price, total_value, fee, date, notes, portfolio_id');
-
+      let ids: string[] = [];
       if (portfolioId) {
-        query = query.eq('portfolio_id', portfolioId);
+        ids = [portfolioId];
       } else {
-        // Alle Depots: per IN-Filter über User-Portfolios
-        const { data: portfolios } = await supabase
-          .from('portfolios').select('id').eq('user_id', session.user.id);
-        const ids = (portfolios || []).map((p: any) => p.id);
-        if (ids.length === 0) { setTransactions([]); setLoading(false); return; }
-        query = query.in('portfolio_id', ids);
+        // Alle Depots. Das Beispieldepot zählt nur mit, solange es kein eigenes
+        // Depot gibt, wie in den Summen des Servers (countedDepots).
+        const { data: portfolios, error: pErr } = await supabase
+          .from('portfolios').select('id, broker_name').eq('user_id', session.user.id);
+        if (pErr) throw pErr;
+        const all = portfolios || [];
+        const own = all.filter((p: any) => p.broker_name !== SAMPLE_DEPOT_BROKER_NAME);
+        ids = (own.length > 0 ? own : all).map((p: any) => p.id);
+        if (ids.length === 0) { setTransactions([]); return; }
       }
 
-      const { data, error: dbErr } = await query.order('date', { ascending: false });
-      if (dbErr) throw dbErr;
-      setTransactions((data as Transaction[]) || []);
+      // Seitenweise laden: sonst fehlen ab 1000 Buchungen still die ältesten,
+      // und Summen sowie realisierte Gewinne stimmen nicht mehr.
+      const rows: Transaction[] = [];
+      for (let from = 0; ; from += PAGE_SIZE) {
+        const { data, error: dbErr } = await supabase
+          .from('portfolio_transactions')
+          .select('id, type, symbol, name, quantity, price, total_value, fee, date, notes, portfolio_id')
+          .in('portfolio_id', ids)
+          .order('date', { ascending: false })
+          .order('id', { ascending: true })
+          .range(from, from + PAGE_SIZE - 1);
+        if (dbErr) throw dbErr;
+        rows.push(...((data as Transaction[]) || []));
+        if (!data || data.length < PAGE_SIZE) break;
+      }
+      setTransactions(rows);
     } catch (e: any) {
-      setError(e.message || 'Fehler beim Laden');
+      console.error(e);
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -107,50 +152,20 @@ export default function TransactionsView({ portfolioId, refreshKey = 0 }: Props)
 
   useEffect(() => { setLoading(true); load(); }, [load, refreshKey]);
 
-  // Cashflow Summary
+  // Geldflüsse
   const summary = useMemo(() => {
     let deposits = 0, withdrawals = 0, invested = 0, dividends = 0;
     transactions.forEach(t => {
-      const total = Math.abs(t.total_value || t.quantity * t.price);
+      const total = txTotal(t);
       if (t.type === 'cash_deposit') deposits += total;
       else if (t.type === 'cash_withdrawal') withdrawals += total;
       else if (t.type === 'buy') invested += total;
       else if (t.type === 'dividend') dividends += total;
     });
-    return { deposits, withdrawals, invested, dividends, net: deposits - withdrawals };
+    return { deposits, withdrawals, invested, dividends };
   }, [transactions]);
 
-  // Realized Gains (Average-Cost-Methode)
-  const realized = useMemo(() => {
-    const positions: Record<string, { totalShares: number; totalCost: number }> = {};
-    let totalRealized = 0;
-    const perSymbol: Record<string, { realized: number; sells: number }> = {};
-
-    [...transactions]
-      .filter(t => t.type === 'buy' || t.type === 'sell')
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-      .forEach(t => {
-        const pos = positions[t.symbol] || { totalShares: 0, totalCost: 0 };
-        if (t.type === 'buy') {
-          pos.totalShares += t.quantity;
-          pos.totalCost += t.quantity * t.price + (t.fee || 0);
-        } else if (t.type === 'sell' && pos.totalShares > 0) {
-          const avgCost = pos.totalCost / pos.totalShares;
-          const gain = (t.price - avgCost) * t.quantity - (t.fee || 0);
-          totalRealized += gain;
-          if (!perSymbol[t.symbol]) perSymbol[t.symbol] = { realized: 0, sells: 0 };
-          perSymbol[t.symbol].realized += gain;
-          perSymbol[t.symbol].sells += 1;
-          // Average-Cost beibehalten
-          pos.totalShares -= t.quantity;
-          pos.totalCost -= avgCost * t.quantity;
-        }
-        positions[t.symbol] = pos;
-      });
-    return { total: totalRealized, perSymbol };
-  }, [transactions]);
-
-  // Group by Year → Month
+  // Nach Jahr und Monat gruppieren
   const grouped = useMemo(() => {
     const byYear: Record<string, Record<string, Transaction[]>> = {};
     transactions.forEach(t => {
@@ -164,12 +179,11 @@ export default function TransactionsView({ portfolioId, refreshKey = 0 }: Props)
     return byYear;
   }, [transactions]);
 
-  // Initial expand: current month
+  // Zu Beginn ist der jüngste Monat mit Buchungen aufgeklappt
   useEffect(() => {
     if (transactions.length === 0 || expanded.size > 0) return;
-    const now = new Date();
-    const key = `${now.getFullYear()}-${now.getMonth()}`;
-    setExpanded(new Set([key]));
+    const newest = new Date(transactions[0].date);
+    setExpanded(new Set([`${newest.getFullYear()}-${newest.getMonth()}`]));
   }, [transactions.length]);
 
   function toggleMonth(year: string, month: string) {
@@ -185,45 +199,42 @@ export default function TransactionsView({ portfolioId, refreshKey = 0 }: Props)
     if (!deleteTx) return;
     setDeleting(true);
     try {
-      const { error } = await supabase
-        .from('portfolio_transactions').delete().eq('id', deleteTx.id);
-      if (error) throw error;
+      // Löschen nimmt auch die Wirkung auf Bestand und Bargeld zurück, wie im Web
+      await deleteTransaction(deleteTx.id);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setDeleteTx(null);
       await load();
+      onChanged?.();
     } catch (e: any) {
-      Alert.alert('Fehler', e.message || 'Transaktion konnte nicht gelöscht werden');
+      console.error(e);
+      Alert.alert('Nicht gelöscht', 'Die Transaktion konnte nicht gelöscht werden. Bitte versuche es erneut.');
     } finally {
       setDeleting(false);
     }
   }
 
   if (loading) {
-    return <ActivityIndicator color={theme.accent.positive} style={{ marginTop: 32 }} />;
+    return <LoadingBlock compact />;
   }
 
   if (error) {
     return (
-      <View style={s.emptyState}>
-        <Ionicons name="alert-circle-outline" size={36} color={theme.accent.negative} />
-        <Text style={s.emptyTitle}>Fehler</Text>
-        <Text style={s.emptyText}>{error}</Text>
+      <View>
+        <EmptyState title="Transaktionen konnten nicht geladen werden" text="Prüfe dein Netz und versuche es erneut." />
+        <Button label="Erneut versuchen" variant="secondary" onPress={() => { setLoading(true); load(); }} />
       </View>
     );
   }
 
   if (transactions.length === 0) {
     return (
-      <View style={s.emptyState}>
-        <View style={s.emptyIcon}>
-          <Ionicons name="swap-horizontal" size={28} color={theme.text.tertiary} />
-        </View>
-        <Text style={s.emptyTitle}>Noch keine Transaktionen</Text>
-        <Text style={s.emptyText}>Trage Käufe, Verkäufe und Dividenden ein, um sie hier zu sehen.</Text>
-        <TouchableOpacity style={s.primaryBtn} onPress={() => router.push('/add-transaction')}>
-          <Ionicons name="add-circle-outline" size={16} color={theme.text.inverse} />
-          <Text style={s.primaryBtnText}>Transaktion hinzufügen</Text>
-        </TouchableOpacity>
+      <View>
+        <EmptyState
+          mark={0}
+          title="Noch keine Buchungen"
+          text="Hier stehen Käufe, Verkäufe, Dividenden und Einzahlungen, sobald sie für dieses Depot gebucht sind."
+        />
+        <Button label="Transaktion hinzufügen" icon="add" onPress={() => router.push(portfolioId ? { pathname: '/add-transaction', params: { portfolioId } } : '/add-transaction')} />
       </View>
     );
   }
@@ -232,212 +243,190 @@ export default function TransactionsView({ portfolioId, refreshKey = 0 }: Props)
 
   return (
     <View>
-      {/* Cashflow Summary */}
-      <View style={s.summaryCard}>
+      {/* Geldflüsse */}
+      <Card>
         <View style={s.summaryRow}>
           <View style={s.summaryCell}>
-            <Text style={s.summaryLabel}>Eingezahlt</Text>
-            <Text style={[s.summaryValue, { color: theme.accent.positive }]}>{fmtBig(summary.deposits)}</Text>
+            <Text style={s.eyebrow}>Eingezahlt</Text>
+            <Text style={s.summaryValue} numberOfLines={1} adjustsFontSizeToFit>{fmtBig(summary.deposits)}</Text>
           </View>
-          <View style={s.summaryDivider} />
-          <View style={s.summaryCell}>
-            <Text style={s.summaryLabel}>Ausgezahlt</Text>
-            <Text style={[s.summaryValue, { color: theme.accent.negative }]}>{fmtBig(summary.withdrawals)}</Text>
-          </View>
-        </View>
-        <View style={s.summaryDividerH} />
-        <View style={s.summaryRow}>
-          <View style={s.summaryCell}>
-            <Text style={s.summaryLabel}>Investiert</Text>
-            <Text style={s.summaryValue}>{fmtBig(summary.invested)}</Text>
-          </View>
-          <View style={s.summaryDivider} />
-          <View style={s.summaryCell}>
-            <Text style={s.summaryLabel}>Dividenden</Text>
-            <Text style={[s.summaryValue, { color: theme.accent.warning }]}>{fmtBig(summary.dividends)}</Text>
+          <View style={[s.summaryCell, s.cellBorder]}>
+            <Text style={s.eyebrow}>Ausgezahlt</Text>
+            <Text style={s.summaryValue} numberOfLines={1} adjustsFontSizeToFit>{fmtBig(summary.withdrawals)}</Text>
           </View>
         </View>
-      </View>
-
-      {/* Realized Gains Card (klickbar) */}
-      {Object.keys(realized.perSymbol).length > 0 && (
-        <TouchableOpacity style={s.realizedCard} onPress={() => setShowRealized(true)} activeOpacity={0.7}>
-          <View style={{ flex: 1 }}>
-            <Text style={s.realizedLabel}>REALISIERTE GEWINNE</Text>
-            <Text style={[s.realizedValue, { color: perfColor(realized.total) }]}>
-              {realized.total >= 0 ? '+' : ''}{fmtCurrency(realized.total)}
-            </Text>
-            <Text style={s.realizedHint}>
-              {Object.keys(realized.perSymbol).length} {Object.keys(realized.perSymbol).length === 1 ? 'Position' : 'Positionen'} mit Verkäufen
-            </Text>
+        <View style={[s.summaryRow, s.rowBorder]}>
+          <View style={s.summaryCell}>
+            <Text style={s.eyebrow}>Käufe</Text>
+            <Text style={s.summaryValue} numberOfLines={1} adjustsFontSizeToFit>{fmtBig(summary.invested)}</Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} color={theme.text.tertiary} />
-        </TouchableOpacity>
-      )}
+          <View style={[s.summaryCell, s.cellBorder]}>
+            <Text style={s.eyebrow}>Dividenden</Text>
+            <Text style={s.summaryValue} numberOfLines={1} adjustsFontSizeToFit>{fmtBig(summary.dividends)}</Text>
+          </View>
+        </View>
+      </Card>
 
-      {/* Add CTA */}
-      <TouchableOpacity style={s.addCta} onPress={() => router.push('/add-transaction')}>
-        <Ionicons name="add" size={16} color={theme.text.primary} />
-        <Text style={s.addCtaText}>Transaktion hinzufügen</Text>
-      </TouchableOpacity>
 
-      {/* Grouped List */}
+      <Button
+        label="Transaktion hinzufügen"
+        variant="secondary"
+        icon="add"
+        onPress={() => router.push(portfolioId ? { pathname: '/add-transaction', params: { portfolioId } } : '/add-transaction')}
+        style={{ marginTop: 12 }}
+      />
+
+      {/* Buchungen nach Jahr und Monat */}
       {yearKeys.map(year => {
         const monthKeys = Object.keys(grouped[year]).sort((a, b) => +b - +a);
         return (
-          <View key={year} style={{ marginTop: theme.space.xl }}>
+          <View key={year} style={{ marginTop: 26 }}>
             <Text style={s.yearLabel}>{year}</Text>
             {monthKeys.map(month => {
               const txs = grouped[year][month];
               const key = `${year}-${month}`;
               const isOpen = expanded.has(key);
+              // Geldfluss des Monats: Käufe und Einzahlungen fließen ab,
+              // Verkäufe, Auszahlungen und Dividenden fließen zu.
+              // Kontobewegung des Monats: Einzahlungen, Verkäufe und Dividenden
+              // kommen dazu, Käufe und Auszahlungen gehen ab. Vorher zählten
+              // Einzahlung und der damit bezahlte Kauf beide als Abgang.
               const monthTotal = txs.reduce((sum, t) => {
-                if (t.type === 'buy' || t.type === 'cash_deposit') return sum - Math.abs(t.total_value || t.quantity * t.price);
-                if (t.type === 'sell' || t.type === 'cash_withdrawal' || t.type === 'dividend') return sum + Math.abs(t.total_value || t.quantity * t.price);
+                if (t.type === 'buy' || t.type === 'cash_withdrawal') return sum - txTotal(t);
+                if (t.type === 'sell' || t.type === 'cash_deposit' || t.type === 'dividend') return sum + txTotal(t);
                 return sum;
               }, 0);
               return (
-                <View key={key} style={s.monthBlock}>
-                  <TouchableOpacity style={s.monthHeader} onPress={() => toggleMonth(year, month)} activeOpacity={0.7}>
+                <Card key={key} style={{ marginBottom: 8 }}>
+                  <TouchableOpacity
+                    style={s.monthHeader}
+                    onPress={() => toggleMonth(year, month)}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: isOpen }}
+                  >
                     <Ionicons name={isOpen ? 'chevron-down' : 'chevron-forward'} size={14} color={theme.text.tertiary} />
                     <Text style={s.monthLabel}>{MONTHS_DE[+month]}</Text>
                     <Text style={s.monthCount}>{txs.length}</Text>
                     <View style={{ flex: 1 }} />
-                    <Text style={[s.monthTotal, { color: perfColor(monthTotal) }]}>
-                      {monthTotal >= 0 ? '+' : ''}{fmtBig(monthTotal)}
-                    </Text>
+                    <Text style={s.monthTotal}>{fmtSigned(monthTotal, fmtBig)}</Text>
                   </TouchableOpacity>
 
-                  {isOpen && (
-                    <View style={s.txList}>
-                      {txs.map((t, i) => {
-                        const isLast = i === txs.length - 1;
-                        const isCash = t.type === 'cash_deposit' || t.type === 'cash_withdrawal';
-                        const total = Math.abs(t.total_value || t.quantity * t.price);
-                        return (
-                          <TouchableOpacity
-                            key={t.id}
-                            style={[s.txRow, !isLast && s.txRowBorder]}
-                            onPress={() => setActionTx(t)}
-                            activeOpacity={0.6}
-                          >
-                            <View style={[s.txIcon, { backgroundColor: `${TX_COLOR[t.type]}22` }]}>
-                              <Ionicons name={TX_ICON[t.type] as any} size={14} color={TX_COLOR[t.type]} />
-                            </View>
-                            <View style={{ flex: 1, minWidth: 0 }}>
-                              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                <Text style={s.txType}>{TX_LABEL[t.type]}</Text>
-                                {!isCash && (
-                                  <Text style={s.txSymbol} numberOfLines={1}>· {t.symbol}</Text>
-                                )}
-                              </View>
-                              <Text style={s.txMeta} numberOfLines={1}>
-                                {!isCash && `${fmtDE(t.quantity, 0)} × ${fmtCurrency(t.price)} · `}
-                                {new Date(t.date).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })}
-                              </Text>
-                            </View>
-                            <Text style={s.txTotal}>{fmtBig(total)}</Text>
-                          </TouchableOpacity>
-                        );
-                      })}
-                    </View>
-                  )}
-                </View>
+                  {isOpen && txs.map(t => {
+                    const cash = isCashTx(t);
+                    return (
+                      <TouchableOpacity
+                        key={t.id}
+                        style={[s.txRow, s.rowBorder]}
+                        onPress={() => setActionTx(t)}
+                        activeOpacity={0.6}
+                      >
+                        <TxIcon txType={t.type} />
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7 }}>
+                            <Text style={s.txType}>{TX_LABEL[t.type]}</Text>
+                            {!cash && <Text style={s.txSymbol} numberOfLines={1}>{t.symbol}</Text>}
+                          </View>
+                          <Text style={s.txMeta} numberOfLines={1}>
+                            {!cash && `${fmtQty(t.quantity)} × ${fmtCurrency(t.price)} · `}
+                            {new Date(t.date).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })}
+                          </Text>
+                        </View>
+                        <Text style={s.txTotal}>{fmtBig(txTotal(t))}</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </Card>
               );
             })}
           </View>
         );
       })}
 
-      {/* Action Sheet Modal */}
+      {/* Aktionen zu einer Buchung */}
       <Modal visible={!!actionTx} transparent animationType="slide" onRequestClose={() => setActionTx(null)}>
-        <Pressable style={s.modalOverlay} onPress={() => setActionTx(null)}>
-          <Pressable style={s.modalSheet} onPress={e => e.stopPropagation()}>
-            <View style={s.modalHandle} />
-            {actionTx && (
+        <Pressable style={s.sheetOverlay} onPress={() => setActionTx(null)}>
+          <Pressable style={s.sheet} onPress={e => e.stopPropagation()}>
+            <View style={s.sheetHandle} />
+            {sheetTx && (
               <>
-                <View style={s.modalHeader}>
-                  <View style={[s.txIcon, { backgroundColor: `${TX_COLOR[actionTx.type]}22` }]}>
-                    <Ionicons name={TX_ICON[actionTx.type] as any} size={16} color={TX_COLOR[actionTx.type]} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.modalTitle}>{TX_LABEL[actionTx.type]} · {actionTx.symbol}</Text>
-                    <Text style={s.modalSub}>
-                      {new Date(actionTx.date).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}
+                <View style={s.sheetHead}>
+                  <TxIcon txType={sheetTx.type} size={36} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={s.sheetTitle} numberOfLines={1}>
+                      {TX_LABEL[sheetTx.type]}{isCashTx(sheetTx) ? '' : ` · ${sheetTx.symbol}`}
+                    </Text>
+                    <Text style={s.sheetMeta} numberOfLines={1}>
+                      {new Date(sheetTx.date).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}
+                      {' · '}{fmtCurrency(txTotal(sheetTx))}
                     </Text>
                   </View>
                 </View>
-                {actionTx.notes && (
-                  <Text style={s.modalNotes}>„{actionTx.notes}"</Text>
+                {sheetTx.notes ? <Text style={s.sheetNotes}>„{sheetTx.notes}“</Text> : null}
+
+                <Card style={{ marginTop: 16 }}>
+                  {!isCashTx(sheetTx) && (
+                    <TouchableOpacity
+                      style={s.sheetAction}
+                      onPress={() => { router.push(`/stock/${sheetTx.symbol}`); setActionTx(null); }}
+                      activeOpacity={0.6}
+                    >
+                      <Ionicons name="stats-chart-outline" size={17} color={theme.text.secondary} />
+                      <Text style={s.sheetActionText}>Aktie öffnen</Text>
+                      <Ionicons name="arrow-forward" size={14} color={theme.text.muted} />
+                    </TouchableOpacity>
+                  )}
+                  <TouchableOpacity
+                    style={[s.sheetAction, !isCashTx(sheetTx) && s.rowBorder]}
+                    onPress={() => { setEditTx(sheetTx); setActionTx(null); }}
+                    activeOpacity={0.6}
+                  >
+                    <Ionicons name="create-outline" size={17} color={theme.text.secondary} />
+                    <Text style={s.sheetActionText}>Bearbeiten</Text>
+                    <Ionicons name="arrow-forward" size={14} color={theme.text.muted} />
+                  </TouchableOpacity>
+                </Card>
+
+                {sheetTx.type === 'sell' ? (
+                  // Ein gelöschter Verkauf muss die Stücke zum damaligen Einstand
+                  // zurückbuchen. Den rechnet nur die Website vollständig (Splits,
+                  // Überträge), deshalb geht das hier nicht.
+                  <Text style={s.sheetHint}>Verkäufe lassen sich in der App nicht löschen, weil dabei der Einstand der Position neu berechnet werden muss. Das geht im Depot auf finclue.de.</Text>
+                ) : (
+                  <Button
+                    label="Löschen"
+                    variant="danger"
+                    icon="trash-outline"
+                    onPress={() => { setDeleteTx(sheetTx); setActionTx(null); }}
+                    style={{ marginTop: 12 }}
+                  />
                 )}
-                <TouchableOpacity
-                  style={s.modalAction}
-                  onPress={() => { router.push(`/stock/${actionTx.symbol}`); setActionTx(null); }}
-                >
-                  <Ionicons name="open-outline" size={18} color={theme.text.primary} />
-                  <Text style={s.modalActionText}>Aktie öffnen</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={s.modalAction}
-                  onPress={() => { setEditTx(actionTx); setActionTx(null); }}
-                >
-                  <Ionicons name="create-outline" size={18} color={theme.text.primary} />
-                  <Text style={s.modalActionText}>Bearbeiten</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[s.modalAction, s.modalActionDanger]}
-                  onPress={() => { setDeleteTx(actionTx); setActionTx(null); }}
-                >
-                  <Ionicons name="trash-outline" size={18} color={theme.accent.negative} />
-                  <Text style={[s.modalActionText, { color: theme.accent.negative }]}>Löschen</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={s.modalCancel} onPress={() => setActionTx(null)}>
-                  <Text style={s.modalCancelText}>Abbrechen</Text>
-                </TouchableOpacity>
+                <Button label="Abbrechen" variant="secondary" onPress={() => setActionTx(null)} style={{ marginTop: 10 }} />
               </>
             )}
           </Pressable>
         </Pressable>
       </Modal>
 
-      {/* Edit Modal */}
+      {/* Bearbeiten */}
       <EditTransactionModal
         transaction={editTx}
         onClose={() => setEditTx(null)}
-        onSaved={() => { setEditTx(null); load(); }}
+        onSaved={() => { setEditTx(null); load(); onChanged?.(); }}
       />
 
-      {/* Realized Gains Modal */}
-      <RealizedGainsModal
-        visible={showRealized}
-        onClose={() => setShowRealized(false)}
-        total={realized.total}
-        perSymbol={realized.perSymbol}
-      />
 
-      {/* Delete Confirm */}
-      <Modal visible={!!deleteTx} transparent animationType="fade" onRequestClose={() => !deleting && setDeleteTx(null)}>
-        <Pressable style={s.confirmOverlay} onPress={() => !deleting && setDeleteTx(null)}>
-          <Pressable style={s.confirmCard} onPress={e => e.stopPropagation()}>
-            <View style={s.confirmIcon}>
-              <Ionicons name="warning-outline" size={28} color={theme.accent.negative} />
-            </View>
-            <Text style={s.confirmTitle}>Transaktion löschen?</Text>
-            <Text style={s.confirmText}>
-              Die Transaktion wird unwiderruflich gelöscht. Bestehende Positionen werden nicht automatisch angepasst.
+      {/* Löschen bestätigen */}
+      <Modal visible={!!deleteTx} transparent animationType="slide" onRequestClose={() => !deleting && setDeleteTx(null)}>
+        <Pressable style={s.sheetOverlay} onPress={() => !deleting && setDeleteTx(null)}>
+          <Pressable style={s.sheet} onPress={e => e.stopPropagation()}>
+            <View style={s.sheetHandle} />
+            <Text style={s.sheetTitle}>Transaktion löschen?</Text>
+            <Text style={s.sheetText}>
+              Die Transaktion wird endgültig gelöscht. Bestand und Bargeld des Depots werden angepasst.
             </Text>
-            <View style={s.confirmActions}>
-              <TouchableOpacity style={[s.confirmBtn, s.confirmCancel]} onPress={() => setDeleteTx(null)} disabled={deleting}>
-                <Text style={s.confirmCancelText}>Abbrechen</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[s.confirmBtn, s.confirmDelete]} onPress={handleDelete} disabled={deleting}>
-                {deleting ? (
-                  <ActivityIndicator color={theme.text.primary} size="small" />
-                ) : (
-                  <Text style={s.confirmDeleteText}>Löschen</Text>
-                )}
-              </TouchableOpacity>
-            </View>
+            <Button label="Transaktion löschen" variant="danger" icon="trash-outline" onPress={handleDelete} loading={deleting} style={{ marginTop: 20 }} />
+            <Button label="Abbrechen" variant="secondary" onPress={() => setDeleteTx(null)} disabled={deleting} style={{ marginTop: 10 }} />
           </Pressable>
         </Pressable>
       </Modal>
@@ -446,167 +435,47 @@ export default function TransactionsView({ portfolioId, refreshKey = 0 }: Props)
 }
 
 const s = StyleSheet.create({
-  // Summary
-  summaryCard: {
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.lg,
-    borderWidth: 1, borderColor: theme.border.default,
-    padding: theme.space.lg,
-  },
-  summaryRow: { flexDirection: 'row', alignItems: 'center' },
-  summaryCell: { flex: 1 },
-  summaryLabel: {
-    color: theme.text.tertiary, fontSize: theme.font.captionSm,
-    fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.wide,
-    textTransform: 'uppercase', marginBottom: 4,
-  },
-  summaryValue: { color: theme.text.primary, fontSize: theme.font.title2, fontWeight: theme.weight.semibold, ...tabularStyle },
-  summaryDivider: { width: 1, height: 28, backgroundColor: theme.border.default },
-  summaryDividerH: { height: 1, backgroundColor: theme.border.default, marginVertical: theme.space.md },
+  rowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default },
+  eyebrow: { ...type.eyebrow, marginBottom: 5 },
 
-  // Realized
-  realizedCard: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.lg,
-    borderWidth: 1, borderColor: theme.border.default,
-    padding: theme.space.lg, marginTop: theme.space.sm,
-  },
-  realizedLabel: {
-    color: theme.text.tertiary, fontSize: theme.font.captionSm,
-    fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.wide,
-    textTransform: 'uppercase', marginBottom: 4,
-  },
-  realizedValue: { fontSize: theme.font.title1, fontWeight: theme.weight.semibold, ...tabularStyle },
-  realizedHint: { color: theme.text.tertiary, fontSize: theme.font.caption, marginTop: 2 },
+  // Geldflüsse
+  summaryRow: { flexDirection: 'row' },
+  summaryCell: { flex: 1, minWidth: 0, paddingHorizontal: 14, paddingVertical: 12 },
+  cellBorder: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: theme.border.default },
+  summaryValue: { color: theme.text.primary, fontSize: 15, fontWeight: theme.weight.medium, ...tabularStyle },
 
-  // Add CTA
-  addCta: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 6, marginTop: theme.space.sm,
-    paddingVertical: theme.space.md + 2,
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.md,
-    borderWidth: 1, borderColor: theme.border.default,
-    borderStyle: 'dashed' as any,
-  },
-  addCtaText: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
+  // Realisierte Gewinne
+  sheetHint: { color: theme.text.tertiary, fontSize: 12.5, lineHeight: 18, marginTop: 14 },
 
-  // Grouped
-  yearLabel: {
-    color: theme.text.tertiary, fontSize: theme.font.caption,
-    fontWeight: theme.weight.bold, letterSpacing: theme.tracking.wider,
-    marginBottom: theme.space.sm, ...tabularStyle,
-  },
-  monthBlock: { marginBottom: theme.space.sm },
-  monthHeader: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    paddingVertical: theme.space.md,
-    paddingHorizontal: theme.space.md,
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.md,
-    borderWidth: 1, borderColor: theme.border.default,
-  },
-  monthLabel: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
-  monthCount: {
-    color: theme.text.tertiary, fontSize: theme.font.captionSm,
-    backgroundColor: theme.bg.cardHover, paddingHorizontal: 6, paddingVertical: 2,
-    borderRadius: 4, fontWeight: theme.weight.semibold,
-  },
-  monthTotal: { fontSize: theme.font.body, fontWeight: theme.weight.semibold, ...tabularStyle },
+  // Jahr und Monat
+  yearLabel: { ...type.meta, fontSize: 12, color: theme.text.secondary, marginBottom: 8, paddingHorizontal: 4 },
+  monthHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, height: 46 },
+  monthLabel: { ...type.h3, fontSize: 14.5 },
+  monthCount: { ...type.meta },
+  monthTotal: { color: theme.text.secondary, fontSize: 12.5, ...tabularStyle },
 
-  txList: {
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.md,
-    borderWidth: 1, borderColor: theme.border.default,
-    marginTop: theme.space.xs,
-    overflow: 'hidden',
-  },
-  txRow: {
-    flexDirection: 'row', alignItems: 'center', gap: theme.space.md,
-    paddingHorizontal: theme.space.md, paddingVertical: theme.space.md - 1,
-  },
-  txRowBorder: { borderBottomWidth: 1, borderBottomColor: theme.border.default },
-  txIcon: {
-    width: 28, height: 28, borderRadius: 8,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  txType: { color: theme.text.primary, fontSize: theme.font.body, fontWeight: theme.weight.semibold },
-  txSymbol: { color: theme.text.secondary, fontSize: theme.font.body, fontWeight: theme.weight.medium, flex: 1 },
-  txMeta: { color: theme.text.tertiary, fontSize: theme.font.captionSm, marginTop: 2, ...tabularStyle },
-  txTotal: { color: theme.text.primary, fontSize: theme.font.body, fontWeight: theme.weight.semibold, ...tabularStyle },
+  txRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11 },
+  txType: { color: theme.text.primary, fontSize: 14, fontWeight: theme.weight.medium },
+  txSymbol: { ...type.meta, fontSize: 12, color: theme.text.secondary, flexShrink: 1 },
+  txMeta: { ...type.meta, marginTop: 3 },
+  txTotal: { color: theme.text.primary, fontSize: 13.5, fontWeight: theme.weight.medium, ...tabularStyle },
 
-  // Empty
-  emptyState: { alignItems: 'center', justifyContent: 'center', paddingVertical: 56, gap: 10 },
-  emptyIcon: {
-    width: 56, height: 56, borderRadius: theme.radius.lg,
-    backgroundColor: theme.bg.card, borderWidth: 1, borderColor: theme.border.default,
-    alignItems: 'center', justifyContent: 'center', marginBottom: theme.space.sm,
-  },
-  emptyTitle: { color: theme.text.primary, fontSize: theme.font.title1, fontWeight: theme.weight.semibold },
-  emptyText: { color: theme.text.tertiary, fontSize: theme.font.body, textAlign: 'center', paddingHorizontal: 32, lineHeight: 18 },
-  primaryBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: theme.text.primary,
-    borderRadius: theme.radius.md, paddingHorizontal: theme.space.xl, paddingVertical: theme.space.md,
-    marginTop: theme.space.md,
-  },
-  primaryBtnText: { color: theme.text.inverse, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
-
-  // Modal Sheet (Action)
-  modalOverlay: { flex: 1, backgroundColor: theme.bg.overlay, justifyContent: 'flex-end' },
-  modalSheet: {
+  // Bottom-Sheets
+  sheetOverlay: { flex: 1, backgroundColor: theme.bg.overlay, justifyContent: 'flex-end' },
+  sheet: {
     backgroundColor: theme.bg.cardElevated,
-    borderTopLeftRadius: theme.radius.xl, borderTopRightRadius: theme.radius.xl,
-    paddingBottom: 34, paddingTop: theme.space.md,
+    borderTopLeftRadius: 22, borderTopRightRadius: 22,
+    paddingHorizontal: theme.space.xl, paddingTop: theme.space.md, paddingBottom: 34,
   },
-  modalHandle: {
+  sheetHandle: {
     width: 36, height: 4, borderRadius: 2, backgroundColor: theme.border.strong,
     alignSelf: 'center', marginBottom: theme.space.lg,
   },
-  modalHeader: {
-    flexDirection: 'row', alignItems: 'center', gap: theme.space.md,
-    paddingHorizontal: theme.space.lg, marginBottom: theme.space.md,
-  },
-  modalTitle: { color: theme.text.primary, fontSize: theme.font.title2, fontWeight: theme.weight.semibold },
-  modalSub: { color: theme.text.tertiary, fontSize: theme.font.bodySm, marginTop: 2 },
-  modalNotes: { color: theme.text.secondary, fontSize: theme.font.body, paddingHorizontal: theme.space.lg, marginBottom: theme.space.md, fontStyle: 'italic' as any },
-  modalAction: {
-    flexDirection: 'row', alignItems: 'center', gap: theme.space.md,
-    paddingHorizontal: theme.space.lg, paddingVertical: theme.space.md + 2,
-    borderTopWidth: 1, borderTopColor: theme.border.default,
-  },
-  modalActionDanger: {},
-  modalActionText: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.medium },
-  modalCancel: {
-    marginHorizontal: theme.space.lg, marginTop: theme.space.md,
-    paddingVertical: theme.space.md + 2, borderRadius: theme.radius.md,
-    backgroundColor: theme.bg.card,
-    borderWidth: 1, borderColor: theme.border.default,
-    alignItems: 'center',
-  },
-  modalCancelText: { color: theme.text.secondary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
-
-  // Confirm
-  confirmOverlay: { flex: 1, backgroundColor: theme.bg.overlay, alignItems: 'center', justifyContent: 'center', padding: theme.space.xl },
-  confirmCard: {
-    width: '100%', backgroundColor: theme.bg.cardElevated,
-    borderRadius: theme.radius.xl, padding: theme.space.xl,
-    borderWidth: 1, borderColor: theme.border.default,
-    alignItems: 'center',
-  },
-  confirmIcon: {
-    width: 56, height: 56, borderRadius: 28,
-    backgroundColor: theme.accent.negativeSoft,
-    alignItems: 'center', justifyContent: 'center',
-    marginBottom: theme.space.md,
-  },
-  confirmTitle: { color: theme.text.primary, fontSize: theme.font.title1, fontWeight: theme.weight.semibold, marginBottom: theme.space.sm, textAlign: 'center' },
-  confirmText: { color: theme.text.tertiary, fontSize: theme.font.body, textAlign: 'center', lineHeight: 19, marginBottom: theme.space.lg },
-  confirmActions: { flexDirection: 'row', gap: theme.space.sm, width: '100%' },
-  confirmBtn: { flex: 1, paddingVertical: theme.space.md + 2, borderRadius: theme.radius.md, alignItems: 'center' },
-  confirmCancel: { backgroundColor: theme.bg.card, borderWidth: 1, borderColor: theme.border.default },
-  confirmCancelText: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
-  confirmDelete: { backgroundColor: theme.accent.negative },
-  confirmDeleteText: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
+  sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  sheetTitle: { ...type.h2 },
+  sheetMeta: { ...type.meta, fontSize: 11.5, marginTop: 4 },
+  sheetNotes: { color: theme.text.secondary, fontSize: 13.5, lineHeight: 20, marginTop: 14 },
+  sheetText: { color: theme.text.secondary, fontSize: 14, lineHeight: 20.5, marginTop: 8 },
+  sheetAction: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, height: 50 },
+  sheetActionText: { flex: 1, color: theme.text.primary, fontSize: 14.5, fontWeight: theme.weight.medium },
 });

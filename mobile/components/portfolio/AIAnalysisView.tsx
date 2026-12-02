@@ -1,21 +1,23 @@
 import { useState, useEffect } from 'react';
-import {
-  View, Text, ScrollView, TouchableOpacity, ActivityIndicator, StyleSheet, Alert,
-} from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Linking } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle as SvgCircle } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { supabase, checkIsPremium } from '../../lib/auth';
-import { theme, tabularStyle, perfColor } from '../../lib/theme';
+import { theme, type, tabularStyle } from '../../lib/theme';
 import StockLogo from '../StockLogo';
+import QuarterMark, { QuarterLoader, LoadingBlock } from '../ui/QuarterMark';
+import { Card, SectionHeader, Button, EmptyState } from '../ui/Controls';
 
 const BASE_URL = 'https://finclue.de';
 
+type Signal = 'bullish' | 'neutral' | 'bearish';
+
 interface Position {
   ticker: string;
-  signal: 'bullish' | 'neutral' | 'bearish';
-  score: number;
+  signal: Signal;
+  score: number | null;
   reason: string;
   superInvestorActivity?: string;
   newsHighlight?: string;
@@ -34,47 +36,68 @@ interface HoldingInput {
   quantity: number;
   value: number;
   gain_loss_percent: number;
+  /** Name der Position. Der Server sucht damit Nachrichten und zerlegt ETFs. */
+  name?: string;
+  isin?: string | null;
 }
 
 interface Props {
   holdings: HoldingInput[];
 }
 
-const SIGNAL_LABEL: Record<string, string> = {
-  bullish: 'Bullish', neutral: 'Neutral', bearish: 'Bearish',
+const SIGNAL_LABEL: Record<Signal, string> = {
+  bullish: 'Positiv', neutral: 'Neutral', bearish: 'Kritisch',
 };
-const SIGNAL_ICON: Record<string, string> = {
+const SIGNAL_ICON: Record<Signal, keyof typeof Ionicons.glyphMap> = {
   bullish: 'trending-up', neutral: 'remove', bearish: 'trending-down',
 };
-const SIGNAL_COLOR: Record<string, string> = {
-  bullish: theme.accent.positive, neutral: theme.text.tertiary, bearish: theme.accent.negative,
+
+const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+const score = (v: unknown): number | null => {
+  const n = typeof v === 'number' ? v : Number(v);
+  return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : null;
 };
 
-function scoreColor(score: number): string {
-  if (score >= 70) return theme.accent.positive;
-  if (score >= 40) return theme.accent.warning;
-  return theme.accent.negative;
+/**
+ * Die Antwort stammt aus einem Sprachmodell und wird vom Server nicht geprüft.
+ * Fehlt etwas, darf die Ansicht nicht abstürzen: unvollständige Positionen
+ * fallen weg, ohne Gesamtwert gilt die Analyse als fehlgeschlagen.
+ */
+function normalize(data: any): AnalysisResult | null {
+  const portfolioScore = score(data?.portfolioScore);
+  if (portfolioScore === null) return null;
+  const positions: Position[] = (Array.isArray(data?.positions) ? data.positions : [])
+    .filter((p: any) => text(p?.ticker))
+    .map((p: any) => ({
+      ticker: text(p.ticker).toUpperCase(),
+      signal: p.signal === 'bullish' || p.signal === 'bearish' ? p.signal : 'neutral',
+      score: score(p.score),
+      reason: text(p.reason),
+      superInvestorActivity: text(p.superInvestorActivity) || undefined,
+      newsHighlight: text(p.newsHighlight) || undefined,
+    }));
+  return {
+    portfolioScore,
+    portfolioVerdict: text(data?.portfolioVerdict),
+    positions,
+    topInsight: text(data?.topInsight),
+    timestamp: text(data?.timestamp) || new Date().toISOString(),
+  };
 }
 
-// Score-Ring (SVG)
-function ScoreRing({ score, size = 120 }: { score: number; size?: number }) {
-  const stroke = 10;
+// Ring um den Gesamtwert. Neutral gehalten: Grün und Rot stehen nur für Gewinn und Verlust.
+function ScoreRing({ value, size = 104 }: { value: number; size?: number }) {
+  const stroke = 7;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (score / 100) * circumference;
-  const color = scoreColor(score);
+  const offset = circumference - (value / 100) * circumference;
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={{ transform: [{ rotate: '-90deg' }] }}>
+        <SvgCircle cx={size / 2} cy={size / 2} r={radius} stroke={theme.border.default} strokeWidth={stroke} fill="transparent" />
         <SvgCircle
           cx={size / 2} cy={size / 2} r={radius}
-          stroke={theme.bg.cardHover}
-          strokeWidth={stroke}
-          fill="transparent"
-        />
-        <SvgCircle
-          cx={size / 2} cy={size / 2} r={radius}
-          stroke={color}
+          stroke={theme.text.primary}
           strokeWidth={stroke}
           fill="transparent"
           strokeDasharray={`${circumference} ${circumference}`}
@@ -83,16 +106,12 @@ function ScoreRing({ score, size = 120 }: { score: number; size?: number }) {
         />
       </Svg>
       <View style={{ position: 'absolute', alignItems: 'center' }}>
-        <Text style={[ringStyles.score, { color }]}>{Math.round(score)}</Text>
-        <Text style={ringStyles.outOf}>/ 100</Text>
+        <Text style={s.ringScore}>{Math.round(value)}</Text>
+        <Text style={s.ringOutOf}>von 100</Text>
       </View>
     </View>
   );
 }
-const ringStyles = StyleSheet.create({
-  score: { fontSize: 28, fontWeight: theme.weight.bold, letterSpacing: theme.tracking.tight, ...tabularStyle },
-  outOf: { color: theme.text.tertiary, fontSize: theme.font.captionSm, marginTop: -2 },
-});
 
 export default function AIAnalysisView({ holdings }: Props) {
   const [premiumChecked, setPremiumChecked] = useState(false);
@@ -126,22 +145,27 @@ export default function AIAnalysisView({ holdings }: Props) {
       });
 
       if (res.status === 429) {
-        throw new Error('Du hast das Analyse-Limit erreicht (5 pro 30 Minuten). Bitte später erneut versuchen.');
+        throw new Error('Du hast das Limit von 5 Analysen in 30 Minuten erreicht. Bitte versuche es später erneut.');
       }
       if (res.status === 403) {
+        // Der Server entscheidet über den Premium-Zugang, nicht die App
         setIsPremium(false);
         return;
       }
+      if (res.status === 401) {
+        throw new Error('Deine Anmeldung ist abgelaufen. Bitte melde dich neu an.');
+      }
       if (!res.ok) {
-        const errJson = await res.json().catch(() => ({}));
-        throw new Error(errJson?.error || 'Analyse fehlgeschlagen');
+        throw new Error('Die Analyse konnte gerade nicht erstellt werden. Bitte versuche es erneut.');
       }
 
-      const data = await res.json();
-      setAnalysis(data);
+      const result = normalize(await res.json());
+      if (!result) throw new Error('Die Analyse kam unvollständig zurück. Bitte versuche es erneut.');
+      setAnalysis(result);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (e: any) {
-      setError(e.message || 'Analyse fehlgeschlagen');
+      const offline = /network request failed|failed to fetch/i.test(e?.message || '');
+      setError(offline ? 'Keine Verbindung. Prüfe dein Netz und versuche es erneut.' : (e.message || 'Die Analyse ist fehlgeschlagen.'));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       setLoading(false);
@@ -149,338 +173,199 @@ export default function AIAnalysisView({ holdings }: Props) {
   }
 
   if (!premiumChecked) {
-    return <ActivityIndicator color={theme.accent.positive} style={{ marginTop: 32 }} />;
+    return <LoadingBlock compact />;
   }
 
-  // Premium-Gate
+  // Nur mit Premium. Bewusst ohne Kaufaufruf und ohne Hinweis auf einen Kaufweg (App Store 3.1.1).
   if (!isPremium) {
     return (
-      <View style={s.gateCard}>
-        <View style={s.gateIcon}>
-          <Ionicons name="sparkles" size={32} color="#BF5AF2" />
+      <Card padded>
+        <View style={s.gateTag}>
+          <Ionicons name="lock-closed-outline" size={12} color={theme.text.tertiary} />
+          <Text style={s.eyebrow}>Nur mit Premium</Text>
         </View>
-        <Text style={s.gateTitle}>KI-Portfolio-Analyse</Text>
-        <Text style={s.gateText}>
-          Hol dir Premium für die tiefgehende Analyse deines Portfolios — Risiken, Klumpen, News zu deinen Aktien und konkrete Optimierungs-Ideen.
+        <Text style={s.cardTitle}>KI-Analyse</Text>
+        <Text style={s.cardText}>
+          Die KI-Analyse bewertet dein Depot und jede einzelne Position anhand von Kennzahlen, Nachrichten und den Käufen der Superinvestoren.
         </Text>
-        <View style={s.gateFeatures}>
-          <View style={s.gateFeature}>
-            <Ionicons name="shield-checkmark" size={16} color={theme.accent.positive} />
-            <Text style={s.gateFeatureText}>Portfolio-Score (0–100) mit Begründung</Text>
-          </View>
-          <View style={s.gateFeature}>
-            <Ionicons name="newspaper" size={16} color={theme.accent.info} />
-            <Text style={s.gateFeatureText}>Aktuelle News zu jeder Position</Text>
-          </View>
-          <View style={s.gateFeature}>
-            <Ionicons name="people" size={16} color={theme.accent.warning} />
-            <Text style={s.gateFeatureText}>Superinvestoren-Aktivität live</Text>
-          </View>
-          <View style={s.gateFeature}>
-            <Ionicons name="bulb" size={16} color="#BF5AF2" />
-            <Text style={s.gateFeatureText}>Konkrete Optimierungs-Ideen</Text>
-          </View>
-        </View>
-      </View>
+      </Card>
     );
   }
 
-  // Empty holdings
   if (holdings.length === 0) {
     return (
-      <View style={s.emptyCard}>
-        <Ionicons name="briefcase-outline" size={32} color={theme.text.tertiary} />
-        <Text style={s.emptyTitle}>Kein Portfolio</Text>
-        <Text style={s.emptyText}>Lege erst Positionen an, um eine Analyse zu starten.</Text>
-      </View>
+      <EmptyState
+        mark={0}
+        title="Noch keine Positionen"
+        text="Trag zuerst einen Kauf ein. Danach kannst du dein Depot analysieren lassen."
+      />
     );
   }
 
-  // Initial state (before analysis)
-  if (!analysis && !loading) {
-    return (
-      <View>
-        <View style={s.startCard}>
-          <View style={s.startIcon}>
-            <Ionicons name="sparkles" size={32} color="#BF5AF2" />
-          </View>
-          <Text style={s.startTitle}>Bereit für deine KI-Analyse</Text>
-          <Text style={s.startText}>
-            Finclue AI analysiert deine {holdings.length} Positionen — Score, Risiko, News und konkrete Insights.
-          </Text>
-          <TouchableOpacity style={s.runBtn} onPress={runAnalysis}>
-            <Ionicons name="sparkles" size={16} color={theme.text.inverse} />
-            <Text style={s.runBtnText}>Analyse starten</Text>
-          </TouchableOpacity>
-          {error && (
-            <Text style={s.errorText}>{error}</Text>
-          )}
-          <Text style={s.startHint}>
-            Dauert ca. 30–60 Sekunden · Maximal 5 Analysen pro 30 Min.
-          </Text>
-        </View>
-      </View>
-    );
-  }
-
-  // Loading state
+  // Analyse läuft
   if (loading) {
     return (
-      <View>
-        <View style={s.loadingCard}>
-          <ActivityIndicator color="#BF5AF2" size="large" />
-          <Text style={s.loadingTitle}>KI analysiert dein Portfolio…</Text>
-          <Text style={s.loadingText}>
-            Aktienkurse abrufen · News durchsuchen · Superinvestoren-Aktivität prüfen · Score berechnen
-          </Text>
-        </View>
-        {/* Skeleton positions */}
-        {[1, 2, 3].map(i => (
-          <View key={i} style={s.skeletonCard}>
-            <View style={s.skeletonRow}>
-              <View style={s.skeletonAvatar} />
-              <View style={{ flex: 1 }}>
-                <View style={s.skeletonLine} />
-                <View style={[s.skeletonLine, { width: '60%', marginTop: 6 }]} />
-              </View>
-            </View>
-          </View>
-        ))}
-      </View>
+      <Card padded style={{ alignItems: 'center', paddingVertical: 36 }}>
+        <QuarterLoader size={26} />
+        <Text style={[s.cardTitle, { marginTop: 18, textAlign: 'center' }]}>Finclue AI liest dein Depot</Text>
+        <Text style={[s.cardText, { textAlign: 'center' }]}>
+          Kurse, Nachrichten und die Käufe der Superinvestoren werden zusammengetragen. Das dauert meist 30 bis 60 Sekunden.
+        </Text>
+      </Card>
     );
   }
 
-  // Result
-  if (!analysis) return null;
+  // Vor der ersten Analyse
+  if (!analysis) {
+    return (
+      <Card padded>
+        <QuarterMark filled={4} size={22} />
+        <Text style={[s.cardTitle, { marginTop: 16 }]}>Depot analysieren lassen</Text>
+        <Text style={s.cardText}>
+          Finclue AI bewertet {holdings.length === 1 ? 'deine Position' : `deine ${holdings.length} Positionen`}: Kennzahlen, Nachrichten und was die Superinvestoren gerade tun.
+        </Text>
+        {error ? (
+          <View style={s.errorBox}>
+            <Text style={s.errorText}>{error}</Text>
+          </View>
+        ) : null}
+        <Button label={error ? 'Erneut versuchen' : 'Analyse starten'} onPress={runAnalysis} style={{ marginTop: 18 }} />
+        <Text style={s.hint}>30 bis 60 Sekunden · höchstens 5 Analysen in 30 Minuten</Text>
+        {/* Offenlegung vor dem Start: Depotdaten gehen an einen KI-Dienst (App Store 5.1.2) */}
+        <Text style={s.disclosure}>
+          Mit dem Start gehen Kürzel, Stückzahl und Wert deiner Positionen an OpenAI, auch in die USA. Dein Name und deine E-Mail gehen nicht mit.{' '}
+          <Text style={s.disclosureLink} onPress={() => Linking.openURL('https://finclue.de/privacy')}>Datenschutz</Text>
+        </Text>
+      </Card>
+    );
+  }
+
   return (
     <View>
-      {/* Score Card */}
-      <View style={s.scoreCard}>
-        <ScoreRing score={analysis.portfolioScore} />
-        <View style={{ flex: 1, marginLeft: 16 }}>
-          <Text style={s.scoreLabel}>PORTFOLIO-SCORE</Text>
-          <Text style={s.scoreVerdict}>{analysis.portfolioVerdict}</Text>
+      {/* Gesamtwert */}
+      <Card padded style={s.scoreCard}>
+        <ScoreRing value={analysis.portfolioScore} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={s.eyebrow}>Depot-Score</Text>
+          {analysis.portfolioVerdict ? <Text style={s.verdict}>{analysis.portfolioVerdict}</Text> : null}
         </View>
-      </View>
+      </Card>
 
-      {/* Top Insight */}
-      <View style={s.insightCard}>
-        <View style={s.insightHeader}>
-          <Ionicons name="bulb" size={16} color={theme.accent.warning} />
-          <Text style={s.insightLabel}>WICHTIGSTE ERKENNTNIS</Text>
-        </View>
-        <Text style={s.insightText}>{analysis.topInsight}</Text>
-      </View>
-
-      {/* Positions */}
-      <Text style={s.positionsLabel}>POSITIONS-ANALYSE</Text>
-      {analysis.positions.map((p, i) => (
-        <TouchableOpacity
-          key={`${p.ticker}-${i}`}
-          style={s.positionCard}
-          onPress={() => router.push(`/stock/${p.ticker}`)}
-          activeOpacity={0.7}
-        >
-          <View style={s.positionHeader}>
-            <StockLogo ticker={p.ticker} size={36} borderRadius={8} />
-            <View style={{ flex: 1, marginLeft: 10, minWidth: 0 }}>
-              <Text style={s.positionTicker}>{p.ticker}</Text>
-              <View style={s.signalRow}>
-                <View style={[s.signalBadge, { backgroundColor: `${SIGNAL_COLOR[p.signal]}22` }]}>
-                  <Ionicons name={SIGNAL_ICON[p.signal] as any} size={11} color={SIGNAL_COLOR[p.signal]} />
-                  <Text style={[s.signalText, { color: SIGNAL_COLOR[p.signal] }]}>{SIGNAL_LABEL[p.signal]}</Text>
-                </View>
-                <Text style={[s.positionScore, { color: scoreColor(p.score) }]}>
-                  {Math.round(p.score)}/100
-                </Text>
-              </View>
-            </View>
+      {/* Wichtigste Beobachtung, als Antwortblatt auf Papier */}
+      {analysis.topInsight ? (
+        <View style={s.paperCard}>
+          <View style={s.paperHead}>
+            <QuarterMark filled={4} size={14} light />
+            <Text style={s.paperTitle}>Wichtigste Beobachtung</Text>
           </View>
-          <Text style={s.positionReason}>{p.reason}</Text>
-          {p.superInvestorActivity && (
-            <View style={s.positionMeta}>
-              <Ionicons name="people-outline" size={13} color={theme.accent.warning} />
-              <Text style={s.positionMetaText} numberOfLines={2}>{p.superInvestorActivity}</Text>
-            </View>
-          )}
-          {p.newsHighlight && (
-            <View style={s.positionMeta}>
-              <Ionicons name="newspaper-outline" size={13} color={theme.accent.info} />
-              <Text style={s.positionMetaText} numberOfLines={2}>{p.newsHighlight}</Text>
-            </View>
-          )}
-        </TouchableOpacity>
-      ))}
+          <Text style={s.paperText}>{analysis.topInsight}</Text>
+        </View>
+      ) : null}
 
-      {/* Disclaimer */}
-      <View style={s.disclaimer}>
-        <Ionicons name="information-circle-outline" size={14} color={theme.text.tertiary} />
-        <Text style={s.disclaimerText}>
-          Diese Analyse dient ausschließlich zu Informationszwecken und stellt keine Anlageberatung dar.
-        </Text>
-      </View>
+      {/* Positionen */}
+      {analysis.positions.length > 0 && (
+        <View style={{ marginTop: 26 }}>
+          <SectionHeader title="Positionen im Einzelnen" meta={String(analysis.positions.length)} />
+          <Card>
+            {analysis.positions.map((p, i) => (
+              <TouchableOpacity
+                key={`${p.ticker}-${i}`}
+                style={[s.position, i > 0 && s.rowBorder]}
+                onPress={() => router.push(`/stock/${p.ticker}`)}
+                activeOpacity={0.7}
+              >
+                <View style={s.positionHead}>
+                  <StockLogo ticker={p.ticker} size={32} borderRadius={8} />
+                  <Text style={s.positionTicker} numberOfLines={1}>{p.ticker}</Text>
+                  <View style={s.signal}>
+                    <Ionicons name={SIGNAL_ICON[p.signal]} size={12} color={theme.text.secondary} />
+                    <Text style={s.signalText}>{SIGNAL_LABEL[p.signal]}</Text>
+                  </View>
+                  {p.score !== null ? <Text style={s.positionScore}>{Math.round(p.score)}/100</Text> : null}
+                </View>
+                {p.reason ? <Text style={s.positionReason}>{p.reason}</Text> : null}
+                {p.superInvestorActivity ? (
+                  <View style={s.positionMeta}>
+                    <Ionicons name="people-outline" size={13} color={theme.text.tertiary} style={{ marginTop: 2 }} />
+                    <Text style={s.positionMetaText}>{p.superInvestorActivity}</Text>
+                  </View>
+                ) : null}
+                {p.newsHighlight ? (
+                  <View style={s.positionMeta}>
+                    <Ionicons name="newspaper-outline" size={13} color={theme.text.tertiary} style={{ marginTop: 2 }} />
+                    <Text style={s.positionMetaText}>{p.newsHighlight}</Text>
+                  </View>
+                ) : null}
+              </TouchableOpacity>
+            ))}
+          </Card>
+        </View>
+      )}
 
-      {/* Re-run Button */}
-      <TouchableOpacity style={s.refreshBtn} onPress={runAnalysis} disabled={loading}>
-        <Ionicons name="refresh" size={16} color={theme.text.primary} />
-        <Text style={s.refreshBtnText}>Erneut analysieren</Text>
-      </TouchableOpacity>
+      <Text style={s.disclaimer}>
+        Die Analyse dient nur der Information und ist keine Anlageberatung.
+      </Text>
+
+      {error ? (
+        <View style={[s.errorBox, { marginTop: 12 }]}>
+          <Text style={s.errorText}>{error}</Text>
+        </View>
+      ) : null}
+
+      <Button label="Erneut analysieren" variant="secondary" icon="refresh" onPress={runAnalysis} style={{ marginTop: 14 }} />
 
       <Text style={s.timestamp}>
-        Generiert: {new Date(analysis.timestamp).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}
+        Stand {new Date(analysis.timestamp).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}
       </Text>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  // Gate (Premium)
-  gateCard: {
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.lg, padding: theme.space.xxl,
-    borderWidth: 1, borderColor: theme.border.default,
-    alignItems: 'center',
-  },
-  gateIcon: {
-    width: 64, height: 64, borderRadius: 32,
-    backgroundColor: 'rgba(191,90,242,0.12)',
-    alignItems: 'center', justifyContent: 'center',
-    marginBottom: theme.space.lg,
-  },
-  gateTitle: { color: theme.text.primary, fontSize: theme.font.title1, fontWeight: theme.weight.semibold, marginBottom: theme.space.sm },
-  gateText: { color: theme.text.tertiary, fontSize: theme.font.body, textAlign: 'center', lineHeight: 19, marginBottom: theme.space.lg },
-  gateFeatures: { width: '100%', gap: 10, marginBottom: theme.space.lg },
-  gateFeature: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  gateFeatureText: { color: theme.text.secondary, fontSize: theme.font.body },
-  upgradeBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: '#BF5AF2',
-    borderRadius: theme.radius.md,
-    paddingHorizontal: theme.space.xl, paddingVertical: theme.space.md + 2,
-  },
-  upgradeBtnText: { color: theme.text.inverse, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
+  rowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default },
+  eyebrow: { ...type.eyebrow },
 
-  // Empty
-  emptyCard: {
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.lg, padding: theme.space.xxl,
-    borderWidth: 1, borderColor: theme.border.default,
-    alignItems: 'center', gap: 8,
-  },
-  emptyTitle: { color: theme.text.primary, fontSize: theme.font.title2, fontWeight: theme.weight.semibold, marginTop: 8 },
-  emptyText: { color: theme.text.tertiary, fontSize: theme.font.body, textAlign: 'center' },
+  cardTitle: { ...type.h2 },
+  cardText: { color: theme.text.secondary, fontSize: 14, lineHeight: 20.5, marginTop: 8 },
+  hint: { ...type.meta, textAlign: 'center', marginTop: 12 },
+  disclosure: { color: theme.text.tertiary, fontSize: 12, lineHeight: 17, textAlign: 'center', marginTop: 12 },
+  disclosureLink: { color: theme.text.secondary, textDecorationLine: 'underline' },
 
-  // Start
-  startCard: {
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.lg, padding: theme.space.xxl,
-    borderWidth: 1, borderColor: theme.border.default,
-    alignItems: 'center',
-  },
-  startIcon: {
-    width: 64, height: 64, borderRadius: 32,
-    backgroundColor: 'rgba(191,90,242,0.12)',
-    alignItems: 'center', justifyContent: 'center',
-    marginBottom: theme.space.lg,
-  },
-  startTitle: { color: theme.text.primary, fontSize: theme.font.title1, fontWeight: theme.weight.semibold, marginBottom: theme.space.sm, textAlign: 'center' },
-  startText: { color: theme.text.tertiary, fontSize: theme.font.body, textAlign: 'center', lineHeight: 19, marginBottom: theme.space.lg },
-  runBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: theme.text.primary,
-    borderRadius: theme.radius.md,
-    paddingHorizontal: theme.space.xl, paddingVertical: theme.space.md + 2,
-    marginBottom: theme.space.md,
-  },
-  runBtnText: { color: theme.text.inverse, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
-  startHint: { color: theme.text.tertiary, fontSize: theme.font.captionSm, textAlign: 'center', marginTop: 8 },
-  errorText: { color: theme.accent.negative, fontSize: theme.font.body, textAlign: 'center', marginTop: 8, lineHeight: 18 },
+  gateTag: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 12 },
 
-  // Loading
-  loadingCard: {
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.lg, padding: theme.space.xxl,
-    borderWidth: 1, borderColor: theme.border.default,
-    alignItems: 'center',
+  errorBox: {
+    marginTop: 14, paddingHorizontal: 12, paddingVertical: 10,
+    borderRadius: 10, borderWidth: 1, borderColor: theme.border.strong,
   },
-  loadingTitle: { color: theme.text.primary, fontSize: theme.font.title2, fontWeight: theme.weight.semibold, marginTop: theme.space.md },
-  loadingText: { color: theme.text.tertiary, fontSize: theme.font.bodySm, textAlign: 'center', lineHeight: 16, marginTop: theme.space.sm },
-  skeletonCard: {
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.lg, padding: theme.space.lg,
-    borderWidth: 1, borderColor: theme.border.default,
-    marginTop: theme.space.sm,
-  },
-  skeletonRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  skeletonAvatar: { width: 32, height: 32, borderRadius: 8, backgroundColor: theme.bg.cardHover },
-  skeletonLine: { height: 10, backgroundColor: theme.bg.cardHover, borderRadius: 4 },
+  errorText: { color: theme.text.primary, fontSize: 13, lineHeight: 18.5 },
 
-  // Result: Score
-  scoreCard: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.lg, padding: theme.space.lg,
+  // Gesamtwert
+  scoreCard: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  ringScore: { fontFamily: theme.family.display, fontSize: 30, letterSpacing: -1, color: theme.text.primary, fontVariant: ['tabular-nums'] },
+  ringOutOf: { ...type.meta, fontSize: 10, marginTop: -1 },
+  verdict: { color: theme.text.primary, fontSize: 13.5, lineHeight: 19.5, marginTop: 7 },
+
+  // Antwortblatt
+  paperCard: { backgroundColor: theme.paper.bg, borderRadius: 14, padding: 16, marginTop: 8 },
+  paperHead: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 10 },
+  paperTitle: { fontFamily: theme.family.display, fontSize: 15, letterSpacing: -0.2, color: theme.paper.text },
+  paperText: { color: theme.paper.text, fontSize: 14.5, lineHeight: 21.5 },
+
+  // Positionen
+  position: { paddingHorizontal: 14, paddingVertical: 13 },
+  positionHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  positionTicker: { flex: 1, color: theme.text.primary, fontSize: 14, fontFamily: theme.family.monoMedium, letterSpacing: -0.2 },
+  signal: {
+    flexDirection: 'row', alignItems: 'center', gap: 5,
+    height: 24, paddingHorizontal: 8, borderRadius: 7,
     borderWidth: 1, borderColor: theme.border.default,
   },
-  scoreLabel: {
-    color: theme.text.tertiary, fontSize: theme.font.captionSm,
-    fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.wider,
-    textTransform: 'uppercase', marginBottom: 6,
-  },
-  scoreVerdict: { color: theme.text.primary, fontSize: theme.font.body, lineHeight: 18 },
+  signalText: { color: theme.text.secondary, fontSize: 11.5, fontWeight: theme.weight.medium },
+  positionScore: { color: theme.text.primary, fontSize: 12.5, minWidth: 48, textAlign: 'right', ...tabularStyle },
+  positionReason: { color: theme.text.secondary, fontSize: 13.5, lineHeight: 19.5, marginTop: 10 },
+  positionMeta: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 8 },
+  positionMetaText: { flex: 1, color: theme.text.tertiary, fontSize: 12.5, lineHeight: 17.5 },
 
-  // Insight
-  insightCard: {
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.lg, padding: theme.space.lg,
-    borderWidth: 1, borderColor: theme.border.default,
-    marginTop: theme.space.sm,
-  },
-  insightHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: theme.space.sm },
-  insightLabel: {
-    color: theme.text.tertiary, fontSize: theme.font.captionSm,
-    fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.wider,
-  },
-  insightText: { color: theme.text.primary, fontSize: theme.font.body, lineHeight: 19 },
-
-  // Positions
-  positionsLabel: {
-    color: theme.text.tertiary, fontSize: theme.font.captionSm,
-    fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.wider,
-    textTransform: 'uppercase', marginTop: theme.space.lg, marginBottom: theme.space.sm,
-  },
-  positionCard: {
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.lg, padding: theme.space.lg,
-    borderWidth: 1, borderColor: theme.border.default,
-    marginBottom: theme.space.sm,
-  },
-  positionHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: theme.space.sm },
-  positionTicker: { color: theme.text.primary, fontSize: theme.font.title2, fontWeight: theme.weight.semibold },
-  signalRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
-  signalBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: theme.radius.sm },
-  signalText: { fontSize: theme.font.captionSm, fontWeight: theme.weight.semibold },
-  positionScore: { fontSize: theme.font.bodySm, fontWeight: theme.weight.semibold, ...tabularStyle },
-  positionReason: { color: theme.text.secondary, fontSize: theme.font.body, lineHeight: 18 },
-  positionMeta: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: theme.space.sm },
-  positionMetaText: { flex: 1, color: theme.text.tertiary, fontSize: theme.font.bodySm, lineHeight: 16 },
-
-  // Disclaimer
-  disclaimer: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: 6,
-    marginTop: theme.space.lg, paddingHorizontal: theme.space.md, paddingVertical: theme.space.sm,
-  },
-  disclaimerText: { flex: 1, color: theme.text.tertiary, fontSize: theme.font.captionSm, lineHeight: 14 },
-
-  refreshBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.md,
-    paddingVertical: theme.space.md + 2,
-    marginTop: theme.space.sm,
-    borderWidth: 1, borderColor: theme.border.default,
-  },
-  refreshBtnText: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
-
-  timestamp: { color: theme.text.tertiary, fontSize: theme.font.captionSm, textAlign: 'center', marginTop: theme.space.md, ...tabularStyle },
+  disclaimer: { color: theme.text.tertiary, fontSize: 11.5, lineHeight: 16, marginTop: 16, paddingHorizontal: 4 },
+  timestamp: { ...type.meta, textAlign: 'center', marginTop: 12 },
 });

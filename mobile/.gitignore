@@ -10,3 +10,10 @@ dist/
 web-build/
 .env.local
 .env*.local
+
+# Lokal erzeugte Native-Projekte (expo prebuild); EAS baut sie selbst
+/ios
+/android
+
+# App-Store-Screenshots (lokal erzeugt)
+/store-screenshots

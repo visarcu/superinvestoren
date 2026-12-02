@@ -1,18 +1,25 @@
-import { useState, useCallback, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl, StyleSheet, Modal, Pressable } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, RefreshControl, StyleSheet, Modal, Pressable } from 'react-native';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../../lib/auth';
 import StockLogo from '../../components/StockLogo';
-import { theme, tabularStyle, perfColor } from '../../lib/theme';
+import { theme, tabularStyle, perfColor, type } from '../../lib/theme';
 import SideDrawer, { DrawerButton } from '../../components/SideDrawer';
 import { getBrokerConfig, getBrokerColor, getBrokerDisplayName, BrokerType } from '../../lib/brokerConfig';
 import ValueChart from '../../components/portfolio/ValueChart';
-import AllocationDonut from '../../components/portfolio/AllocationDonut';
+import AllocationCity from '../../components/portfolio/AllocationCity';
 import TransactionsView from '../../components/portfolio/TransactionsView';
 import AIAnalysisView from '../../components/portfolio/AIAnalysisView';
 import DepotOnboarding from '../../components/portfolio/DepotOnboarding';
+import { Segmented, UnderlineTabs, IconButton, Button, EmptyState } from '../../components/ui/Controls';
+import { LoadingBlock } from '../../components/ui/QuarterMark';
+import Spinner from '../../components/ui/Spinner';
+import { countedDepots, isSampleDepot } from '../../lib/depots';
+import { useInvestorDirectory, investorDisplayName } from '../../lib/investors';
+import InvestorAvatar from '../../components/InvestorAvatar';
+import { detectTickerCurrency } from '../../lib/currency';
 // Currency conversion now happens server-side in /api/portfolio/summary
 
 const BASE_URL = 'https://finclue.de';
@@ -40,7 +47,7 @@ const SECTOR_DE: Record<string, string> = {
   'Basic Materials': 'Materialien',
   'Real Estate': 'Immobilien',
   'Utilities': 'Versorger',
-  'Unknown': 'Unbekannt',
+  'Unknown': 'ETFs und ohne Sektor',
 };
 function translateSector(s: string): string { return SECTOR_DE[s] || s; }
 
@@ -48,8 +55,12 @@ function fmtDE(v: number, d = 2) {
   return Math.abs(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 function fmtCurrency(v: number) { return `${fmtDE(v)} €`; }
+/** Stückzahl deutsch geschrieben, Bruchstücke auf höchstens drei Stellen */
+function fmtQty(v: number) {
+  return v.toLocaleString('de-DE', { maximumFractionDigits: Math.abs(v) >= 100 ? 2 : 3 });
+}
 function fmtPct(v: number, sign = true) {
-  return `${sign && v >= 0 ? '+' : sign && v < 0 ? '-' : ''}${fmtDE(Math.abs(v))} %`;
+  return `${sign && v >= 0 ? '+' : sign && v < 0 ? '−' : ''}${fmtDE(Math.abs(v))} %`;
 }
 function fmtBig(v: number) {
   if (v >= 1e9) return `${fmtDE(v / 1e9, 1)} Mrd. €`;
@@ -79,6 +90,8 @@ function dividendDate(d: DivInfo): string | null {
 
 export default function PortfolioScreen() {
   const [showDrawer, setShowDrawer] = useState(false);
+  const investorDir = useInvestorDirectory();
+  const [showAllSi, setShowAllSi] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [portfolioList, setPortfolioList] = useState<{
     id: string; name: string;
@@ -90,6 +103,13 @@ export default function PortfolioScreen() {
   const [portfolioName, setPortfolioName] = useState('');
   const [totalValue, setTotalValue] = useState(0);
   const [totalCost, setTotalCost] = useState(0);
+  // Gewinn der Wertpapiere, wie der Server ihn rechnet. Depotwert minus Einstand
+  // wäre falsch: im Depotwert steckt das Bargeld, es zählte als Gewinn.
+  const [serverGain, setServerGain] = useState<{ value: number; pct: number }>({ value: 0, pct: 0 });
+  const [cashPosition, setCashPosition] = useState(0);
+  // Positionen, die mangels Kurs oder Wechselkurs zum Einstand zählen
+  const [unpriced, setUnpriced] = useState<string[]>([]);
+  const [divUnconverted, setDivUnconverted] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -105,11 +125,32 @@ export default function PortfolioScreen() {
   const [periodGain, setPeriodGain] = useState<{ value: number; pct: number } | null>(null);
   const [periodLoading, setPeriodLoading] = useState(false);
 
-  useFocusEffect(useCallback(() => { loadPortfolio(); }, []));
+  // Depots, die in "Alle Depots" zählen (ohne Beispieldepot, sobald es ein eigenes gibt)
+  const countedIds = countedDepots(portfolioList).map(p => p.id);
+
+  // Auswahl als Ref: loadPortfolio läuft bei jedem Fokus aus einer alten Hülle
+  // und sah sonst immer die Anfangsauswahl. Nach der Rückkehr vom Kauf-Formular
+  // sprang die Ansicht dadurch auf "Alle Depots" zurück.
+  const selectedRef = useRef<string | null>(null);
+  const initialised = useRef(false);
+  // Depot aus der Adresse (nach dem Anlegen eines Depots), nur einmal anwenden
+  const { depot: depotParam } = useLocalSearchParams<{ depot?: string }>();
+  const depotParamRef = useRef<string | undefined>(undefined);
+  depotParamRef.current = typeof depotParam === 'string' ? depotParam : undefined;
+  const appliedParam = useRef<string | undefined>(undefined);
+
+  // Bei jeder Rückkehr auf die Seite auch die Buchungsliste neu laden: Nach einem
+  // Kauf stand dort sonst weiter der alte Stand.
+  const [txRefresh, setTxRefresh] = useState(0);
+  useFocusEffect(useCallback(() => { loadPortfolio(); setTxRefresh(n => n + 1); }, []));
 
   async function switchPortfolio(id: string | null, name: string) {
+    selectedRef.current = id;
     setSelectedPortfolioId(id);
     setPortfolioName(name);
+    // Die Zeitraum-Zahl gehörte zum alten Depot
+    setPeriod('gesamt');
+    setPeriodGain(null);
     setShowPortfolioModal(false);
     setHoldings([]);
     setDivData([]);
@@ -145,20 +186,25 @@ export default function PortfolioScreen() {
       }
       setPortfolioList(portfolios);
 
-      // On first load default to first portfolio; keep selection on refresh
-      if (selectedPortfolioId === undefined) {
-        setSelectedPortfolioId(portfolios[0].id);
-        setPortfolioName(portfolios[0].name);
-        await loadHoldings(portfolios[0].id);
-      } else if (selectedPortfolioId === null) {
-        // "Alle Depots" mode
-        setPortfolioName('Alle Depots');
-        await loadAllHoldings(portfolios.map((p: any) => p.id));
-      } else {
-        const portfolio = portfolios.find((p: any) => p.id === selectedPortfolioId) || portfolios[0];
-        setPortfolioName(portfolio.name);
-        await loadHoldings(portfolio.id);
+      // Welches Depot? Ein Depot aus der Adresse geht vor, danach die bisherige
+      // Auswahl. Beim ersten Laden: das einzige eigene Depot, sonst alle.
+      let target: string | null = selectedRef.current;
+      const wanted = depotParamRef.current;
+      if (wanted && wanted !== appliedParam.current && portfolios.some((p: any) => p.id === wanted)) {
+        target = wanted;
+        appliedParam.current = wanted;
+      } else if (!initialised.current) {
+        const counted = countedDepots(portfolios);
+        target = counted.length === 1 ? counted[0].id : null;
+      } else if (target && !portfolios.some((p: any) => p.id === target)) {
+        target = null; // das gewählte Depot gibt es nicht mehr
       }
+      initialised.current = true;
+      const chosen = portfolios.find((p: any) => p.id === target);
+      selectedRef.current = target;
+      setSelectedPortfolioId(target);
+      setPortfolioName(chosen ? chosen.name : 'Alle Depots');
+      await loadFromServer(target);
     } catch (e: any) {
       setError(e.message || 'Fehler');
     } finally {
@@ -185,7 +231,9 @@ export default function PortfolioScreen() {
         : `${BASE_URL}/api/portfolio/summary`;
 
       const [summaryRes, siRes] = await Promise.all([
-        fetch(url, { headers: { Authorization: `Bearer ${session.access_token}` } }),
+        // Ohne Zwischenspeicher: Die Route erlaubt 60 Sekunden, nach einem Kauf oder
+        // einer gelöschten Buchung stünde sonst noch der alte Depotwert da.
+        fetch(url, { cache: 'no-store', headers: { Authorization: `Bearer ${session.access_token}` } }),
         // SI overlap needs the tickers — we'll fetch after we have holdings
         null,
       ]);
@@ -195,14 +243,18 @@ export default function PortfolioScreen() {
 
       if (!data.holdings?.length) {
         setHoldings([]); setTotalValue(data.totalValue || 0); setTotalCost(0);
+        setServerGain({ value: 0, pct: 0 }); setCashPosition(Number(data.cashPosition) || 0);
+        setUnpriced([]); setDivData([]); setDivUnconverted([]);
         setLoading(false); setRefreshing(false); return;
       }
 
       // Fetch SI overlap
       const tickers = data.holdings.map((h: any) => h.symbol);
+      // Die Route verlangt seit Herbst 2026 eine Anmeldung. Ohne Token kam 401
+      // zurück und die Superinvestoren-Hinweise blieben leer.
       const overlapRes = await fetch(`${BASE_URL}/api/portfolio/super-investor-overlap`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({ tickers }),
       });
       if (overlapRes.ok) setSiCounts(await overlapRes.json());
@@ -226,7 +278,13 @@ export default function PortfolioScreen() {
       setHoldings(enriched);
       setTotalValue(data.totalValue);
       setTotalCost(data.totalCost);
-      loadDividends(enriched);
+      setServerGain({ value: Number(data.totalGainLoss) || 0, pct: Number(data.totalGainLossPercent) || 0 });
+      setCashPosition(Number(data.cashPosition) || 0);
+      setUnpriced([...new Set<string>([...(data.missingQuotes || []), ...(data.missingFx || [])])]);
+      loadDividends(enriched, {
+        usd: typeof data.usdToEurRate === 'number' ? data.usdToEurRate : null,
+        gbp: typeof data.gbpToEurRate === 'number' ? data.gbpToEurRate : null,
+      });
     } catch (e: any) {
       setError(e.message || 'Fehler');
     } finally {
@@ -234,20 +292,36 @@ export default function PortfolioScreen() {
     }
   }
 
-  async function loadDividends(holdings: Holding[]) {
+  /**
+   * Dividenden kommen in der Währung der Notierung. Die Summen stehen in Euro,
+   * deshalb mit den Kursen des Servers umrechnen. Ohne Wechselkurs bleibt die
+   * Position draußen und wird genannt, statt Dollar als Euro zu zählen.
+   */
+  async function loadDividends(holdings: Holding[], rates: { usd: number | null; gbp: number | null }) {
+    const toEur = (symbol: string): number | null => {
+      const cur = detectTickerCurrency(symbol);
+      if (cur === 'EUR') return 1;
+      if (cur === 'USD') return rates.usd;
+      if (cur === 'GBP') return rates.gbp != null ? rates.gbp / 100 : null; // Londoner Werte in Pence
+      return null;
+    };
     setDivLoading(true);
     try {
       const results = await Promise.allSettled(
         holdings.map(h => fetch(`${BASE_URL}/api/dividends/${h.symbol}`).then(r => r.ok ? r.json() : null))
       );
       const divs: DivInfo[] = [];
+      const skipped: string[] = [];
       results.forEach((r, i) => {
         if (r.status !== 'fulfilled' || !r.value) return;
         const d = r.value;
         const ci = d.currentInfo || {};
         const h = holdings[i];
-        const perShareTTM = ci.dividendPerShareTTM || 0;
-        if (perShareTTM <= 0) return;
+        const nativeTTM = ci.dividendPerShareTTM || 0;
+        if (nativeTTM <= 0) return;
+        const fx = toEur(h.symbol);
+        if (fx == null || !(fx > 0)) { skipped.push(h.symbol); return; }
+        const perShareTTM = nativeTTM * fx;
         const annualIncome = perShareTTM * h.quantity;
         const nextEntry = d.quarterlyHistory?.[0];
         divs.push({
@@ -257,10 +331,11 @@ export default function PortfolioScreen() {
           annualIncome,
           payDate: nextEntry?.paymentDate || null,
           exDate: nextEntry?.exDividendDate || nextEntry?.date || null,
-          quarterlyAmount: (nextEntry?.amount || 0) * h.quantity,
+          quarterlyAmount: (nextEntry?.amount || 0) * fx * h.quantity,
         });
       });
       setDivData(divs.sort((a, b) => b.annualIncome - a.annualIncome));
+      setDivUnconverted(skipped);
     } catch { /* silent */ }
     finally { setDivLoading(false); }
   }
@@ -269,9 +344,12 @@ export default function PortfolioScreen() {
     if (!symbols.length) return;
     setProfilesLoading(true);
     try {
+      // Auch diese Route verlangt eine Anmeldung, sonst bleibt die Sektor-Struktur leer
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
       const res = await fetch(`${BASE_URL}/api/portfolio/profiles`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({ symbols }),
       });
       if (!res.ok) return;
@@ -307,29 +385,43 @@ export default function PortfolioScreen() {
           Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
-          portfolioId: selectedPortfolioId,
+          // "Alle Depots": die Depots nennen, sonst rechnet der Server nur mit
+          // den heutigen Positionen statt mit den Buchungen
+          ...(selectedPortfolioId ? { portfolioId: selectedPortfolioId } : { portfolioIds: countedIds }),
           holdings: holdings.map(h => ({ symbol: h.symbol, quantity: h.quantity, purchase_price: h.purchase_price })),
+          cashPosition,
           days,
         }),
       });
       if (!res.ok) { setPeriodGain(null); return; }
-      const { data } = await res.json();
+      const { data, performanceData } = await res.json();
       if (!Array.isArray(data) || data.length < 2) { setPeriodGain(null); return; }
-      const startVal = data[0].value;
-      const endVal = data[data.length - 1].value;
-      const diff = endVal - startVal;
-      const pct = startVal > 0 ? (diff / startVal) * 100 : 0;
+      // Gewinn im Zeitraum: Veränderung von Wert minus Kapital. Die reine
+      // Wertdifferenz zählte jede Einzahlung und jeden Nachkauf als Gewinn.
+      const first = data[0];
+      const last = data[data.length - 1];
+      const diff = (last.value - (last.invested ?? 0)) - (first.value - (first.invested ?? 0));
+      // Prozent: zeitgewichtete Rendite des Servers, wie im Web
+      const lastPerf = Array.isArray(performanceData) && performanceData.length > 0
+        ? performanceData[performanceData.length - 1]?.portfolioPerformance
+        : null;
+      const pct = typeof lastPerf === 'number'
+        ? lastPerf
+        : first.value > 0 ? (diff / first.value) * 100 : 0;
       setPeriodGain({ value: diff, pct });
     } catch { setPeriodGain(null); }
     finally { setPeriodLoading(false); }
   }
 
-  const totalGain = totalValue - totalCost;
-  const totalGainPct = totalCost > 0 ? (totalGain / totalCost) * 100 : 0;
+  const totalGain = serverGain.value;
+  const totalGainPct = serverGain.pct;
   const displayGain = period === 'gesamt' ? totalGain : (periodGain?.value ?? totalGain);
   const displayGainPct = period === 'gesamt' ? totalGainPct : (periodGain?.pct ?? totalGainPct);
   const totalAnnualDiv = divData.reduce((s, d) => s + d.annualIncome, 0);
-  const portfolioYield = totalValue > 0 ? (totalAnnualDiv / totalValue) * 100 : 0;
+  // Anteile und Dividendenrendite beziehen sich auf die Wertpapiere. Im Depotwert
+  // steckt das Bargeld: Ein Bargeld-Minus blähte alle Anteile auf über 100 % auf.
+  const stockValue = holdings.reduce((sum, h) => sum + (h.currentValue || 0), 0);
+  const portfolioYield = stockValue > 0 ? (totalAnnualDiv / stockValue) * 100 : 0;
 
   // Superinvestoren overlap
   const siOverview: Record<string, { name: string; slug: string; tickers: string[] }> = {};
@@ -341,13 +433,20 @@ export default function PortfolioScreen() {
   });
   const siList = Object.values(siOverview).sort((a, b) => b.tickers.length - a.tickers.length);
 
-  const tabs: { id: Tab; label: string; icon: string }[] = [
-    { id: 'overview', label: 'Überblick', icon: 'grid-outline' },
-    { id: 'positionen', label: 'Positionen', icon: 'list' },
-    { id: 'analyse', label: 'Analyse', icon: 'analytics-outline' },
-    { id: 'dividenden', label: 'Dividenden', icon: 'cash-outline' },
-    { id: 'transaktionen', label: 'Transaktionen', icon: 'swap-horizontal' },
-    { id: 'ki', label: 'KI-Analyse', icon: 'sparkles-outline' },
+  // Kauf eintragen: das gewählte Depot mitgeben, bei "Alle Depots" fragt das Formular
+  function openAddTransaction() {
+    router.push(selectedPortfolioId
+      ? { pathname: '/add-transaction', params: { portfolioId: selectedPortfolioId } }
+      : '/add-transaction');
+  }
+
+  const tabs: { key: Tab; label: string }[] = [
+    { key: 'overview', label: 'Überblick' },
+    { key: 'positionen', label: 'Positionen' },
+    { key: 'analyse', label: 'Analyse' },
+    { key: 'dividenden', label: 'Dividenden' },
+    { key: 'transaktionen', label: 'Transaktionen' },
+    { key: 'ki', label: 'KI-Analyse' },
   ];
 
   // Noch kein Depot angelegt → Onboarding statt leerem Portfolio
@@ -364,20 +463,12 @@ export default function PortfolioScreen() {
       <SideDrawer visible={showDrawer} onClose={() => setShowDrawer(false)} />
       <ScrollView
         style={{ flex: 1 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadPortfolio(); }} tintColor={theme.accent.positive} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadPortfolio(); }} tintColor={theme.text.tertiary} />}
       >
         {/* Header */}
         <View style={s.header}>
           <DrawerButton onPress={() => setShowDrawer(true)} />
-          <TouchableOpacity style={s.portfolioSelector} onPress={() => setShowPortfolioModal(true)}>
-            <Text style={s.title}>{portfolioName || 'Portfolio'}</Text>
-            {portfolioList.length > 1 && (
-              <Ionicons name="chevron-down" size={18} color={theme.text.secondary} style={{ marginTop: 2 }} />
-            )}
-          </TouchableOpacity>
-          <TouchableOpacity style={s.addBtn} onPress={() => router.push('/add-transaction')}>
-            <Ionicons name="add" size={22} color={theme.text.primary} />
-          </TouchableOpacity>
+          <IconButton icon="add" label="Transaktion hinzufügen" onPress={() => openAddTransaction()} />
         </View>
 
         {/* Portfolio Modal */}
@@ -390,13 +481,13 @@ export default function PortfolioScreen() {
               {/* All portfolios option */}
               <TouchableOpacity style={s.modalOption} onPress={() => switchPortfolio(null, 'Alle Depots')}>
                 <View style={s.modalOptionLeft}>
-                  <Ionicons name="layers-outline" size={20} color={theme.accent.positive} />
+                  <Ionicons name="layers-outline" size={20} color={theme.text.primary} />
                   <View>
                     <Text style={s.modalOptionName}>Alle Depots</Text>
-                    <Text style={s.modalOptionSub}>{portfolioList.length} Depots zusammengefasst</Text>
+                    <Text style={s.modalOptionSub}>{countedIds.length === 1 ? '1 Depot' : `${countedIds.length} Depots zusammengefasst`}</Text>
                   </View>
                 </View>
-                {selectedPortfolioId === null && <Ionicons name="checkmark" size={18} color={theme.accent.positive} />}
+                {selectedPortfolioId === null && <Ionicons name="checkmark" size={18} color={theme.text.primary} />}
               </TouchableOpacity>
 
               <View style={s.modalDivider} />
@@ -410,16 +501,18 @@ export default function PortfolioScreen() {
                   <TouchableOpacity key={p.id} style={s.modalOption} onPress={() => switchPortfolio(p.id, p.name)}>
                     <View style={s.modalOptionLeft}>
                       <View style={[s.modalBrokerDot, { backgroundColor: color }]}>
-                        <Ionicons name={cfg.ionIcon as any} size={14} color="#fff" />
+                        <Ionicons name={cfg.ionIcon as any} size={14} color={theme.text.primary} />
                       </View>
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={s.modalOptionName} numberOfLines={1}>{p.name}</Text>
-                        {p.broker_type && (
+                        {isSampleDepot(p) ? (
+                          <Text style={s.modalOptionSub} numberOfLines={1}>Beispieldepot</Text>
+                        ) : p.broker_type && (
                           <Text style={s.modalOptionSub} numberOfLines={1}>{brokerLabel}</Text>
                         )}
                       </View>
                     </View>
-                    {selectedPortfolioId === p.id && <Ionicons name="checkmark" size={18} color={theme.accent.positive} />}
+                    {selectedPortfolioId === p.id && <Ionicons name="checkmark" size={18} color={theme.text.primary} />}
                   </TouchableOpacity>
                 );
               })}
@@ -459,98 +552,71 @@ export default function PortfolioScreen() {
           </Pressable>
         </Modal>
 
-        {/* Summary Card */}
-        <View style={s.summaryCard}>
-          <Text style={s.summaryLabel}>Gesamtwert</Text>
-          <View style={s.valueRow}>
-            <Text style={s.summaryValue}>{fmtCurrency(totalValue)}</Text>
-            {!periodLoading && (
-              <View style={[s.gainBadge, { backgroundColor: displayGainPct >= 0 ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)' }]}>
-                <Ionicons
-                  name={displayGainPct >= 0 ? 'trending-up' : 'trending-down'}
-                  size={14}
-                  color={displayGainPct >= 0 ? theme.accent.positive : theme.accent.negative}
-                />
-                <Text style={[s.gainBadgeText, { color: displayGainPct >= 0 ? theme.accent.positive : theme.accent.negative }]}>
-                  {fmtPct(displayGainPct)}
+        {/* Depotwert */}
+        <View style={s.hero}>
+          <TouchableOpacity style={s.portfolioSelector} onPress={() => setShowPortfolioModal(true)} activeOpacity={0.7} hitSlop={8}>
+            <Text style={s.title} numberOfLines={1}>{portfolioName || 'Depot'}</Text>
+            <Ionicons name="chevron-down" size={15} color={theme.text.tertiary} />
+          </TouchableOpacity>
+          <Text style={s.summaryValue} numberOfLines={1} adjustsFontSizeToFit>{fmtCurrency(totalValue)}</Text>
+          <View style={s.gainRow}>
+            {periodLoading ? (
+              <Text style={s.gainMeta}>Lädt …</Text>
+            ) : (
+              <>
+                <Text style={[s.gainAbsolute, { color: perfColor(displayGain, theme.text.secondary) }]}>
+                  {displayGain >= 0 ? '+' : '−'}{fmtCurrency(displayGain)}
                 </Text>
-              </View>
+                <Text style={[s.gainAbsolute, { color: perfColor(displayGainPct, theme.text.secondary) }]}>
+                  {displayGainPct >= 0 ? '+' : '−'}{fmtDE(displayGainPct)} %
+                </Text>
+                <Text style={s.gainMeta}>{period === 'gesamt' ? 'seit Kauf' : period}</Text>
+              </>
             )}
           </View>
-          {periodLoading ? (
-            <ActivityIndicator color={theme.accent.positive} size="small" style={{ marginTop: 8 }} />
-          ) : (
-            <Text style={[s.gainAbsolute, { color: displayGain >= 0 ? theme.accent.positive : theme.accent.negative }]}>
-              {displayGain >= 0 ? '+' : ''}{fmtCurrency(displayGain)} {period !== 'gesamt' ? `(${period})` : ''}
-            </Text>
-          )}
-          {/* Period selector */}
-          <View style={s.periodRow}>
-            {(['gesamt', '1W', '1M', '3M', 'YTD', '1J'] as Period[]).map(p => (
-              <TouchableOpacity
-                key={p}
-                style={[s.periodPill, period === p && s.periodPillActive]}
-                onPress={() => { setPeriod(p); loadPeriodPerformance(p); }}
-                activeOpacity={0.7}
-              >
-                <Text style={[s.periodText, period === p && s.periodTextActive]}>
-                  {p === 'gesamt' ? 'Gesamt' : p}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <Segmented
+            mono
+            stretch
+            style={{ marginTop: 16 }}
+            options={(['gesamt', '1W', '1M', '3M', 'YTD', '1J'] as Period[]).map(p => ({ key: p, label: p === 'gesamt' ? 'Gesamt' : p }))}
+            value={period}
+            onChange={(p) => { setPeriod(p); loadPeriodPerformance(p); }}
+          />
           {totalAnnualDiv > 0 && (
-            <View style={s.divSummaryRow}>
-              <Ionicons name="cash-outline" size={12} color={theme.text.tertiary} />
-              <Text style={s.divSummaryText}>
-                Dividende: {fmtBig(totalAnnualDiv)}/Jahr ({fmtDE(portfolioYield)} %)
-              </Text>
-            </View>
+            <Text style={s.divSummaryText}>
+              Dividenden rund {fmtBig(totalAnnualDiv)} im Jahr ({fmtDE(portfolioYield)} %)
+            </Text>
           )}
         </View>
 
-        {/* Scrollable Tab Bar */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}
-          style={{ marginBottom: 12 }} contentContainerStyle={s.tabBar}>
-          {tabs.map(tab => (
-            <TouchableOpacity key={tab.id} style={[s.tabItem, activeTab === tab.id && s.tabItemActive]}
-              onPress={() => setActiveTab(tab.id)}>
-              <Ionicons name={tab.icon as any} size={14} color={activeTab === tab.id ? theme.text.primary : theme.text.tertiary} />
-              <Text style={[s.tabLabel, activeTab === tab.id && s.tabLabelActive]}>{tab.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+        {unpriced.length > 0 && !loading && (
+          <Text style={s.notice}>
+            Kein aktueller Kurs für {unpriced.slice(0, 4).join(', ')}{unpriced.length > 4 ? ` und ${unpriced.length - 4} weitere` : ''}. Diese Positionen zählen vorerst zum Einstand.
+          </Text>
+        )}
+
+        <UnderlineTabs options={tabs} value={activeTab} onChange={setActiveTab} style={{ marginBottom: theme.space.xl }} />
 
         {loading ? (
-          <ActivityIndicator color={theme.accent.positive} style={{ marginTop: 32 }} />
+          <LoadingBlock />
         ) : error ? (
-          <View style={s.emptyState}>
-            <Ionicons name="alert-circle-outline" size={40} color={theme.accent.negative} />
-            <Text style={s.emptyTitle}>Fehler beim Laden</Text>
-            <Text style={s.emptyText}>{error}</Text>
-          </View>
-        ) : holdings.length === 0 ? (
-          <View style={s.emptyState}>
-            <View style={s.emptyIcon}><Ionicons name="briefcase-outline" size={28} color={theme.text.tertiary} /></View>
-            <Text style={s.emptyTitle}>
-              {selectedPortfolioId === null ? 'Noch keine Positionen' : `„${portfolioName}“ ist leer`}
-            </Text>
-            <Text style={s.emptyText}>Füge deine erste Transaktion hinzu</Text>
-            <TouchableOpacity style={s.linkBtn} onPress={() => router.push('/add-transaction')}>
-              <Ionicons name="add-circle-outline" size={18} color={theme.text.primary} style={{ marginRight: 6 }} />
-              <Text style={s.linkBtnText}>Transaktion hinzufügen</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={s.linkBtn} onPress={() => router.push('/depots/neu')}>
-              <Ionicons name="briefcase-outline" size={16} color={theme.text.secondary} style={{ marginRight: 6 }} />
-              <Text style={[s.linkBtnText, { color: theme.text.secondary }]}>Weiteres Depot anlegen</Text>
-            </TouchableOpacity>
+          <EmptyState title="Depot konnte nicht geladen werden" text={error} action="Erneut versuchen" onAction={() => { setLoading(true); loadPortfolio(); }} />
+        ) : holdings.length === 0 && activeTab !== 'transaktionen' ? (
+          <View style={{ paddingHorizontal: theme.space.lg }}>
+            <EmptyState
+              mark={0}
+              title={selectedPortfolioId === null ? 'Noch keine Positionen' : `„${portfolioName}“ ist noch leer`}
+              text="Trage deinen ersten Kauf ein. Danach siehst du hier Wert, Rendite und deine Stadt."
+            />
+            <Button label="Transaktion hinzufügen" icon="add" onPress={() => openAddTransaction()} />
+            <Button label="Weiteres Depot anlegen" variant="secondary" onPress={() => router.push('/depots/neu')} style={{ marginTop: 10 }} />
           </View>
 
         ) : activeTab === 'overview' ? (
           /* ── ÜBERBLICK TAB ── */
           <View style={s.list}>
             {/* KPI Grid */}
-            <Text style={s.sectionLabel}>KENNZAHLEN</Text>
+            <Text style={s.sectionLabel}>Kennzahlen</Text>
             <View style={s.statsGrid}>
               <View style={s.statCard}>
                 <Text style={s.statLabel}>Einstandswert</Text>
@@ -561,34 +627,43 @@ export default function PortfolioScreen() {
                 <Text style={s.statValue}>{fmtBig(totalValue)}</Text>
               </View>
               <View style={s.statCard}>
-                <Text style={s.statLabel}>Gewinn/Verlust</Text>
+                <Text style={s.statLabel}>Gewinn</Text>
                 <Text style={[s.statValue, { color: perfColor(totalGain) }]}>
-                  {totalGain >= 0 ? '+' : ''}{fmtBig(totalGain)}
+                  {totalGain >= 0 ? '+' : '−'}{fmtBig(Math.abs(totalGain))}
                 </Text>
               </View>
               <View style={s.statCard}>
-                <Text style={s.statLabel}>Rendite (gesamt)</Text>
+                <Text style={s.statLabel}>Rendite gesamt</Text>
                 <Text style={[s.statValue, { color: perfColor(totalGainPct) }]}>
                   {fmtPct(totalGainPct)}
                 </Text>
               </View>
             </View>
+            {Math.abs(cashPosition) >= 0.005 && (
+              <Text style={[s.notice, { paddingHorizontal: 0, marginTop: 10, marginBottom: 0 }]}>
+                {cashPosition > 0
+                  ? `Im aktuellen Wert stecken ${fmtCurrency(cashPosition)} Bargeld. Gewinn und Rendite beziehen sich auf die Wertpapiere.`
+                  : `Im aktuellen Wert ist ein Bargeld-Minus von ${fmtCurrency(cashPosition)} verrechnet. Gewinn und Rendite beziehen sich auf die Wertpapiere.`}
+              </Text>
+            )}
 
             {/* Value Chart */}
             <View style={{ marginTop: 20 }}>
               <ValueChart
                 portfolioId={selectedPortfolioId}
+                portfolioIds={selectedPortfolioId ? undefined : countedIds}
+                cashPosition={cashPosition}
                 holdings={holdings.map(h => ({ symbol: h.symbol, quantity: h.quantity, purchase_price: h.purchase_price }))}
               />
             </View>
 
             {/* Allocation Donut */}
             <View style={{ marginTop: 20 }}>
-              <AllocationDonut holdings={holdings} totalValue={totalValue} />
+              <AllocationCity holdings={holdings} totalValue={totalValue} />
             </View>
 
             {/* Top 5 Positions Preview */}
-            <Text style={[s.sectionLabel, { marginTop: 20 }]}>TOP POSITIONEN</Text>
+            <Text style={[s.sectionLabel, { marginTop: 24 }]}>Größte Positionen</Text>
             <View style={s.card}>
               {[...holdings]
                 .sort((a, b) => b.currentValue - a.currentValue)
@@ -603,7 +678,7 @@ export default function PortfolioScreen() {
                     <StockLogo ticker={h.symbol} size={32} borderRadius={8} />
                     <View style={s.rowMid}>
                       <Text style={s.symbol} numberOfLines={1}>{h.displayName || h.name || h.symbol}</Text>
-                      <Text style={s.shares} numberOfLines={1}>{fmtDE(h.weight ?? 0, 1)} % Gewichtung</Text>
+                      <Text style={s.shares} numberOfLines={1}>{h.symbol} · {fmtDE(h.weight ?? 0, 1)} % vom Depot</Text>
                     </View>
                     <View style={s.rowRight}>
                       <Text style={s.value}>{fmtCurrency(h.currentValue)}</Text>
@@ -627,7 +702,7 @@ export default function PortfolioScreen() {
               <Text style={s.sectionLabel}>Positionen</Text>
               {Object.values(siCounts).some(v => v.count > 0) && (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 10 }}>
-                  <Ionicons name="star" size={10} color={theme.accent.warning} />
+                  <Ionicons name="star" size={10} color={theme.text.secondary} />
                   <Text style={{ color: theme.text.tertiary, fontSize: theme.font.captionSm }}>= Superinvestor hält Aktie</Text>
                 </View>
               )}
@@ -649,12 +724,12 @@ export default function PortfolioScreen() {
                         <Text style={s.symbol} numberOfLines={1}>{h.displayName || h.name || h.symbol}</Text>
                         {siCount > 0 && (
                           <View style={s.siBadge}>
-                            <Ionicons name="star" size={9} color={theme.accent.warning} />
+                            <Ionicons name="star" size={9} color={theme.text.secondary} />
                             <Text style={s.siBadgeText}>{siCount}</Text>
                           </View>
                         )}
                       </View>
-                      <Text style={s.shares} numberOfLines={1}>{h.quantity} × {h.symbol} · ⌀ {fmtCurrency(h.purchase_price || 0)}</Text>
+                      <Text style={s.shares} numberOfLines={1}>{h.symbol} · {fmtQty(h.quantity)} Stück</Text>
                     </View>
                     <View style={s.rowRight}>
                       <Text style={s.value}>{fmtCurrency(h.currentValue)}</Text>
@@ -664,7 +739,7 @@ export default function PortfolioScreen() {
                 );
               })}
             </View>
-            <TouchableOpacity style={s.transactionBtn} onPress={() => router.push('/add-transaction')}>
+            <TouchableOpacity style={s.transactionBtn} onPress={() => openAddTransaction()}>
               <Ionicons name="add" size={16} color={theme.text.primary} />
               <Text style={s.transactionBtnText}>Transaktion hinzufügen</Text>
             </TouchableOpacity>
@@ -681,7 +756,8 @@ export default function PortfolioScreen() {
             const top10 = sortedByWeight.slice(0, 10).reduce((s, h) => s + (h.weight ?? 0), 0);
             const hhi = holdings.reduce((sum, h) => sum + Math.pow(h.weight ?? 0, 2), 0);
             const divScore = Math.max(0, Math.min(100, 100 - (hhi - 1000) / 50));
-            const scoreColor = divScore >= 70 ? theme.accent.positive : divScore >= 40 ? theme.accent.warning : theme.accent.negative;
+            // Neutral: Grün und Rot stehen nur für Gewinn und Verlust
+            const scoreColor = theme.text.primary;
 
             // Sektor-Aggregation
             const sectorMap: Record<string, number> = {};
@@ -691,8 +767,9 @@ export default function PortfolioScreen() {
               sectorMap[sector] = (sectorMap[sector] || 0) + h.currentValue;
             });
             const sectorList = Object.entries(sectorMap)
-              .map(([sector, value]) => ({ sector: translateSector(sector), value, pct: totalValue > 0 ? (value / totalValue) * 100 : 0 }))
-              .sort((a, b) => b.value - a.value);
+              .map(([sector, value]) => ({ sector: translateSector(sector), unknown: sector === 'Unknown', value, pct: stockValue > 0 ? (value / stockValue) * 100 : 0 }))
+              // Ohne Zuordnung ans Ende, sonst steht bei ETF-Depots "ohne Sektor" ganz oben
+              .sort((a, b) => Number(a.unknown) - Number(b.unknown) || b.value - a.value);
 
             // Top/Worst Performer
             const sortedByPct = [...holdings].sort((a, b) => b.gainPct - a.gainPct);
@@ -702,7 +779,7 @@ export default function PortfolioScreen() {
             return (
               <View style={s.list}>
                 {/* Konzentration */}
-                <Text style={s.sectionLabel}>KONZENTRATION & DIVERSIFIKATION</Text>
+                <Text style={s.sectionLabel}>Konzentration</Text>
                 <View style={[s.card, { padding: theme.space.lg }]}>
                   <View style={s.scoreRow}>
                     <View style={{ flex: 1 }}>
@@ -730,10 +807,10 @@ export default function PortfolioScreen() {
                 </View>
 
                 {/* Sektor-Struktur */}
-                <Text style={[s.sectionLabel, { marginTop: 20 }]}>SEKTOR-STRUKTUR</Text>
+                <Text style={[s.sectionLabel, { marginTop: 24 }]}>Sektoren</Text>
                 {profilesLoading ? (
                   <View style={[s.card, { padding: 24, alignItems: 'center' }]}>
-                    <ActivityIndicator color={theme.accent.positive} size="small" />
+                    <Spinner size="small" />
                   </View>
                 ) : sectorList.length === 0 ? (
                   <View style={[s.card, { padding: 24, alignItems: 'center' }]}>
@@ -756,7 +833,7 @@ export default function PortfolioScreen() {
                 )}
 
                 {/* Top Performer */}
-                <Text style={[s.sectionLabel, { marginTop: 20 }]}>TOP PERFORMER</Text>
+                <Text style={[s.sectionLabel, { marginTop: 24 }]}>Beste Positionen</Text>
                 <View style={s.card}>
                   {topPerf.map((h, i) => (
                     <TouchableOpacity key={h.symbol} style={[s.plRow, i > 0 && s.allocBorder]}
@@ -766,7 +843,7 @@ export default function PortfolioScreen() {
                         <Text style={s.plTickerName} numberOfLines={1}>{h.displayName || h.name || h.symbol}</Text>
                       </View>
                       <Text style={s.plAbs}>
-                        {h.gain >= 0 ? '+' : ''}{fmtCurrency(h.gain)}
+                        {h.gain >= 0 ? '+' : '−'}{fmtCurrency(h.gain)}
                       </Text>
                       <Text style={[s.plPct, { color: perfColor(h.gainPct) }]}>
                         {fmtPct(h.gainPct)}
@@ -776,7 +853,7 @@ export default function PortfolioScreen() {
                 </View>
 
                 {/* Worst Performer */}
-                <Text style={[s.sectionLabel, { marginTop: 20 }]}>SCHWÄCHSTE POSITIONEN</Text>
+                <Text style={[s.sectionLabel, { marginTop: 24 }]}>Schwächste Positionen</Text>
                 <View style={s.card}>
                   {worstPerf.map((h, i) => (
                     <TouchableOpacity key={h.symbol} style={[s.plRow, i > 0 && s.allocBorder]}
@@ -786,7 +863,7 @@ export default function PortfolioScreen() {
                         <Text style={s.plTickerName} numberOfLines={1}>{h.displayName || h.name || h.symbol}</Text>
                       </View>
                       <Text style={s.plAbs}>
-                        {h.gain >= 0 ? '+' : ''}{fmtCurrency(h.gain)}
+                        {h.gain >= 0 ? '+' : '−'}{fmtCurrency(h.gain)}
                       </Text>
                       <Text style={[s.plPct, { color: perfColor(h.gainPct) }]}>
                         {fmtPct(h.gainPct)}
@@ -796,7 +873,7 @@ export default function PortfolioScreen() {
                 </View>
 
                 {/* Superinvestor Overlap */}
-                <Text style={[s.sectionLabel, { marginTop: 20 }]}>SUPERINVESTOREN MIT DEINEN AKTIEN</Text>
+                <Text style={[s.sectionLabel, { marginTop: 24 }]}>Superinvestoren mit deinen Aktien</Text>
                 {siList.length === 0 ? (
                   <View style={[s.card, { padding: 24, alignItems: 'center' }]}>
                     <Ionicons name="people-outline" size={28} color={theme.text.tertiary} />
@@ -806,25 +883,29 @@ export default function PortfolioScreen() {
                   </View>
                 ) : (
                   <View style={s.card}>
-                    {siList.map((inv, i) => (
-                      <TouchableOpacity
-                        key={inv.slug}
-                        style={[s.siRow, i === siList.length - 1 && { borderBottomWidth: 0 }]}
-                        onPress={() => router.push(`/investor/${inv.slug}`)}
-                        activeOpacity={0.7}
-                      >
-                        <View style={s.siAvatar}>
-                          <Text style={s.siAvatarText}>{inv.name.charAt(0)}</Text>
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={s.siName}>{inv.name}</Text>
-                          <Text style={s.siTickers} numberOfLines={1}>{inv.tickers.join(' · ')}</Text>
-                        </View>
-                        <View style={s.siCountBadge}>
+                    {(showAllSi ? siList : siList.slice(0, 6)).map((inv, i, arr) => {
+                      const shownName = investorDisplayName(investorDir, inv.slug, inv.name);
+                      return (
+                        <TouchableOpacity
+                          key={inv.slug}
+                          style={[s.siRow, i === arr.length - 1 && siList.length <= 6 && { borderBottomWidth: 0 }]}
+                          onPress={() => router.push(`/investor/${inv.slug}`)}
+                          activeOpacity={0.7}
+                        >
+                          <InvestorAvatar slug={inv.slug} name={shownName} size={38} />
+                          <View style={{ flex: 1, minWidth: 0 }}>
+                            <Text style={s.siName} numberOfLines={1}>{shownName}</Text>
+                            <Text style={s.siTickers} numberOfLines={1}>{inv.tickers.join(' · ')}</Text>
+                          </View>
                           <Text style={s.siCountText}>{inv.tickers.length} {inv.tickers.length === 1 ? 'Aktie' : 'Aktien'}</Text>
-                        </View>
+                        </TouchableOpacity>
+                      );
+                    })}
+                    {siList.length > 6 && (
+                      <TouchableOpacity style={s.siMore} onPress={() => setShowAllSi(v => !v)} activeOpacity={0.7}>
+                        <Text style={s.siMoreText}>{showAllSi ? 'Weniger zeigen' : `Alle ${siList.length} zeigen`}</Text>
                       </TouchableOpacity>
-                    ))}
+                    )}
                   </View>
                 )}
               </View>
@@ -835,7 +916,7 @@ export default function PortfolioScreen() {
           /* ── DIVIDENDEN TAB ── */
           <View style={s.list}>
             {divLoading ? (
-              <ActivityIndicator color={theme.accent.positive} style={{ marginVertical: 24 }} />
+              <Spinner style={{ marginVertical: 24 }} />
             ) : divData.length === 0 ? (
               <View style={s.emptyState}>
                 <Ionicons name="cash-outline" size={36} color={theme.text.tertiary} />
@@ -854,7 +935,7 @@ export default function PortfolioScreen() {
                   if (upcoming.length === 0) return null;
                   return (
                     <>
-                      <Text style={s.sectionLabel}>ANSTEHENDE DIVIDENDEN</Text>
+                      <Text style={s.sectionLabel}>Anstehende Dividenden</Text>
                       <View style={[s.card, { marginBottom: 16 }]}>
                         {upcoming.map((d, i) => {
                           const shown = new Date(dividendDate(d)!).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -866,7 +947,6 @@ export default function PortfolioScreen() {
                               onPress={() => router.push(`/stock/${d.symbol}`)}
                               activeOpacity={0.7}
                             >
-                              <View style={s.upcomingDivAccent} />
                               <StockLogo ticker={d.symbol} size={32} borderRadius={7} />
                               <View style={{ flex: 1, marginLeft: 10 }}>
                                 <Text style={s.divTicker}>{d.symbol}</Text>
@@ -887,23 +967,29 @@ export default function PortfolioScreen() {
                 {/* Annual Summary */}
                 <View style={s.divSummaryCard}>
                   <View style={s.divSummaryItem}>
-                    <Text style={s.divSummaryLabel}>Jährliche Einnahmen</Text>
+                    <Text style={s.divSummaryLabel}>Im Jahr</Text>
                     <Text style={s.divSummaryBig}>{fmtBig(totalAnnualDiv)}</Text>
                   </View>
                   <View style={s.divDivider} />
                   <View style={s.divSummaryItem}>
-                    <Text style={s.divSummaryLabel}>Portfoliorendite</Text>
-                    <Text style={[s.divSummaryBig, { color: theme.accent.positive }]}>{fmtDE(portfolioYield)} %</Text>
+                    <Text style={s.divSummaryLabel}>Dividendenrendite</Text>
+                    <Text style={s.divSummaryBig}>{fmtDE(portfolioYield)} %</Text>
                   </View>
                   <View style={s.divDivider} />
                   <View style={s.divSummaryItem}>
-                    <Text style={s.divSummaryLabel}>Monatlich (Ø)</Text>
+                    <Text style={s.divSummaryLabel}>Im Monat (Ø)</Text>
                     <Text style={s.divSummaryBig}>{fmtBig(totalAnnualDiv / 12)}</Text>
                   </View>
                 </View>
 
+                {divUnconverted.length > 0 && (
+                  <Text style={[s.notice, { paddingHorizontal: 0, marginTop: 12, marginBottom: 0 }]}>
+                    Ohne Wechselkurs nicht eingerechnet: {divUnconverted.join(', ')}.
+                  </Text>
+                )}
+
                 {/* Per-Stock Dividends */}
-                <Text style={[s.sectionLabel, { marginTop: 16 }]}>DIVIDENDEN JE AKTIE</Text>
+                <Text style={[s.sectionLabel, { marginTop: 24 }]}>Dividenden je Aktie</Text>
                 <View style={s.card}>
                   {divData.map((d, i) => (
                     <TouchableOpacity key={d.symbol} style={[s.divRow, i > 0 && s.allocBorder]}
@@ -933,7 +1019,7 @@ export default function PortfolioScreen() {
         ) : activeTab === 'transaktionen' ? (
           /* ── TRANSAKTIONEN TAB ── */
           <View style={s.list}>
-            <TransactionsView portfolioId={selectedPortfolioId} />
+            <TransactionsView portfolioId={selectedPortfolioId} refreshKey={txRefresh} onChanged={() => loadPortfolio()} />
           </View>
 
         ) : (
@@ -942,6 +1028,7 @@ export default function PortfolioScreen() {
             <AIAnalysisView
               holdings={holdings.map(h => ({
                 symbol: h.symbol,
+                name: h.name,
                 quantity: h.quantity,
                 value: h.currentValue,
                 gain_loss_percent: h.gainPct,
@@ -956,30 +1043,22 @@ export default function PortfolioScreen() {
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.bg.base },
+  notice: {
+    color: theme.text.tertiary, fontSize: 12.5, lineHeight: 18,
+    paddingHorizontal: theme.space.lg, marginBottom: theme.space.md,
+  },
 
-  // Header
+  // Kopf
   header: {
-    paddingHorizontal: theme.space.xl,
-    paddingTop: theme.space.md,
-    paddingBottom: theme.space.lg,
+    paddingHorizontal: theme.space.lg,
+    paddingTop: theme.space.sm,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  portfolioSelector: { flexDirection: 'row', alignItems: 'center', gap: theme.space.xs },
-  title: {
-    color: theme.text.primary,
-    fontSize: 22,
-    fontWeight: theme.weight.bold,
-    letterSpacing: theme.tracking.tight,
-  },
-  subtitle: { color: theme.text.tertiary, fontSize: theme.font.body },
-  addBtn: {
-    width: 34, height: 34, borderRadius: theme.radius.full,
-    backgroundColor: theme.bg.card,
-    borderWidth: 1, borderColor: theme.border.default,
-    alignItems: 'center', justifyContent: 'center',
-  },
+  hero: { paddingHorizontal: theme.space.xl, paddingTop: 18, paddingBottom: 20 },
+  portfolioSelector: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
+  title: { color: theme.text.secondary, fontSize: 15, fontFamily: theme.family.displayMedium, letterSpacing: -0.2, maxWidth: 260 },
 
   // Bottom-Sheet Modal
   modalOverlay: { flex: 1, backgroundColor: theme.bg.overlay, justifyContent: 'flex-end' },
@@ -993,10 +1072,8 @@ const s = StyleSheet.create({
     alignSelf: 'center', marginBottom: theme.space.lg,
   },
   modalTitle: {
-    color: theme.text.tertiary, fontSize: theme.font.caption, fontWeight: theme.weight.semibold,
-    letterSpacing: theme.tracking.wider, textTransform: 'uppercase',
-    paddingHorizontal: theme.space.xl, marginBottom: theme.space.sm,
-  },
+    color: theme.text.tertiary, fontSize: theme.font.caption,
+    paddingHorizontal: theme.space.xl, marginBottom: theme.space.sm },
   modalOption: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: theme.space.xl, paddingVertical: theme.space.md + 2,
@@ -1018,81 +1095,32 @@ const s = StyleSheet.create({
   },
   modalCancelText: { color: theme.text.secondary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
 
-  // Summary Card — premium flat
-  summaryCard: {
-    marginHorizontal: theme.space.lg, marginBottom: theme.space.xl,
-    borderRadius: theme.radius.xl, padding: theme.space.xl,
-    backgroundColor: theme.bg.card,
-    borderWidth: 1, borderColor: theme.border.default,
-  },
-  summaryLabel: {
-    color: theme.text.tertiary, fontSize: theme.font.caption,
-    fontWeight: theme.weight.medium, letterSpacing: theme.tracking.wide,
-    textTransform: 'uppercase', marginBottom: theme.space.sm,
-  },
-  valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: theme.space.sm + 2, flexWrap: 'wrap' },
   summaryValue: {
-    color: theme.text.primary,
-    fontSize: theme.font.display1, fontWeight: theme.weight.bold,
-    letterSpacing: theme.tracking.tight, ...tabularStyle,
+    color: theme.text.primary, marginTop: 6,
+    fontSize: 40, lineHeight: 46, letterSpacing: -1.6,
+    fontFamily: theme.family.display, fontVariant: ['tabular-nums'],
   },
-  gainBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: 3,
-    paddingHorizontal: theme.space.sm, paddingVertical: 2,
-    borderRadius: theme.radius.sm,
-  },
-  gainBadgeText: { fontSize: theme.font.bodySm, fontWeight: theme.weight.semibold, ...tabularStyle },
-  gainAbsolute: { fontSize: theme.font.bodySm, fontWeight: theme.weight.medium, marginTop: theme.space.xs, ...tabularStyle },
-  periodRow: { flexDirection: 'row', gap: theme.space.xs + 2, marginTop: theme.space.lg },
-  periodPill: {
-    paddingHorizontal: theme.space.md, paddingVertical: theme.space.xs + 2,
-    borderRadius: theme.radius.sm,
-    backgroundColor: 'transparent',
-  },
-  periodPillActive: { backgroundColor: theme.bg.cardHover },
-  periodText: { color: theme.text.muted, fontSize: theme.font.caption, fontWeight: theme.weight.semibold, letterSpacing: 0.3 },
-  periodTextActive: { color: theme.text.primary },
-  divSummaryRow: {
-    flexDirection: 'row', alignItems: 'center', gap: theme.space.xs + 2,
-    marginTop: theme.space.lg, paddingTop: theme.space.md,
-    borderTopWidth: 1, borderTopColor: theme.border.default,
-  },
-  divSummaryText: { color: theme.text.tertiary, fontSize: theme.font.caption, fontWeight: theme.weight.medium },
-
-  // Inner Tab Bar — underline style
-  tabBar: {
-    paddingHorizontal: theme.space.xl, gap: 0, paddingBottom: 0,
-    borderBottomWidth: 1, borderBottomColor: theme.border.default,
-    marginBottom: theme.space.xl,
-  },
-  tabItem: {
-    flexDirection: 'row', alignItems: 'center', gap: theme.space.xs + 1,
-    paddingHorizontal: theme.space.md, paddingVertical: theme.space.md - 1,
-    borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -1,
-  },
-  tabItemActive: { borderBottomColor: theme.text.primary },
-  tabLabel: { color: theme.text.tertiary, fontSize: theme.font.body, fontWeight: theme.weight.medium },
-  tabLabelActive: { color: theme.text.primary, fontWeight: theme.weight.semibold },
+  gainRow: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 10, marginTop: 4 },
+  gainAbsolute: { fontSize: 13.5, fontWeight: theme.weight.medium, ...tabularStyle },
+  gainMeta: { ...type.meta, fontSize: 11.5 },
+  divSummaryText: { ...type.meta, fontSize: 11.5, marginTop: 12 },
 
   // Content
   list: { paddingHorizontal: theme.space.lg, paddingBottom: 40 },
   sectionLabel: {
-    color: theme.text.tertiary, fontSize: theme.font.caption,
-    fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.wider,
-    textTransform: 'uppercase',
-    marginBottom: theme.space.md - 2, marginTop: theme.space.xs,
-  },
-  card: { backgroundColor: theme.bg.card, borderRadius: theme.radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: theme.border.default },
+    color: theme.text.primary, fontSize: 15,
+    marginBottom: theme.space.md - 2, marginTop: theme.space.xs, fontFamily: theme.family.display, letterSpacing: -0.2 },
+  card: { backgroundColor: theme.bg.card, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: theme.border.default },
 
   // Position rows — Listen-Style mit Border-Separators
   row: {
     backgroundColor: theme.bg.card,
     paddingHorizontal: theme.space.lg, paddingVertical: theme.space.md + 2,
     flexDirection: 'row', alignItems: 'center', gap: theme.space.md,
-    borderBottomWidth: 1, borderBottomColor: theme.border.default,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.border.default,
   },
   rowMid: { flex: 1, minWidth: 0 },
-  symbol: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.normal },
+  symbol: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.medium, letterSpacing: theme.tracking.normal, flexShrink: 1 },
   shares: { color: theme.text.tertiary, fontSize: theme.font.caption, marginTop: 2, ...tabularStyle },
   rowRight: { alignItems: 'flex-end' },
   value: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold, ...tabularStyle },
@@ -1121,19 +1149,16 @@ const s = StyleSheet.create({
   },
   statLabel: {
     color: theme.text.tertiary, fontSize: theme.font.caption,
-    marginBottom: theme.space.sm,
-    fontWeight: theme.weight.medium, letterSpacing: theme.tracking.wide,
-    textTransform: 'uppercase',
-  },
+    marginBottom: theme.space.sm },
   statValue: { color: theme.text.primary, fontSize: theme.font.title1, fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.normal, ...tabularStyle },
   allocRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.space.lg, paddingVertical: theme.space.md + 1 },
   allocBorder: { borderTopWidth: 1, borderTopColor: theme.border.default },
-  allocTicker: { color: theme.text.primary, fontSize: theme.font.body, fontWeight: theme.weight.semibold },
+  allocTicker: { color: theme.text.primary, fontSize: theme.font.body, fontWeight: theme.weight.semibold, fontFamily: theme.family.mono },
   allocPct: { color: theme.text.tertiary, fontSize: theme.font.bodySm, fontWeight: theme.weight.semibold, ...tabularStyle },
   allocBar: { height: 3, backgroundColor: theme.border.default, borderRadius: 2, overflow: 'hidden', marginTop: 6 },
   allocBarFill: { height: 3, backgroundColor: theme.text.secondary, borderRadius: 2 },
   plRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.space.lg, paddingVertical: theme.space.md + 1, gap: theme.space.sm },
-  plTicker: { color: theme.text.primary, fontSize: theme.font.body, fontWeight: theme.weight.semibold, width: 60 },
+  plTicker: { color: theme.text.primary, fontSize: theme.font.body, fontWeight: theme.weight.semibold, width: 60, fontFamily: theme.family.mono },
   plAbs: { color: theme.text.tertiary, fontSize: theme.font.bodySm, marginRight: theme.space.sm, ...tabularStyle },
   plPct: { fontSize: theme.font.body, fontWeight: theme.weight.semibold, width: 72, textAlign: 'right', ...tabularStyle },
 
@@ -1146,18 +1171,16 @@ const s = StyleSheet.create({
   },
   divSummaryItem: { flex: 1, alignItems: 'center' },
   divSummaryLabel: {
-    color: theme.text.tertiary, fontSize: theme.font.captionSm,
-    fontWeight: theme.weight.medium, letterSpacing: theme.tracking.wide,
-    textTransform: 'uppercase', marginBottom: theme.space.xs + 2,
-  },
+    color: theme.text.tertiary, fontSize: theme.font.caption,
+    marginBottom: theme.space.xs + 2 },
   divSummaryBig: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.normal, ...tabularStyle },
   divDivider: { width: 1, height: 28, backgroundColor: theme.border.default },
   upcomingDivRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.space.lg, paddingVertical: theme.space.md + 1 },
-  upcomingDivAccent: { width: 2, height: 24, backgroundColor: theme.accent.positive, borderRadius: 1, marginRight: theme.space.md },
+  upcomingDivAccent: { width: 2, height: 24, backgroundColor: theme.text.primary, borderRadius: 1, marginRight: theme.space.md },
   divRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.space.lg, paddingVertical: theme.space.md + 1 },
-  divTicker: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.normal },
+  divTicker: { color: theme.text.primary, fontSize: theme.font.title3, fontFamily: theme.family.monoMedium },
   divSub: { color: theme.text.tertiary, fontSize: theme.font.caption, marginTop: 2 },
-  divNext: { color: theme.accent.positive, fontSize: theme.font.captionSm, marginTop: 3, ...tabularStyle },
+  divNext: { color: theme.text.secondary, fontSize: theme.font.captionSm, marginTop: 3, ...tabularStyle },
   divIncome: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.normal, ...tabularStyle },
   divIncomeLabel: { color: theme.text.tertiary, fontSize: theme.font.captionSm, marginTop: 2 },
 
@@ -1175,13 +1198,15 @@ const s = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   siAvatarText: { color: theme.text.secondary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
-  siName: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
-  siTickers: { color: theme.text.tertiary, fontSize: theme.font.bodySm, marginTop: 2 },
+  siName: { color: theme.text.primary, fontSize: 14.5, fontWeight: theme.weight.medium },
+  siMore: { alignItems: 'center', paddingVertical: 13 },
+  siMoreText: { color: theme.text.secondary, fontSize: 13.5, fontWeight: theme.weight.medium },
+  siTickers: { color: theme.text.tertiary, fontSize: theme.font.bodySm, marginTop: 2, fontFamily: theme.family.mono },
   siCountBadge: {
     backgroundColor: theme.bg.cardElevated,
     borderRadius: theme.radius.sm, paddingHorizontal: theme.space.sm + 2, paddingVertical: theme.space.xs + 1,
   },
-  siCountText: { color: theme.text.secondary, fontSize: theme.font.bodySm, fontWeight: theme.weight.semibold, ...tabularStyle },
+  siCountText: { color: theme.text.secondary, fontSize: theme.font.bodySm, ...tabularStyle },
 
   emptyState: { alignItems: 'center', justifyContent: 'center', paddingVertical: 56, gap: theme.space.sm + 2 },
   emptyIcon: {
@@ -1190,7 +1215,7 @@ const s = StyleSheet.create({
     borderWidth: 1, borderColor: theme.border.default,
     alignItems: 'center', justifyContent: 'center', marginBottom: theme.space.xs,
   },
-  emptyTitle: { color: theme.text.primary, fontSize: theme.font.title2, fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.normal },
+  emptyTitle: { color: theme.text.primary, fontSize: theme.font.title2, fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.normal, fontFamily: theme.family.display },
   emptyText: { color: theme.text.tertiary, fontSize: theme.font.title3, textAlign: 'center', paddingHorizontal: 32, lineHeight: 20 },
   linkBtn: {
     backgroundColor: theme.text.primary,
@@ -1202,11 +1227,9 @@ const s = StyleSheet.create({
   // Analyse: Konzentration
   scoreRow: { flexDirection: 'row', alignItems: 'center', gap: theme.space.md },
   scoreLabel: {
-    color: theme.text.tertiary, fontSize: theme.font.captionSm,
-    fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.wide,
-    textTransform: 'uppercase', marginBottom: 4,
-  },
-  scoreValue: { fontSize: 28, fontWeight: theme.weight.bold, letterSpacing: theme.tracking.tight, ...tabularStyle },
+    color: theme.text.tertiary, fontSize: theme.font.caption,
+    marginBottom: 4 },
+  scoreValue: { fontSize: 28, fontWeight: theme.weight.bold, letterSpacing: theme.tracking.tight, ...tabularStyle, fontFamily: theme.family.display },
   scoreBarTrack: {
     flex: 1, height: 6, borderRadius: 3,
     backgroundColor: theme.bg.cardHover,
@@ -1217,10 +1240,8 @@ const s = StyleSheet.create({
   concGrid: { flexDirection: 'row', gap: theme.space.md },
   concCell: { flex: 1 },
   concLabel: {
-    color: theme.text.tertiary, fontSize: theme.font.captionSm,
-    fontWeight: theme.weight.medium, letterSpacing: theme.tracking.wide,
-    textTransform: 'uppercase', marginBottom: 4,
-  },
+    color: theme.text.tertiary, fontSize: theme.font.caption,
+    marginBottom: 4 },
   concValue: { color: theme.text.primary, fontSize: theme.font.title2, fontWeight: theme.weight.semibold, ...tabularStyle },
 
   // Analyse: Sektor
@@ -1228,7 +1249,7 @@ const s = StyleSheet.create({
   sectorLabel: { color: theme.text.primary, fontSize: theme.font.body, fontWeight: theme.weight.medium, flex: 1, marginRight: 8 },
   sectorPct: { color: theme.text.tertiary, fontSize: theme.font.bodySm, fontWeight: theme.weight.semibold, ...tabularStyle },
   sectorBar: { height: 6, backgroundColor: theme.bg.cardHover, borderRadius: 3, overflow: 'hidden' },
-  sectorBarFill: { height: 6, backgroundColor: theme.accent.positive, borderRadius: 3 },
+  sectorBarFill: { height: 6, backgroundColor: theme.text.primary, borderRadius: 3 },
 
   // Analyse: Performer Rows
   plTickerName: { color: theme.text.primary, fontSize: theme.font.body, fontWeight: theme.weight.semibold },

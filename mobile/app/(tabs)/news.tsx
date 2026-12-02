@@ -1,18 +1,24 @@
 import { useEffect, useState, useCallback } from 'react';
 import {
   View, Text, FlatList, TouchableOpacity, StyleSheet,
-  ActivityIndicator, RefreshControl, Image, ScrollView,
+  RefreshControl, Image,
 } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../../lib/auth';
+import SideDrawer, { DrawerButton } from '../../components/SideDrawer';
+import StockLogo from '../../components/StockLogo';
+import ErrorState from '../../components/ErrorState';
+import { LoadingBlock } from '../../components/ui/QuarterMark';
+import { UnderlineTabs, Segmented, IconButton, EmptyState } from '../../components/ui/Controls';
+import { theme, type, cardStyle } from '../../lib/theme';
 
 const BASE_URL = 'https://finclue.de';
 
 type SubTab = 'news' | 'ratings';
 
-// ── Analyst Ratings Types ─────────────────────────────────
+// ── Einstufungen der Analysten ────────────────────────────
 
 interface Grading {
   symbol: string;
@@ -27,24 +33,22 @@ interface Grading {
   priceWhenPosted: number;
 }
 
+type RatingKind = 'upgrade' | 'downgrade' | 'initiated' | 'other';
 type FilterAction = 'all' | 'upgrade' | 'downgrade' | 'initiated';
-
-const ACTION_COLORS: Record<string, string> = {
-  upgrade: '#34C759',
-  downgrade: '#FF3B30',
-  initiated: '#3B82F6',
-  reiterated: '#F59E0B',
-  maintained: '#64748B',
-};
 
 const FILTERS: { key: FilterAction; label: string }[] = [
   { key: 'all', label: 'Alle' },
-  { key: 'upgrade', label: 'Upgrades' },
-  { key: 'downgrade', label: 'Downgrades' },
-  { key: 'initiated', label: 'Initiated' },
+  { key: 'upgrade', label: 'Hochgestuft' },
+  { key: 'downgrade', label: 'Herabgestuft' },
+  { key: 'initiated', label: 'Neu' },
 ];
 
-// ── News Types ────────────────────────────────────────────
+const SUB_TABS: { key: SubTab; label: string }[] = [
+  { key: 'news', label: 'Meldungen' },
+  { key: 'ratings', label: 'Einstufungen' },
+];
+
+// ── Meldungen ─────────────────────────────────────────────
 
 interface NewsArticle {
   title: string;
@@ -56,61 +60,74 @@ interface NewsArticle {
   symbol?: string;
 }
 
+// Ohne eigene Aktien in Watchlist oder Depot: Meldungen zu den größten US-Werten
 const FALLBACK_TICKERS = ['AAPL', 'MSFT', 'NVDA', 'GOOGL', 'AMZN', 'META', 'TSLA'];
 
-// ── Helpers ───────────────────────────────────────────────
+type FeedRow =
+  | { kind: 'news'; article: NewsArticle }
+  | { kind: 'rating'; grading: Grading };
 
-function getColor(action: string) {
-  return ACTION_COLORS[action?.toLowerCase()] || '#64748B';
+// ── Helfer ────────────────────────────────────────────────
+
+/** Eine Regel für Filter, Beschriftung und Farbe, damit alle drei dasselbe meinen */
+function ratingKind(action: string): RatingKind {
+  const a = (action || '').toLowerCase();
+  if (a.includes('upgrade')) return 'upgrade';
+  if (a.includes('downgrade')) return 'downgrade';
+  if (a.includes('initiat')) return 'initiated';
+  return 'other';
 }
 
-function actionDE(action: string): string {
-  const a = action?.toLowerCase();
-  if (a === 'upgrade') return 'Hochgestuft';
-  if (a === 'downgrade') return 'Herabgestuft';
-  if (a === 'initiated' || a?.includes('initiat')) return 'Neu bewertet';
-  if (a === 'hold' || a === 'reiterated' || a === 'maintained') return 'Bestätigt';
-  return action;
+function ratingLabel(action: string): string {
+  const kind = ratingKind(action);
+  if (kind === 'upgrade') return 'Hochgestuft';
+  if (kind === 'downgrade') return 'Herabgestuft';
+  if (kind === 'initiated') return 'Ersteinstufung';
+  const a = (action || '').toLowerCase();
+  if (a === 'hold' || a.includes('reiterat') || a.includes('maintain')) return 'Bestätigt';
+  return 'Einstufung';
 }
 
-function buildGermanDescription(g: Grading): string {
-  const label = actionDE(g.action);
-  const hasChange = g.previousGrade && g.newGrade && g.previousGrade !== g.newGrade;
-  const change = hasChange ? ` (${g.previousGrade} → ${g.newGrade})` : g.newGrade ? ` → ${g.newGrade}` : '';
-  return `${g.gradingCompany} hat ${g.symbol} ${label.toLowerCase()}${change}`;
+/** Die Quelle liefert "2026-11-30 14:05:00"; mit Leerzeichen liest das nicht jede Laufzeit */
+function toTime(dateStr: string): number {
+  if (!dateStr) return NaN;
+  return new Date(dateStr.includes('T') ? dateStr : dateStr.replace(' ', 'T')).getTime();
 }
 
-function timeAgo(dateStr: string) {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const m = Math.floor(diff / 60000);
-  if (m < 1) return 'Gerade eben';
+function timeAgo(dateStr: string): string {
+  const t = toTime(dateStr);
+  if (!isFinite(t)) return '';
+  const m = Math.floor((Date.now() - t) / 60000);
+  if (m < 1) return 'gerade eben';
   if (m < 60) return `vor ${m} Min.`;
   const h = Math.floor(m / 60);
   if (h < 24) return `vor ${h} Std.`;
   const d = Math.floor(h / 24);
-  if (d === 1) return 'Gestern';
+  if (d === 1) return 'gestern';
   if (d < 7) return `vor ${d} Tagen`;
-  return new Date(dateStr).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
+  return new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
 }
 
 export default function NewsScreen() {
   const [showDrawer, setShowDrawer] = useState(false);
   const [subTab, setSubTab] = useState<SubTab>('news');
 
-  // ── Analyst Ratings State ──
+  // ── Einstufungen ──
   const [gradings, setGradings] = useState<Grading[]>([]);
   const [ratingsLoading, setRatingsLoading] = useState(true);
   const [ratingsRefreshing, setRatingsRefreshing] = useState(false);
+  const [ratingsError, setRatingsError] = useState<unknown>(null);
   const [filter, setFilter] = useState<FilterAction>('all');
 
-  // ── Market News State ──
+  // ── Meldungen ──
   const [articles, setArticles] = useState<NewsArticle[]>([]);
   const [newsLoading, setNewsLoading] = useState(true);
   const [newsRefreshing, setNewsRefreshing] = useState(false);
   const [newsError, setNewsError] = useState<unknown>(null);
-  const [ratingsError, setRatingsError] = useState<unknown>(null);
+  // Ob die Meldungen zu eigenen Aktien gehören oder zur Ausweichliste
+  const [ownTickers, setOwnTickers] = useState(true);
 
-  // ── Load Functions ──────────────────────────────────────
+  // ── Laden ───────────────────────────────────────────────
 
   const loadRatings = useCallback(async () => {
     try {
@@ -130,7 +147,7 @@ export default function NewsScreen() {
   const loadNews = useCallback(async () => {
     try {
       setNewsError(null);
-      // Load watchlist + portfolio tickers for personalized news
+      // Aktien aus Watchlist und Depot, damit die Meldungen zum Nutzer passen
       const { data: { session } } = await supabase.auth.getSession();
       let tickers: string[] = [];
 
@@ -155,33 +172,43 @@ export default function NewsScreen() {
         tickers = [...new Set([...wlTickers, ...pfTickers])];
       }
 
-      // Use user tickers or fallback to popular stocks
       const tickersToFetch = tickers.length > 0 ? tickers.slice(0, 5) : FALLBACK_TICKERS.slice(0, 5);
       const allArticles: NewsArticle[] = [];
 
-      {
-        const results = await Promise.all(
-          tickersToFetch.map(t =>
-            fetch(`${BASE_URL}/api/stock-news/${t}?limit=5`)
-              .then(r => r.ok ? r.json() : { articles: [] })
-              .catch(() => ({ articles: [] }))
-          )
-        );
-        for (const res of results) {
-          const items = Array.isArray(res) ? res : (res.articles || []);
-          allArticles.push(...items);
-        }
+      // Einzelne Ausfälle dürfen die Liste nicht leeren. Fällt aber jede
+      // Abfrage aus, ist das ein Ladefehler und kein "keine Meldungen".
+      let failed = 0;
+      let lastError: unknown = null;
+      const results = await Promise.all(
+        tickersToFetch.map(async t => {
+          try {
+            const r = await fetch(`${BASE_URL}/api/stock-news/${encodeURIComponent(t)}?limit=5`);
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return await r.json();
+          } catch (e) {
+            failed++;
+            lastError = e;
+            return { articles: [] };
+          }
+        }),
+      );
+      if (failed === tickersToFetch.length) throw lastError ?? new Error('HTTP 503');
+
+      for (const res of results) {
+        const items = Array.isArray(res) ? res : (res.articles || []);
+        allArticles.push(...items);
       }
 
-      // Deduplicate by URL and sort by date
+      // Doppelte Adressen entfernen, neueste zuerst
       const seen = new Set<string>();
       const unique = allArticles.filter(a => {
-        if (seen.has(a.url)) return false;
+        if (!a?.url || seen.has(a.url)) return false;
         seen.add(a.url);
         return true;
       });
-      unique.sort((a, b) => new Date(b.publishedDate).getTime() - new Date(a.publishedDate).getTime());
+      unique.sort((a, b) => (toTime(b.publishedDate) || 0) - (toTime(a.publishedDate) || 0));
       setArticles(unique.slice(0, 30));
+      setOwnTickers(tickers.length > 0);
     } catch (e) {
       setNewsError(e);
     } finally {
@@ -193,354 +220,265 @@ export default function NewsScreen() {
   useEffect(() => { loadRatings(); }, [loadRatings]);
   useEffect(() => { loadNews(); }, [loadNews]);
 
-  // ── Filtered Ratings ────────────────────────────────────
+  // ── Abgeleitet ──────────────────────────────────────────
 
-  const filtered = gradings.filter(g => {
-    if (filter === 'all') return true;
-    return g.action?.toLowerCase() === filter;
-  });
+  const filtered = filter === 'all' ? gradings : gradings.filter(g => ratingKind(g.action) === filter);
+  const upgrades = gradings.filter(g => ratingKind(g.action) === 'upgrade').length;
+  const downgrades = gradings.filter(g => ratingKind(g.action) === 'downgrade').length;
 
-  const stats = {
-    upgrade: gradings.filter(g => g.action?.toLowerCase() === 'upgrade').length,
-    downgrade: gradings.filter(g => g.action?.toLowerCase() === 'downgrade').length,
-  };
+  const isNews = subTab === 'news';
+  const loading = isNews ? newsLoading : ratingsLoading;
+  const error = isNews
+    ? (articles.length === 0 ? newsError : null)
+    : (gradings.length === 0 ? ratingsError : null);
 
-  // ── Render Helpers ──────────────────────────────────────
+  const rows: FeedRow[] = loading || error
+    ? []
+    : isNews
+      ? articles.map(article => ({ kind: 'news' as const, article }))
+      : filtered.map(grading => ({ kind: 'rating' as const, grading }));
 
-  function renderRatingItem({ item: g, index: i }: { item: Grading; index: number }) {
-    const color = getColor(g.action);
-    const hasGradeChange = g.previousGrade && g.newGrade && g.previousGrade !== g.newGrade;
-    const label = actionDE(g.action);
-    const description = buildGermanDescription(g);
+  const metaLine = isNews
+    ? (newsLoading
+        ? 'Meldungen werden geladen'
+        : `${articles.length} ${articles.length === 1 ? 'Meldung' : 'Meldungen'} · ${ownTickers ? 'Watchlist und Depot' : 'große US-Aktien'}`)
+    : (ratingsLoading
+        ? 'Einstufungen werden geladen'
+        : `${gradings.length} ${gradings.length === 1 ? 'Einstufung' : 'Einstufungen'} · neueste zuerst`);
 
+  function retry() {
+    if (isNews) { setNewsLoading(true); loadNews(); }
+    else { setRatingsLoading(true); loadRatings(); }
+  }
+
+  function refresh() {
+    if (isNews) { setNewsRefreshing(true); loadNews(); }
+    else { setRatingsRefreshing(true); loadRatings(); }
+  }
+
+  // ── Zeilen ──────────────────────────────────────────────
+
+  function renderRow({ item, index }: { item: FeedRow; index: number }) {
+    const frame = [
+      s.item,
+      index === 0 ? s.itemFirst : s.itemDivider,
+      index === rows.length - 1 && s.itemLast,
+    ];
+
+    if (item.kind === 'news') {
+      const a = item.article;
+      const meta = [a.site, timeAgo(a.publishedDate)].filter(Boolean).join(' · ');
+      return (
+        <TouchableOpacity
+          style={[frame, s.newsRow]}
+          onPress={() => router.push(
+            `/news-article?url=${encodeURIComponent(a.url)}&title=${encodeURIComponent(a.title)}`,
+          )}
+          activeOpacity={0.6}
+        >
+          <View style={s.newsContent}>
+            <View style={s.newsMetaRow}>
+              {a.symbol ? (
+                <TouchableOpacity
+                  onPress={() => router.push(`/stock/${a.symbol}`)}
+                  hitSlop={8}
+                  activeOpacity={0.6}
+                  style={s.tickerTag}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Aktie ${a.symbol} öffnen`}
+                >
+                  <Text style={s.tickerTagText}>{a.symbol}</Text>
+                </TouchableOpacity>
+              ) : null}
+              <Text style={s.newsMeta} numberOfLines={1}>{meta}</Text>
+            </View>
+            <Text style={s.newsTitle} numberOfLines={3}>{a.title}</Text>
+          </View>
+          {a.image ? <Image source={{ uri: a.image }} style={s.newsImage} /> : null}
+        </TouchableOpacity>
+      );
+    }
+
+    const g = item.grading;
+    const kind = ratingKind(g.action);
+    const up = kind === 'upgrade';
+    const down = kind === 'downgrade';
+    const hasGradeChange = !!g.previousGrade && !!g.newGrade && g.previousGrade !== g.newGrade;
     return (
       <TouchableOpacity
-        style={[s.ratingRow, i > 0 && s.rowBorder]}
+        style={[frame, s.ratingRow]}
         onPress={() => router.push(`/stock/${g.symbol}?tab=estimates`)}
         activeOpacity={0.6}
       >
-        <View style={[s.actionBadge, { backgroundColor: color + '15' }]}>
-          <Ionicons
-            name={g.action?.toLowerCase() === 'upgrade' ? 'trending-up' :
-                  g.action?.toLowerCase() === 'downgrade' ? 'trending-down' :
-                  g.action?.toLowerCase()?.includes('initiat') ? 'add-circle' : 'refresh'}
-            size={18}
-            color={color}
-          />
-        </View>
-
-        <View style={s.ratingContent}>
-          <View style={s.ratingTopRow}>
+        <StockLogo ticker={g.symbol} size={34} borderRadius={9} />
+        <View style={s.ratingInfo}>
+          <View style={s.ratingTop}>
             <Text style={s.ratingSymbol}>{g.symbol}</Text>
-            <View style={[s.actionPill, { backgroundColor: color + '15' }]}>
-              <Text style={[s.actionPillText, { color }]}>{label}</Text>
+            <View style={[s.tag, up && s.tagUp, down && s.tagDown]}>
+              <Text style={[s.tagText, up && { color: theme.accent.positive }, down && { color: theme.accent.negative }]}>
+                {ratingLabel(g.action)}
+              </Text>
             </View>
-            <Text style={s.ratingTime}>{timeAgo(g.publishedDate)}</Text>
           </View>
-
-          <Text style={s.ratingCompany}>{g.gradingCompany}</Text>
-
-          {hasGradeChange && (
+          <Text style={s.ratingCompany} numberOfLines={1}>{g.gradingCompany}</Text>
+          {hasGradeChange ? (
             <View style={s.gradeRow}>
-              <Text style={s.gradePrev}>{g.previousGrade}</Text>
-              <Ionicons name="arrow-forward" size={10} color={theme.text.tertiary} />
-              <Text style={s.gradeNew}>{g.newGrade}</Text>
+              <Text style={s.gradePrev} numberOfLines={1}>{g.previousGrade}</Text>
+              <Ionicons name="arrow-forward" size={11} color={theme.text.tertiary} />
+              <Text style={s.gradeNew} numberOfLines={1}>{g.newGrade}</Text>
             </View>
-          )}
-
-          <Text style={s.ratingDescription} numberOfLines={2}>{description}</Text>
+          ) : g.newGrade ? (
+            <Text style={s.gradeSame} numberOfLines={1}>{g.newGrade}</Text>
+          ) : null}
         </View>
-
-        <Ionicons name="chevron-forward" size={14} color={theme.text.muted} />
+        <Text style={s.ratingTime}>{timeAgo(g.publishedDate)}</Text>
       </TouchableOpacity>
     );
   }
 
-  function renderNewsItem({ item: article, index: i }: { item: NewsArticle; index: number }) {
-    return (
-      <TouchableOpacity
-        style={[s.newsRow, i > 0 && s.rowBorder]}
-        onPress={() => router.push(
-          `/news-article?url=${encodeURIComponent(article.url)}&title=${encodeURIComponent(article.title)}`
-        )}
-        activeOpacity={0.6}
-      >
-        {article.image ? (
-          <Image source={{ uri: article.image }} style={s.newsImage} />
-        ) : (
-          <View style={[s.newsImage, s.newsImagePlaceholder]}>
-            <Ionicons name="newspaper-outline" size={20} color={theme.text.tertiary} />
-          </View>
-        )}
+  // ── Kopf der Liste ──────────────────────────────────────
 
-        <View style={s.newsContent}>
-          {article.symbol && (
-            <TouchableOpacity
-              onPress={(e) => {
-                e.stopPropagation?.();
-                router.push(`/stock/${article.symbol}`);
-              }}
-              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-            >
-              <Text style={s.newsTicker}>{article.symbol}</Text>
-            </TouchableOpacity>
-          )}
-          <Text style={s.newsTitle} numberOfLines={3}>{article.title}</Text>
-          <View style={s.newsMetaRow}>
-            <Text style={s.newsSite}>{article.site}</Text>
-            <Text style={s.newsTime}>{timeAgo(article.publishedDate)}</Text>
+  const header = (
+    <>
+      <View style={s.topBar}>
+        <DrawerButton onPress={() => setShowDrawer(true)} />
+        <IconButton
+          icon="notifications-outline"
+          label="Benachrichtigungen"
+          onPress={() => router.push('/notifications-center')}
+        />
+      </View>
+
+      <View style={s.hello}>
+        <Text style={s.title}>
+          Nachrichten
+          <Text style={s.titleDim}>{'\n'}{ownTickers ? 'zu deinen Aktien.' : 'vom Markt.'}</Text>
+        </Text>
+        <Text style={s.meta}>{metaLine}</Text>
+      </View>
+
+      <UnderlineTabs options={SUB_TABS} value={subTab} onChange={setSubTab} style={s.tabs} />
+
+      {!isNews && !loading && !error ? (
+        <View style={s.ratingsHead}>
+          <View style={s.stats}>
+            <View style={s.stat}>
+              <Text style={s.statLabel}>Hochgestuft</Text>
+              <Text style={[s.statValue, upgrades > 0 && { color: theme.accent.positive }]}>{upgrades}</Text>
+            </View>
+            <View style={[s.stat, s.statBorder]}>
+              <Text style={s.statLabel}>Herabgestuft</Text>
+              <Text style={[s.statValue, downgrades > 0 && { color: theme.accent.negative }]}>{downgrades}</Text>
+            </View>
+            <View style={[s.stat, s.statBorder]}>
+              <Text style={s.statLabel}>Gesamt</Text>
+              <Text style={s.statValue}>{gradings.length}</Text>
+            </View>
           </View>
+          <Segmented<FilterAction> scroll options={FILTERS} value={filter} onChange={setFilter} />
         </View>
-      </TouchableOpacity>
-    );
-  }
+      ) : null}
+    </>
+  );
 
-  // ── Main Render ─────────────────────────────────────────
+  const empty = loading ? (
+    <LoadingBlock />
+  ) : error ? (
+    <ErrorState error={error} onRetry={retry} />
+  ) : isNews ? (
+    <EmptyState
+      title="Keine Meldungen"
+      text={ownTickers
+        ? 'Zu deinen Aktien gibt es gerade keine Nachrichten. Mit mehr Aktien in Watchlist oder Depot füllt sich diese Liste.'
+        : 'Gerade liegen keine neuen Meldungen vor.'}
+    />
+  ) : (
+    <EmptyState
+      title="Keine Einstufungen"
+      text={filter === 'all'
+        ? 'Gerade liegen keine neuen Einstufungen vor.'
+        : 'In dieser Auswahl gibt es gerade keine Einstufungen.'}
+      action={filter === 'all' ? undefined : 'Alle zeigen'}
+      onAction={filter === 'all' ? undefined : () => setFilter('all')}
+      mark={2}
+    />
+  );
 
   return (
     <SafeAreaView style={s.container} edges={['top']}>
       <SideDrawer visible={showDrawer} onClose={() => setShowDrawer(false)} />
-
-      {/* Header */}
-      <View style={s.header}>
-        <DrawerButton onPress={() => setShowDrawer(true)} />
-        <Text style={[s.headerTitle, { flex: 1 }]}>News</Text>
-        <TouchableOpacity
-          onPress={() => router.push('/notifications-center')}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        >
-          <Ionicons name="notifications-outline" size={22} color={theme.text.secondary} />
-        </TouchableOpacity>
-      </View>
-
-      {/* Sub-Tabs */}
-      <View style={s.subTabRow}>
-        <TouchableOpacity
-          style={[s.subTab, subTab === 'news' && s.subTabActive]}
-          onPress={() => setSubTab('news')}
-          activeOpacity={0.7}
-        >
-          <Ionicons
-            name="newspaper-outline"
-            size={16}
-            color={subTab === 'news' ? theme.text.primary : theme.text.tertiary}
+      <FlatList
+        data={rows}
+        keyExtractor={(row, i) => row.kind === 'news'
+          ? `n-${row.article.url}-${i}`
+          : `r-${row.grading.symbol}-${row.grading.publishedDate}-${i}`}
+        renderItem={renderRow}
+        ListHeaderComponent={header}
+        ListEmptyComponent={empty}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isNews ? newsRefreshing : ratingsRefreshing}
+            onRefresh={refresh}
+            tintColor={theme.text.tertiary}
           />
-          <Text style={[s.subTabText, subTab === 'news' && s.subTabTextActive]}>
-            Markt-News
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[s.subTab, subTab === 'ratings' && s.subTabActive]}
-          onPress={() => setSubTab('ratings')}
-          activeOpacity={0.7}
-        >
-          <Ionicons
-            name="trending-up"
-            size={16}
-            color={subTab === 'ratings' ? theme.text.primary : theme.text.tertiary}
-          />
-          <Text style={[s.subTabText, subTab === 'ratings' && s.subTabTextActive]}>
-            Analyst Ratings
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* ══════════ Analyst Ratings ══════════ */}
-      {subTab === 'ratings' && (
-        ratingsLoading ? (
-          <View style={s.loadingWrap}>
-            <ActivityIndicator color={theme.text.tertiary} size="large" />
-          </View>
-        ) : ratingsError && gradings.length === 0 ? (
-          <ErrorState error={ratingsError} onRetry={() => { setRatingsLoading(true); loadRatings(); }} />
-        ) : (
-          <FlatList
-            data={filtered}
-            keyExtractor={(g, i) => `${g.symbol}-${g.publishedDate}-${i}`}
-            renderItem={renderRatingItem}
-            refreshControl={
-              <RefreshControl
-                refreshing={ratingsRefreshing}
-                onRefresh={() => { setRatingsRefreshing(true); loadRatings(); }}
-                tintColor={theme.text.tertiary}
-              />
-            }
-            ListHeaderComponent={
-              <>
-                {/* Stats */}
-                <View style={s.statsRow}>
-                  <View style={s.statCard}>
-                    <Text style={s.statLabel}>Upgrades</Text>
-                    <Text style={[s.statValue, { color: '#34C759' }]}>{stats.upgrade}</Text>
-                  </View>
-                  <View style={s.statCard}>
-                    <Text style={s.statLabel}>Downgrades</Text>
-                    <Text style={[s.statValue, { color: '#FF3B30' }]}>{stats.downgrade}</Text>
-                  </View>
-                  <View style={s.statCard}>
-                    <Text style={s.statLabel}>Gesamt</Text>
-                    <Text style={s.statValue}>{gradings.length}</Text>
-                  </View>
-                </View>
-
-                {/* Filters */}
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  style={s.filterScroll}
-                  contentContainerStyle={s.filterRow}
-                >
-                  {FILTERS.map(f => (
-                    <TouchableOpacity
-                      key={f.key}
-                      style={[s.filterPill, filter === f.key && s.filterPillActive]}
-                      onPress={() => setFilter(f.key)}
-                      activeOpacity={0.7}
-                    >
-                      <Text style={[s.filterText, filter === f.key && s.filterTextActive]}>
-                        {f.label}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              </>
-            }
-            ListEmptyComponent={
-              <View style={s.emptyWrap}>
-                <Ionicons name="analytics-outline" size={32} color={theme.text.tertiary} />
-                <Text style={s.emptyText}>Keine Ratings gefunden</Text>
-              </View>
-            }
-            contentContainerStyle={{ paddingBottom: 32 }}
-          />
-        )
-      )}
-
-      {/* ══════════ Markt-News ══════════ */}
-      {subTab === 'news' && (
-        newsLoading ? (
-          <View style={s.loadingWrap}>
-            <ActivityIndicator color={theme.text.tertiary} size="large" />
-          </View>
-        ) : newsError && articles.length === 0 ? (
-          <ErrorState error={newsError} onRetry={() => { setNewsLoading(true); loadNews(); }} />
-        ) : (
-          <FlatList
-            data={articles}
-            keyExtractor={(a, i) => `${a.url}-${i}`}
-            renderItem={renderNewsItem}
-            refreshControl={
-              <RefreshControl
-                refreshing={newsRefreshing}
-                onRefresh={() => { setNewsRefreshing(true); loadNews(); }}
-                tintColor={theme.text.tertiary}
-              />
-            }
-            ListEmptyComponent={
-              <View style={s.emptyWrap}>
-                <Ionicons name="newspaper-outline" size={32} color={theme.text.tertiary} />
-                <Text style={s.emptyTitle}>Keine News</Text>
-                <Text style={s.emptyText}>
-                  Füge Aktien zu deiner Watchlist oder deinem Portfolio hinzu, um personalisierte News zu erhalten.
-                </Text>
-              </View>
-            }
-            contentContainerStyle={articles.length === 0 ? { flex: 1 } : { paddingBottom: 32 }}
-          />
-        )
-      )}
+        }
+        contentContainerStyle={s.listContent}
+      />
     </SafeAreaView>
   );
 }
 
-import { theme, tabularStyle } from '../../lib/theme';
-import SideDrawer, { DrawerButton } from '../../components/SideDrawer';
-import ErrorState from '../../components/ErrorState';
-
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.bg.base },
+  listContent: { paddingBottom: 32 },
 
-  header: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: theme.space.xl, paddingTop: theme.space.md, paddingBottom: theme.space.md,
-  },
-  headerTitle: { color: theme.text.primary, fontSize: 22, fontWeight: theme.weight.bold, letterSpacing: theme.tracking.tight },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: theme.space.lg, paddingTop: theme.space.sm },
+  hello: { paddingHorizontal: theme.space.xl, paddingTop: 18, paddingBottom: 14 },
+  title: { fontFamily: theme.family.display, fontSize: 32, lineHeight: 35, letterSpacing: -1.1, color: theme.text.primary },
+  titleDim: { color: theme.text.tertiary },
+  meta: { ...type.meta, fontSize: 11.5, marginTop: 10 },
+  tabs: { marginBottom: 16 },
 
-  subTabRow: {
-    flexDirection: 'row', marginHorizontal: theme.space.lg, marginBottom: theme.space.md,
-    backgroundColor: theme.bg.card, borderRadius: theme.radius.md, padding: 3,
-    borderWidth: 1, borderColor: theme.border.default,
-  },
-  subTab: {
-    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: theme.space.xs + 2, paddingVertical: theme.space.sm, borderRadius: theme.radius.sm,
-  },
-  subTabActive: { backgroundColor: theme.bg.cardElevated },
-  subTabText: { color: theme.text.tertiary, fontSize: theme.font.title3, fontWeight: theme.weight.medium },
-  subTabTextActive: { color: theme.text.primary, fontWeight: theme.weight.semibold },
+  // Einstufungen: Zähler und Filter
+  ratingsHead: { paddingHorizontal: theme.space.lg, gap: 12, marginBottom: 14 },
+  stats: { ...cardStyle, flexDirection: 'row' },
+  stat: { flex: 1, paddingHorizontal: 14, paddingVertical: 12, gap: 6 },
+  statBorder: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: theme.border.default },
+  statLabel: { ...type.eyebrow },
+  statValue: { ...type.num, fontSize: 20, color: theme.text.primary },
 
-  loadingWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-
-  statsRow: { flexDirection: 'row', paddingHorizontal: theme.space.lg, paddingTop: theme.space.sm, paddingBottom: theme.space.xs, gap: theme.space.sm + 2 },
-  statCard: {
-    flex: 1, backgroundColor: theme.bg.card, borderRadius: theme.radius.md, padding: theme.space.lg,
-    borderWidth: 1, borderColor: theme.border.default,
-  },
-  statLabel: { color: theme.text.tertiary, fontSize: theme.font.caption, marginBottom: theme.space.xs, fontWeight: theme.weight.medium, letterSpacing: theme.tracking.wide, textTransform: 'uppercase' },
-  statValue: { color: theme.text.primary, fontSize: theme.font.display2, fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.normal, ...tabularStyle },
-
-  filterScroll: { marginTop: theme.space.sm, marginBottom: theme.space.xs },
-  filterRow: { paddingHorizontal: theme.space.lg, gap: theme.space.sm, paddingBottom: theme.space.sm },
-  filterPill: {
-    paddingHorizontal: theme.space.md + 2, paddingVertical: theme.space.xs + 3,
-    borderRadius: theme.radius.full,
+  // Zeilen einer Liste als eine durchgehende Karte
+  item: {
+    marginHorizontal: theme.space.lg,
     backgroundColor: theme.bg.card,
-    borderWidth: 1, borderColor: theme.border.default,
+    borderLeftWidth: 1, borderRightWidth: 1, borderColor: theme.border.default,
   },
-  filterPillActive: { backgroundColor: theme.bg.cardElevated, borderColor: theme.border.strong },
-  filterText: { color: theme.text.tertiary, fontSize: theme.font.body, fontWeight: theme.weight.medium },
-  filterTextActive: { color: theme.text.primary, fontWeight: theme.weight.semibold },
+  itemFirst: { borderTopWidth: 1, borderTopLeftRadius: 12, borderTopRightRadius: 12 },
+  itemLast: { borderBottomWidth: 1, borderBottomLeftRadius: 12, borderBottomRightRadius: 12 },
+  itemDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default },
 
-  rowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default },
+  newsRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 14, paddingVertical: 13 },
+  newsContent: { flex: 1, minWidth: 0, gap: 7 },
+  newsMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  tickerTag: { paddingHorizontal: 6, height: 19, borderRadius: 5, borderWidth: 1, borderColor: theme.border.strong, alignItems: 'center', justifyContent: 'center' },
+  tickerTagText: { fontFamily: theme.family.monoMedium, fontSize: 10.5, letterSpacing: -0.2, color: theme.text.secondary },
+  newsMeta: { ...type.meta, flexShrink: 1 },
+  newsTitle: { color: theme.text.primary, fontSize: 14.5, lineHeight: 20, fontWeight: theme.weight.medium, letterSpacing: theme.tracking.normal },
+  newsImage: { width: 64, height: 64, borderRadius: 8, backgroundColor: theme.bg.cardHover, flexShrink: 0 },
 
-  ratingRow: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: theme.space.lg, paddingVertical: theme.space.md + 2, gap: theme.space.md,
-  },
-  actionBadge: {
-    width: 40, height: 40, borderRadius: theme.radius.md,
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-  },
-  ratingContent: { flex: 1, minWidth: 0 },
-  ratingTopRow: { flexDirection: 'row', alignItems: 'center', gap: theme.space.sm },
-  ratingSymbol: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
-  actionPill: { paddingHorizontal: theme.space.sm, paddingVertical: 2, borderRadius: theme.radius.sm },
-  actionPillText: { fontSize: theme.font.caption, fontWeight: theme.weight.semibold, textTransform: 'capitalize' },
-  ratingTime: { color: theme.text.muted, fontSize: theme.font.caption, marginLeft: 'auto', ...tabularStyle },
-  ratingCompany: { color: theme.text.secondary, fontSize: theme.font.body, marginTop: 2 },
-  gradeRow: { flexDirection: 'row', alignItems: 'center', gap: theme.space.xs, marginTop: theme.space.xs },
-  gradePrev: { color: theme.text.tertiary, fontSize: theme.font.bodySm, textDecorationLine: 'line-through' },
-  gradeNew: { color: theme.text.primary, fontSize: theme.font.bodySm, fontWeight: theme.weight.semibold },
-  ratingDescription: { color: theme.text.tertiary, fontSize: theme.font.body, lineHeight: 17, marginTop: theme.space.xs },
-
-  newsRow: {
-    flexDirection: 'row', paddingHorizontal: theme.space.lg, paddingVertical: theme.space.md + 2, gap: theme.space.md,
-  },
-  newsImage: {
-    width: 72, height: 72, borderRadius: theme.radius.md,
-    backgroundColor: theme.bg.card, flexShrink: 0,
-  },
-  newsImagePlaceholder: { alignItems: 'center', justifyContent: 'center' },
-  newsContent: { flex: 1, minWidth: 0, justifyContent: 'center' },
-  newsTicker: {
-    color: theme.accent.positive, fontSize: theme.font.caption, fontWeight: theme.weight.semibold, marginBottom: theme.space.xs, letterSpacing: theme.tracking.wide,
-  },
-  newsTitle: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold, lineHeight: 19 },
-  newsMetaRow: { flexDirection: 'row', alignItems: 'center', gap: theme.space.sm, marginTop: theme.space.xs + 2 },
-  newsSite: { color: theme.text.tertiary, fontSize: theme.font.caption },
-  newsTime: { color: theme.text.muted, fontSize: theme.font.caption, ...tabularStyle },
-
-  emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 40, gap: theme.space.md },
-  emptyTitle: { color: theme.text.primary, fontSize: theme.font.title2, fontWeight: theme.weight.semibold },
-  emptyText: { color: theme.text.tertiary, fontSize: theme.font.title3, textAlign: 'center', lineHeight: 20 },
+  ratingRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
+  ratingInfo: { flex: 1, minWidth: 0, gap: 3 },
+  ratingTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  ratingSymbol: { ...type.num, fontSize: 13.5, color: theme.text.primary },
+  tag: { paddingHorizontal: 7, height: 19, borderRadius: 5, backgroundColor: theme.bg.cardElevated, alignItems: 'center', justifyContent: 'center' },
+  tagUp: { backgroundColor: theme.accent.positiveSoft },
+  tagDown: { backgroundColor: theme.accent.negativeSoft },
+  tagText: { color: theme.text.secondary, fontSize: 11, fontWeight: theme.weight.medium },
+  ratingCompany: { color: theme.text.secondary, fontSize: 13 },
+  gradeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 1 },
+  gradePrev: { color: theme.text.tertiary, fontSize: 12, textDecorationLine: 'line-through', flexShrink: 1 },
+  gradeNew: { color: theme.text.primary, fontSize: 12, fontWeight: theme.weight.medium, flexShrink: 1 },
+  gradeSame: { color: theme.text.tertiary, fontSize: 12, marginTop: 1 },
+  ratingTime: { ...type.meta, marginTop: 2 },
 });

@@ -1,24 +1,34 @@
 import { useEffect, useState, useMemo } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet, Dimensions } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
-import { theme, tabularStyle, perfColor } from '../../lib/theme';
+import { theme, type, tabularStyle, cardStyle, perfColor } from '../../lib/theme';
 import { supabase } from '../../lib/auth';
+import Spinner from '../ui/Spinner';
+import { Segmented, Button } from '../ui/Controls';
 
 const BASE_URL = 'https://finclue.de';
-const SCREEN_W = Dimensions.get('window').width;
 
 export type ValueRange = '1M' | '3M' | '6M' | '1J' | 'Max';
 type ChartView = 'value' | 'performance';
 
+const RANGES: ValueRange[] = ['1M', '3M', '6M', '1J', 'Max'];
 const RANGE_DAYS: Record<ValueRange, number> = {
   '1M': 30, '3M': 90, '6M': 180, '1J': 365, 'Max': 5475,
 };
+const VIEWS: { key: ChartView; label: string }[] = [
+  { key: 'value', label: 'Wert' },
+  { key: 'performance', label: 'Vergleich' },
+];
 
-// Benchmark-Farben — gleich wie Web
-const COLOR_PORTFOLIO = '#2dd4bf';
-const COLOR_SPY       = '#60a5fa';
-const COLOR_MSCI      = '#a78bfa';
-const COLOR_FTSE      = '#fbbf24';
+// Das eigene Depot ist die helle Linie, die Indizes treten zurück
+const COLOR_PORTFOLIO = theme.text.primary;
+const COLOR_SPY       = theme.accent.info;
+const COLOR_FTSE      = theme.accent.warning;
+const COLOR_MSCI      = theme.text.tertiary;
+
+const Y_LABEL_W = 54;
+const CHART_H = 160;
+const MAX_POINTS = 50;
 
 interface HistoryPoint { date: string; value: number; invested?: number; }
 interface PerfPoint {
@@ -31,6 +41,8 @@ interface PerfPoint {
 
 interface Props {
   portfolioId: string | null;
+  /** Für die Ansicht "Alle Depots": die Depots, deren Buchungen der Verlauf berücksichtigen soll */
+  portfolioIds?: string[];
   holdings: Array<{ symbol: string; quantity: number; purchase_price: number }>;
   cashPosition?: number;
   defaultRange?: ValueRange;
@@ -39,14 +51,26 @@ interface Props {
 function fmtDE(v: number, d = 2) {
   return Math.abs(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
+/** Vorzeichen: "+" und das echte Minuszeichen */
+function sign(v: number) {
+  return v > 0 ? '+' : v < 0 ? '−' : '';
+}
+/** Kurzform für die Achse: 12 Tsd., 1,2 Mio. */
 function fmtCompact(v: number): string {
-  if (Math.abs(v) >= 1e9) return `${fmtDE(v / 1e9, 1)} Mrd`;
-  if (Math.abs(v) >= 1e6) return `${fmtDE(v / 1e6, 1)} Mio`;
-  if (Math.abs(v) >= 1e3) return `${fmtDE(v / 1e3, 0)}K`;
-  return fmtDE(v, 0);
+  const minus = v < 0 ? '−' : '';
+  const a = Math.abs(v);
+  if (a >= 1e9) return `${minus}${fmtDE(a / 1e9, 1)} Mrd.`;
+  if (a >= 1e6) return `${minus}${fmtDE(a / 1e6, 1)} Mio.`;
+  if (a >= 1e4) return `${minus}${fmtDE(a / 1e3, 0)} Tsd.`;
+  return `${minus}${fmtDE(a, 0)}`;
+}
+function fmtAxisDate(iso: string) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
 }
 
-// Downsample to N points (preserve last)
+// Auf N Punkte ausdünnen, der letzte bleibt erhalten
 function downsample<T>(arr: T[], target: number): T[] {
   if (arr.length <= target) return arr;
   const step = Math.max(1, Math.floor(arr.length / target));
@@ -55,13 +79,17 @@ function downsample<T>(arr: T[], target: number): T[] {
   return sampled;
 }
 
-export default function ValueChart({ portfolioId, holdings, cashPosition = 0, defaultRange = '6M' }: Props) {
+export default function ValueChart({ portfolioId, portfolioIds, holdings, cashPosition = 0, defaultRange = '6M' }: Props) {
   const [range, setRange] = useState<ValueRange>(defaultRange);
   const [view, setView] = useState<ChartView>('value');
   const [data, setData] = useState<HistoryPoint[]>([]);
   const [perfData, setPerfData] = useState<PerfPoint[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [cardW, setCardW] = useState(0);
+
+  const idsKey = portfolioIds?.join(',') ?? '';
 
   useEffect(() => {
     if (!holdings || holdings.length === 0) { setData([]); setPerfData([]); return; }
@@ -70,7 +98,7 @@ export default function ValueChart({ portfolioId, holdings, cashPosition = 0, de
     (async () => {
       try {
         setLoading(true);
-        setError(null);
+        setError(false);
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) return;
 
@@ -82,46 +110,68 @@ export default function ValueChart({ portfolioId, holdings, cashPosition = 0, de
           },
           body: JSON.stringify({
             portfolioId,
+            // Ohne Depot-Angabe rechnet der Server nur mit den heutigen
+            // Positionen statt mit den echten Buchungen.
+            ...(!portfolioId && portfolioIds?.length ? { portfolioIds } : {}),
             holdings: holdings.map(h => ({ symbol: h.symbol, quantity: h.quantity, purchase_price: h.purchase_price })),
             cashPosition,
             days: RANGE_DAYS[range],
           }),
         });
-        if (!res.ok) throw new Error('Verlauf konnte nicht geladen werden');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         if (cancelled) return;
         setData(Array.isArray(json.data) ? json.data : []);
         setPerfData(Array.isArray(json.performanceData) ? json.performanceData : []);
-      } catch (e: any) {
-        if (!cancelled) setError(e.message || 'Fehler');
+      } catch (e) {
+        console.error(e);
+        if (!cancelled) setError(true);
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
 
     return () => { cancelled = true; };
-  }, [portfolioId, range, holdings.length, cashPosition]);
+  }, [portfolioId, idsKey, range, holdings.length, cashPosition, attempt]);
 
-  // ── VALUE MODE: Area Chart ──
-  const valueChartData = useMemo(() => {
-    if (!data.length) return [];
-    return downsample(data, 50).map(p => ({ value: p.value }));
-  }, [data]);
+  // ── Wert: eine Linie ──
+  const valueSampled = useMemo(() => downsample(data, MAX_POINTS), [data]);
+  const valueChartData = useMemo(() => valueSampled.map(p => ({ value: p.value })), [valueSampled]);
 
-  const startVal = data[0]?.value ?? 0;
-  const endVal = data[data.length - 1]?.value ?? 0;
-  const change = endVal - startVal;
-  const changePct = startVal > 0 ? (change / startVal) * 100 : 0;
-  const valueColor = change >= 0 ? theme.accent.positive : theme.accent.negative;
+  // Gewinn im Zeitraum: Veränderung von Wert minus Kapital. Die reine
+  // Wertdifferenz zählte jede Einzahlung und jeden Nachkauf als Gewinn.
+  const firstPoint = data[0];
+  const lastPoint = data[data.length - 1];
+  const gainOf = (p?: HistoryPoint) => (p ? p.value - (p.invested ?? 0) : 0);
+  const change = gainOf(lastPoint) - gainOf(firstPoint);
+  // Prozent: zeitgewichtete Rendite des Servers, wie im Vergleich und im Web
+  const twr = perfData[perfData.length - 1]?.portfolioPerformance;
+  const changePct = typeof twr === 'number'
+    ? twr
+    : (firstPoint?.value ?? 0) > 0 ? (change / firstPoint.value) * 100 : 0;
 
-  // ── PERFORMANCE MODE: Multi-Line Chart ──
+  // Achse an den Verlauf anpassen statt bei 0 zu beginnen: sonst klebt die
+  // Linie am oberen Rand und Schwankungen sind nicht zu erkennen.
+  const valueAxis = useMemo(() => {
+    const vals = valueChartData.map(p => p.value);
+    if (vals.length < 2) return { offset: 0, max: undefined as number | undefined };
+    const vMin = Math.min(...vals);
+    const vMax = Math.max(...vals);
+    const range = Math.max(vMax - vMin, Math.abs(vMax) * 0.02, 1);
+    const step = Math.pow(10, Math.floor(Math.log10(range)));
+    const offset = Math.max(0, Math.floor((vMin - range * 0.25) / step) * step);
+    const top = Math.ceil((vMax + range * 0.1) / step) * step;
+    return { offset, max: top - offset };
+  }, [valueChartData]);
+
+  // ── Vergleich: Depot gegen drei Indizes ──
+  const perfSampled = useMemo(() => downsample(perfData, MAX_POINTS), [perfData]);
   const perfChartData = useMemo(() => {
-    if (!perfData.length) return { portfolio: [], spy: [], msci: [], ftse: [], minV: 0, maxV: 0 };
-    const sampled = downsample(perfData, 50);
-    const portfolio = sampled.map(p => ({ value: p.portfolioPerformance }));
-    const spy       = sampled.map(p => ({ value: p.spyPerformance }));
-    const msci      = sampled.map(p => ({ value: p.msciWorldPerformance }));
-    const ftse      = sampled.map(p => ({ value: p.ftseAllWorldPerformance }));
+    if (!perfSampled.length) return { portfolio: [], spy: [], msci: [], ftse: [], minV: 0, maxV: 0 };
+    const portfolio = perfSampled.map(p => ({ value: p.portfolioPerformance }));
+    const spy       = perfSampled.map(p => ({ value: p.spyPerformance }));
+    const msci      = perfSampled.map(p => ({ value: p.msciWorldPerformance }));
+    const ftse      = perfSampled.map(p => ({ value: p.ftseAllWorldPerformance }));
     const allVals = [
       ...portfolio.map(p => p.value),
       ...spy.map(p => p.value),
@@ -131,175 +181,159 @@ export default function ValueChart({ portfolioId, holdings, cashPosition = 0, de
     const minV = Math.min(0, ...allVals);
     const maxV = Math.max(0, ...allVals);
     return { portfolio, spy, msci, ftse, minV, maxV };
-  }, [perfData]);
+  }, [perfSampled]);
 
   const lastPerf = perfData[perfData.length - 1];
 
-  return (
-    <View style={s.card}>
-      {/* Header */}
-      <View style={s.header}>
-        <View>
-          <Text style={s.label}>
-            {view === 'value' ? 'WERTENTWICKLUNG' : 'PERFORMANCE VS. BENCHMARKS'}
-          </Text>
-          {view === 'value' && !loading && data.length > 0 && (
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-              <Text style={[s.deltaAbs, { color: valueColor }]}>
-                {change >= 0 ? '+' : ''}{fmtDE(change, 0)} €
-              </Text>
-              <Text style={[s.deltaPct, { color: valueColor }]}>
-                ({change >= 0 ? '+' : ''}{fmtDE(changePct, 2)} %)
-              </Text>
-            </View>
-          )}
-          {view === 'performance' && !loading && lastPerf && (
-            <Text style={s.perfSummary}>
-              Du:&nbsp;
-              <Text style={[s.perfSummaryValue, { color: perfColor(lastPerf.portfolioPerformance) }]}>
-                {lastPerf.portfolioPerformance >= 0 ? '+' : ''}{fmtDE(lastPerf.portfolioPerformance, 2)} %
-              </Text>
-            </Text>
-          )}
-        </View>
+  // Datumsangaben unter dem Diagramm: Anfang, Mitte und Ende der gezeichneten Punkte
+  const plotted: { date: string }[] = view === 'value' ? valueSampled : perfSampled;
+  const axisDates = plotted.length >= 2
+    ? [plotted[0].date, plotted[Math.floor((plotted.length - 1) / 2)].date, plotted[plotted.length - 1].date]
+    : [];
 
-        {/* View Toggle */}
-        <View style={s.viewToggle}>
-          <TouchableOpacity
-            style={[s.viewPill, view === 'value' && s.viewPillActive]}
-            onPress={() => setView('value')}
-            activeOpacity={0.7}
-          >
-            <Text style={[s.viewText, view === 'value' && s.viewTextActive]}>Wert</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[s.viewPill, view === 'performance' && s.viewPillActive]}
-            onPress={() => setView('performance')}
-            activeOpacity={0.7}
-          >
-            <Text style={[s.viewText, view === 'performance' && s.viewTextActive]}>Vergleich</Text>
-          </TouchableOpacity>
-        </View>
+  const chartW = Math.max(0, cardW - Y_LABEL_W - 14);
+  const axisLabelStyle = { color: theme.text.tertiary, fontSize: 10, fontFamily: theme.family.mono };
+  const hasChart = view === 'value' ? valueChartData.length >= 2 : perfChartData.portfolio.length >= 2;
+
+  return (
+    <View style={s.card} onLayout={e => setCardW(Math.round(e.nativeEvent.layout.width))}>
+      {/* Kopf */}
+      <View style={s.header}>
+        <Text style={[type.h3, { flexShrink: 1 }]} numberOfLines={1}>
+          {view === 'value' ? 'Wertentwicklung' : 'Im Vergleich'}
+        </Text>
+        <Segmented options={VIEWS} value={view} onChange={setView} />
       </View>
 
-      {/* Chart */}
-      <View style={s.chartArea}>
-        {loading ? (
-          <View style={s.loadingBox}>
-            <ActivityIndicator color={theme.accent.positive} size="small" />
-          </View>
-        ) : error ? (
-          <View style={s.loadingBox}>
-            <Text style={s.errorText}>{error}</Text>
-          </View>
-        ) : view === 'value' ? (
-          valueChartData.length < 2 ? (
-            <View style={s.loadingBox}>
-              <Text style={s.errorText}>Nicht genug Daten für diesen Zeitraum</Text>
-            </View>
-          ) : (
-            <LineChart
-              areaChart
-              data={valueChartData}
-              curved
-              color={valueColor}
-              thickness={2}
-              startFillColor={valueColor}
-              endFillColor={valueColor}
-              startOpacity={0.25}
-              endOpacity={0}
-              initialSpacing={0}
-              endSpacing={0}
-              spacing={(SCREEN_W - 32 - 56) / Math.max(1, valueChartData.length - 1)}
-              hideDataPoints
-              hideRules={false}
-              rulesColor="rgba(255,255,255,0.05)"
-              rulesType="solid"
-              noOfSections={3}
-              yAxisColor="transparent"
-              xAxisColor="rgba(255,255,255,0.1)"
-              yAxisTextStyle={{ color: '#64748B', fontSize: 10 }}
-              yAxisLabelWidth={50}
-              formatYLabel={(v) => fmtCompact(parseFloat(v))}
-              hideYAxisText={false}
-              backgroundColor="transparent"
-              width={SCREEN_W - 32 - 56}
-              height={160}
-              adjustToWidth
-            />
-          )
+      <View style={s.figures}>
+        {loading || error ? (
+          <Text style={s.figureMeta}> </Text>
+        ) : view === 'value' && data.length > 0 ? (
+          <>
+            <Text style={[s.figure, { color: perfColor(change) }]}>{sign(change)}{fmtDE(change, 0)} €</Text>
+            <Text style={[s.figureSmall, { color: perfColor(change) }]}>{sign(changePct)}{fmtDE(changePct)} %</Text>
+            <Text style={s.figureMeta}>Gewinn seit {fmtAxisDate(data[0].date)}</Text>
+          </>
+        ) : view === 'performance' && lastPerf ? (
+          <>
+            <Text style={[s.figure, { color: perfColor(lastPerf.portfolioPerformance) }]}>
+              {sign(lastPerf.portfolioPerformance)}{fmtDE(lastPerf.portfolioPerformance)} %
+            </Text>
+            <Text style={s.figureMeta}>dein Depot seit {fmtAxisDate(perfData[0].date)}</Text>
+          </>
         ) : (
-          perfChartData.portfolio.length < 2 ? (
-            <View style={s.loadingBox}>
-              <Text style={s.errorText}>Keine Performance-Daten</Text>
-            </View>
-          ) : (
-            <LineChart
-              data={perfChartData.portfolio}
-              data2={perfChartData.spy}
-              data3={perfChartData.msci}
-              data4={perfChartData.ftse}
-              curved
-              color1={COLOR_PORTFOLIO}
-              color2={COLOR_SPY}
-              color3={COLOR_MSCI}
-              color4={COLOR_FTSE}
-              thickness1={2.5}
-              thickness2={1.5}
-              thickness3={1.5}
-              thickness4={1.5}
-              hideDataPoints
-              hideDataPoints1
-              hideDataPoints2
-              hideDataPoints3
-              hideDataPoints4
-              initialSpacing={0}
-              endSpacing={0}
-              spacing={(SCREEN_W - 32 - 56) / Math.max(1, perfChartData.portfolio.length - 1)}
-              hideRules={false}
-              rulesColor="rgba(255,255,255,0.05)"
-              rulesType="solid"
-              noOfSections={4}
-              yAxisColor="transparent"
-              xAxisColor="rgba(255,255,255,0.1)"
-              yAxisTextStyle={{ color: '#64748B', fontSize: 10 }}
-              yAxisLabelWidth={50}
-              yAxisLabelSuffix=" %"
-              formatYLabel={(v) => fmtDE(parseFloat(v), 0)}
-              hideYAxisText={false}
-              backgroundColor="transparent"
-              width={SCREEN_W - 32 - 56}
-              height={160}
-              adjustToWidth
-              maxValue={Math.max(5, perfChartData.maxV * 1.1)}
-              mostNegativeValue={Math.min(0, perfChartData.minV * 1.1)}
-            />
-          )
+          <Text style={s.figureMeta}> </Text>
         )}
       </View>
 
-      {/* Legend (only in performance view) */}
-      {view === 'performance' && !loading && lastPerf && (
+      {/* Diagramm */}
+      <View style={s.chartArea}>
+        {loading || cardW === 0 ? (
+          <View style={s.stateBox}>
+            {loading ? <Spinner size="small" /> : null}
+          </View>
+        ) : error ? (
+          <View style={s.stateBox}>
+            <Text style={s.stateText}>Der Verlauf konnte nicht geladen werden.</Text>
+            <Button label="Erneut versuchen" variant="secondary" small onPress={() => setAttempt(a => a + 1)} style={{ marginTop: 12 }} />
+          </View>
+        ) : !hasChart ? (
+          <View style={s.stateBox}>
+            <Text style={s.stateText}>
+              {view === 'value' ? 'Für diesen Zeitraum gibt es noch zu wenige Daten.' : 'Für den Vergleich gibt es noch zu wenige Daten.'}
+            </Text>
+          </View>
+        ) : view === 'value' ? (
+          <LineChart
+            data={valueChartData}
+            curved
+            color={COLOR_PORTFOLIO}
+            thickness={2}
+            initialSpacing={0}
+            endSpacing={0}
+            spacing={chartW / Math.max(1, valueChartData.length - 1)}
+            hideDataPoints
+            hideRules={false}
+            rulesColor={theme.border.default}
+            rulesType="solid"
+            noOfSections={3}
+            yAxisOffset={valueAxis.offset}
+            maxValue={valueAxis.max}
+            yAxisColor="transparent"
+            xAxisColor={theme.border.default}
+            yAxisTextStyle={axisLabelStyle}
+            yAxisLabelWidth={Y_LABEL_W}
+            formatYLabel={(v) => fmtCompact(parseFloat(v))}
+            hideYAxisText={false}
+            backgroundColor="transparent"
+            width={chartW}
+            height={CHART_H}
+            adjustToWidth
+          />
+        ) : (
+          <LineChart
+            data={perfChartData.portfolio}
+            data2={perfChartData.spy}
+            data3={perfChartData.msci}
+            data4={perfChartData.ftse}
+            curved
+            color1={COLOR_PORTFOLIO}
+            color2={COLOR_SPY}
+            color3={COLOR_MSCI}
+            color4={COLOR_FTSE}
+            thickness1={2.5}
+            thickness2={1.5}
+            thickness3={1.5}
+            thickness4={1.5}
+            hideDataPoints
+            hideDataPoints1
+            hideDataPoints2
+            hideDataPoints3
+            hideDataPoints4
+            initialSpacing={0}
+            endSpacing={0}
+            spacing={chartW / Math.max(1, perfChartData.portfolio.length - 1)}
+            hideRules={false}
+            rulesColor={theme.border.default}
+            rulesType="solid"
+            noOfSections={4}
+            yAxisColor="transparent"
+            xAxisColor={theme.border.default}
+            yAxisTextStyle={axisLabelStyle}
+            yAxisLabelWidth={Y_LABEL_W}
+            yAxisLabelSuffix=" %"
+            formatYLabel={(v) => { const n = parseFloat(v); return `${n < 0 ? '−' : ''}${fmtDE(n, 0)}`; }}
+            hideYAxisText={false}
+            backgroundColor="transparent"
+            width={chartW}
+            height={CHART_H}
+            adjustToWidth
+            maxValue={Math.max(5, perfChartData.maxV * 1.1)}
+            mostNegativeValue={Math.min(0, perfChartData.minV * 1.1)}
+          />
+        )}
+
+        {/* Zeitachse */}
+        {!loading && !error && hasChart && axisDates.length === 3 && (
+          <View style={[s.xAxis, { marginLeft: Y_LABEL_W }]}>
+            {axisDates.map((d, i) => <Text key={i} style={s.axisText}>{fmtAxisDate(d)}</Text>)}
+          </View>
+        )}
+      </View>
+
+      {/* Legende (nur im Vergleich) */}
+      {view === 'performance' && !loading && !error && lastPerf && (
         <View style={s.legend}>
-          <LegendItem color={COLOR_PORTFOLIO} label="Du" value={lastPerf.portfolioPerformance} />
+          <LegendItem color={COLOR_PORTFOLIO} label="Dein Depot" value={lastPerf.portfolioPerformance} />
           <LegendItem color={COLOR_SPY} label="S&P 500" value={lastPerf.spyPerformance} />
           <LegendItem color={COLOR_MSCI} label="MSCI World" value={lastPerf.msciWorldPerformance} />
-          <LegendItem color={COLOR_FTSE} label="FTSE AW" value={lastPerf.ftseAllWorldPerformance} />
+          <LegendItem color={COLOR_FTSE} label="FTSE All-World" value={lastPerf.ftseAllWorldPerformance} />
         </View>
       )}
 
-      {/* Range Selector */}
+      {/* Zeitraum */}
       <View style={s.rangeRow}>
-        {(['1M', '3M', '6M', '1J', 'Max'] as ValueRange[]).map(r => (
-          <TouchableOpacity
-            key={r}
-            style={[s.rangePill, range === r && s.rangePillActive]}
-            onPress={() => setRange(r)}
-            activeOpacity={0.7}
-          >
-            <Text style={[s.rangeText, range === r && s.rangeTextActive]}>{r}</Text>
-          </TouchableOpacity>
-        ))}
+        <Segmented mono stretch options={RANGES.map(r => ({ key: r, label: r }))} value={range} onChange={setRange} />
       </View>
     </View>
   );
@@ -308,77 +342,45 @@ export default function ValueChart({ portfolioId, holdings, cashPosition = 0, de
 function LegendItem({ color, label, value }: { color: string; label: string; value: number }) {
   return (
     <View style={s.legendItem}>
-      <View style={[s.legendDot, { backgroundColor: color }]} />
-      <Text style={s.legendLabel}>{label}</Text>
-      <Text style={[s.legendValue, { color: perfColor(value) }]}>
-        {value >= 0 ? '+' : ''}{fmtDE(value, 1)} %
+      <View style={[s.legendMark, { backgroundColor: color }]} />
+      <Text style={s.legendLabel} numberOfLines={1}>{label}</Text>
+      <Text style={[s.legendValue, { color: perfColor(value, theme.text.secondary) }]}>
+        {sign(value)}{fmtDE(value, 1)} %
       </Text>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  card: {
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.lg,
-    borderWidth: 1, borderColor: theme.border.default,
-    overflow: 'hidden',
-  },
+  card: { ...cardStyle, overflow: 'hidden' },
   header: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start',
-    paddingHorizontal: theme.space.lg, paddingTop: theme.space.lg, paddingBottom: theme.space.sm,
-    gap: theme.space.sm,
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12,
+    paddingHorizontal: 16, paddingTop: 14,
   },
-  label: {
-    color: theme.text.tertiary, fontSize: theme.font.captionSm,
-    fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.wider,
-    textTransform: 'uppercase',
-  },
-  deltaAbs: { fontSize: theme.font.title2, fontWeight: theme.weight.semibold, ...tabularStyle },
-  deltaPct: { fontSize: theme.font.bodySm, fontWeight: theme.weight.medium, ...tabularStyle },
-  perfSummary: { color: theme.text.tertiary, fontSize: theme.font.body, marginTop: 4 },
-  perfSummaryValue: { fontSize: theme.font.title2, fontWeight: theme.weight.semibold, ...tabularStyle },
+  figures: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 9, paddingHorizontal: 16, paddingTop: 10, minHeight: 36 },
+  figure: { fontSize: 19, fontWeight: theme.weight.medium, letterSpacing: -0.4, ...tabularStyle },
+  figureSmall: { fontSize: 12.5, fontWeight: theme.weight.medium, ...tabularStyle },
+  figureMeta: { ...type.meta },
 
-  viewToggle: {
-    flexDirection: 'row',
-    backgroundColor: theme.bg.cardHover,
-    borderRadius: theme.radius.sm,
-    padding: 2,
-  },
-  viewPill: {
-    paddingHorizontal: theme.space.sm + 2, paddingVertical: 4,
-    borderRadius: theme.radius.sm - 2,
-  },
-  viewPillActive: { backgroundColor: theme.text.primary },
-  viewText: { color: theme.text.muted, fontSize: theme.font.captionSm, fontWeight: theme.weight.semibold },
-  viewTextActive: { color: theme.text.inverse },
+  chartArea: { paddingTop: 10, paddingBottom: 10, paddingRight: 8 },
+  stateBox: { height: CHART_H + 18, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
+  stateText: { color: theme.text.tertiary, fontSize: 13, lineHeight: 19, textAlign: 'center' },
 
-  chartArea: { paddingVertical: theme.space.sm, paddingRight: 8, minHeight: 180, justifyContent: 'center' },
-  loadingBox: { height: 160, alignItems: 'center', justifyContent: 'center' },
-  errorText: { color: theme.text.tertiary, fontSize: theme.font.body, paddingHorizontal: 24, textAlign: 'center' },
+  xAxis: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6, paddingRight: 6 },
+  axisText: { color: theme.text.tertiary, fontSize: 10, fontFamily: theme.family.mono },
 
-  // Legend (performance mode)
   legend: {
-    flexDirection: 'row', flexWrap: 'wrap',
-    paddingHorizontal: theme.space.lg, paddingVertical: theme.space.sm + 2,
-    gap: theme.space.md,
-    borderTopWidth: 1, borderTopColor: theme.border.default,
+    flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 9,
+    paddingHorizontal: 16, paddingVertical: 12,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default,
   },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5, minWidth: '45%' },
-  legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendLabel: { color: theme.text.tertiary, fontSize: theme.font.captionSm, fontWeight: theme.weight.medium, flex: 1 },
-  legendValue: { fontSize: theme.font.captionSm, fontWeight: theme.weight.semibold, ...tabularStyle },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 7, flexBasis: '45%', flexGrow: 1, minWidth: 0 },
+  legendMark: { width: 10, height: 3, borderRadius: 1 },
+  legendLabel: { ...type.meta, flex: 1, color: theme.text.secondary },
+  legendValue: { fontSize: 11, ...tabularStyle },
 
   rangeRow: {
-    flexDirection: 'row', justifyContent: 'space-around',
-    paddingHorizontal: theme.space.lg, paddingVertical: theme.space.md,
-    borderTopWidth: 1, borderTopColor: theme.border.default,
+    paddingHorizontal: 12, paddingVertical: 10,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default,
   },
-  rangePill: {
-    paddingHorizontal: theme.space.md, paddingVertical: theme.space.xs + 2,
-    borderRadius: theme.radius.sm,
-  },
-  rangePillActive: { backgroundColor: theme.bg.cardHover },
-  rangeText: { color: theme.text.muted, fontSize: theme.font.caption, fontWeight: theme.weight.semibold, letterSpacing: 0.3 },
-  rangeTextActive: { color: theme.text.primary },
 });

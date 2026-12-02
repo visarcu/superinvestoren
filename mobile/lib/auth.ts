@@ -40,28 +40,43 @@ export async function getUser() {
   return data.user;
 }
 
+// Kulanz nach dem Enddatum, wie auf dem Server (src/lib/premiumAccess.ts):
+// Verlängerungen kommen per Webhook und dürfen ein zahlendes Konto nicht
+// sofort sperren, wenn der einmal verspätet ist.
+const PREMIUM_GRACE_MS = 3 * 24 * 60 * 60 * 1000;
+
+/**
+ * Die Regel des Servers (src/lib/premiumAccess.ts) als reine Funktion, damit
+ * Profil und Sperren dieselbe Antwort geben.
+ */
+export function hasPremiumAccess(profile: { is_premium?: boolean | null; subscription_end_date?: string | null } | null | undefined): boolean {
+  if (!profile?.is_premium) return false;
+  if (!profile.subscription_end_date) return true;
+  const end = new Date(profile.subscription_end_date).getTime();
+  if (Number.isNaN(end)) return true;
+  return end + PREMIUM_GRACE_MS > Date.now();
+}
+
+/**
+ * Premium-Status für die Anzeige in der App. Gleiche Regel wie der Server:
+ * is_premium und, falls gesetzt, ein Enddatum, das noch nicht (samt Kulanz)
+ * abgelaufen ist. Maßgeblich bleibt der Server, der jede Premium-Route selbst
+ * prüft. Die frühere Rückfalllösung auf die Tabelle "User" ist entfernt: deren
+ * Spalte isPremium steht bei jedem Konto auf true und wird nicht gepflegt.
+ */
 export async function checkIsPremium(): Promise<boolean> {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return false;
 
-    // Primary: profiles.is_premium
     const { data: profile, error } = await supabase
       .from('profiles')
-      .select('is_premium')
+      .select('is_premium, subscription_end_date')
       .eq('user_id', user.id)
       .maybeSingle();
 
-    if (!error && profile) return !!profile.is_premium;
-
-    // Fallback: User.isPremium
-    const { data: userData } = await supabase
-      .from('User')
-      .select('isPremium')
-      .eq('id', user.id)
-      .single();
-
-    return !!userData?.isPremium;
+    if (error) return false;
+    return hasPremiumAccess(profile);
   } catch {
     return false;
   }

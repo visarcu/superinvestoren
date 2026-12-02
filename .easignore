@@ -5,3 +5,10 @@ public/data/
 prisma/node_modules/
 node_modules/
 .next/
+
+# Lokale Native-Projekte der App, EAS erzeugt sie selbst
+mobile/ios/
+mobile/android/
+mobile/dist/
+mobile/.expo/
+mobile/store-screenshots/

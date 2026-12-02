@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, TextInput,
-  ActivityIndicator, StyleSheet, KeyboardAvoidingView, Platform, Alert,
+  View, Text, ScrollView, TouchableOpacity, Switch,
+  StyleSheet, KeyboardAvoidingView, Platform, Alert,
 } from 'react-native';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { supabase } from '../../lib/auth';
-import { theme, tabularStyle } from '../../lib/theme';
-import { BROKER_CONFIGS, BrokerType, CUSTOM_COLOR_PRESETS, getBrokerColor } from '../../lib/brokerConfig';
+import { theme, type } from '../../lib/theme';
+import { BROKER_CONFIGS, BrokerType, CUSTOM_COLOR_PRESETS, getBrokerColor, getBrokerConfig } from '../../lib/brokerConfig';
+import Field, { fieldStyles } from '../../components/ui/Field';
+import QuarterMark from '../../components/ui/QuarterMark';
+import { Card, Button } from '../../components/ui/Controls';
 
 type Step = 1 | 2 | 3;
 
@@ -31,11 +34,13 @@ export default function NewDepotScreen() {
   const [isDefault, setIsDefault] = useState(false);
   const [saving, setSaving] = useState(false);
   const [createdName, setCreatedName] = useState('');
+  // Damit "Zum Depot" das neue Depot öffnet und nicht die Sicht über alle
+  const [createdId, setCreatedId] = useState<string | null>(null);
 
   function selectBroker(b: BrokerType) {
     Haptics.selectionAsync();
     setBroker(b);
-    // Default-Name vorschlagen
+    // Namen vorschlagen
     const cfg = BROKER_CONFIGS.find(x => x.id === b)!;
     if (!depotName) setDepotName(b === 'andere' || b === 'manual' ? '' : cfg.displayName);
     setStep(2);
@@ -44,7 +49,7 @@ export default function NewDepotScreen() {
   async function handleSave() {
     if (!broker || !depotName.trim()) return;
     if (broker === 'andere' && !customBrokerName.trim()) {
-      Alert.alert('Hinweis', 'Bitte gib den Namen des Brokers ein.');
+      Alert.alert('Name des Brokers fehlt', 'Bitte gib den Namen deines Brokers ein.');
       return;
     }
 
@@ -61,13 +66,13 @@ export default function NewDepotScreen() {
 
       const shouldBeDefault = isDefault || (count === 0);
 
-      // Falls Default: alle anderen auf false setzen
+      // Wird es das Standard-Depot, verlieren alle anderen die Markierung
       if (shouldBeDefault) {
         await supabase.from('portfolios')
           .update({ is_default: false }).eq('user_id', session.user.id);
       }
 
-      const { error: insertErr } = await supabase
+      const { data: created, error: insertErr } = await supabase
         .from('portfolios')
         .insert({
           user_id: session.user.id,
@@ -78,308 +83,227 @@ export default function NewDepotScreen() {
           broker_type: broker,
           broker_name: broker === 'andere' ? customBrokerName.trim() || null : null,
           broker_color: customColor || null,
-        });
+        })
+        .select('id')
+        .single();
       if (insertErr) throw insertErr;
+      setCreatedId(created?.id ?? null);
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setCreatedName(depotName.trim());
       setStep(3);
     } catch (e: any) {
-      Alert.alert('Fehler', e.message || 'Depot konnte nicht erstellt werden');
+      console.error(e);
+      Alert.alert('Nicht angelegt', 'Das Depot konnte nicht angelegt werden. Bitte versuche es erneut.');
     } finally {
       setSaving(false);
     }
   }
 
+  const brokerCfg = broker ? getBrokerConfig(broker) : null;
+
   return (
-    <>
-      <Stack.Screen options={{ title: 'Neues Depot' }} />
-      <SafeAreaView style={s.container} edges={['bottom']}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={{ flex: 1 }}
-        >
-          {/* Stepper */}
-          <View style={s.stepper}>
-            {[1, 2, 3].map(n => (
-              <View key={n} style={s.stepperItem}>
-                <View style={[
-                  s.stepperDot,
-                  step >= n ? s.stepperDotActive : s.stepperDotInactive,
-                ]}>
-                  {step > n ? (
-                    <Ionicons name="checkmark" size={13} color={theme.text.inverse} />
-                  ) : (
-                    <Text style={[s.stepperDotText, step >= n && { color: theme.text.inverse }]}>{n}</Text>
-                  )}
-                </View>
-                {n < 3 && <View style={[s.stepperLine, step > n && s.stepperLineActive]} />}
-              </View>
-            ))}
-          </View>
+    <SafeAreaView style={s.container} edges={['bottom']}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={{ flex: 1 }}
+      >
+        <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          {/* Fortschritt: mit jedem Schritt füllt sich ein weiteres Feld */}
+          {step !== 3 && (
+            <View style={s.stepBar}>
+              <QuarterMark filled={step} size={14} />
+              <Text style={s.stepText}>Schritt {step} von 2</Text>
+            </View>
+          )}
 
-          <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-            {step === 1 && (
-              <View style={s.section}>
-                <Text style={s.h1}>Wo verwaltest du dein Depot?</Text>
-                <Text style={s.subtitle}>Wähle deinen Broker — das bestimmt Farbe und Logo.</Text>
+          {step === 1 && (
+            <>
+              <Text style={s.h1}>Wo liegt dein Depot?</Text>
+              <Text style={s.subtitle}>Der Broker bestimmt Farbe und Symbol. Weitere Depots kannst du jederzeit anlegen.</Text>
 
-                {BROKER_CONFIGS.map(cfg => (
+              <Card>
+                {BROKER_CONFIGS.map((cfg, i) => (
                   <TouchableOpacity
                     key={cfg.id}
-                    style={s.brokerRow}
+                    style={[s.brokerRow, i > 0 && s.rowBorder]}
                     onPress={() => selectBroker(cfg.id)}
                     activeOpacity={0.7}
                   >
-                    <View style={[s.brokerDot, { backgroundColor: cfg.color }]}>
-                      <Ionicons name={cfg.ionIcon as any} size={18} color="#fff" />
+                    <View style={[s.brokerTile, { backgroundColor: cfg.color }]}>
+                      <Ionicons name={cfg.ionIcon as any} size={17} color={theme.text.primary} />
                     </View>
                     <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={s.brokerName}>{cfg.displayName}</Text>
-                      {cfg.description && (
-                        <Text style={s.brokerDesc} numberOfLines={1}>{cfg.description}</Text>
-                      )}
+                      <Text style={s.brokerName} numberOfLines={1}>{cfg.displayName}</Text>
+                      {cfg.description ? <Text style={s.brokerDesc} numberOfLines={1}>{cfg.description}</Text> : null}
                     </View>
-                    <Ionicons name="chevron-forward" size={18} color={theme.text.tertiary} />
+                    <Ionicons name="arrow-forward" size={14} color={theme.text.muted} />
                   </TouchableOpacity>
                 ))}
-              </View>
-            )}
+              </Card>
+            </>
+          )}
 
-            {step === 2 && broker && (
-              <View style={s.section}>
-                <Text style={s.h1}>Depot benennen</Text>
-                <Text style={s.subtitle}>Du kannst den Namen später ändern.</Text>
+          {step === 2 && broker && brokerCfg && (
+            <>
+              <Text style={s.h1}>Wie soll es heißen?</Text>
+              <Text style={s.subtitle}>Den Namen kannst du später ändern.</Text>
 
-                <Text style={s.inputLabel}>Depot-Name</Text>
-                <TextInput
-                  style={s.input}
-                  value={depotName}
-                  onChangeText={setDepotName}
-                  placeholder="z.B. Mein Hauptdepot"
-                  placeholderTextColor={theme.text.muted}
-                  autoFocus
-                  returnKeyType="next"
-                  maxLength={60}
+              <Card style={s.chosenBroker}>
+                <View style={[s.brokerTile, { backgroundColor: getBrokerColor(broker, customColor) }]}>
+                  <Ionicons name={brokerCfg.ionIcon as any} size={17} color={theme.text.primary} />
+                </View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={s.eyebrow}>Broker</Text>
+                  <Text style={s.brokerName} numberOfLines={1}>{brokerCfg.displayName}</Text>
+                </View>
+              </Card>
+
+              <Field
+                label="Name des Depots"
+                value={depotName}
+                onChangeText={setDepotName}
+                placeholder="z. B. Hauptdepot"
+                autoFocus
+                returnKeyType="done"
+                maxLength={60}
+                containerStyle={{ marginTop: 18 }}
+              />
+
+              {broker === 'andere' && (
+                <Field
+                  label="Name des Brokers"
+                  value={customBrokerName}
+                  onChangeText={setCustomBrokerName}
+                  placeholder="Wie heißt dein Broker?"
+                  maxLength={50}
+                  containerStyle={{ marginTop: 14 }}
                 />
+              )}
 
-                {broker === 'andere' && (
-                  <>
-                    <Text style={[s.inputLabel, { marginTop: theme.space.lg }]}>Broker-Name</Text>
-                    <TextInput
-                      style={s.input}
-                      value={customBrokerName}
-                      onChangeText={setCustomBrokerName}
-                      placeholder="Wie heißt dein Broker?"
-                      placeholderTextColor={theme.text.muted}
-                      maxLength={50}
-                    />
-                  </>
-                )}
-
-                {/* Color Picker */}
-                <Text style={[s.inputLabel, { marginTop: theme.space.lg }]}>Farbe (optional)</Text>
-                <View style={s.colorRow}>
-                  <TouchableOpacity
-                    style={[
-                      s.colorChip,
-                      { backgroundColor: getBrokerColor(broker, null) },
-                      !customColor && s.colorChipActive,
-                    ]}
-                    onPress={() => { setCustomColor(null); Haptics.selectionAsync(); }}
-                  >
-                    {!customColor && <Ionicons name="checkmark" size={14} color="#fff" />}
-                  </TouchableOpacity>
-                  {CUSTOM_COLOR_PRESETS.map(c => (
-                    <TouchableOpacity
-                      key={c}
-                      style={[
-                        s.colorChip,
-                        { backgroundColor: c },
-                        customColor === c && s.colorChipActive,
-                      ]}
-                      onPress={() => { setCustomColor(c); Haptics.selectionAsync(); }}
-                    >
-                      {customColor === c && <Ionicons name="checkmark" size={14} color="#fff" />}
-                    </TouchableOpacity>
-                  ))}
-                </View>
-
-                {/* Default Toggle */}
-                <TouchableOpacity
-                  style={s.toggleRow}
-                  onPress={() => { setIsDefault(v => !v); Haptics.selectionAsync(); }}
-                >
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.toggleTitle}>Als Standard-Depot festlegen</Text>
-                    <Text style={s.toggleSub}>Wird beim Öffnen der App automatisch ausgewählt.</Text>
-                  </View>
-                  <View style={[s.toggle, isDefault && s.toggleOn]}>
-                    <View style={[s.toggleThumb, isDefault && s.toggleThumbOn]} />
-                  </View>
-                </TouchableOpacity>
-
-                {/* Action Row */}
-                <View style={s.actionRow}>
-                  <TouchableOpacity
-                    style={s.secondaryBtn}
-                    onPress={() => setStep(1)}
-                    disabled={saving}
-                  >
-                    <Ionicons name="chevron-back" size={16} color={theme.text.primary} />
-                    <Text style={s.secondaryBtnText}>Zurück</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[s.primaryBtn, (!depotName.trim() || saving) && s.primaryBtnDisabled]}
-                    onPress={handleSave}
-                    disabled={!depotName.trim() || saving}
-                  >
-                    {saving ? (
-                      <ActivityIndicator color={theme.text.inverse} size="small" />
-                    ) : (
-                      <>
-                        <Text style={s.primaryBtnText}>Depot erstellen</Text>
-                        <Ionicons name="checkmark" size={16} color={theme.text.inverse} />
-                      </>
-                    )}
-                  </TouchableOpacity>
-                </View>
+              {/* Farbe */}
+              <Text style={[fieldStyles.label, { marginTop: 18 }]}>Farbe</Text>
+              <View style={s.colorRow}>
+                <ColorDot
+                  color={getBrokerColor(broker, null)}
+                  active={!customColor}
+                  label="Farbe des Brokers"
+                  onPress={() => { setCustomColor(null); Haptics.selectionAsync(); }}
+                />
+                {CUSTOM_COLOR_PRESETS.map(c => (
+                  <ColorDot
+                    key={c}
+                    color={c}
+                    active={customColor === c}
+                    label="Farbe wählen"
+                    onPress={() => { setCustomColor(c); Haptics.selectionAsync(); }}
+                  />
+                ))}
               </View>
-            )}
 
-            {step === 3 && (
-              <View style={s.successWrap}>
-                <View style={s.successIcon}>
-                  <Ionicons name="checkmark-circle" size={48} color={theme.accent.positive} />
+              {/* Standard-Depot */}
+              <Card style={s.switchRow}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={s.switchTitle}>Als Standard-Depot festlegen</Text>
+                  <Text style={s.switchSub}>Steht in der App an erster Stelle.</Text>
                 </View>
-                <Text style={s.h1}>Depot angelegt</Text>
-                <Text style={[s.subtitle, { textAlign: 'center', paddingHorizontal: 24 }]}>
-                  „{createdName}" ist jetzt verfügbar. Du kannst direkt Transaktionen hinzufügen.
-                </Text>
+                <Switch
+                  value={isDefault}
+                  onValueChange={v => { setIsDefault(v); Haptics.selectionAsync(); }}
+                  trackColor={{ false: theme.border.strong, true: theme.text.primary }}
+                  thumbColor={isDefault ? theme.bg.base : theme.text.secondary}
+                  ios_backgroundColor={theme.border.strong}
+                  accessibilityLabel="Als Standard-Depot festlegen"
+                />
+              </Card>
 
-                <View style={{ width: '100%', paddingHorizontal: theme.space.lg, marginTop: theme.space.xxl }}>
-                  <TouchableOpacity
-                    style={s.primaryBtn}
-                    onPress={() => router.replace('/(tabs)/portfolio')}
-                  >
-                    <Text style={s.primaryBtnText}>Zum Portfolio</Text>
-                    <Ionicons name="arrow-forward" size={16} color={theme.text.inverse} />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[s.secondaryBtn, { marginTop: theme.space.sm, justifyContent: 'center' }]}
-                    onPress={() => router.replace('/depots')}
-                  >
-                    <Text style={s.secondaryBtnText}>Alle Depots anzeigen</Text>
-                  </TouchableOpacity>
-                </View>
+              <View style={s.actionRow}>
+                <Button label="Zurück" variant="secondary" onPress={() => setStep(1)} disabled={saving} />
+                <Button
+                  label="Depot erstellen"
+                  onPress={handleSave}
+                  loading={saving}
+                  disabled={!depotName.trim()}
+                  style={{ flex: 1 }}
+                />
               </View>
-            )}
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </>
+            </>
+          )}
+
+          {step === 3 && (
+            <View style={s.success}>
+              <QuarterMark filled={4} size={32} />
+              <Text style={[s.h1, { marginTop: 18, textAlign: 'center' }]}>Depot angelegt</Text>
+              <Text style={[s.subtitle, { textAlign: 'center', marginBottom: 0 }]}>
+                „{createdName}“ ist bereit. Im Depot trägst du jetzt deinen ersten Kauf ein.
+              </Text>
+
+              <View style={s.successActions}>
+                <Button label="Zum Depot" icon="arrow-forward" onPress={() => router.replace(createdId ? { pathname: '/(tabs)/portfolio', params: { depot: createdId } } : '/(tabs)/portfolio')} />
+                <Button label="Alle Depots anzeigen" variant="secondary" onPress={() => router.replace('/depots')} style={{ marginTop: 10 }} />
+              </View>
+            </View>
+          )}
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+function ColorDot({ color, active, label, onPress }: { color: string; active: boolean; label: string; onPress: () => void }) {
+  return (
+    <TouchableOpacity
+      style={[s.colorDot, active && s.colorDotActive]}
+      onPress={onPress}
+      activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: active }}
+    >
+      <View style={[s.colorFill, { backgroundColor: color }]}>
+        {active ? <Ionicons name="checkmark" size={14} color={theme.text.primary} /> : null}
+      </View>
+    </TouchableOpacity>
   );
 }
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.bg.base },
+  content: { paddingHorizontal: theme.space.lg, paddingTop: theme.space.lg, paddingBottom: 40 },
+  rowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default },
 
-  stepper: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    paddingHorizontal: theme.space.xxl, paddingVertical: theme.space.lg,
-    borderBottomWidth: 1, borderBottomColor: theme.border.default,
-  },
-  stepperItem: { flexDirection: 'row', alignItems: 'center' },
-  stepperDot: {
-    width: 26, height: 26, borderRadius: 13,
+  stepBar: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 18, paddingHorizontal: 4 },
+  stepText: { ...type.meta, fontSize: 11.5 },
+
+  h1: { ...type.h1, paddingHorizontal: 4 },
+  subtitle: { color: theme.text.secondary, fontSize: 14, lineHeight: 20.5, marginTop: 6, marginBottom: 20, paddingHorizontal: 4 },
+  eyebrow: { ...type.eyebrow, marginBottom: 3 },
+
+  brokerRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11 },
+  brokerTile: {
+    width: 36, height: 36, borderRadius: 9,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: theme.border.strong,
     alignItems: 'center', justifyContent: 'center',
   },
-  stepperDotActive: { backgroundColor: theme.text.primary },
-  stepperDotInactive: { backgroundColor: theme.bg.card, borderWidth: 1, borderColor: theme.border.default },
-  stepperDotText: { color: theme.text.tertiary, fontSize: theme.font.caption, fontWeight: theme.weight.semibold, ...tabularStyle },
-  stepperLine: { width: 36, height: 1.5, backgroundColor: theme.border.default, marginHorizontal: 4 },
-  stepperLineActive: { backgroundColor: theme.text.primary },
+  brokerName: { color: theme.text.primary, fontSize: 14.5, fontWeight: theme.weight.medium },
+  brokerDesc: { color: theme.text.tertiary, fontSize: 12.5, marginTop: 2 },
+  chosenBroker: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
 
-  section: { paddingHorizontal: theme.space.lg, paddingTop: theme.space.xl },
-  h1: { color: theme.text.primary, fontSize: 22, fontWeight: theme.weight.bold, letterSpacing: theme.tracking.tight },
-  subtitle: { color: theme.text.tertiary, fontSize: theme.font.title3, marginTop: 4, marginBottom: theme.space.xl, lineHeight: 19 },
-
-  brokerRow: {
-    flexDirection: 'row', alignItems: 'center', gap: theme.space.md,
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.md,
-    paddingHorizontal: theme.space.md, paddingVertical: theme.space.md - 2,
-    marginBottom: theme.space.sm,
-    borderWidth: 1, borderColor: theme.border.default,
-  },
-  brokerDot: {
-    width: 36, height: 36, borderRadius: theme.radius.md,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  brokerName: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
-  brokerDesc: { color: theme.text.tertiary, fontSize: theme.font.bodySm, marginTop: 2 },
-
-  inputLabel: {
-    color: theme.text.tertiary, fontSize: theme.font.captionSm,
-    fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.wider,
-    textTransform: 'uppercase', marginBottom: theme.space.sm,
-  },
-  input: {
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.md,
-    paddingHorizontal: theme.space.lg, paddingVertical: theme.space.md + 2,
-    borderWidth: 1, borderColor: theme.border.default,
-    color: theme.text.primary, fontSize: theme.font.title2,
-  },
-
-  colorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  colorChip: {
-    width: 36, height: 36, borderRadius: 18,
+  colorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  colorDot: {
+    width: 38, height: 38, borderRadius: 19,
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 2, borderColor: 'transparent',
   },
-  colorChipActive: { borderColor: theme.text.primary },
+  colorDotActive: { borderColor: theme.text.primary },
+  colorFill: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
 
-  toggleRow: {
-    flexDirection: 'row', alignItems: 'center', gap: theme.space.md,
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.md,
-    paddingHorizontal: theme.space.lg, paddingVertical: theme.space.md + 2,
-    borderWidth: 1, borderColor: theme.border.default,
-    marginTop: theme.space.lg,
-  },
-  toggleTitle: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
-  toggleSub: { color: theme.text.tertiary, fontSize: theme.font.caption, marginTop: 2 },
-  toggle: {
-    width: 44, height: 26, borderRadius: 13,
-    backgroundColor: theme.bg.cardHover,
-    padding: 2,
-  },
-  toggleOn: { backgroundColor: theme.accent.positive },
-  toggleThumb: {
-    width: 22, height: 22, borderRadius: 11,
-    backgroundColor: theme.text.primary,
-  },
-  toggleThumbOn: { transform: [{ translateX: 18 }] },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 13, marginTop: 20 },
+  switchTitle: { color: theme.text.primary, fontSize: 14.5, fontWeight: theme.weight.medium },
+  switchSub: { color: theme.text.tertiary, fontSize: 12.5, lineHeight: 17, marginTop: 2 },
 
-  actionRow: { flexDirection: 'row', gap: theme.space.sm, marginTop: theme.space.xxl },
-  primaryBtn: {
-    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    backgroundColor: theme.text.primary,
-    borderRadius: theme.radius.md,
-    paddingVertical: theme.space.md + 4,
-  },
-  primaryBtnDisabled: { opacity: 0.4 },
-  primaryBtnText: { color: theme.text.inverse, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
-  secondaryBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.md,
-    paddingHorizontal: theme.space.lg, paddingVertical: theme.space.md + 4,
-    borderWidth: 1, borderColor: theme.border.default,
-  },
-  secondaryBtnText: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold },
+  actionRow: { flexDirection: 'row', gap: 10, marginTop: 24 },
 
-  successWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 60, gap: 10 },
-  successIcon: { marginBottom: theme.space.md },
+  success: { alignItems: 'center', paddingTop: 48 },
+  successActions: { alignSelf: 'stretch', marginTop: 32 },
 });

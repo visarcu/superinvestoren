@@ -1,11 +1,16 @@
 // mobile/components/portfolio/DepotOnboarding.tsx
-// Erststart-Zustand: Der User hat noch kein Depot.
-// Das Anlegen ist hier der erste sichtbare Schritt — es wird keins automatisch erzeugt.
+// Einstieg im Depot-Reiter, solange es noch kein Depot gibt. Angelehnt an den
+// Einstieg von finclue.de/depot: helle Fläche, kurze Überschrift, drei Schritte.
+// Das Depot legt man hier selbst an, es wird keins automatisch erzeugt.
+import { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../../lib/theme';
+import { theme, type } from '../../lib/theme';
 import { BROKER_CONFIGS, BrokerType } from '../../lib/brokerConfig';
+import SideDrawer, { DrawerButton } from '../SideDrawer';
+import QuarterMark from '../ui/QuarterMark';
+import { Card, SectionHeader, Button } from '../ui/Controls';
 
 const QUICK_BROKERS: BrokerType[] = [
   'trade_republic',
@@ -17,9 +22,9 @@ const QUICK_BROKERS: BrokerType[] = [
 ];
 
 const STEPS = [
-  { title: 'Depot anlegen', text: 'Broker wählen, Namen vergeben — dauert 20 Sekunden.' },
-  { title: 'Aktivitäten erfassen', text: 'Käufe, Verkäufe, Dividenden und Cash.' },
-  { title: 'Portfolio analysieren', text: 'Rendite, Allokation, Dividenden und KI-Analyse.' },
+  { title: 'Depot anlegen', text: 'Broker wählen und einen Namen vergeben. Das dauert keine Minute.' },
+  { title: 'Käufe eintragen', text: 'Trag deine Käufe ein. Depots, die du auf finclue.de importierst, erscheinen hier von selbst.' },
+  { title: 'Depot verstehen', text: 'Wert, Rendite, Aufteilung und Dividenden an einem Ort.' },
 ];
 
 function openNewDepot(broker?: BrokerType) {
@@ -27,65 +32,80 @@ function openNewDepot(broker?: BrokerType) {
 }
 
 export default function DepotOnboarding() {
+  const [showDrawer, setShowDrawer] = useState(false);
+
   return (
-    <ScrollView style={s.container} contentContainerStyle={s.content}>
-      <View style={s.badge}>
-        <Text style={s.badgeText}>SCHRITT 1 VON 3</Text>
+    <ScrollView style={s.container} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+      <SideDrawer visible={showDrawer} onClose={() => setShowDrawer(false)} />
+
+      <View style={s.topBar}>
+        <DrawerButton onPress={() => setShowDrawer(true)} />
       </View>
 
-      <Text style={s.title}>Leg dein erstes Depot an</Text>
-      <Text style={s.subtitle}>
-        Ein Depot bildet ab, was bei deinem Broker liegt. Du kannst später beliebig viele anlegen
-        und sie zusammen als „Alle Depots“ auswerten.
-      </Text>
+      {/* ── Einstieg auf Papier ─────────────────────── */}
+      <View style={s.paper}>
+        <View style={s.paperTag}>
+          <QuarterMark filled={3} size={14} light />
+          <Text style={s.paperTagText}>Finclue Depot</Text>
+        </View>
+        <Text style={s.title}>
+          Dein Depot.{'\n'}
+          <Text style={s.titleDim}>Auf einen Blick.</Text>
+        </Text>
+        <Text style={s.lead}>
+          Leg dein erstes Depot an und sieh, was drinsteckt: Wert, Rendite und Dividenden deiner Positionen.
+        </Text>
+        <Button label="Depot anlegen" icon="add" onPaper onPress={() => openNewDepot()} style={{ marginTop: 20 }} />
+        <Button label="Ohne Broker starten" variant="secondary" onPaper onPress={() => openNewDepot('manual')} style={{ marginTop: 10 }} />
+      </View>
 
-      <Text style={s.sectionLabel}>BEI WELCHEM BROKER?</Text>
-      <View style={s.brokerList}>
-        {QUICK_BROKERS.map(id => {
-          const cfg = BROKER_CONFIGS.find(b => b.id === id)!;
-          return (
-            <TouchableOpacity
-              key={id}
-              style={s.brokerRow}
-              activeOpacity={0.7}
-              onPress={() => openNewDepot(id)}
-            >
-              <View style={[s.brokerDot, { backgroundColor: cfg.color }]}>
-                <Ionicons name={cfg.ionIcon as any} size={15} color="#fff" />
+      {/* ── Drei Schritte ───────────────────────────── */}
+      <View style={s.section}>
+        <SectionHeader title="So geht es los" />
+        <Card>
+          {STEPS.map((step, index) => (
+            <View key={step.title} style={[s.stepRow, index > 0 && s.rowBorder]}>
+              <View style={s.stepMark}>
+                <QuarterMark filled={index + 1} size={16} />
               </View>
-              <Text style={s.brokerName} numberOfLines={1}>{cfg.displayName}</Text>
-              <Ionicons name="chevron-forward" size={16} color={theme.text.tertiary} />
-            </TouchableOpacity>
-          );
-        })}
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={s.stepTitle}>{step.title}</Text>
+                <Text style={s.stepText}>{step.text}</Text>
+              </View>
+            </View>
+          ))}
+        </Card>
       </View>
 
-      <TouchableOpacity style={s.primaryBtn} activeOpacity={0.85} onPress={() => openNewDepot()}>
-        <Ionicons name="add" size={18} color={theme.text.inverse} />
-        <Text style={s.primaryBtnText}>Anderen Broker wählen</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        style={s.secondaryBtn}
-        activeOpacity={0.7}
-        onPress={() => openNewDepot('manual')}
-      >
-        <Ionicons name="create-outline" size={16} color={theme.text.secondary} />
-        <Text style={s.secondaryBtnText}>Ohne Broker starten</Text>
-      </TouchableOpacity>
-
-      <View style={s.steps}>
-        {STEPS.map((step, index) => (
-          <View key={step.title} style={s.stepRow}>
-            <View style={[s.stepNumber, index === 0 && s.stepNumberActive]}>
-              <Text style={[s.stepNumberText, index === 0 && s.stepNumberTextActive]}>{index + 1}</Text>
+      {/* ── Broker direkt wählen ────────────────────── */}
+      <View style={s.section}>
+        <SectionHeader title="Bei welchem Broker bist du?" />
+        <Card>
+          {QUICK_BROKERS.map((id, index) => {
+            const cfg = BROKER_CONFIGS.find(b => b.id === id)!;
+            return (
+              <TouchableOpacity
+                key={id}
+                style={[s.brokerRow, index > 0 && s.rowBorder]}
+                activeOpacity={0.7}
+                onPress={() => openNewDepot(id)}
+              >
+                <View style={[s.brokerTile, { backgroundColor: cfg.color }]}>
+                  <Ionicons name={cfg.ionIcon as any} size={15} color={theme.text.primary} />
+                </View>
+                <Text style={s.brokerName} numberOfLines={1}>{cfg.displayName}</Text>
+                <Ionicons name="arrow-forward" size={14} color={theme.text.muted} />
+              </TouchableOpacity>
+            );
+          })}
+          <TouchableOpacity style={[s.brokerRow, s.rowBorder]} activeOpacity={0.7} onPress={() => openNewDepot()}>
+            <View style={[s.brokerTile, s.brokerTileNeutral]}>
+              <Ionicons name="ellipsis-horizontal" size={15} color={theme.text.secondary} />
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={s.stepTitle}>{step.title}</Text>
-              <Text style={s.stepText}>{step.text}</Text>
-            </View>
-          </View>
-        ))}
+            <Text style={s.brokerName} numberOfLines={1}>Anderen Broker wählen</Text>
+            <Ionicons name="arrow-forward" size={14} color={theme.text.muted} />
+          </TouchableOpacity>
+        </Card>
       </View>
     </ScrollView>
   );
@@ -93,133 +113,35 @@ export default function DepotOnboarding() {
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.bg.base },
-  content: { padding: theme.space.xl, paddingBottom: theme.space.xxxl },
+  content: { paddingBottom: 40 },
+  rowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default },
 
-  badge: {
-    alignSelf: 'flex-start',
-    backgroundColor: theme.accent.positiveSoft,
-    borderRadius: theme.radius.full,
-    paddingHorizontal: theme.space.md,
-    paddingVertical: theme.space.xs + 1,
-  },
-  badgeText: {
-    color: theme.accent.positive,
-    fontSize: theme.font.captionSm,
-    fontWeight: theme.weight.semibold,
-    letterSpacing: theme.tracking.wider,
-  },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: theme.space.lg, paddingTop: theme.space.sm },
 
-  title: {
-    color: theme.text.primary,
-    fontSize: theme.font.display2,
-    fontWeight: theme.weight.bold,
-    letterSpacing: theme.tracking.tight,
-    marginTop: theme.space.lg,
+  paper: {
+    backgroundColor: theme.paper.bg, borderRadius: 14,
+    marginHorizontal: theme.space.lg, marginTop: 16, marginBottom: 28,
+    paddingHorizontal: 18, paddingTop: 18, paddingBottom: 18,
   },
-  subtitle: {
-    color: theme.text.secondary,
-    fontSize: theme.font.title3,
-    lineHeight: 20,
-    marginTop: theme.space.sm,
-  },
+  paperTag: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  paperTagText: { color: theme.paper.secondary, fontSize: 13.5, fontWeight: theme.weight.medium },
+  title: { fontFamily: theme.family.display, fontSize: 32, lineHeight: 35, letterSpacing: -1.1, color: theme.paper.text, marginTop: 18 },
+  titleDim: { color: theme.paper.muted },
+  lead: { color: theme.paper.secondary, fontSize: 14.5, lineHeight: 21.5, marginTop: 12 },
 
-  sectionLabel: {
-    color: theme.text.tertiary,
-    fontSize: theme.font.captionSm,
-    fontWeight: theme.weight.semibold,
-    letterSpacing: theme.tracking.wider,
-    marginTop: theme.space.xxl,
-    marginBottom: theme.space.sm,
-  },
-  brokerList: {
-    backgroundColor: theme.bg.card,
-    borderRadius: theme.radius.lg,
-    borderWidth: 1,
-    borderColor: theme.border.default,
-    overflow: 'hidden',
-  },
-  brokerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.space.md,
-    paddingHorizontal: theme.space.lg,
-    paddingVertical: theme.space.md + 1,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: theme.border.default,
-  },
-  brokerDot: {
-    width: 28,
-    height: 28,
-    borderRadius: theme.radius.sm + 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  brokerName: {
-    flex: 1,
-    color: theme.text.primary,
-    fontSize: theme.font.title3,
-    fontWeight: theme.weight.medium,
-  },
+  section: { paddingHorizontal: theme.space.lg, marginBottom: 26 },
 
-  primaryBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: theme.space.sm,
-    backgroundColor: theme.text.primary,
-    borderRadius: theme.radius.lg,
-    paddingVertical: theme.space.md + 2,
-    marginTop: theme.space.lg,
-  },
-  primaryBtnText: {
-    color: theme.text.inverse,
-    fontSize: theme.font.title3,
-    fontWeight: theme.weight.semibold,
-  },
-  secondaryBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: theme.space.sm,
-    borderRadius: theme.radius.lg,
-    borderWidth: 1,
-    borderColor: theme.border.default,
-    paddingVertical: theme.space.md + 2,
-    marginTop: theme.space.sm,
-  },
-  secondaryBtnText: {
-    color: theme.text.secondary,
-    fontSize: theme.font.title3,
-    fontWeight: theme.weight.medium,
-  },
+  stepRow: { flexDirection: 'row', gap: 14, paddingHorizontal: 14, paddingVertical: 14 },
+  stepMark: { paddingTop: 2 },
+  stepTitle: { ...type.h3 },
+  stepText: { color: theme.text.secondary, fontSize: 13.5, lineHeight: 19.5, marginTop: 3 },
 
-  steps: { marginTop: theme.space.xxl, gap: theme.space.lg },
-  stepRow: { flexDirection: 'row', gap: theme.space.md },
-  stepNumber: {
-    width: 22,
-    height: 22,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.bg.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 1,
+  brokerRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11 },
+  brokerTile: {
+    width: 30, height: 30, borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: theme.border.strong,
+    alignItems: 'center', justifyContent: 'center',
   },
-  stepNumberActive: { backgroundColor: theme.accent.positiveSoft },
-  stepNumberText: {
-    color: theme.text.tertiary,
-    fontSize: theme.font.caption,
-    fontWeight: theme.weight.semibold,
-  },
-  stepNumberTextActive: { color: theme.accent.positive },
-  stepTitle: {
-    color: theme.text.primary,
-    fontSize: theme.font.title3,
-    fontWeight: theme.weight.medium,
-  },
-  stepText: {
-    color: theme.text.tertiary,
-    fontSize: theme.font.body,
-    lineHeight: 18,
-    marginTop: 2,
-  },
+  brokerTileNeutral: { backgroundColor: theme.bg.cardHover },
+  brokerName: { flex: 1, color: theme.text.primary, fontSize: 14.5, fontWeight: theme.weight.medium },
 });

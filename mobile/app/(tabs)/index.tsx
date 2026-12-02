@@ -1,7 +1,7 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, TextInput,
-  RefreshControl, ActivityIndicator, StyleSheet, Image,
+  RefreshControl, StyleSheet,
 } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,9 +10,13 @@ import { searchStocks } from '../../lib/api';
 import { supabase } from '../../lib/auth';
 import StockRow from '../../components/StockRow';
 import StockLogo from '../../components/StockLogo';
-import { INVESTOR_PHOTOS } from '../../lib/investorPhotos';
-import SideDrawer from '../../components/SideDrawer';
+import InvestorAvatar from '../../components/InvestorAvatar';
+import { useInvestorDirectory, investorDisplayName } from '../../lib/investors';
+import SideDrawer, { DrawerButton } from '../../components/SideDrawer';
 import ErrorState from '../../components/ErrorState';
+import QuarterMark, { LoadingBlock } from '../../components/ui/QuarterMark';
+import { Card, SectionHeader, IconButton } from '../../components/ui/Controls';
+import { theme, tabularStyle, type } from '../../lib/theme';
 
 const BASE = 'https://finclue.de';
 const MARKET_SYMBOLS = ['SPY', 'QQQ', 'DIA', 'IWM'];
@@ -31,28 +35,24 @@ interface GuruTrade {
   quarterKey: string;
 }
 
-const TRADE_LABEL: Record<string, string> = { NEW: 'Neu', ADD: 'Aufgestockt', REDUCE: 'Reduziert', SOLD: 'Verkauft' };
+const TRADE_LABEL: Record<string, string> = { NEW: 'Neu gekauft', ADD: 'Aufgestockt', REDUCE: 'Reduziert', SOLD: 'Verkauft' };
+const TRADE_IS_BUY: Record<string, boolean> = { NEW: true, ADD: true, REDUCE: false, SOLD: false };
 
-const TRADE_COLOR: Record<string, string> = { NEW: '#34C759', ADD: '#34C759', REDUCE: '#FF3B30', SOLD: '#FF3B30' };
 
-const INVESTOR_NAMES: Record<string, string> = {
-  buffett: 'Warren Buffett', ackman: 'Bill Ackman', gates: 'Bill Gates Foundation',
-  burry: 'Michael Burry', klarman: 'Seth Klarman', akre: 'Chuck Akre',
-  greenblatt: 'Joel Greenblatt', fisher: 'Ken Fisher', soros: 'George Soros',
-  gayner: 'Thomas Gayner', tangen: 'Nicolai Tangen', pabrai: 'Mohnish Pabrai',
-  peltz: 'Nelson Peltz', miller: 'Bill Miller', davis: 'Christopher Davis',
-  marks: 'Howard Marks', chou: 'Francis Chou', duan: 'Li Lu',
-  viking: 'Viking Global', dalio: 'Ray Dalio', icahn: 'Carl Icahn',
-  druckenmiller: 'Stanley Druckenmiller', tepper: 'David Tepper',
-  einhorn: 'David Einhorn', loeb: 'Daniel Loeb', dodgecox: 'Dodge & Cox',
-  russo: 'Thomas Russo', rochon: 'Francois Rochon', coleman: 'Chase Coleman',
-};
+// Die drei Schritte von finclue.de als Schnellzugriff, dazu die Ziele ohne eigenen Reiter
+const SHORTCUTS: { label: string; route: string; mark?: number; icon?: keyof typeof Ionicons.glyphMap }[] = [
+  { label: 'Superinvestoren', route: '/(tabs)/investors', mark: 1 },
+  { label: 'Aktien finden', route: '/(tabs)/screener', mark: 2 },
+  { label: 'Depot', route: '/(tabs)/portfolio', mark: 3 },
+  { label: 'Watchlist', route: '/(tabs)/watchlist', icon: 'bookmark-outline' },
+  { label: 'Kalender', route: '/(tabs)/calendar', icon: 'calendar-outline' },
+];
 
-function formatBigValue(v: number): string {
-  if (!v) return '–';
-  if (v >= 1_000_000_000) return `${(v / 1_000_000_000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Mrd. $`;
-  if (v >= 1_000_000) return `${(v / 1_000_000).toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} Mio. $`;
-  return `${(v / 1000).toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}K $`;
+function fmtNum(v: number, d = 2) {
+  return v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function fmtSigned(v: number) {
+  return `${v >= 0 ? '+' : '−'}${fmtNum(Math.abs(v))} %`;
 }
 
 export default function DashboardScreen() {
@@ -63,21 +63,33 @@ export default function DashboardScreen() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [userName, setUserName] = useState('');
+  const [firstName, setFirstName] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [showDrawer, setShowDrawer] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [marketSummary, setMarketSummary] = useState<{ summary: string; isBullish: boolean } | null>(null);
   const [politicianTrades, setPoliticianTrades] = useState<any[]>([]);
+  const investorDir = useInvestorDirectory();
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      setUserName(data.user?.email?.split('@')[0] || 'Investor');
-    });
+    loadName();
     loadAll();
     loadUnreadCount();
   }, []);
+
+  // Vorname aus dem Profil. Ohne Vornamen bleibt die Begrüßung ohne Namen,
+  // statt den Teil der E-Mail vor dem @ zu zeigen.
+  async function loadName() {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase.from('profiles').select('first_name').eq('user_id', user.id).maybeSingle();
+      const fromProfile = (data?.first_name || '').trim();
+      const fromMeta = String(user.user_metadata?.full_name || '').trim().split(' ')[0];
+      setFirstName(fromProfile || fromMeta || '');
+    } catch { /* Begrüßung bleibt ohne Namen */ }
+  }
 
   async function loadUnreadCount() {
     try {
@@ -111,43 +123,37 @@ export default function DashboardScreen() {
         return;
       }
 
+      let qData: any[] | null = null;
+      let sData: { sectors?: Sector[] } | null = null;
+
       if (quotesRes.status === 'fulfilled' && quotesRes.value.ok) {
         const d = await quotesRes.value.json();
-        setQuotes(Array.isArray(d) ? d : []);
+        qData = Array.isArray(d) ? d : [];
+        setQuotes(qData);
       }
       if (popularRes.status === 'fulfilled' && popularRes.value.ok) {
         const d = await popularRes.value.json();
         setPopularQuotes(Array.isArray(d) ? d : []);
       }
       if (sectorRes.status === 'fulfilled' && sectorRes.value.ok) {
-        const d = await sectorRes.value.json();
-        setSectors(d.sectors || []);
+        sData = await sectorRes.value.json();
+        setSectors(sData?.sectors || []);
       }
       if (guruRes.status === 'fulfilled' && guruRes.value.ok) {
         const d = await guruRes.value.json();
-        if (d.trades?.length) {
-          setGuruTrades(d.trades.slice(0, 5));
-        }
+        if (d.trades?.length) setGuruTrades(d.trades.slice(0, 5));
       }
       if (polRes.status === 'fulfilled' && polRes.value.ok) {
         const d = await polRes.value.json();
-        if (d.topBuys?.length) {
-          setPoliticianTrades(d.topBuys.slice(0, 5));
-        }
+        if (d.topBuys?.length) setPoliticianTrades(d.topBuys.slice(0, 5));
       }
-      // Load market summary after we have quotes + sectors
-      loadMarketSummary(quotesRes, sectorRes);
+      if (qData && sData?.sectors) loadMarketSummary(qData, sData.sectors);
     } catch (e) { console.error(e); }
     finally { setLoading(false); setRefreshing(false); }
   }
 
-  async function loadMarketSummary(quotesRes: PromiseSettledResult<Response>, sectorRes: PromiseSettledResult<Response>) {
+  async function loadMarketSummary(qData: any[], sectorList: Sector[]) {
     try {
-      if (quotesRes.status !== 'fulfilled' || sectorRes.status !== 'fulfilled') return;
-      const qData = await quotesRes.value.clone().json();
-      const sData = await sectorRes.value.clone().json();
-      if (!Array.isArray(qData) || !sData.sectors) return;
-
       const findQ = (sym: string) => qData.find((q: any) => q.symbol === sym);
       const spy = findQ('SPY');
       const qqq = findQ('QQQ');
@@ -163,7 +169,7 @@ export default function DashboardScreen() {
       const res = await fetch(`${BASE}/api/market-summary`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ markets, sectors: sData.sectors }),
+        body: JSON.stringify({ markets, sectors: sectorList }),
       });
       if (!res.ok) return;
       const data = await res.json();
@@ -182,8 +188,22 @@ export default function DashboardScreen() {
 
   const maxSectorAbs = sectors.length > 0 ? Math.max(...sectors.map(s => Math.abs(s.change))) : 1;
 
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Guten Morgen' : hour < 18 ? 'Guten Tag' : 'Guten Abend';
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Guten Tag' : 'Guten Abend';
+  const dateLine = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  // Stand der Kurse: "Live" nur, wenn der letzte Kurs jünger als fünf Minuten ist
+  const quoteStamp = (() => {
+    const ts = quotes[0]?.timestamp;
+    if (!ts) return undefined;
+    const d = new Date(ts * 1000);
+    const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
+    if (diffMin < 5) return 'live';
+    const day = d.toLocaleDateString('de-DE', { weekday: 'short' });
+    const time = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    return `${day} ${time}`;
+  })();
 
   return (
     <SafeAreaView style={s.container} edges={['top']}>
@@ -191,47 +211,47 @@ export default function DashboardScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadAll(); }} tintColor={theme.text.tertiary} />
+          <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadAll(); loadUnreadCount(); }} tintColor={theme.text.tertiary} />
         }
         keyboardShouldPersistTaps="handled"
       >
-        {/* ── Header ──────────────────────────────────── */}
-        <View style={s.header}>
-          <TouchableOpacity style={s.avatarBtn} onPress={() => setShowDrawer(true)} activeOpacity={0.8}>
-            <Text style={s.avatarText}>{userName.charAt(0).toUpperCase()}</Text>
-          </TouchableOpacity>
-          <View style={{ flex: 1 }}>
-            <Text style={s.greeting}>{greeting}</Text>
-            <Text style={s.name}>{userName}</Text>
-          </View>
-          <TouchableOpacity
-            style={s.bellBtn}
+        {/* ── Kopf ────────────────────────────────────── */}
+        <View style={s.topBar}>
+          <DrawerButton onPress={() => setShowDrawer(true)} />
+          <IconButton
+            icon={unreadCount > 0 ? 'notifications' : 'notifications-outline'}
+            badge={unreadCount}
+            label="Benachrichtigungen"
             onPress={() => { setUnreadCount(0); router.push('/notifications-center'); }}
-            activeOpacity={0.7}
-          >
-            <Ionicons name={unreadCount > 0 ? 'notifications' : 'notifications-outline'} size={22} color={theme.text.primary} />
-            {unreadCount > 0 && (
-              <View style={s.bellBadge}>
-                <Text style={s.bellBadgeText}>{unreadCount > 9 ? '9+' : unreadCount}</Text>
-              </View>
-            )}
-          </TouchableOpacity>
+          />
         </View>
 
-        {/* ── Search ──────────────────────────────────── */}
+        <View style={s.hello}>
+          <Text style={s.helloTitle}>
+            {greeting}{firstName ? ',' : '.'}
+            {firstName ? <Text style={s.helloDim}>{'\n'}{firstName}.</Text> : null}
+          </Text>
+          <Text style={s.helloDate}>{dateLine}</Text>
+        </View>
+
+        {/* ── Suche ───────────────────────────────────── */}
         <View style={s.searchWrap}>
           <View style={s.searchBox}>
-            <Ionicons name="search" size={18} color={theme.text.tertiary} style={{ marginRight: 8 }} />
+            <Ionicons name="search" size={18} color={theme.text.tertiary} style={{ marginRight: 10 }} />
             <TextInput
               style={s.searchInput}
-              placeholder="Aktie suchen z.B. AAPL..."
-              placeholderTextColor="#475569"
+              placeholder="Aktie oder ETF suchen …"
+              placeholderTextColor={theme.text.muted}
               value={searchQuery}
               onChangeText={handleSearch}
               keyboardAppearance="dark"
+              autoCorrect={false}
+              autoCapitalize="none"
+              returnKeyType="search"
+              selectionColor={theme.text.primary}
             />
             {searchQuery.length > 0 && (
-              <TouchableOpacity onPress={() => { setSearchQuery(''); setSearchResults([]); }}>
+              <TouchableOpacity onPress={() => { setSearchQuery(''); setSearchResults([]); }} hitSlop={10}>
                 <Ionicons name="close-circle" size={18} color={theme.text.tertiary} />
               </TouchableOpacity>
             )}
@@ -241,163 +261,60 @@ export default function DashboardScreen() {
               {searchResults.map((item, i) => (
                 <TouchableOpacity
                   key={item.symbol}
-                  style={[s.searchItem, i > 0 && s.searchItemBorder]}
+                  style={[s.searchItem, i > 0 && s.rowBorder]}
                   onPress={() => { setSearchQuery(''); setSearchResults([]); router.push(`/stock/${item.symbol}`); }}
                   activeOpacity={0.7}
                 >
-                  <Text style={s.searchSymbol}>{item.symbol}</Text>
-                  <Text style={s.searchName} numberOfLines={1}>{item.name}</Text>
-                  <Text style={s.searchEx}>{item.exchangeShortName}</Text>
+                  <StockLogo ticker={item.symbol} size={28} borderRadius={7} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={s.searchName} numberOfLines={1}>{item.name}</Text>
+                    <Text style={s.searchSymbol} numberOfLines={1}>{item.symbol}{item.exchangeShortName ? ` · ${item.exchangeShortName}` : ''}</Text>
+                  </View>
+                  <Ionicons name="arrow-forward" size={14} color={theme.text.muted} />
                 </TouchableOpacity>
               ))}
             </View>
           )}
         </View>
 
+        {/* ── Schnellzugriff ──────────────────────────── */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.shortcuts} keyboardShouldPersistTaps="handled">
+          {SHORTCUTS.map(sc => (
+            <TouchableOpacity key={sc.route} style={s.shortcut} onPress={() => router.push(sc.route as any)} activeOpacity={0.7}>
+              {sc.mark ? <QuarterMark filled={sc.mark} size={13} /> : <Ionicons name={sc.icon!} size={14} color={theme.text.secondary} />}
+              <Text style={s.shortcutText}>{sc.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
         {loading ? (
-          <ActivityIndicator color={theme.text.tertiary} style={{ marginTop: 40 }} />
+          <LoadingBlock />
         ) : loadError ? (
           <ErrorState error={loadError} onRetry={() => { setLoading(true); loadAll(); }} />
         ) : (
           <>
-            {/* ── Sektor Performance ───────────────── */}
-            {sectors.length > 0 && (
-              <View style={s.section}>
-                <Text style={s.sectionTitle}>SEKTOR PERFORMANCE</Text>
-                <View style={s.sectorCard}>
-                  {sectors.map((sec, i) => {
-                    const isPos = sec.change >= 0;
-                    const barWidth = maxSectorAbs > 0 ? (Math.abs(sec.change) / maxSectorAbs) * 100 : 0;
-                    return (
-                      <View key={sec.sector} style={[s.sectorRow, i > 0 && s.sectorRowBorder]}>
-                        <Text style={s.sectorName} numberOfLines={1}>{sec.sectorDE}</Text>
-                        <View style={s.sectorBarWrap}>
-                          <View style={[
-                            s.sectorBar,
-                            { width: `${barWidth}%` as any, backgroundColor: isPos ? '#34C759' : '#475569' },
-                          ]} />
-                        </View>
-                        <Text style={[s.sectorChange, { color: isPos ? '#34C759' : '#94A3B8' }]}>
-                          {sec.changeFormatted}
-                        </Text>
-                      </View>
-                    );
-                  })}
-                </View>
-              </View>
-            )}
-
-            {/* ── Markt-Zusammenfassung ─────────────── */}
-            {marketSummary && (
-              <View style={s.section}>
-                <View style={s.summaryCard}>
-                  <View style={s.summaryBadge}>
-                    <Ionicons
-                      name={marketSummary.isBullish ? 'trending-up' : 'trending-down'}
-                      size={14}
-                      color={marketSummary.isBullish ? '#34C759' : '#FF3B30'}
-                    />
-                    <Text style={[s.summaryBadgeText, { color: marketSummary.isBullish ? '#34C759' : '#FF3B30' }]}>
-                      {marketSummary.isBullish ? 'Bullish' : 'Bearish'}
-                    </Text>
-                  </View>
-                  <Text style={s.summaryText}>{marketSummary.summary}</Text>
-                  <Text style={s.summarySource}>Finclue Marktanalyse</Text>
-                </View>
-              </View>
-            )}
-
             {/* ── Märkte ───────────────────────────── */}
             {quotes.length > 0 && (
               <View style={s.section}>
-                <View style={s.sectionRow}>
-                  <Text style={s.sectionTitle}>MÄRKTE</Text>
-                  {(() => {
-                    const ts = quotes[0]?.timestamp;
-                    if (!ts) return null;
-                    const d = new Date(ts * 1000);
-                    const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
-                    if (diffMin < 5) return (
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                        <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: '#34C759' }} />
-                        <Text style={[s.timestampLabel, { color: '#34C759' }]}>Live</Text>
-                      </View>
-                    );
-                    const day = d.toLocaleDateString('de-DE', { weekday: 'short' });
-                    const time = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-                    return <Text style={s.timestampLabel}>Stand: {day}, {time}</Text>;
-                  })()}
-                </View>
-                <View style={s.listCard}>
-                  {quotes.map((q, i) => (
-                    <View key={q.symbol} style={i > 0 ? s.rowBorder : undefined}>
-                      <StockRow
-                        quote={{ ...q, name: MARKET_NAMES[q.symbol] || q.name }}
-                        onPress={() => router.push(`/stock/${q.symbol}`)}
-                      />
-                    </View>
-                  ))}
-                </View>
-              </View>
-            )}
-
-            {/* ── Beliebte Aktien ───────────────────── */}
-            {popularQuotes.length > 0 && (
-              <View style={s.section}>
-                <Text style={s.sectionTitle}>BELIEBTE AKTIEN</Text>
-                <View style={s.listCard}>
-                  {popularQuotes.map((q, i) => (
-                    <View key={q.symbol} style={i > 0 ? s.rowBorder : undefined}>
-                      <StockRow quote={q} onPress={() => router.push(`/stock/${q.symbol}`)} />
-                    </View>
-                  ))}
-                </View>
-              </View>
-            )}
-
-            {/* ── Guru-Trades ──────────────────────── */}
-            {guruTrades.length > 0 && (
-              <View style={s.section}>
-                <View style={s.sectionRow}>
-                  <Text style={s.sectionTitle}>SUPER-INVESTOR TRADES</Text>
-                  <TouchableOpacity onPress={() => router.push('/(tabs)/investors')}>
-                    <Text style={s.sectionLink}>Alle →</Text>
-                  </TouchableOpacity>
-                </View>
-                <View style={s.listCard}>
-                  {guruTrades.map((trade, i) => {
-                    const color = TRADE_COLOR[trade.type];
-                    const label = TRADE_LABEL[trade.type];
-                    const initials = trade.investorName.split(' ').map((w: string) => w[0]).join('').slice(0, 2);
-                    const photoUrl = INVESTOR_PHOTOS[trade.investor];
+                <SectionHeader
+                  title="Märkte"
+                  meta={quoteStamp && quoteStamp !== 'live' ? `Stand ${quoteStamp}` : undefined}
+                />
+                <View style={s.marketGrid}>
+                  {quotes.map(q => {
+                    const ch = q.changesPercentage ?? 0;
+                    const up = ch >= 0;
                     return (
-                      <TouchableOpacity
-                        key={`${trade.investor}-${trade.ticker}`}
-                        style={[s.guruRow, i > 0 && s.rowBorder]}
-                        onPress={() => router.push(`/stock/${trade.ticker}`)}
-                        activeOpacity={0.7}
-                      >
-                        {/* Investor avatar */}
-                        <View style={s.guruAvatar}>
-                          {photoUrl
-                            ? <Image source={{ uri: photoUrl }} style={s.guruAvatarImg} />
-                            : <Text style={s.guruAvatarText}>{initials}</Text>}
-                        </View>
-                        {/* Investor + stock info */}
-                        <View style={s.guruInfo}>
-                          <View style={s.guruTopRow}>
-                            <Text style={s.guruInvestorName} numberOfLines={1}>{INVESTOR_NAMES[trade.investor] || trade.investorName}</Text>
-                            <View style={[s.tradeBadge, { borderColor: color + '40', backgroundColor: color + '15' }]}>
-                              <Text style={[s.tradeBadgeText, { color }]}>{label}</Text>
-                            </View>
+                      <TouchableOpacity key={q.symbol} style={s.marketTile} activeOpacity={0.7} onPress={() => router.push(`/stock/${q.symbol}`)}>
+                        <View style={s.marketTop}>
+                          <Text style={s.marketName} numberOfLines={1}>{MARKET_NAMES[q.symbol] || q.name}</Text>
+                          <View style={s.marketTag}>
+                            {quoteStamp === 'live' ? <View style={s.liveDot} /> : null}
+                            <Text style={s.marketSymbol}>{q.symbol}</Text>
                           </View>
-                          <Text style={s.guruTicker}>
-                            {trade.ticker}
-                            {trade.percentChangeFormatted ? ` · ${trade.percentChangeFormatted}` : ''}
-                          </Text>
                         </View>
-                        {/* Value */}
-                        <Text style={[s.guruValue, { color }]}>{trade.dollarChangeFormatted}</Text>
+                        <Text style={s.marketPrice}>{fmtNum(q.price ?? 0)}</Text>
+                        <Text style={[s.marketChange, { color: up ? theme.accent.positive : theme.accent.negative }]}>{fmtSigned(ch)}</Text>
                       </TouchableOpacity>
                     );
                   })}
@@ -405,13 +322,102 @@ export default function DashboardScreen() {
               </View>
             )}
 
-            {/* ── Kongress Trades ───────────────────── */}
+            {/* ── Marktbericht auf Papier ───────────── */}
+            {marketSummary && (
+              <View style={s.section}>
+                <View style={s.paperCard}>
+                  <View style={s.paperHead}>
+                    <QuarterMark filled={4} size={14} light />
+                    <Text style={s.paperTitle}>Marktbericht</Text>
+                    <View style={{ flex: 1 }} />
+                    <View style={[s.trendDot, { backgroundColor: marketSummary.isBullish ? theme.paper.positive : theme.paper.negative }]} />
+                    <Text style={s.paperTrend}>{marketSummary.isBullish ? 'freundlich' : 'schwächer'}</Text>
+                  </View>
+                  <Text style={s.paperText}>{marketSummary.summary}</Text>
+                </View>
+              </View>
+            )}
+
+            {/* ── Superinvestoren ──────────────────── */}
+            {guruTrades.length > 0 && (
+              <View style={s.section}>
+                <SectionHeader title="Was die Profis tun" action="Alle" onAction={() => router.push('/(tabs)/investors')} />
+                <Card>
+                  {guruTrades.map((trade, i) => {
+                    const buy = TRADE_IS_BUY[trade.type];
+                    const color = buy ? theme.accent.positive : theme.accent.negative;
+                    const name = investorDisplayName(investorDir, trade.investor, trade.investorName);
+                    return (
+                      <TouchableOpacity
+                        key={`${trade.investor}-${trade.ticker}`}
+                        style={[s.guruRow, i > 0 && s.rowBorder]}
+                        onPress={() => router.push(`/stock/${trade.ticker}`)}
+                        activeOpacity={0.7}
+                      >
+                        <InvestorAvatar slug={trade.investor} name={name} size={36} />
+                        <View style={s.guruInfo}>
+                          <Text style={s.guruInvestorName} numberOfLines={1}>{name}</Text>
+                          <Text style={s.guruMeta} numberOfLines={1}>
+                            <Text style={{ color }}>{TRADE_LABEL[trade.type]}</Text>
+                            {'  '}{trade.ticker}
+                          </Text>
+                        </View>
+                        <View style={{ alignItems: 'flex-end', gap: 2 }}>
+                          <Text style={s.guruValue}>{trade.dollarChangeFormatted}</Text>
+                          {trade.percentChangeFormatted && trade.type !== 'NEW' ? (
+                            <Text style={[s.guruPct, { color }]}>{trade.percentChangeFormatted.replace(/\D/g, '').length > 3 ? 'vervielfacht' : `${buy ? '+' : '−'}${trade.percentChangeFormatted.replace('%', ' %')}`}</Text>
+                          ) : null}
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </Card>
+              </View>
+            )}
+
+            {/* ── Sektoren ─────────────────────────── */}
+            {sectors.length > 0 && (
+              <View style={s.section}>
+                <SectionHeader title="Sektoren heute" />
+                <Card style={{ paddingVertical: 4 }}>
+                  {sectors.map(sec => {
+                    const isPos = sec.change >= 0;
+                    const barWidth = maxSectorAbs > 0 ? (Math.abs(sec.change) / maxSectorAbs) * 100 : 0;
+                    return (
+                      <View key={sec.sector} style={s.sectorRow}>
+                        <Text style={s.sectorName} numberOfLines={1}>{sec.sectorDE}</Text>
+                        <View style={s.sectorBarWrap}>
+                          <View style={[s.sectorBar, { width: `${Math.max(2, barWidth)}%` as any, backgroundColor: isPos ? theme.accent.positive : theme.accent.negative }]} />
+                        </View>
+                        <Text style={[s.sectorChange, { color: isPos ? theme.accent.positive : theme.accent.negative }]}>
+                          {fmtSigned(sec.change)}
+                        </Text>
+                      </View>
+                    );
+                  })}
+                </Card>
+              </View>
+            )}
+
+            {/* ── Beliebte Aktien ───────────────────── */}
+            {popularQuotes.length > 0 && (
+              <View style={s.section}>
+                <SectionHeader title="Beliebte Aktien" action="Screener" onAction={() => router.push('/(tabs)/screener')} />
+                <Card>
+                  {popularQuotes.map((q, i) => (
+                    <View key={q.symbol} style={i > 0 ? s.rowBorder : undefined}>
+                      <StockRow quote={q} onPress={() => router.push(`/stock/${q.symbol}`)} />
+                    </View>
+                  ))}
+                </Card>
+              </View>
+            )}
+
+            {/* ── Kongress ─────────────────────────── */}
             {politicianTrades.length > 0 && (
               <View style={s.section}>
-                <View style={s.sectionRow}>
-                  <Text style={s.sectionTitle}>KONGRESS TRADES</Text>
-                </View>
-                <View style={s.listCard}>
+                <SectionHeader title="Käufe im US-Kongress" />
+                <Card>
                   {politicianTrades.map((trade: any, i: number) => (
                     <TouchableOpacity
                       key={trade.ticker}
@@ -419,26 +425,24 @@ export default function DashboardScreen() {
                       onPress={() => router.push(`/stock/${trade.ticker}`)}
                       activeOpacity={0.7}
                     >
-                      <View style={s.polIcon}>
-                        <Ionicons name="flag" size={16} color="#8E8E93" />
-                      </View>
+                      <StockLogo ticker={trade.ticker} size={34} borderRadius={9} />
                       <View style={s.polInfo}>
-                        <Text style={s.polTicker}>{trade.ticker}</Text>
+                        <Text style={s.polName} numberOfLines={1}>{trade.companyName || trade.ticker}</Text>
                         <Text style={s.polSub} numberOfLines={1}>
-                          {trade.politicianCount} Politiker · {trade.transactionCount} Käufe
+                          {trade.ticker} · {trade.politicianCount} Politiker · {trade.transactionCount} {trade.transactionCount === 1 ? 'Kauf' : 'Käufe'}
                         </Text>
                       </View>
                       <View style={{ alignItems: 'flex-end' }}>
                         <Text style={s.polValue}>
                           {trade.totalValueMax >= 1_000_000
-                            ? `${(trade.totalValueMax / 1_000_000).toFixed(1)} Mio.`
-                            : `${(trade.totalValueMax / 1_000).toFixed(0)} K`}
+                            ? `${fmtNum(trade.totalValueMax / 1_000_000, 1)} Mio. $`
+                            : `${fmtNum(trade.totalValueMax / 1_000, 0)} Tsd. $`}
                         </Text>
-                        <Text style={s.polValueLabel}>max. Volumen</Text>
+                        <Text style={s.polValueLabel}>bis zu</Text>
                       </View>
                     </TouchableOpacity>
                   ))}
-                </View>
+                </Card>
               </View>
             )}
           </>
@@ -450,99 +454,77 @@ export default function DashboardScreen() {
   );
 }
 
-import { theme, tabularStyle } from '../../lib/theme';
-
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.bg.base },
 
-  header: { paddingHorizontal: theme.space.xl, paddingTop: theme.space.md, paddingBottom: theme.space.lg, flexDirection: 'row', alignItems: 'center', gap: theme.space.md },
-  avatarBtn: { width: 38, height: 38, borderRadius: theme.radius.full, backgroundColor: theme.bg.card, borderWidth: 1, borderColor: theme.border.default, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  avatarText: { color: theme.text.primary, fontSize: theme.font.title2, fontWeight: theme.weight.semibold },
-  greeting: { color: theme.text.tertiary, fontSize: theme.font.caption },
-  name: { color: theme.text.primary, fontSize: 20, fontWeight: theme.weight.bold, letterSpacing: theme.tracking.tight },
-  bellBtn: { width: 38, height: 38, borderRadius: theme.radius.full, backgroundColor: theme.bg.card, borderWidth: 1, borderColor: theme.border.default, alignItems: 'center', justifyContent: 'center', flexShrink: 0, position: 'relative' },
-  bellBadge: { position: 'absolute', top: -2, right: -2, backgroundColor: theme.accent.negative, borderRadius: 8, minWidth: 16, height: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3, borderWidth: 1.5, borderColor: theme.bg.base },
-  bellBadgeText: { color: theme.text.primary, fontSize: theme.font.micro, fontWeight: theme.weight.bold, ...tabularStyle },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: theme.space.lg, paddingTop: theme.space.sm },
+  hello: { paddingHorizontal: theme.space.xl, paddingTop: 18, paddingBottom: 18 },
+  helloTitle: { fontFamily: theme.family.display, fontSize: 32, lineHeight: 35, letterSpacing: -1.1, color: theme.text.primary },
+  helloDim: { color: theme.text.tertiary },
+  helloDate: { ...type.meta, fontSize: 11.5, marginTop: 10 },
 
-  searchWrap: { paddingHorizontal: theme.space.lg, marginBottom: theme.space.lg },
+  searchWrap: { paddingHorizontal: theme.space.lg, zIndex: 2 },
   searchBox: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: theme.bg.card,
     borderWidth: 1, borderColor: theme.border.default,
-    borderRadius: theme.radius.md, paddingHorizontal: theme.space.md, paddingVertical: theme.space.sm + 2,
+    borderRadius: 12, paddingHorizontal: 14, height: 48,
   },
-  searchInput: { flex: 1, color: theme.text.primary, fontSize: theme.font.title2 },
+  searchInput: { flex: 1, color: theme.text.primary, fontSize: 16, height: 48 },
   searchDropdown: {
     backgroundColor: theme.bg.card,
     borderWidth: 1, borderColor: theme.border.default,
-    borderRadius: theme.radius.md, marginTop: theme.space.xs, overflow: 'hidden',
+    borderRadius: 12, marginTop: 6, overflow: 'hidden',
   },
-  searchItem: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.space.lg, paddingVertical: theme.space.md },
-  searchItemBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default },
-  searchSymbol: { color: theme.text.primary, fontSize: theme.font.title2, fontWeight: theme.weight.semibold, width: 60 },
-  searchName: { color: theme.text.tertiary, fontSize: theme.font.body, flex: 1 },
-  searchEx: { color: theme.text.muted, fontSize: theme.font.caption, marginLeft: theme.space.sm },
+  searchItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10 },
+  searchName: { color: theme.text.primary, fontSize: 14, fontWeight: theme.weight.medium },
+  searchSymbol: { ...type.meta, marginTop: 2 },
 
-  section: { paddingHorizontal: theme.space.lg, marginBottom: theme.space.md },
-  sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: theme.space.sm },
-  sectionTitle: { color: theme.text.tertiary, fontSize: theme.font.caption, fontWeight: theme.weight.semibold, letterSpacing: theme.tracking.wider, textTransform: 'uppercase', marginBottom: theme.space.sm },
-  timestampLabel: { color: theme.text.muted, fontSize: theme.font.caption, fontWeight: theme.weight.medium, ...tabularStyle },
-  summaryCard: {
-    backgroundColor: theme.bg.card, borderWidth: 1, borderColor: theme.border.default,
-    borderRadius: theme.radius.md, padding: theme.space.lg,
-  },
-  summaryBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: theme.space.xs + 1,
-    alignSelf: 'flex-start', paddingHorizontal: theme.space.sm, paddingVertical: 3,
-    borderRadius: theme.radius.sm, backgroundColor: theme.bg.cardElevated, marginBottom: theme.space.sm + 2,
-  },
-  summaryBadgeText: { fontSize: theme.font.bodySm, fontWeight: theme.weight.semibold },
-  summaryText: { color: theme.text.primary, fontSize: theme.font.title3, lineHeight: 20 },
-  summarySource: { color: theme.text.muted, fontSize: theme.font.caption, marginTop: theme.space.sm },
-  sectionLink: { color: theme.text.primary, fontSize: theme.font.body, fontWeight: theme.weight.medium, marginBottom: theme.space.sm },
+  shortcuts: { paddingHorizontal: theme.space.lg, gap: 8, paddingTop: 12, paddingBottom: 22 },
+  shortcut: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 34, paddingHorizontal: 12, borderRadius: 9, borderWidth: 1, borderColor: theme.border.default },
+  shortcutText: { color: theme.text.secondary, fontSize: 13, fontWeight: theme.weight.medium },
 
-  sectorCard: {
-    backgroundColor: theme.bg.card, borderWidth: 1, borderColor: theme.border.default,
-    borderRadius: theme.radius.md, overflow: 'hidden',
-  },
-  sectorRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.space.md + 2, paddingVertical: theme.space.sm + 2, gap: theme.space.sm },
-  sectorRowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default },
-  sectorName: { color: theme.text.secondary, fontSize: theme.font.body, width: 120 },
-  sectorBarWrap: { flex: 1, height: 3, backgroundColor: theme.border.default, borderRadius: 1.5, overflow: 'hidden' },
-  sectorBar: { height: 3, borderRadius: 1.5, minWidth: 2 },
-  sectorChange: { fontSize: theme.font.body, fontWeight: theme.weight.semibold, width: 54, textAlign: 'right', ...tabularStyle },
-
-  listCard: {
-    backgroundColor: theme.bg.card, borderWidth: 1, borderColor: theme.border.default,
-    borderRadius: theme.radius.md, overflow: 'hidden',
-  },
+  section: { paddingHorizontal: theme.space.lg, marginBottom: 26 },
   rowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default },
 
-  guruRow: { flexDirection: 'row', alignItems: 'center', gap: theme.space.sm + 2, paddingHorizontal: theme.space.md + 2, paddingVertical: theme.space.md },
-  guruAvatar: {
-    width: 36, height: 36, borderRadius: theme.radius.full,
-    backgroundColor: theme.bg.cardElevated, alignItems: 'center', justifyContent: 'center',
-    overflow: 'hidden',
+  marketGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  marketTile: {
+    flexBasis: '47%', flexGrow: 1,
+    backgroundColor: theme.bg.card, borderWidth: 1, borderColor: theme.border.default,
+    borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12,
   },
-  guruAvatarImg: { width: 36, height: 36, borderRadius: theme.radius.full },
-  guruAvatarText: { color: theme.text.tertiary, fontSize: theme.font.bodySm, fontWeight: theme.weight.semibold },
-  guruInfo: { flex: 1, gap: 2 },
-  guruTopRow: { flexDirection: 'row', alignItems: 'center', gap: theme.space.xs + 2 },
-  guruInvestorName: { color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.semibold, flex: 1 },
-  guruTicker: { color: theme.text.tertiary, fontSize: theme.font.bodySm },
-  tradeBadge: {
-    borderRadius: theme.radius.sm - 2, borderWidth: 0,
-    paddingHorizontal: theme.space.xs + 2, paddingVertical: 2,
-  },
-  tradeBadgeText: { fontSize: theme.font.caption, fontWeight: theme.weight.semibold },
-  guruValue: { fontSize: theme.font.body, fontWeight: theme.weight.semibold, textAlign: 'right', ...tabularStyle },
+  marketTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  marketName: { color: theme.text.secondary, fontSize: 12.5, fontWeight: theme.weight.medium },
+  marketTag: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  marketSymbol: { ...type.meta, fontSize: 10, color: theme.text.muted },
+  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: theme.accent.positive },
+  marketPrice: { color: theme.text.primary, fontSize: 19, fontFamily: theme.family.display, fontVariant: ['tabular-nums'], letterSpacing: -0.5, marginTop: 8 },
+  marketChange: { fontSize: 12, marginTop: 3, fontWeight: theme.weight.medium, ...tabularStyle },
 
-  // Politician Trades
-  polRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
-  polIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: theme.bg.cardHover, alignItems: 'center', justifyContent: 'center' },
-  polInfo: { flex: 1 },
-  polTicker: { color: theme.text.primary, fontSize: theme.font.body, fontWeight: theme.weight.bold },
-  polSub: { color: theme.text.tertiary, fontSize: theme.font.bodySm, marginTop: 2 },
-  polValue: { color: theme.text.primary, fontSize: theme.font.bodySm, fontWeight: theme.weight.semibold },
-  polValueLabel: { color: theme.text.tertiary, fontSize: theme.font.caption, marginTop: 1 },
+  paperCard: { backgroundColor: theme.paper.bg, borderRadius: 14, padding: 16 },
+  paperHead: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 10 },
+  paperTitle: { fontFamily: theme.family.display, fontSize: 15, letterSpacing: -0.2, color: theme.paper.text },
+  trendDot: { width: 6, height: 6, borderRadius: 3 },
+  paperTrend: { fontFamily: theme.family.mono, fontSize: 10.5, color: theme.paper.secondary, marginLeft: -3 },
+  paperText: { color: theme.paper.text, fontSize: 14.5, lineHeight: 21.5 },
+
+  guruRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
+  guruInfo: { flex: 1, gap: 3, minWidth: 0 },
+  guruInvestorName: { color: theme.text.primary, fontSize: 14, fontWeight: theme.weight.medium },
+  guruMeta: { ...type.meta, fontSize: 11.5 },
+  guruValue: { color: theme.text.primary, fontSize: 13, fontWeight: theme.weight.medium, ...tabularStyle },
+  guruPct: { fontSize: 11.5, ...tabularStyle },
+
+  sectorRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, gap: 10 },
+  sectorName: { color: theme.text.secondary, fontSize: 13, width: 118 },
+  sectorBarWrap: { flex: 1, height: 4, backgroundColor: theme.bg.cardHover, borderRadius: 2, overflow: 'hidden' },
+  sectorBar: { height: 4, borderRadius: 2 },
+  sectorChange: { fontSize: 12, width: 64, textAlign: 'right', fontWeight: theme.weight.medium, ...tabularStyle },
+
+  polRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11 },
+  polInfo: { flex: 1, minWidth: 0, gap: 2 },
+  polName: { color: theme.text.primary, fontSize: 14, fontWeight: theme.weight.medium },
+  polSub: { ...type.meta },
+  polValue: { color: theme.text.primary, fontSize: 13, fontWeight: theme.weight.medium, ...tabularStyle },
+  polValueLabel: { color: theme.text.tertiary, fontSize: 10.5, marginTop: 1 },
 });

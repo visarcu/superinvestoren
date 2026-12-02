@@ -35,9 +35,6 @@ const s = StyleSheet.create({
     color: theme.text.tertiary,
     fontSize: theme.font.caption,
     marginBottom: theme.space.sm,
-    fontWeight: theme.weight.medium,
-    letterSpacing: theme.tracking.wide,
-    textTransform: 'uppercase',
   },
   value: {
     fontWeight: theme.weight.semibold,

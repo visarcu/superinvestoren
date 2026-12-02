@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, ActivityIndicator,
-  StyleSheet, Dimensions, Linking, Image,
+  View, Text, ScrollView, TouchableOpacity, StyleSheet,
+  Dimensions, Linking,
 } from 'react-native';
 import { useLocalSearchParams, Stack, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,12 +9,19 @@ import { Ionicons } from '@expo/vector-icons';
 import { LineChart, BarChart } from 'react-native-gifted-charts';
 import { WebView } from 'react-native-webview';
 import { supabase, checkIsPremium } from '../../lib/auth';
+import { useAiAccess } from '../../lib/finclueAi';
 import PriceChange from '../../components/PriceChange';
 import MetricCard from '../../components/MetricCard';
 import StockLogo from '../../components/StockLogo';
 import ErrorState from '../../components/ErrorState';
-import { INVESTOR_PHOTOS } from '../../lib/investorPhotos';
+import InvestorAvatar from '../../components/InvestorAvatar';
+import { useInvestorDirectory, investorDisplayName } from '../../lib/investors';
 
+import Spinner from '../../components/ui/Spinner';
+import { LoadingBlock } from '../../components/ui/QuarterMark';
+import { UnderlineTabs, Segmented, Card, SectionHeader, Button, EmptyState, StatRow } from '../../components/ui/Controls';
+import { theme, type, tabularStyle, cardStyle, perfColor } from '../../lib/theme';
+import { currencySymbol } from '../../lib/format';
 const BASE_URL = 'https://finclue.de';
 const SCREEN_WIDTH = Dimensions.get('window').width;
 
@@ -45,7 +52,7 @@ const ALL_TABS: { key: MainTab; label: string; etfOnly?: boolean; hideForEtf?: b
   { key: 'dividends',  label: 'Dividende' },
   { key: 'investors',  label: 'Investoren' },
   { key: 'insider',    label: 'Insider',     hideForEtf: true },
-  { key: 'holdings',   label: 'Holdings',    etfOnly: true },
+  { key: 'holdings',   label: 'Positionen',  etfOnly: true },
 ];
 
 export default function StockScreen() {
@@ -82,6 +89,9 @@ export default function StockScreen() {
   // ─── Chart mode ──────────────────────────────────────────
   const [chartMode, setChartMode] = useState<'simple' | 'tradingview'>('simple');
 
+  // ─── Beschreibung ───────────────────────────────────────
+  const [descExpanded, setDescExpanded] = useState(false);
+
   // ─── Similar stocks ─────────────────────────────────────
   const [similarStocks, setSimilarStocks] = useState<any[]>([]);
 
@@ -91,6 +101,7 @@ export default function StockScreen() {
 
   // ─── AI Bulls/Bears ──────────────────────────────────────
   const [isPremium, setIsPremium] = useState(false);
+  const aiAccess = useAiAccess();
   const [bulls, setBulls] = useState<BullBear[]>([]);
   const [bears, setBears] = useState<BullBear[]>([]);
   const [aiLoading, setAiLoading] = useState(false);
@@ -110,6 +121,7 @@ export default function StockScreen() {
   const [siPositions, setSiPositions] = useState<any[]>([]);
   const [siSummary, setSiSummary] = useState<any>(null);
   const [siLoading, setSiLoading] = useState(false);
+  const investorDir = useInvestorDirectory();
 
   // ─── Insider tab ─────────────────────────────────────────
   const [insiderData, setInsiderData] = useState<any[]>([]);
@@ -141,6 +153,7 @@ export default function StockScreen() {
     loadFinancials();
     loadPremiumAndAI();
     loadNews();
+    preloadEstimates();
   }, [ticker]);
 
   // ─── Lazy load on tab switch ─────────────────────────────
@@ -332,6 +345,16 @@ export default function StockScreen() {
     finally { setInsiderLoading(false); }
   }
 
+  // Die Übersicht zeigt das erwartete KGV, deshalb die Schätzungen schon beim Öffnen holen
+  async function preloadEstimates() {
+    try {
+      const res = await fetch(`${BASE_URL}/api/analyst-estimates/${ticker}`);
+      if (!res.ok) return;
+      const d = await res.json();
+      if (Array.isArray(d)) setEstimatesData(prev => (prev.length ? prev : d.slice(0, 6)));
+    } catch { /* ohne Schätzungen bleibt die Kachel leer */ }
+  }
+
   async function loadValuation() {
     setValuationLoading(true);
     try {
@@ -369,8 +392,9 @@ export default function StockScreen() {
         setPriceTargets(Array.isArray(d.targets) ? d.targets.slice(0, 15) : []);
       }
       if (ratRes.ok) {
+        // Die Route liefert eine Liste mit einem Eintrag je Monat, neuester zuerst
         const d = await ratRes.json();
-        setRatings(d);
+        setRatings(Array.isArray(d) ? d[0] ?? null : d);
       }
     } catch(e) { console.error(e); }
     finally { setEstimatesLoading(false); }
@@ -470,12 +494,12 @@ export default function StockScreen() {
   const chart = chartResult();
   const chartPoints = chart?.points ?? [];
   const isPositive = (chart?.periodChange ?? 0) >= 0;
-  const chartColor = isPositive ? '#34C759' : '#FF3B30';
+  const chartColor = isPositive ? theme.accent.positive : theme.accent.negative;
 
   if (loading) {
     return (
       <SafeAreaView style={s.container}>
-        <ActivityIndicator color="#34C759" size="large" style={{ marginTop: 32 }} />
+        <Spinner color={theme.text.primary} size="large" style={{ marginTop: 32 }} />
       </SafeAreaView>
     );
   }
@@ -489,8 +513,8 @@ export default function StockScreen() {
           options={{
             title: ticker || '',
             headerBackTitle: 'Zurück',
-            headerStyle: { backgroundColor: '#1C1C1E' },
-            headerTintColor: '#F8FAFC',
+            headerStyle: { backgroundColor: theme.bg.base },
+            headerTintColor: theme.text.primary,
           }}
         />
         <ErrorState
@@ -502,11 +526,23 @@ export default function StockScreen() {
   }
 
   const price = quote?.price ?? 0;
+  // Währung der Notierung (USD, EUR, GBX …). Kurse, Kursziele und Marktwert
+  // stehen in ihr, Abschlüsse und Werte je Aktie in der Berichtswährung, die
+  // der Server bereits auf die Notierung umrechnet. Früher stand überall "$".
+  const cur = currencySymbol(quote?.currency ?? profile?.currency);
+  const finCur = currencySymbol(incomeData[incomeData.length - 1]?.reportedCurrency ?? quote?.currency ?? profile?.currency);
   const change = quote?.changesPercentage ?? 0;
 
   // ─── Latest financials for extra metrics ─────────────────
   const latestIncome = incomeData[incomeData.length - 1];
   const latestCF = cashFlowData[cashFlowData.length - 1];
+
+  // Schätzungen kommen absteigend (fernstes Geschäftsjahr zuerst). Für das
+  // erwartete KGV zählt das nächste Geschäftsjahr, das noch nicht zu Ende ist.
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const nextEstimate = [...estimatesData]
+    .filter((e: any) => typeof e?.date === 'string' && e.date > todayIso)
+    .sort((a: any, b: any) => a.date.localeCompare(b.date))[0];
 
   const isEtf = !!profile?.isEtf;
   const MAIN_TABS = ALL_TABS.filter(t => {
@@ -520,9 +556,7 @@ export default function StockScreen() {
       <Stack.Screen
         options={{
           title: ticker || '',
-          headerBackTitle: 'Zurück',
-          headerStyle: { backgroundColor: '#1C1C1E' },
-          headerTintColor: '#F8FAFC',
+          headerTitleStyle: { fontFamily: theme.family.monoMedium, fontSize: 14, color: theme.text.secondary },
           headerRight: () => (
             // Quadratische, zentrierte Flaeche statt einseitigem marginRight:
             // iOS zeichnet die runde Button-Chrome um den Inhalt, ein
@@ -534,7 +568,7 @@ export default function StockScreen() {
               style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}
             >
               <Ionicons name={inWatchlist ? 'bookmark' : 'bookmark-outline'} size={22}
-                color={inWatchlist ? '#34C759' : '#94A3B8'} />
+                color={inWatchlist ? theme.text.primary : theme.text.secondary} />
             </TouchableOpacity>
           ),
         }}
@@ -542,46 +576,27 @@ export default function StockScreen() {
 
       <ScrollView style={s.scroll} showsVerticalScrollIndicator={false}>
 
-        {/* ── Price Header ─────────────────────────────── */}
+        {/* ── Kopf: Name, Kurs, Veränderung ────────────── */}
         <View style={s.priceHeader}>
-          <View style={s.priceRow}>
-            <View style={s.priceLeft}>
-              <StockLogo ticker={ticker!} size={48} borderRadius={12} />
-              <View style={{ marginLeft: 14 }}>
-                <Text style={s.price}>
-                  {fmtDE(price)} $
-                </Text>
-                <View style={s.changeRow}>
-                  <PriceChange value={quote?.change ?? 0} isAbsolute />
-                  <PriceChange value={change} />
-                </View>
-              </View>
-            </View>
-            <View style={s.exchangeInfo}>
-              {profile?.exchange ? <Text style={s.exchange}>{profile.exchange}</Text> : null}
-              {profile?.sector ? <Text style={s.sector}>{profile.sector}</Text> : null}
+          <View style={s.identRow}>
+            <StockLogo ticker={ticker!} size={44} borderRadius={11} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={s.companyName} numberOfLines={2}>{profile?.companyName || ticker}</Text>
+              <Text style={s.identMeta} numberOfLines={1}>
+                {[ticker, profile?.exchangeShortName || profile?.exchange, isEtf ? 'ETF' : translateSectorName(profile?.sector)].filter(Boolean).join(' · ')}
+              </Text>
             </View>
           </View>
-          {profile?.companyName ? <Text style={s.companyName}>{profile.companyName}</Text> : null}
-          <TouchableOpacity onPress={toggleWatchlist} disabled={watchlistLoading}
-            style={[s.watchlistBtn, inWatchlist && s.watchlistBtnActive]} activeOpacity={0.7}>
-            <Ionicons name={inWatchlist ? 'bookmark' : 'bookmark-outline'} size={16}
-              color={inWatchlist ? '#000000' : '#34C759'} />
-            <Text style={[s.watchlistBtnText, inWatchlist && s.watchlistBtnTextActive]}>
-              {inWatchlist ? 'In Watchlist' : '+ Watchlist'}
-            </Text>
-          </TouchableOpacity>
+          <Text style={s.price} numberOfLines={1} adjustsFontSizeToFit>{fmtDE(price)} {cur}</Text>
+          <View style={s.changeRow}>
+            <PriceChange value={quote?.change ?? 0} isAbsolute currency={quote?.currency ?? profile?.currency} />
+            <PriceChange value={change} />
+            <Text style={s.changeMeta}>heute</Text>
+          </View>
         </View>
 
-        {/* ── Main Tab Bar ─────────────────────────────── */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.mainTabBar} contentContainerStyle={s.mainTabBarContent}>
-          {MAIN_TABS.map(t => (
-            <TouchableOpacity key={t.key} onPress={() => setActiveTab(t.key)}
-              style={[s.mainTab, activeTab === t.key && s.mainTabActive]}>
-              <Text style={[s.mainTabText, activeTab === t.key && s.mainTabTextActive]}>{t.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+        {/* ── Reiter ───────────────────────────────────── */}
+        <UnderlineTabs options={MAIN_TABS.map(t => ({ key: t.key, label: t.label }))} value={activeTab} onChange={setActiveTab} />
 
         {/* ════════════════════════════════════════════════
             TAB: ÜBERSICHT
@@ -590,47 +605,37 @@ export default function StockScreen() {
           <>
             {/* Chart */}
             <View style={s.chartCard}>
-              {/* Chart mode toggle */}
               <View style={s.chartModeToggle}>
-                <TouchableOpacity
-                  style={[s.chartModeBtn, chartMode === 'simple' && s.chartModeBtnActive]}
-                  onPress={() => setChartMode('simple')}
-                >
-                  <Text style={[s.chartModeBtnText, chartMode === 'simple' && s.chartModeBtnTextActive]}>Einfach</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[s.chartModeBtn, chartMode === 'tradingview' && s.chartModeBtnActive]}
-                  onPress={() => setChartMode('tradingview')}
-                >
-                  <Text style={[s.chartModeBtnText, chartMode === 'tradingview' && s.chartModeBtnTextActive]}>TradingView</Text>
-                </TouchableOpacity>
+                <Segmented
+                  options={[{ key: 'simple', label: 'Kurs' }, { key: 'tradingview', label: 'TradingView' }]}
+                  value={chartMode}
+                  onChange={setChartMode}
+                />
               </View>
 
               {chartMode === 'tradingview' ? (
                 <View style={s.tvContainer}>
                   <WebView
-                    source={{ html: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"><style>*{margin:0;padding:0;box-sizing:border-box;}body{background:#000000;overflow:hidden;}</style></head><body><div id="tv" style="width:100%;height:100vh;"></div><script src="https://s3.tradingview.com/tv.js"></script><script>new TradingView.widget({autosize:true,symbol:"${ticker}",interval:"D",timezone:"Europe/Berlin",theme:"dark",style:"1",locale:"de",toolbar_bg:"#1C1C1E",enable_publishing:false,hide_side_toolbar:true,allow_symbol_change:false,save_image:false,container_id:"tv"});</script></body></html>` }}
+                    source={{ html: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"><style>*{margin:0;padding:0;box-sizing:border-box;}body{background:${theme.bg.base};overflow:hidden;}</style></head><body><div id="tv" style="width:100%;height:100vh;"></div><script src="https://s3.tradingview.com/tv.js"></script><script>new TradingView.widget({autosize:true,symbol:"${ticker}",interval:"D",timezone:"Europe/Berlin",theme:"dark",style:"1",locale:"de",toolbar_bg:"${theme.bg.card}",enable_publishing:false,hide_side_toolbar:true,allow_symbol_change:false,save_image:false,container_id:"tv"});</script></body></html>` }}
                     style={s.tvWebView}
                     javaScriptEnabled
                     domStorageEnabled
                     startInLoadingState
                     renderLoading={() => (
                       <View style={s.tvLoading}>
-                        <ActivityIndicator color="#34C759" size="small" />
-                        <Text style={{ color: '#475569', fontSize: 12, marginTop: 8 }}>TradingView lädt...</Text>
+                        <Spinner color={theme.text.primary} size="small" />
+                        <Text style={{ color: theme.text.muted, fontSize: 12, marginTop: 8 }}>TradingView lädt...</Text>
                       </View>
                     )}
                   />
                 </View>
               ) : chartLoading ? (
-                <View style={s.chartLoading}><ActivityIndicator color="#34C759" size="small" /></View>
+                <View style={s.chartLoading}><Spinner color={theme.text.primary} size="small" /></View>
               ) : chart && chartPoints.length > 1 ? (
                 <>
                   <View style={s.chartPerfRow}>
                     <Text style={[s.chartPerfChange, { color: chartColor }]}>
-                      {isPositive ? '+' : ''}
-                      {fmtDE(chart.periodChange)}
-                      {' '}({isPositive ? '+' : ''}{fmtDE(chart.periodChangePct)} %)
+                      {isPositive ? '+' : '−'}{fmtDE(Math.abs(chart.periodChange))} {cur}{'  '}{isPositive ? '+' : '−'}{fmtDE(Math.abs(chart.periodChangePct))} %
                     </Text>
                     <Text style={s.chartPerfLabel}>{RANGE_LABELS[range]}</Text>
                   </View>
@@ -639,17 +644,17 @@ export default function StockScreen() {
                         von jedem Wert ab, maxValue muss dann relativ dazu sein. */}
                     <LineChart
                       data={chartPoints}
-                      width={SCREEN_WIDTH - 32 - 52}
+                      width={SCREEN_WIDTH - 32 - 8 - 54}
                       height={160}
-                      hideDataPoints color={chartColor} thickness={1.5}
-                      startFillColor={chartColor} endFillColor="transparent"
-                      startOpacity={0.2} endOpacity={0}
+                      hideDataPoints color={theme.text.primary} thickness={1.5}
+                      startFillColor={theme.text.primary} endFillColor="transparent"
+                      startOpacity={0.10} endOpacity={0}
                       areaChart curved initialSpacing={0} endSpacing={0}
                       yAxisOffset={chart.minVal} maxValue={chart.maxVal - chart.minVal}
                       noOfSections={3}
-                      yAxisColor="transparent" xAxisColor="rgba(255,255,255,0.08)"
-                      rulesColor="rgba(255,255,255,0.06)" rulesType="solid"
-                      hideYAxisText xAxisLabelTextStyle={{ color: 'transparent', fontSize: 0 }}
+                      yAxisColor="transparent" xAxisColor={theme.border.default}
+                      rulesColor={theme.border.default} rulesType="solid"
+                      hideYAxisText yAxisLabelWidth={0} xAxisLabelTextStyle={{ color: 'transparent', fontSize: 0 }}
                       backgroundColor="transparent" adjustToWidth
                     />
                     <View style={s.yAxis}>
@@ -668,12 +673,7 @@ export default function StockScreen() {
                     )}
                   </View>
                   <View style={s.rangePicker}>
-                    {RANGES.map(r => (
-                      <TouchableOpacity key={r.label} onPress={() => setRange(r.label)}
-                        style={[s.rangeBtn, range === r.label && s.rangeBtnActive]}>
-                        <Text style={[s.rangeBtnText, range === r.label && s.rangeBtnTextActive]}>{r.label}</Text>
-                      </TouchableOpacity>
-                    ))}
+                    <Segmented mono stretch options={RANGES.map(r => ({ key: r.label, label: r.label }))} value={range} onChange={setRange} />
                   </View>
                 </>
               ) : (
@@ -684,22 +684,22 @@ export default function StockScreen() {
             {/* Kennzahlen — nur für Aktien */}
             {!isEtf && (
             <View style={s.section}>
-              <Text style={s.sectionTitle}>KENNZAHLEN</Text>
+              <Text style={s.sectionTitle}>Kennzahlen</Text>
               <View style={s.metricsGrid}>
-                <MetricCard label="Marktkapital." value={formatMarketCap(quote?.marketCap)} />
-                <MetricCard label="KGV (TTM)" value={quote?.pe ? fmtDE(quote.pe, 1) : '—'} />
-                <MetricCard label="KGV (Fwd)" value={
-                  estimatesData.length > 0 && estimatesData[0]?.estimatedEpsAvg > 0 && quote?.price
-                    ? fmtDE(quote.price / estimatesData[0].estimatedEpsAvg, 1)
-                    : '—'
+                <MetricCard label="Marktkapitalisierung" value={formatMarketCap(quote?.marketCap, cur)} />
+                <MetricCard label="KGV (TTM)" value={quote?.pe ? fmtDE(quote.pe, 1) : '–'} />
+                <MetricCard label="KGV erwartet" value={
+                  nextEstimate?.estimatedEpsAvg > 0 && quote?.price
+                    ? fmtDE(quote.price / nextEstimate.estimatedEpsAvg, 1)
+                    : '–'
                 } />
-                <MetricCard label="52W Hoch" value={quote?.yearHigh ? `${fmtDE(quote.yearHigh)} $` : '—'} />
-                <MetricCard label="52W Tief" value={quote?.yearLow ? `${fmtDE(quote.yearLow)} $` : '—'} />
+                <MetricCard label="52-Wochen-Hoch" value={quote?.yearHigh ? `${fmtDE(quote.yearHigh)} ${cur}` : '–'} />
+                <MetricCard label="52-Wochen-Tief" value={quote?.yearLow ? `${fmtDE(quote.yearLow)} ${cur}` : '–'} />
                 <MetricCard label="Volumen (Tag)" value={formatVolume(quote?.volume)} />
                 <MetricCard label="Ø Volumen" value={formatVolume(quote?.avgVolume)} />
                 <MetricCard
                   label="Gewinnmarge"
-                  value={latestIncome?.netIncomeRatio ? `${fmtDE(latestIncome.netIncomeRatio * 100, 1)} %` : '—'}
+                  value={latestIncome?.netIncomeRatio ? `${fmtDE(latestIncome.netIncomeRatio * 100, 1)} %` : '–'}
                 />
               </View>
             </View>
@@ -707,7 +707,7 @@ export default function StockScreen() {
 
             {/* Finanzkennzahlen (Bar chart) — nur für Aktien */}
             {!isEtf && <View style={s.section}>
-              <Text style={s.sectionTitle}>FINANZKENNZAHLEN</Text>
+              <Text style={s.sectionTitle}>Entwicklung über die Jahre</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                 <View style={s.finTabs}>
                   {([
@@ -728,7 +728,7 @@ export default function StockScreen() {
                 </View>
               </ScrollView>
               {finLoading ? (
-                <View style={s.finLoading}><ActivityIndicator color="#34C759" size="small" /></View>
+                <View style={s.finLoading}><Spinner color={theme.text.primary} size="small" /></View>
               ) : (() => {
                 // Determine data source and field
                 const isCashflowTab = finBarTab === 'fcf' || finBarTab === 'capex' || finBarTab === 'dividends';
@@ -760,11 +760,11 @@ export default function StockScreen() {
                   return {
                     value: displayVal || 0.001,
                     label: row.calendarYear || row.date?.slice(0, 4) || '',
-                    frontColor: isNeg ? '#FF3B30' : '#34C759',
+                    frontColor: isNeg ? theme.accent.negative : theme.text.primary,
                     topLabelComponent: () => (
                       <Text style={s.barTopLabel}>
-                        {isNeg ? '-' : ''}
-                        {isEps ? `${fmtDE(displayVal)} $` : isShares ? formatBigNumber(displayVal * 1e9) : (displayVal >= 100 ? fmtDE(displayVal, 0) : fmtDE(displayVal, 1))}
+                        {isNeg ? '−' : ''}
+                        {isEps ? `${fmtDE(displayVal)} ${finCur}` : isShares ? formatCount(displayVal * 1e9) : (displayVal >= 100 ? fmtDE(displayVal, 0) : fmtDE(displayVal, 1))}
                       </Text>
                     ),
                   };
@@ -779,32 +779,40 @@ export default function StockScreen() {
                 const yoyPct = prevVal !== 0 ? ((latestVal - prevVal) / Math.abs(prevVal)) * 100 : null;
 
                 const latestDisplay = isEps
-                  ? `${fmtDE(latestVal)} $`
+                  ? `${fmtDE(latestVal)} ${finCur}`
                   : isShares
-                    ? formatBigNumber(latestVal * 1e9)
-                    : `${latestVal < 0 ? '-' : ''}${formatBigNumber(Math.abs(latestVal * 1e9))}`;
+                    ? formatCount(latestVal * 1e9)
+                    : `${latestVal < 0 ? '−' : ''}${formatBigNumber(Math.abs(latestVal * 1e9), finCur)}`;
 
                 return (
                   <>
-                    <BarChart
-                      data={barData}
-                      barWidth={Math.min(28, (SCREEN_WIDTH - 80) / barData.length - 6)}
-                      spacing={Math.min(10, (SCREEN_WIDTH - 80) / barData.length - 16)}
-                      roundedTop hideRules
-                      xAxisColor="rgba(255,255,255,0.08)" yAxisColor="transparent" hideYAxisText
-                      noOfSections={4} barBorderRadius={4}
-                      xAxisLabelTextStyle={{ color: '#64748B', fontSize: 9 }}
-                      backgroundColor="transparent" width={SCREEN_WIDTH - 56} height={150} initialSpacing={8}
-                      maxValue={Math.max(...barData.map(d => d.value)) * 1.15}
-                    />
+                    {(() => {
+                      // Alle Jahre müssen ohne Wischen ins Bild passen
+                      const chartW = SCREEN_WIDTH - 32 - 28;
+                      const slot = (chartW - 12) / Math.max(1, barData.length);
+                      const barW = Math.max(8, Math.min(30, slot * 0.64));
+                      return (
+                        <BarChart
+                          data={barData}
+                          barWidth={barW}
+                          spacing={Math.max(2, slot - barW)}
+                          hideRules disableScroll
+                          xAxisColor={theme.border.default} yAxisColor="transparent" hideYAxisText
+                          noOfSections={4} barBorderTopLeftRadius={3} barBorderTopRightRadius={3}
+                          xAxisLabelTextStyle={{ color: theme.text.tertiary, fontSize: 9, fontFamily: theme.family.mono }}
+                          backgroundColor="transparent" width={chartW} height={150} initialSpacing={6} endSpacing={0}
+                          maxValue={Math.max(...barData.map(d => d.value)) * 1.15}
+                        />
+                      );
+                    })()}
                     <View style={s.finSummaryRow}>
                       <Text style={s.finSummaryLabel}>
                         {latestRow?.calendarYear || latestRow?.date?.slice(0, 4)}: {' '}
                         <Text style={s.finSummaryValue}>{latestDisplay}</Text>
                       </Text>
                       {yoyPct !== null && (
-                        <Text style={[s.finSummaryPct, { color: yoyPct >= 0 ? '#34C759' : '#FF3B30' }]}>
-                          {yoyPct >= 0 ? '▲' : '▼'} {fmtDE(Math.abs(yoyPct), 1)} % YoY
+                        <Text style={[s.finSummaryPct, { color: yoyPct >= 0 ? theme.accent.positive : theme.accent.negative }]}>
+                          {yoyPct >= 0 ? '+' : '−'}{fmtDE(Math.abs(yoyPct), 1)} % zum Vorjahr
                         </Text>
                       )}
                     </View>
@@ -816,14 +824,15 @@ export default function StockScreen() {
             {/* Bewertung — nur für Aktien */}
             {!isEtf && keyMetrics && (
               <View style={s.section}>
-                <Text style={s.sectionTitle}>BEWERTUNG</Text>
+                {/* Werte zum Ende des Geschäftsjahres, deshalb weicht das KGV vom aktuellen oben ab */}
+                <Text style={s.sectionTitle}>Bewertung zum Geschäftsjahr{keyMetrics.calendarYear ? ` ${keyMetrics.calendarYear}` : ''}</Text>
                 <View style={s.metricsGrid}>
-                  <MetricCard label="KGV (TTM)" value={keyMetrics.peRatio ? fmtDE(keyMetrics.peRatio, 1) : '—'} />
-                  <MetricCard label="KUV" value={keyMetrics.priceToSalesRatio ? fmtDE(keyMetrics.priceToSalesRatio, 1) : '—'} />
-                  <MetricCard label="KBV" value={keyMetrics.pbRatio ? fmtDE(keyMetrics.pbRatio, 1) : '—'} />
-                  <MetricCard label="EV/EBITDA" value={keyMetrics.enterpriseValueOverEBITDA ? fmtDE(keyMetrics.enterpriseValueOverEBITDA, 1) : '—'} />
-                  <MetricCard label="FCF-Rendite" value={keyMetrics.fcfYield ? `${fmtDE(keyMetrics.fcfYield * 100, 1)} %` : '—'} />
-                  <MetricCard label="Div.-Rendite" value={keyMetrics.dividendYield ? `${fmtDE(keyMetrics.dividendYield * 100, 2)} %` : '—'} />
+                  <MetricCard label="KGV" value={keyMetrics.peRatio ? fmtDE(keyMetrics.peRatio, 1) : '–'} />
+                  <MetricCard label="KUV" value={keyMetrics.priceToSalesRatio ? fmtDE(keyMetrics.priceToSalesRatio, 1) : '–'} />
+                  <MetricCard label="KBV" value={keyMetrics.pbRatio ? fmtDE(keyMetrics.pbRatio, 1) : '–'} />
+                  <MetricCard label="EV/EBITDA" value={keyMetrics.enterpriseValueOverEBITDA ? fmtDE(keyMetrics.enterpriseValueOverEBITDA, 1) : '–'} />
+                  <MetricCard label="FCF-Rendite" value={keyMetrics.freeCashFlowYield ? `${fmtDE(keyMetrics.freeCashFlowYield * 100, 1)} %` : '–'} />
+                  <MetricCard label="Div.-Rendite" value={keyMetrics.dividendYield ? `${fmtDE(keyMetrics.dividendYield * 100, 2)} %` : '–'} />
                 </View>
               </View>
             )}
@@ -831,13 +840,10 @@ export default function StockScreen() {
             {/* AI Bulls & Bears — nicht für ETFs */}
             {!isEtf && <View style={s.section}>
               <View style={s.aiHeader}>
-                <View style={s.aiTitleRow}>
-                  <View style={s.aiBadge}><Text style={s.aiBadgeText}>AI</Text></View>
-                  <Text style={s.sectionTitle}>60-SEKUNDEN CHECK</Text>
-                </View>
+                <Text style={[s.sectionTitle, { marginBottom: 0 }]}>60-Sekunden-Check</Text>
                 {!isPremium && (
                   <View style={s.premiumBadge}>
-                    <Ionicons name="star" size={10} color="#34C759" />
+                    <Ionicons name="lock-closed" size={10} color={theme.text.secondary} />
                     <Text style={s.premiumBadgeText}>Premium</Text>
                   </View>
                 )}
@@ -845,15 +851,15 @@ export default function StockScreen() {
               {isPremium ? (
                 aiLoading ? (
                   <View style={s.aiLoadingWrap}>
-                    <ActivityIndicator color="#34C759" size="small" />
+                    <Spinner color={theme.text.primary} size="small" />
                     <Text style={s.aiLoadingText}>Analyse wird geladen…</Text>
                   </View>
                 ) : (
                   <View style={s.aiBullsBears}>
                     <View style={[s.aiCol, s.bullsCol]}>
                       <View style={s.aiColHeader}>
-                        <Text style={s.bullEmoji}>🐂</Text>
-                        <Text style={s.bullLabel}>Bull-Argumente</Text>
+                        <View style={s.bullDot} />
+                        <Text style={s.bullLabel}>Dafür spricht</Text>
                       </View>
                       {bulls.map(b => (
                         <View key={b.id} style={s.argRow}>
@@ -864,8 +870,8 @@ export default function StockScreen() {
                     </View>
                     <View style={[s.aiCol, s.bearsCol]}>
                       <View style={s.aiColHeader}>
-                        <Text style={s.bearEmoji}>🐻</Text>
-                        <Text style={s.bearLabel}>Bear-Argumente</Text>
+                        <View style={s.bearDot} />
+                        <Text style={s.bearLabel}>Dagegen spricht</Text>
                       </View>
                       {bears.map(b => (
                         <View key={b.id} style={s.argRow}>
@@ -878,9 +884,8 @@ export default function StockScreen() {
                 )
               ) : (
                 <View style={s.lockedCard}>
-                  <View style={s.lockedIconWrap}><Ionicons name="lock-closed" size={28} color="#34C759" /></View>
-                  <Text style={s.lockedTitle}>Premium erforderlich</Text>
-                  <Text style={s.lockedDesc}>Bull- und Bear-Argumente basierend auf unserem KI-Index – exklusiv für Premium-Mitglieder.</Text>
+                  <Text style={s.lockedTitle}>Nur mit Premium</Text>
+                  <Text style={s.lockedDesc}>Die wichtigsten Argumente für und gegen die Aktie, aus den Zahlen von Finclue erstellt.</Text>
                   <View style={s.blurPreview} pointerEvents="none">
                     <View style={s.previewRow}><View style={[s.previewLine, { width: '90%' }]} /></View>
                     <View style={s.previewRow}><View style={[s.previewLine, { width: '75%' }]} /></View>
@@ -890,105 +895,91 @@ export default function StockScreen() {
               )}
             </View>}
 
-            {/* ETF Infos */}
+            {/* ETF-Details */}
             {isEtf && profile?.expenseRatio != null && (
               <View style={s.section}>
-                <Text style={s.sectionTitle}>ETF-DETAILS</Text>
-                <View style={s.metricsGrid}>
-                  <MetricCard label="TER" value={`${fmtDE(profile.expenseRatio * 100, 2)} %`} />
-                  {profile?.etfProvider ? <MetricCard label="Anbieter" value={profile.etfProvider} /> : null}
-                  {profile?.aum ? <MetricCard label="Volumen (AUM)" value={`${fmtDE(profile.aum / 1e9, 1)} Mrd. $`} /> : null}
-                </View>
+                <SectionHeader title="ETF-Details" />
+                <InfoRows rows={[
+                  { label: 'Laufende Kosten (TER)', value: `${fmtDE(profile.expenseRatio * 100, 2)} %` },
+                  profile?.aum ? { label: 'Fondsvolumen', value: formatMarketCap(profile.aum, cur) } : null,
+                  profile?.etfProvider ? { label: 'Anbieter', value: String(profile.etfProvider), plain: true } : null,
+                ]} />
               </View>
             )}
 
             {/* Beschreibung */}
             {profile?.description ? (
               <View style={s.section}>
-                <Text style={s.sectionTitle}>{isEtf ? 'ÜBER DEN ETF' : 'ÜBER DAS UNTERNEHMEN'}</Text>
-                <View style={s.descCard}>
-                  <Text style={s.descText} numberOfLines={6}>{profile.description}</Text>
-                </View>
+                <SectionHeader title={isEtf ? 'Über den ETF' : 'Über das Unternehmen'} />
+                <Card padded>
+                  <Text style={s.bodyText} numberOfLines={descExpanded ? undefined : 6}>{profile.description}</Text>
+                  {profile.description.length > 300 ? (
+                    <TouchableOpacity onPress={() => setDescExpanded(v => !v)} hitSlop={10} activeOpacity={0.7} style={s.moreLink}>
+                      <Text style={s.moreLinkText}>{descExpanded ? 'Weniger anzeigen' : 'Mehr anzeigen'}</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </Card>
               </View>
             ) : null}
 
-            {/* AI Analyse Button */}
-            <View style={s.section}>
-              <TouchableOpacity
-                style={s.aiAnalyseBtn}
-                onPress={() => router.push({ pathname: '/(tabs)/ai', params: { ticker: ticker! } })}
-              >
-                <View style={s.aiAnalyseBadge}>
-                  <Text style={s.aiAnalyseBadgeText}>AI</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={s.aiAnalyseTitle}>60-Sekunden Check</Text>
-                  <Text style={s.aiAnalyseSub}>KI-Analyse für {ticker}</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={16} color="#34C759" />
-              </TouchableOpacity>
-            </View>
+            {/* Finclue AI: nur für Konten mit Zugang */}
+            {aiAccess === true && (
+              <View style={s.section}>
+                <Button
+                  variant="secondary"
+                  label={`Finclue AI zu ${ticker} fragen`}
+                  onPress={() => router.push({ pathname: '/(tabs)/ai', params: { ticker: ticker! } })}
+                />
+              </View>
+            )}
 
             {/* Kursalarm — deaktiviert bis Post-Launch */}
 
-            {/* News */}
+            {/* Nachrichten */}
             <View style={s.section}>
-              <Text style={s.sectionTitle}>NACHRICHTEN</Text>
+              <SectionHeader title="Nachrichten" />
               {newsLoading ? (
-                <ActivityIndicator color="#34C759" size="small" style={{ marginVertical: 12 }} />
+                <LoadingBlock compact />
               ) : newsArticles.length === 0 ? (
-                <Text style={s.noData}>Keine Nachrichten verfügbar</Text>
+                <Text style={s.emptyLine}>Keine aktuellen Nachrichten zu {ticker}.</Text>
               ) : (
-                <View style={s.newsCard}>
-                  {newsArticles.map((article: any, i: number) => {
-                    const age = article.publishedDate
-                      ? (() => {
-                          const diff = Date.now() - new Date(article.publishedDate).getTime();
-                          const h = Math.floor(diff / 3600000);
-                          if (h < 1) return 'Gerade eben';
-                          if (h < 24) return `vor ${h}h`;
-                          const d = Math.floor(h / 24);
-                          return `vor ${d}T`;
-                        })()
-                      : '';
-                    return (
-                      <TouchableOpacity
-                        key={i}
-                        style={[s.newsRow, i > 0 && s.newsRowBorder]}
-                        onPress={() => Linking.openURL(article.url)}
-                        activeOpacity={0.7}
-                      >
-                        <View style={{ flex: 1 }}>
-                          <Text style={s.newsTitle} numberOfLines={2}>{article.title}</Text>
-                          <View style={s.newsMeta}>
-                            <Text style={s.newsSource}>{article.site}</Text>
-                            {age ? <Text style={s.newsAge}>{age}</Text> : null}
-                          </View>
-                        </View>
-                        <Ionicons name="chevron-forward" size={14} color="#2c2c2e" style={{ marginLeft: 8 }} />
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
+                <Card>
+                  {newsArticles.map((article: any, i: number) => (
+                    <TouchableOpacity
+                      key={i}
+                      style={[s.row, i > 0 && s.rowBorder]}
+                      onPress={() => { if (article.url) Linking.openURL(article.url); }}
+                      activeOpacity={0.7}
+                      accessibilityRole="link"
+                    >
+                      <View style={[s.rowInfo, { gap: 5 }]}>
+                        <Text style={s.newsTitle} numberOfLines={2}>{article.title}</Text>
+                        <Text style={s.rowMeta} numberOfLines={1}>
+                          {[article.site, newsAge(article.publishedDate)].filter(Boolean).join(' · ')}
+                        </Text>
+                      </View>
+                      <Ionicons name="open-outline" size={14} color={theme.text.muted} />
+                    </TouchableOpacity>
+                  ))}
+                </Card>
               )}
             </View>
 
             {/* Ähnliche Aktien */}
             {similarStocks.length > 0 && (
               <View style={s.section}>
-                <Text style={s.sectionTitle}>ÄHNLICHE AKTIEN</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+                <SectionHeader title="Ähnliche Aktien" meta={translateSectorName(profile?.sector) || undefined} />
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.similarScroll} contentContainerStyle={s.similarRow}>
                   {similarStocks.map(stock => {
                     const sym = stock.symbol || stock.ticker;
                     const chg = stock.changesPercentage ?? stock.changePercentage ?? 0;
-                    const pos = chg >= 0;
                     return (
-                      <TouchableOpacity key={sym} style={s.similarCard}
+                      <TouchableOpacity key={sym} style={s.similarCard} activeOpacity={0.7}
                         onPress={() => router.push(`/stock/${sym}`)}>
-                        <StockLogo ticker={sym} size={36} borderRadius={8} />
-                        <Text style={s.similarTicker}>{sym}</Text>
-                        <Text style={[s.similarChange, { color: pos ? '#34C759' : '#FF3B30' }]}>
-                          {pos ? '+' : ''}{fmtDE(chg, 1)} %
+                        <StockLogo ticker={sym} size={34} borderRadius={9} />
+                        <Text style={s.similarTicker} numberOfLines={1}>{sym}</Text>
+                        <Text style={[s.similarChange, { color: chg >= 0 ? theme.accent.positive : theme.accent.negative }]}>
+                          {fmtSigned(chg, 1)} %
                         </Text>
                       </TouchableOpacity>
                     );
@@ -1004,164 +995,154 @@ export default function StockScreen() {
         ════════════════════════════════════════════════ */}
         {activeTab === 'earnings' && (
           <View style={s.tabContent}>
-            {/* Sub-tab bar */}
-            <View style={s.subTabBar}>
-              <TouchableOpacity
-                style={[s.subTabBtn, earningsSubTab === 'transcript' && s.subTabBtnActive]}
-                onPress={() => setEarningsSubTab('transcript')}
-              >
-                <Text style={[s.subTabText, earningsSubTab === 'transcript' && s.subTabTextActive]}>Transkript</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[s.subTabBtn, earningsSubTab === 'surprises' && s.subTabBtnActive]}
-                onPress={() => {
-                  setEarningsSubTab('surprises');
-                  loadEarningSurprises();
-                }}
-              >
-                <Text style={[s.subTabText, earningsSubTab === 'surprises' && s.subTabTextActive]}>Earnings Surprises</Text>
-              </TouchableOpacity>
-            </View>
+            <Segmented
+              stretch
+              options={[{ key: 'transcript', label: 'Transkript' }, { key: 'surprises', label: 'Überraschungen' }]}
+              value={earningsSubTab}
+              onChange={(key) => {
+                setEarningsSubTab(key);
+                if (key === 'surprises') loadEarningSurprises();
+              }}
+            />
 
-            {/* ── SUB-TAB: TRANSKRIPT ── */}
+            {/* ── Transkript ── */}
             {earningsSubTab === 'transcript' && (
               transcriptLoading ? (
-                <View style={s.tabLoading}><ActivityIndicator color="#34C759" /></View>
+                <LoadingBlock />
               ) : transcripts.length === 0 ? (
-                <View style={s.tabLoading}><Text style={s.noData}>Keine Earnings-Daten verfügbar</Text></View>
-              ) : (
-                <>
-                  {/* Quarter selector */}
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 4 }}>
-                    {transcripts.map((t, i) => (
-                      <TouchableOpacity key={i}
-                        onPress={() => {
-                          setSelectedTIdx(i);
+                <EmptyState mark={0} title="Kein Transkript verfügbar" text={`Für ${ticker} liegt keine Telefonkonferenz zu den Quartalszahlen vor.`} />
+              ) : (() => {
+                const t = transcripts[selectedTIdx] ?? transcripts[0];
+                return (
+                  <>
+                    <View>
+                      <Segmented
+                        mono
+                        scroll
+                        options={transcripts.map((tr, i) => ({ key: String(i), label: `Q${tr.quarter} ${tr.year}` }))}
+                        value={String(selectedTIdx)}
+                        onChange={(key) => {
+                          setSelectedTIdx(Number(key));
                           setShowFullTranscript(false);
                           setAiSummary(null);
                         }}
-                        style={[s.quarterChip, selectedTIdx === i && s.quarterChipActive]}>
-                        <Text style={[s.quarterChipText, selectedTIdx === i && s.quarterChipTextActive]}>
-                          Q{t.quarter} {t.year}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </ScrollView>
+                      />
+                      <Text style={[s.metaLine, { marginTop: 10 }]}>Telefonkonferenz vom {fmtDate(t.date, 'long')}</Text>
+                    </View>
 
-                  {(() => {
-                    const t = transcripts[selectedTIdx];
-                    if (!t) return null;
-                    return (
-                      <>
-                        <Text style={s.earningsDate}>
-                          {new Date(t.date).toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' })}
-                        </Text>
-
-                        {/* AI Summary */}
-                        <View style={[s.aiSummaryCard, !isPremium && s.aiSummaryCardLocked]}>
-                          <View style={s.aiSummaryHeader}>
-                            <View style={s.aiBadge}><Text style={s.aiBadgeText}>AI</Text></View>
-                            <Text style={s.aiSummaryTitle}>Zusammenfassung</Text>
-                            {!isPremium && (
-                              <View style={[s.premiumBadge, { marginLeft: 'auto' as any }]}>
-                                <Ionicons name="star" size={10} color="#34C759" />
-                                <Text style={s.premiumBadgeText}>Premium</Text>
-                              </View>
-                            )}
+                    {/* Zusammenfassung von Finclue AI */}
+                    <View>
+                      <View style={s.aiHeader}>
+                        <Text style={[s.sectionTitle, { marginBottom: 0 }]}>Zusammenfassung</Text>
+                        {!isPremium && (
+                          <View style={s.premiumBadge}>
+                            <Ionicons name="lock-closed" size={10} color={theme.text.secondary} />
+                            <Text style={s.premiumBadgeText}>Premium</Text>
                           </View>
-                          {isPremium ? (
-                            summaryLoading ? (
-                              <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', paddingVertical: 12 }}>
-                                <ActivityIndicator color="#34C759" size="small" />
-                                <Text style={s.aiLoadingText}>Zusammenfassung wird generiert…</Text>
-                              </View>
-                            ) : aiSummary ? (
-                              aiSummary.split('\n\n').map((para, i) => (
-                                <Text key={i} style={s.aiSummaryText}>{para}</Text>
-                              ))
-                            ) : (
-                              <TouchableOpacity
-                                style={[s.upgradeBtn, { alignSelf: 'flex-start' }]}
-                                onPress={() => { const t = transcripts[selectedTIdx]; if (t) loadAiSummary(t); }}
-                              >
-                                <Ionicons name="sparkles" size={13} color="#020617" />
-                                <Text style={[s.upgradeBtnText, { fontSize: 13 }]}>Zusammenfassung generieren</Text>
-                              </TouchableOpacity>
+                        )}
+                      </View>
+                      {isPremium ? (
+                        <Card padded>
+                          {summaryLoading ? (
+                            <LoadingBlock compact label="Zusammenfassung wird erstellt …" />
+                          ) : aiSummary ? (
+                            summaryBlocks(aiSummary).map((b, i) =>
+                              b.kind === 'heading' ? (
+                                <Text key={i} style={[s.sumHeading, i === 0 && { marginTop: 0 }]}>{b.text}</Text>
+                              ) : b.kind === 'bullet' ? (
+                                <View key={i} style={s.sumBulletRow}>
+                                  <View style={s.sumDot} />
+                                  <Text style={s.sumBulletText}>{b.text}</Text>
+                                </View>
+                              ) : (
+                                <Text key={i} style={s.sumText}>{b.text}</Text>
+                              )
                             )
                           ) : (
-                            <View style={[s.blurPreview, { marginBottom: 12 }]} pointerEvents="none">
-                              <View style={s.previewRow}><View style={[s.previewLine, { width: '95%' }]} /></View>
-                              <View style={s.previewRow}><View style={[s.previewLine, { width: '80%' }]} /></View>
-                              <View style={s.previewRow}><View style={[s.previewLine, { width: '88%' }]} /></View>
-                            </View>
+                            <>
+                              <Text style={s.bodyText}>
+                                Finclue AI fasst die wichtigsten Aussagen und Zahlen dieser Telefonkonferenz für dich zusammen.
+                              </Text>
+                              <Button
+                                small
+                                label="Zusammenfassung erstellen"
+                                onPress={() => loadAiSummary(t)}
+                                style={{ alignSelf: 'flex-start', marginTop: 14 }}
+                              />
+                            </>
                           )}
+                        </Card>
+                      ) : (
+                        <View style={s.lockedCard}>
+                          <Text style={s.lockedTitle}>Nur mit Premium</Text>
+                          <Text style={s.lockedDesc}>Die wichtigsten Aussagen und Zahlen der Telefonkonferenz, von Finclue AI zusammengefasst.</Text>
+                          <View style={s.blurPreview} pointerEvents="none">
+                            <View style={s.previewRow}><View style={[s.previewLine, { width: '95%' }]} /></View>
+                            <View style={s.previewRow}><View style={[s.previewLine, { width: '80%' }]} /></View>
+                            <View style={s.previewRow}><View style={[s.previewLine, { width: '88%' }]} /></View>
+                          </View>
                         </View>
+                      )}
+                    </View>
 
-                        {/* Transcript */}
-                        <View style={s.transcriptCard}>
-                          <Text style={s.transcriptTitle}>Earnings Call Transkript</Text>
-                          <Text style={s.transcriptText} numberOfLines={showFullTranscript ? undefined : 12}>
-                            {t.content}
-                          </Text>
-                          <TouchableOpacity onPress={() => setShowFullTranscript(v => !v)} style={s.transcriptToggle}>
-                            <Text style={s.transcriptToggleText}>
-                              {showFullTranscript ? 'Weniger anzeigen ▲' : 'Vollständiges Transkript ▼'}
-                            </Text>
-                          </TouchableOpacity>
-                        </View>
-                      </>
-                    );
-                  })()}
-                </>
-              )
+                    {/* Wortlaut */}
+                    <View>
+                      <SectionHeader title="Transkript der Telefonkonferenz" />
+                      <Card padded>
+                        <Text style={s.bodyText} numberOfLines={showFullTranscript ? undefined : 12}>
+                          {t.content}
+                        </Text>
+                        <Button
+                          small
+                          variant="secondary"
+                          label={showFullTranscript ? 'Weniger anzeigen' : 'Ganzes Transkript anzeigen'}
+                          onPress={() => setShowFullTranscript(v => !v)}
+                          style={{ marginTop: 14 }}
+                        />
+                      </Card>
+                    </View>
+                  </>
+                );
+              })()
             )}
 
-            {/* ── SUB-TAB: EARNINGS SURPRISES ── */}
+            {/* ── Überraschungen ── */}
             {earningsSubTab === 'surprises' && (
               surprisesLoading ? (
-                <View style={s.tabLoading}><ActivityIndicator color="#34C759" /></View>
+                <LoadingBlock />
               ) : earningSurprises.length === 0 ? (
-                <View style={s.tabLoading}><Text style={s.noData}>Keine Earnings Surprises verfügbar</Text></View>
+                <EmptyState mark={0} title="Keine Überraschungen verfügbar" text={`Für ${ticker} gibt es keinen Vergleich zwischen erwartetem und gemeldetem Gewinn.`} />
               ) : (
-                <View style={s.surprisesTable}>
-                  {/* Table header */}
-                  <View style={s.surprisesHeader}>
-                    <Text style={[s.surprisesCell, s.surprisesHeaderText, { flex: 1.4 }]}>Quartal</Text>
-                    <Text style={[s.surprisesCell, s.surprisesHeaderText, { flex: 1.2, textAlign: 'right' }]}>Erwartet</Text>
-                    <Text style={[s.surprisesCell, s.surprisesHeaderText, { flex: 1.2, textAlign: 'right' }]}>Tatsächlich</Text>
-                    <Text style={[s.surprisesCell, s.surprisesHeaderText, { flex: 1, textAlign: 'right' }]}>Surprise</Text>
-                  </View>
-                  {earningSurprises.map((item, i) => {
-                    const surprisePct = item.actualEarningResult != null && item.estimatedEarning != null && item.estimatedEarning !== 0
-                      ? ((item.actualEarningResult - item.estimatedEarning) / Math.abs(item.estimatedEarning)) * 100
-                      : null;
-                    const isPositive = surprisePct != null && surprisePct >= 0;
-                    const isNegative = surprisePct != null && surprisePct < 0;
-                    const dateStr = item.date ? new Date(item.date).toLocaleDateString('de-DE', { month: 'short', year: '2-digit' }) : '–';
-                    const fmtEps = (v: number | null) =>
-                      v != null ? v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '–';
-                    return (
-                      <View key={i} style={[s.surprisesRow, i % 2 === 0 && s.surprisesRowAlt]}>
-                        <Text style={[s.surprisesCell, { flex: 1.4, color: '#94A3B8' }]}>{dateStr}</Text>
-                        <Text style={[s.surprisesCell, { flex: 1.2, textAlign: 'right', color: '#CBD5E1' }]}>
-                          {fmtEps(item.estimatedEarning)}
-                        </Text>
-                        <Text style={[s.surprisesCell, { flex: 1.2, textAlign: 'right', color: '#CBD5E1' }]}>
-                          {fmtEps(item.actualEarningResult)}
-                        </Text>
-                        <Text style={[s.surprisesCell, {
-                          flex: 1,
-                          textAlign: 'right',
-                          fontWeight: '600',
-                          color: isPositive ? '#34C759' : isNegative ? '#FF3B30' : '#94A3B8',
-                        }]}>
-                          {surprisePct != null
-                            ? `${isPositive ? '+' : ''}${surprisePct.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
-                            : '–'}
-                        </Text>
-                      </View>
-                    );
-                  })}
+                <View>
+                  <SectionHeader title="Gewinn je Aktie" meta="erwartet und gemeldet" />
+                  <Card>
+                    <View style={s.tHead}>
+                      <Text style={[s.tHeadText, { flex: 1.2 }]} numberOfLines={1}>Datum</Text>
+                      <Text style={[s.tHeadText, s.tRight, { flex: 1 }]} numberOfLines={1}>Erwartet</Text>
+                      <Text style={[s.tHeadText, s.tRight, { flex: 1 }]} numberOfLines={1}>Gemeldet</Text>
+                      <Text style={[s.tHeadText, s.tRight, { flex: 1.1 }]} numberOfLines={1}>Abweichung</Text>
+                    </View>
+                    {earningSurprises.map((item, i) => {
+                      const est = item.estimatedEarning != null ? Number(item.estimatedEarning) : null;
+                      const act = item.actualEarningResult != null ? Number(item.actualEarningResult) : null;
+                      const pct = est != null && act != null && est !== 0 ? ((act - est) / Math.abs(est)) * 100 : null;
+                      const pctColor = pct == null ? theme.text.muted : pct >= 0 ? theme.accent.positive : theme.accent.negative;
+                      return (
+                        <View key={i} style={s.tRow}>
+                          <Text style={[s.tCell, s.tCellDim, { flex: 1.2 }]} numberOfLines={1}>{fmtDate(item.date)}</Text>
+                          <Text style={[s.tCell, s.tCellDim, s.tRight, { flex: 1 }]} numberOfLines={1}>
+                            {est != null ? `${fmtNeg(est)} ${finCur}` : '–'}
+                          </Text>
+                          <Text style={[s.tCell, s.tRight, { flex: 1 }]} numberOfLines={1}>
+                            {act != null ? `${fmtNeg(act)} ${finCur}` : '–'}
+                          </Text>
+                          <Text style={[s.tCell, s.tRight, { flex: 1.1, color: pctColor }]} numberOfLines={1}>
+                            {pct != null ? `${fmtSigned(pct, 1)} %` : '–'}
+                          </Text>
+                        </View>
+                      );
+                    })}
+                  </Card>
                 </View>
               )
             )}
@@ -1174,103 +1155,130 @@ export default function StockScreen() {
         {activeTab === 'investors' && (
           <View style={s.tabContent}>
             {siLoading ? (
-              <View style={s.tabLoading}><ActivityIndicator color="#34C759" /></View>
+              <LoadingBlock />
             ) : siPositions.length === 0 ? (
-              <View style={s.tabLoading}><Text style={s.noData}>Keine Superinvestoren-Daten</Text></View>
+              <EmptyState mark={0} title="Keine Superinvestoren" text={`Keiner der beobachteten Investoren meldet derzeit eine Position in ${ticker}.`} />
             ) : (
               <>
                 {siSummary && (
-                  <View style={s.siSummaryRow}>
-                    <View style={s.siSummaryItem}>
-                      <Text style={s.siSummaryVal}>{siSummary.totalInvestors}</Text>
-                      <Text style={s.siSummaryLabel}>Investoren</Text>
+                  <View style={s.stats}>
+                    <View style={s.statsRow}>
+                      <View style={s.stat}>
+                        <Text style={s.statLabel}>Investoren</Text>
+                        <Text style={s.statValue}>{siSummary.totalInvestors}</Text>
+                      </View>
+                      <View style={s.statDivider} />
+                      <View style={s.stat}>
+                        <Text style={s.statLabel}>Gesamtwert</Text>
+                        <Text style={s.statValue} numberOfLines={1}>
+                          {typeof siSummary.totalValue === 'number' ? formatMarketCap(siSummary.totalValue) : siSummary.formattedTotalValue}
+                        </Text>
+                      </View>
                     </View>
-                    <View style={s.siSummaryItem}>
-                      <Text style={s.siSummaryVal}>{siSummary.formattedTotalValue}</Text>
-                      <Text style={s.siSummaryLabel}>Gesamtwert</Text>
-                    </View>
-                    <View style={s.siSummaryItem}>
-                      <Text style={[s.siSummaryVal, { color: '#34C759' }]}>{siSummary.increasingTrends}</Text>
-                      <Text style={s.siSummaryLabel}>Aufgestockt</Text>
-                    </View>
-                    <View style={s.siSummaryItem}>
-                      <Text style={[s.siSummaryVal, { color: '#FF3B30' }]}>{siSummary.decreasingTrends}</Text>
-                      <Text style={s.siSummaryLabel}>Reduziert</Text>
+                    <View style={[s.statsRow, s.rowBorder]}>
+                      <View style={s.stat}>
+                        <Text style={s.statLabel}>Aufgestockt</Text>
+                        <Text style={[s.statValueMono, siSummary.increasingTrends > 0 && { color: theme.accent.positive }]}>{siSummary.increasingTrends ?? 0}</Text>
+                      </View>
+                      <View style={s.statDivider} />
+                      <View style={s.stat}>
+                        <Text style={s.statLabel}>Reduziert</Text>
+                        <Text style={[s.statValueMono, siSummary.decreasingTrends > 0 && { color: theme.accent.negative }]}>{siSummary.decreasingTrends ?? 0}</Text>
+                      </View>
+                      {siSummary.newPositions != null && (
+                        <>
+                          <View style={s.statDivider} />
+                          <View style={s.stat}>
+                            <Text style={s.statLabel}>Neu gekauft</Text>
+                            <Text style={[s.statValueMono, siSummary.newPositions > 0 && { color: theme.accent.positive }]}>{siSummary.newPositions}</Text>
+                          </View>
+                        </>
+                      )}
                     </View>
                   </View>
                 )}
-                {siPositions.map((pos: any, i: number) => {
-                  const trend = pos.position?.trend;
-                  const isNew = pos.position?.isNewPosition;
-                  const trendColor = isNew ? '#94A3B8' : trend === 'increasing' ? '#34C759' : trend === 'decreasing' ? '#FF3B30' : '#94A3B8';
-                  const trendLabel = isNew ? 'Neu' : trend === 'increasing' ? '▲' : trend === 'decreasing' ? '▼' : '—';
-                  const slug = pos.investor?.slug || pos.investor?.name?.toLowerCase();
-                  const photoUrl = INVESTOR_PHOTOS[slug];
-                  return (
-                    <TouchableOpacity key={i} style={s.siRow}
-                      onPress={() => router.push(`/investor/${slug}`)}>
-                      <View style={s.siAvatar}>
-                        {photoUrl
-                          ? <Image source={{ uri: photoUrl }} style={{ width: 36, height: 36, borderRadius: 18 }} />
-                          : <Text style={s.siAvatarText}>{(pos.investor?.name || '?').charAt(0)}</Text>}
-                      </View>
-                      <View style={s.siInfo}>
-                        <Text style={s.siName}>{pos.investor?.name}</Text>
-                        <Text style={s.siMeta}>
-                          {pos.position?.formattedPortfolioPercentage} des Portfolios · {pos.position?.formattedValue}
-                        </Text>
-                      </View>
-                      <View style={s.siTrend}>
-                        <Text style={[s.siTrendText, { color: trendColor }]}>{trendLabel}</Text>
-                        {pos.position?.changeSharePercentage !== 0 && !isNew && (
-                          <Text style={[s.siChangeText, { color: trendColor }]}>
-                            {pos.position?.changeSharePercentage > 0 ? '+' : ''}{fmtDE(pos.position?.changeSharePercentage, 1)} %
-                          </Text>
-                        )}
-                      </View>
-                    </TouchableOpacity>
-                  );
-                })}
+
+                <View>
+                  <SectionHeader title="Wer die Aktie hält" meta="nach Positionsgröße" />
+                  <Card>
+                    {siPositions.map((pos: any, i: number) => {
+                      const p = pos.position || {};
+                      const isNew = !!p.isNewPosition;
+                      const change = typeof p.changeSharePercentage === 'number' ? p.changeSharePercentage : 0;
+                      const trendColor = isNew || p.trend === 'increasing'
+                        ? theme.accent.positive
+                        : p.trend === 'decreasing' ? theme.accent.negative : theme.text.tertiary;
+                      const slug = pos.investor?.slug || pos.investor?.name?.toLowerCase() || '';
+                      const name = investorDisplayName(investorDir, slug, pos.investor?.name);
+                      const share = typeof p.portfolioPercentage === 'number'
+                        ? `${fmtDE(p.portfolioPercentage, 2)} % des Depots`
+                        : p.formattedPortfolioPercentage ? `${String(p.formattedPortfolioPercentage).replace('%', ' %')} des Depots` : '';
+                      return (
+                        <TouchableOpacity key={slug || i} style={[s.row, i > 0 && s.rowBorder]} activeOpacity={0.7}
+                          onPress={() => { if (slug) router.push(`/investor/${slug}`); }}>
+                          <InvestorAvatar slug={slug} name={name} size={36} />
+                          <View style={s.rowInfo}>
+                            <Text style={s.rowTitle} numberOfLines={1}>{name}</Text>
+                            {share ? <Text style={s.rowMeta} numberOfLines={1}>{share}</Text> : null}
+                          </View>
+                          <View style={s.rowRight}>
+                            <Text style={s.rowValue}>
+                              {typeof p.value === 'number' ? formatMarketCap(p.value) : p.formattedValue || '–'}
+                            </Text>
+                            {isNew ? (
+                              <Text style={[s.rowSub, { color: trendColor }]}>Neu</Text>
+                            ) : change !== 0 ? (
+                              <Text style={[s.rowSub, { color: trendColor }]}>{fmtSigned(change, 1)} %</Text>
+                            ) : null}
+                          </View>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </Card>
+                </View>
               </>
             )}
           </View>
         )}
 
         {/* ════════════════════════════════════════════════
-            TAB: INSIDER TRADING
+            TAB: INSIDER
         ════════════════════════════════════════════════ */}
         {activeTab === 'insider' && (
           <View style={s.tabContent}>
             {insiderLoading ? (
-              <View style={s.tabLoading}><ActivityIndicator color="#34C759" /></View>
+              <LoadingBlock />
             ) : insiderData.length === 0 ? (
-              <View style={s.tabLoading}><Text style={s.noData}>Keine Insider-Transaktionen</Text></View>
+              <EmptyState mark={0} title="Keine Insider-Geschäfte" text={`Für ${ticker} liegen keine aktuellen Meldungen von Führungskräften vor.`} />
             ) : (
-              insiderData.map((tx: any, i: number) => {
-                const isBuy = tx.acquiredDisposedCode === 'A' || tx.transactionType?.toLowerCase().includes('buy');
-                const txColor = isBuy ? '#34C759' : '#FF3B30';
-                const txLabel = isBuy ? 'KAUF' : 'VERKAUF';
-                const val = tx.price && tx.securitiesTransacted
-                  ? tx.price * tx.securitiesTransacted : null;
-                return (
-                  <View key={i} style={s.insiderRow}>
-                    <View style={[s.insiderBadge, { backgroundColor: isBuy ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)' }]}>
-                      <Text style={[s.insiderBadgeText, { color: txColor }]}>{txLabel}</Text>
-                    </View>
-                    <View style={s.insiderInfo}>
-                      <Text style={s.insiderName}>{tx.reportingName}</Text>
-                      <Text style={s.insiderMeta}>
-                        {tx.typeOfOwner}
-                        {tx.securitiesTransacted ? ` · ${Number(tx.securitiesTransacted).toLocaleString('de-DE')} Aktien` : ''}
-                        {val ? ` · ${formatBigNumber(val)}` : ''}
-                      </Text>
-                    </View>
-                    <Text style={s.insiderDate}>
-                      {tx.transactionDate ? new Date(tx.transactionDate).toLocaleDateString('de-DE', { day: '2-digit', month: 'short' }) : '—'}
-                    </Text>
-                  </View>
-                );
-              })
+              <View>
+                <SectionHeader title="Letzte Meldungen" meta={String(insiderData.length)} />
+                <Card>
+                  {insiderData.map((tx: any, i: number) => {
+                    const kind = insiderKind(tx);
+                    const kindColor = kind.tone === 'buy' ? theme.accent.positive : kind.tone === 'sell' ? theme.accent.negative : theme.text.secondary;
+                    const shares = Number(tx.securitiesTransacted) || 0;
+                    const val = tx.price && shares ? tx.price * shares : null;
+                    const role = ownerLabel(tx.typeOfOwner);
+                    return (
+                      <View key={i} style={[s.row, { alignItems: 'flex-start' }, i > 0 && s.rowBorder]}>
+                        <View style={s.rowInfo}>
+                          <Text style={s.rowTitle} numberOfLines={1}>{tidyName(tx.reportingName)}</Text>
+                          {role ? <Text style={s.rowText} numberOfLines={1}>{role}</Text> : null}
+                          <Text style={[s.rowMeta, { marginTop: 2 }]} numberOfLines={1}>
+                            <Text style={{ color: kindColor }}>{kind.label}</Text>
+                            {shares ? `  ${shares.toLocaleString('de-DE')} Stück` : ''}
+                          </Text>
+                        </View>
+                        <View style={s.rowRight}>
+                          <Text style={s.rowValue}>{val ? formatMarketCap(val, cur) : '–'}</Text>
+                          <Text style={s.rowSub}>{fmtDate(tx.transactionDate)}</Text>
+                        </View>
+                      </View>
+                    );
+                  })}
+                </Card>
+              </View>
             )}
           </View>
         )}
@@ -1280,95 +1288,34 @@ export default function StockScreen() {
         ════════════════════════════════════════════════ */}
         {activeTab === 'financials' && (
           <View style={s.tabContent}>
-            {/* Sub-tab bar */}
-            <View style={s.finDetailTabs}>
-              {([
-                { key: 'income', label: 'GuV' },
-                { key: 'balance', label: 'Bilanz' },
-                { key: 'cashflow', label: 'Cashflow' },
-              ] as { key: FinDetailTab; label: string }[]).map(t => (
-                <TouchableOpacity key={t.key} onPress={() => setFinDetailTab(t.key)}
-                  style={[s.finDetailTab, finDetailTab === t.key && s.finDetailTabActive]}>
-                  <Text style={[s.finDetailTabText, finDetailTab === t.key && s.finDetailTabTextActive]}>{t.label}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            <Segmented
+              stretch
+              options={[{ key: 'income', label: 'GuV' }, { key: 'balance', label: 'Bilanz' }, { key: 'cashflow', label: 'Cashflow' }]}
+              value={finDetailTab}
+              onChange={setFinDetailTab}
+            />
 
             {finLoading ? (
-              <View style={s.tabLoading}><ActivityIndicator color="#34C759" /></View>
+              <LoadingBlock />
             ) : (() => {
               const rawRows = finDetailTab === 'balance' ? balanceData : finDetailTab === 'cashflow' ? cashFlowData : incomeData;
+              // Neuestes Geschäftsjahr zuerst, direkt neben den Bezeichnungen
               const rows = [...rawRows].reverse();
-              if (!rows.length) return <View style={s.tabLoading}><Text style={s.noData}>Keine Daten</Text></View>;
-
-              const years = rows.map(r => r.calendarYear || r.date?.slice(0, 4) || '');
-
-              const fields: { label: string; key: string }[] =
-                finDetailTab === 'income' ? [
-                  { label: 'Umsatz', key: 'revenue' },
-                  { label: 'Bruttogewinn', key: 'grossProfit' },
-                  { label: 'EBITDA', key: 'ebitda' },
-                  { label: 'Betriebsgewinn', key: 'operatingIncome' },
-                  { label: 'Nettogewinn', key: 'netIncome' },
-                  { label: 'EPS', key: 'eps' },
-                  { label: 'Bruttomarge', key: 'grossProfitRatio' },
-                  { label: 'Nettomarge', key: 'netIncomeRatio' },
-                ] : finDetailTab === 'balance' ? [
-                  { label: 'Ges. Vermögen', key: 'totalAssets' },
-                  { label: 'Umlaufvermögen', key: 'totalCurrentAssets' },
-                  { label: 'Ges. Schulden', key: 'totalLiabilities' },
-                  { label: 'Kurzfr. Schulden', key: 'totalCurrentLiabilities' },
-                  { label: 'Eigenkapital', key: 'totalStockholdersEquity' },
-                  { label: 'Barmittel', key: 'cashAndCashEquivalents' },
-                  { label: 'Nettoverschuldung', key: 'netDebt' },
-                ] : [
-                  { label: 'Op. Cashflow', key: 'operatingCashFlow' },
-                  { label: 'CapEx', key: 'capitalExpenditure' },
-                  { label: 'Free Cashflow', key: 'freeCashFlow' },
-                  { label: 'Inv. Cashflow', key: 'investingActivitiesCashFlow' },
-                  { label: 'Fin. Cashflow', key: 'financingActivitiesCashFlow' },
-                  { label: 'Dividenden', key: 'dividendsPaid' },
-                  { label: 'Aktienrückkauf', key: 'commonStockRepurchased' },
-                ];
-
-              const isRatio = (key: string) => key.endsWith('Ratio') || key === 'eps';
-
+              if (!rows.length) {
+                return <EmptyState mark={0} title="Keine Finanzdaten" text={`Für ${ticker} liegen keine Jahresabschlüsse vor.`} />;
+              }
+              const fields = FIN_FIELDS[finDetailTab];
+              // Eine Einheit für die ganze Tabelle: sie steht im Tabellenkopf, nicht in jeder Zelle
+              const scale = moneyScale(rows.flatMap(r => fields.filter(f => !f.kind).map(f => Number(r[f.key]) || 0)), finCur);
               return (
-                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                  <View>
-                    {/* Header row */}
-                    <View style={s.finTableHeader}>
-                      <Text style={[s.finTableCell, s.finTableLabelCell, s.finTableHeaderText]}>Kennzahl</Text>
-                      {years.map(y => (
-                        <Text key={y} style={[s.finTableCell, s.finTableHeaderText]}>{y}</Text>
-                      ))}
-                    </View>
-                    {/* Data rows */}
-                    {fields.map((f, fi) => (
-                      <View key={f.key} style={[s.finTableRow, fi % 2 === 0 && s.finTableRowAlt]}>
-                        <Text style={[s.finTableCell, s.finTableLabelCell, s.finTableLabel]}>{f.label}</Text>
-                        {rows.map((row, ri) => {
-                          const val = row[f.key];
-                          let display = '—';
-                          if (val !== null && val !== undefined) {
-                            if (isRatio(f.key)) {
-                              display = `${fmtDE(val * (f.key === 'eps' ? 1 : 100), f.key === 'eps' ? 2 : 1)}${f.key === 'eps' ? ' $' : ' %'}`;
-                            } else {
-                              display = formatBigNumber(Math.abs(val));
-                              if (val < 0) display = '-' + display;
-                            }
-                          }
-                          const isNeg = val !== null && val !== undefined && val < 0;
-                          return (
-                            <Text key={ri} style={[s.finTableCell, s.finTableValue, isNeg && { color: '#FF3B30' }]}>
-                              {display}
-                            </Text>
-                          );
-                        })}
-                      </View>
-                    ))}
-                  </View>
-                </ScrollView>
+                <View>
+                  <SectionHeader title={FIN_TITLES[finDetailTab]} meta="je Geschäftsjahr" />
+                  <DataTable
+                    corner={`in ${scale.unit}`}
+                    columns={rows.map(r => String(r.calendarYear || r.date?.slice(0, 4) || ''))}
+                    rows={fields.map(f => ({ label: f.label, cells: rows.map(r => finCell(r[f.key], f, scale.div, finCur)) }))}
+                  />
+                </View>
               );
             })()}
           </View>
@@ -1380,49 +1327,31 @@ export default function StockScreen() {
         {activeTab === 'valuation' && (
           <View style={s.tabContent}>
             {valuationLoading ? (
-              <View style={s.tabLoading}><ActivityIndicator color="#34C759" /></View>
+              <LoadingBlock />
             ) : valuationData.length === 0 ? (
-              <View style={s.tabLoading}><Text style={s.noData}>Keine Bewertungsdaten</Text></View>
+              <EmptyState mark={0} title="Keine Bewertungsdaten" text={`Für ${ticker} liegen keine Bewertungskennzahlen vor.`} />
             ) : (() => {
               const valuationRows = [...valuationData].reverse();
-              const years = valuationRows.map(r => r.calendarYear || r.date?.slice(0,4) || '');
-              const fields = [
-                { label: 'KGV (Jahresende)', key: 'peRatio', isPercent: false },
-                { label: 'KUV', key: 'priceToSalesRatio', isPercent: false },
-                { label: 'KBV', key: 'pbRatio', isPercent: false },
-                { label: 'EV/EBITDA', key: 'enterpriseValueOverEBITDA', isPercent: false },
-                { label: 'EV/Umsatz', key: 'evToSales', isPercent: false },
-                { label: 'FCF-Rendite', key: 'fcfYield', isPercent: true },
-                { label: 'Div.-Rendite', key: 'dividendYield', isPercent: true },
-                { label: 'ROE', key: 'roe', isPercent: true },
-                { label: 'ROIC', key: 'roic', isPercent: true },
-              ];
               return (
-                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                  <View>
-                    <View style={s.finTableHeader}>
-                      <Text style={[s.finTableCell, s.finTableLabelCell, s.finTableHeaderText]}>Kennzahl</Text>
-                      {years.map(y => <Text key={y} style={[s.finTableCell, s.finTableHeaderText]}>{y}</Text>)}
-                    </View>
-                    {fields.map((f, fi) => (
-                      <View key={f.key} style={[s.finTableRow, fi % 2 === 0 && s.finTableRowAlt]}>
-                        <Text style={[s.finTableCell, s.finTableLabelCell, s.finTableLabel]}>{f.label}</Text>
-                        {valuationRows.map((row, ri) => {
-                          const val = row[f.key];
-                          let display = '—';
-                          if (val !== null && val !== undefined && !isNaN(val)) {
-                            display = f.isPercent ? `${fmtDE(val * 100, 1)} %` : fmtDE(val, 1);
-                          }
-                          return <Text key={ri} style={[s.finTableCell, s.finTableValue]}>{display}</Text>;
-                        })}
-                      </View>
-                    ))}
-                  </View>
-                </ScrollView>
+                <View>
+                  <SectionHeader title="Bewertung im Verlauf" meta="zum Geschäftsjahresende" />
+                  <DataTable
+                    corner="Geschäftsjahr"
+                    columns={valuationRows.map(r => String(r.calendarYear || r.date?.slice(0, 4) || ''))}
+                    rows={VALUATION_FIELDS.map(f => ({
+                      label: f.label,
+                      cells: valuationRows.map(r => {
+                        const val = r[f.key];
+                        if (val === null || val === undefined || isNaN(val)) return { text: '–', color: theme.text.muted };
+                        return { text: f.percent ? `${fmtNeg(val * 100, 1)} %` : fmtNeg(val, 1) };
+                      }),
+                    }))}
+                  />
+                </View>
               );
             })()}
 
-            {/* ── Forward KGV ──────────────────────────── */}
+            {/* ── Erwartetes KGV ───────────────────────── */}
             {!valuationLoading && estimatesData.length > 0 && (() => {
               const currentYear = new Date().getFullYear();
               const currentPE = quote?.pe && quote.pe > 0 ? quote.pe : null;
@@ -1437,56 +1366,46 @@ export default function StockScreen() {
                   year: e.date?.slice(0, 4),
                   eps: e.estimatedEpsAvg,
                   pe: e.estimatedEpsAvg > 0 && currentPrice2 > 0 ? currentPrice2 / e.estimatedEpsAvg : null,
+                  analysts: e.numberAnalystsEstimatedEps,
                 }));
 
               if (futureRows.length === 0) return null;
 
-              const analystCount = estimatesData[0]?.numberAnalystsEstimatedEps;
-
-              function fwdPeColor(pe: number | null) {
-                return pe != null ? '#F8FAFC' : '#475569';
-              }
+              // Zahl der Analysten aus dem nächsten gezeigten Jahr, nicht aus dem fernsten
+              const analystCount = futureRows[0].analysts;
 
               return (
-                <View style={[s.section, { marginTop: 20 }]}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                    <Text style={s.sectionTitle}>FORWARD KGV</Text>
-                    {analystCount ? (
-                      <Text style={{ color: '#475569', fontSize: 11 }}>{analystCount} Analysten</Text>
-                    ) : null}
-                  </View>
-
-                  <View style={s.fwdPeCard}>
-                    {/* Header row */}
-                    <View style={[s.fwdPeRow, { backgroundColor: '#000000' }]}>
-                      <Text style={s.fwdPeHeaderLabel}>Jahr</Text>
-                      <Text style={s.fwdPeHeaderLabel}>EPS</Text>
-                      <Text style={s.fwdPeHeaderLabel}>KGV</Text>
+                <View>
+                  <SectionHeader title="Erwartetes KGV" meta={analystCount ? `${analystCount} Analysten` : undefined} />
+                  <Card>
+                    <View style={s.tHead}>
+                      <Text style={[s.tHeadText, { flex: 1.3 }]} numberOfLines={1}>Zeitraum</Text>
+                      <Text style={[s.tHeadText, s.tRight, { flex: 1.1 }]} numberOfLines={1}>Gewinn je Aktie</Text>
+                      <Text style={[s.tHeadText, s.tRight, { flex: 0.8 }]} numberOfLines={1}>KGV</Text>
                     </View>
-
-                    {/* Actual current */}
-                    <View style={[s.fwdPeRow, { backgroundColor: '#1C1C1E' }]}>
-                      <Text style={s.fwdPeYear}>{currentYear} (TTM)</Text>
-                      <Text style={s.fwdPeEPS}>{currentEPS ? `${fmtDE(currentEPS)} $` : '—'}</Text>
-                      <Text style={[s.fwdPeValue, { color: '#F8FAFC' }]}>
-                        {currentPE ? `${fmtDE(currentPE, 1)}x` : '—'}
+                    <View style={s.tRow}>
+                      <Text style={[s.tLabel, { flex: 1.3 }]} numberOfLines={1}>Letzte 12 Monate</Text>
+                      <Text style={[s.tCell, s.tCellDim, s.tRight, { flex: 1.1 }]} numberOfLines={1}>
+                        {currentEPS ? `${fmtDE(currentEPS)} ${finCur}` : '–'}
+                      </Text>
+                      <Text style={[s.tCell, s.tRight, { flex: 0.8 }, !currentPE && { color: theme.text.muted }]} numberOfLines={1}>
+                        {currentPE ? fmtDE(currentPE, 1) : '–'}
                       </Text>
                     </View>
-
-                    {/* Future estimates */}
                     {futureRows.map((row, i) => (
-                      <View key={i} style={[s.fwdPeRow, i % 2 === 0 && s.fwdPeRowAlt]}>
-                        <Text style={s.fwdPeYear}>{row.year}</Text>
-                        <Text style={s.fwdPeEPS}>{row.eps != null ? `${fmtDE(row.eps)} $` : '—'}</Text>
-                        <Text style={[s.fwdPeValue, { color: fwdPeColor(row.pe) }]}>
-                          {row.pe != null ? `${fmtDE(row.pe, 1)}x` : '—'}
+                      <View key={i} style={s.tRow}>
+                        <Text style={[s.tCell, s.tCellDim, { flex: 1.3 }]} numberOfLines={1}>GJ {row.year}</Text>
+                        <Text style={[s.tCell, s.tCellDim, s.tRight, { flex: 1.1 }]} numberOfLines={1}>
+                          {row.eps != null ? `${fmtNeg(row.eps)} ${finCur}` : '–'}
+                        </Text>
+                        <Text style={[s.tCell, s.tRight, { flex: 0.8 }, row.pe == null && { color: theme.text.muted }]} numberOfLines={1}>
+                          {row.pe != null ? fmtDE(row.pe, 1) : '–'}
                         </Text>
                       </View>
                     ))}
-                  </View>
-
-                  <Text style={{ color: '#475569', fontSize: 10, marginTop: 6, paddingHorizontal: 2 }}>
-                    Forward-KGV = Aktueller Kurs ÷ Konsensus-EPS
+                  </Card>
+                  <Text style={s.footnote}>
+                    Aktueller Kurs geteilt durch den Gewinn je Aktie, den Analysten im Schnitt erwarten.
                   </Text>
                 </View>
               );
@@ -1500,37 +1419,36 @@ export default function StockScreen() {
         {activeTab === 'holdings' && (
           <View style={s.tabContent}>
             {etfHoldingsLoading ? (
-              <View style={s.tabLoading}><ActivityIndicator color="#34C759" /></View>
+              <LoadingBlock />
             ) : etfHoldings.length === 0 ? (
-              <View style={s.tabLoading}><Text style={s.noData}>Keine Holdings-Daten verfügbar</Text></View>
+              <EmptyState mark={0} title="Keine Positionen verfügbar" text="Für diesen ETF liegt keine aktuelle Aufstellung vor." />
             ) : (
               <View>
-                <Text style={[s.sectionTitle, { paddingHorizontal: 16, marginBottom: 12 }]}>TOP HOLDINGS</Text>
-                <View style={s.holdingsCard}>
+                <SectionHeader
+                  title="Größte Positionen"
+                  meta={etfHoldings[0]?.date ? `Stand ${fmtDate(etfHoldings[0].date, 'full')}` : String(etfHoldings.length)}
+                />
+                <Card>
                   {etfHoldings.map((h: any, i: number) => (
                     <TouchableOpacity
                       key={i}
-                      style={[s.holdingRow, i > 0 && s.holdingRowBorder]}
-                      onPress={() => h.symbol && router.push(`/stock/${h.symbol}`)}
+                      style={[s.row, i > 0 && s.rowBorder]}
+                      onPress={() => { if (h.symbol) router.push(`/stock/${h.symbol}`); }}
                       activeOpacity={h.symbol ? 0.7 : 1}
                     >
-                      <View style={s.holdingRank}>
-                        <Text style={s.holdingRankText}>{i + 1}</Text>
+                      <Text style={s.rank}>{i + 1}</Text>
+                      {h.symbol ? <StockLogo ticker={h.symbol} size={32} borderRadius={8} /> : <View style={s.logoGap} />}
+                      <View style={s.rowInfo}>
+                        <Text style={s.rowTitle} numberOfLines={1}>{tidyName(h.name) || h.symbol || '–'}</Text>
+                        {h.symbol ? <Text style={s.rowMeta} numberOfLines={1}>{h.symbol}</Text> : null}
                       </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={s.holdingSymbol}>{h.symbol || 'N/A'}</Text>
-                        <Text style={s.holdingName} numberOfLines={1}>{h.name}</Text>
+                      <View style={s.rowRight}>
+                        <Text style={s.rowValue}>{h.pctVal != null ? `${fmtDE(h.pctVal, 2)} %` : '–'}</Text>
+                        {h.valUsd > 0 ? <Text style={s.rowSub}>{formatMarketCap(h.valUsd)}</Text> : null}
                       </View>
-                      <View style={{ alignItems: 'flex-end' }}>
-                        <Text style={s.holdingPct}>{h.pctVal != null ? `${fmtDE(h.pctVal, 2)} %` : '—'}</Text>
-                        {h.valUsd > 0 && (
-                          <Text style={s.holdingVal}>{formatMarketCap(h.valUsd)}</Text>
-                        )}
-                      </View>
-                      {h.symbol && <Ionicons name="chevron-forward" size={14} color="#2c2c2e" style={{ marginLeft: 6 }} />}
                     </TouchableOpacity>
                   ))}
-                </View>
+                </Card>
               </View>
             )}
           </View>
@@ -1542,185 +1460,197 @@ export default function StockScreen() {
         {activeTab === 'estimates' && (
           <View style={s.tabContent}>
             {estimatesLoading ? (
-              <View style={s.tabLoading}><ActivityIndicator color="#34C759" /></View>
-            ) : (
-              <>
-                {/* ── Analyst Rating Consensus ── */}
-                {ratings && (() => {
-                  const buy = (ratings.analystRatingsbuy || 0) + (ratings.analystRatingsStrongBuy || 0);
-                  const hold = ratings.analystRatingsHold || 0;
-                  const sell = (ratings.analystRatingsSell || 0) + (ratings.analystRatingsStrongSell || 0);
-                  const total = buy + hold + sell;
-                  if (total === 0) return null;
-                  const buyPct = (buy / total) * 100;
-                  const holdPct = (hold / total) * 100;
-                  const sellPct = (sell / total) * 100;
-                  const consensus = buyPct >= 60 ? 'Kaufen' : buyPct >= 40 ? 'Halten' : 'Verkaufen';
-                  const consensusColor = buyPct >= 60 ? '#34C759' : buyPct >= 40 ? '#F59E0B' : '#FF3B30';
-                  return (
-                    <View style={s.section}>
-                      <Text style={s.sectionTitle}>ANALYSTEN-RATING</Text>
-                      <View style={s.ratingCard}>
-                        <View style={s.ratingConsensus}>
-                          <Text style={[s.ratingConsensusLabel, { color: consensusColor }]}>{consensus}</Text>
-                          <Text style={s.ratingTotal}>{total} Analysten</Text>
+              <LoadingBlock />
+            ) : (() => {
+              // Empfehlungen
+              const buy = (ratings?.analystRatingsbuy || 0) + (ratings?.analystRatingsStrongBuy || 0);
+              const hold = ratings?.analystRatingsHold || 0;
+              const sell = (ratings?.analystRatingsSell || 0) + (ratings?.analystRatingsStrongSell || 0);
+              const total = buy + hold + sell;
+              const buyPct = total > 0 ? (buy / total) * 100 : 0;
+              const consensus = buyPct >= 60 ? 'Kaufen' : buyPct >= 40 ? 'Halten' : 'Verkaufen';
+              const segments = [
+                { label: 'Kaufen', count: buy, color: theme.text.primary },
+                { label: 'Halten', count: hold, color: theme.text.secondary },
+                { label: 'Verkaufen', count: sell, color: theme.text.muted },
+              ];
+
+              // Kursziele
+              const currentPrice = quote?.price;
+              const targets: number[] = priceTargets.map(t => t.priceTarget).filter(Boolean);
+              const avgTarget = targets.length > 0 ? targets.reduce((a, b) => a + b, 0) / targets.length : null;
+              const highTarget = targets.length > 0 ? Math.max(...targets) : null;
+              const lowTarget = targets.length > 0 ? Math.min(...targets) : null;
+              const upside = avgTarget && currentPrice ? ((avgTarget - currentPrice) / currentPrice) * 100 : null;
+
+              // Schätzungen: nächstes Geschäftsjahr zuerst
+              const estRows = [...estimatesData].sort((a: any, b: any) => String(a.date).localeCompare(String(b.date)));
+              const revScale = moneyScale(estRows.flatMap((e: any) => [e.estimatedRevenueAvg, e.estimatedRevenueLow, e.estimatedRevenueHigh].map(v => Number(v) || 0)), finCur);
+
+              const nothing = total === 0 && priceTargets.length === 0 && estRows.length === 0;
+
+              return (
+                <>
+                  {nothing && (
+                    <EmptyState mark={0} title="Keine Schätzungen verfügbar" text={`Für ${ticker} liegen keine Empfehlungen, Kursziele oder Schätzungen von Analysten vor.`} />
+                  )}
+
+                  {/* ── Empfehlungen der Analysten ── */}
+                  {total > 0 && (
+                    <View>
+                      <SectionHeader title="Empfehlungen der Analysten" />
+                      <Card padded>
+                        <View style={s.consHead}>
+                          <Text style={type.h2}>{consensus}</Text>
+                          <Text style={s.metaLine}>{total} Empfehlungen</Text>
                         </View>
-                        {/* Bar */}
-                        <View style={s.ratingBarContainer}>
-                          {buyPct > 0 && <View style={[s.ratingBarSegment, { flex: buyPct, backgroundColor: '#34C759' }]} />}
-                          {holdPct > 0 && <View style={[s.ratingBarSegment, { flex: holdPct, backgroundColor: '#F59E0B' }]} />}
-                          {sellPct > 0 && <View style={[s.ratingBarSegment, { flex: sellPct, backgroundColor: '#FF3B30' }]} />}
+                        <View style={s.consBar}>
+                          {segments.filter(seg => seg.count > 0).map(seg => {
+                            const pct = (seg.count / total) * 100;
+                            return (
+                              <View key={seg.label} style={[s.consSeg, { flex: seg.count, backgroundColor: seg.color }]}>
+                                {pct >= 14 ? <Text style={s.consSegText} numberOfLines={1}>{fmtDE(pct, 0)} %</Text> : null}
+                              </View>
+                            );
+                          })}
                         </View>
-                        <View style={s.ratingLegend}>
-                          <View style={s.ratingLegendItem}>
-                            <View style={[s.ratingDot, { backgroundColor: '#34C759' }]} />
-                            <Text style={s.ratingLegendText}>Kaufen ({buy})</Text>
+                        <View style={s.legend}>
+                          {segments.map(seg => (
+                            <View key={seg.label} style={s.legendItem}>
+                              <View style={[s.legendBox, { backgroundColor: seg.color }]} />
+                              <Text style={s.legendText}>{seg.label} <Text style={s.legendNum}>{seg.count}</Text></Text>
+                            </View>
+                          ))}
+                        </View>
+                      </Card>
+                    </View>
+                  )}
+
+                  {/* ── Kursziele ── */}
+                  {priceTargets.length > 0 && (
+                    <View>
+                      <SectionHeader title="Kursziele" meta={targets.length > 0 ? `aus ${targets.length} Einschätzungen` : undefined} />
+                      <View style={s.stats}>
+                        <View style={s.ptTop}>
+                          <View>
+                            <Text style={s.statLabel}>Mittleres Kursziel</Text>
+                            <Text style={s.ptValue} numberOfLines={1}>{avgTarget != null ? `${fmtDE(avgTarget, 2)} ${cur}` : '–'}</Text>
                           </View>
-                          <View style={s.ratingLegendItem}>
-                            <View style={[s.ratingDot, { backgroundColor: '#F59E0B' }]} />
-                            <Text style={s.ratingLegendText}>Halten ({hold})</Text>
+                          {upside != null && (
+                            <View style={{ alignItems: 'flex-end' }}>
+                              <Text style={s.statLabel}>Abstand zum Kurs</Text>
+                              <Text style={[s.ptUpside, { color: upside >= 0 ? theme.accent.positive : theme.accent.negative }]}>
+                                {fmtSigned(upside, 1)} %
+                              </Text>
+                            </View>
+                          )}
+                        </View>
+                        <View style={[s.statsRow, s.rowBorder]}>
+                          <View style={s.stat}>
+                            <Text style={s.statLabel}>Höchstes</Text>
+                            <Text style={s.statValueMono} numberOfLines={1}>{highTarget != null ? `${fmtDE(highTarget, 2)} ${cur}` : '–'}</Text>
                           </View>
-                          <View style={s.ratingLegendItem}>
-                            <View style={[s.ratingDot, { backgroundColor: '#FF3B30' }]} />
-                            <Text style={s.ratingLegendText}>Verkaufen ({sell})</Text>
+                          <View style={s.statDivider} />
+                          <View style={s.stat}>
+                            <Text style={s.statLabel}>Niedrigstes</Text>
+                            <Text style={s.statValueMono} numberOfLines={1}>{lowTarget != null ? `${fmtDE(lowTarget, 2)} ${cur}` : '–'}</Text>
+                          </View>
+                          <View style={s.statDivider} />
+                          <View style={s.stat}>
+                            <Text style={s.statLabel}>Kurs</Text>
+                            <Text style={s.statValueMono} numberOfLines={1}>{currentPrice != null ? `${fmtDE(currentPrice, 2)} ${cur}` : '–'}</Text>
                           </View>
                         </View>
                       </View>
                     </View>
-                  );
-                })()}
+                  )}
 
-                {/* ── Price Targets ── */}
-                {priceTargets.length > 0 && (() => {
-                  const currentPrice = quote?.price;
-                  const targets = priceTargets.map(t => t.priceTarget).filter(Boolean);
-                  const avgTarget = targets.length > 0 ? targets.reduce((a, b) => a + b, 0) / targets.length : null;
-                  const highTarget = targets.length > 0 ? Math.max(...targets) : null;
-                  const lowTarget = targets.length > 0 ? Math.min(...targets) : null;
-                  const upside = avgTarget && currentPrice ? ((avgTarget - currentPrice) / currentPrice) * 100 : null;
-                  return (
-                    <View style={s.section}>
-                      <Text style={s.sectionTitle}>KURSZIELE</Text>
-                      <View style={s.ptCard}>
-                        <View style={s.ptMainRow}>
-                          <View style={s.ptMainItem}>
-                            <Text style={s.ptMainLabel}>Ø Kursziel</Text>
-                            <Text style={s.ptMainValue}>{avgTarget != null ? `${fmtDE(avgTarget, 2)} $` : '—'}</Text>
-                          </View>
-                          {upside != null && (
-                            <View style={[s.ptUpsideBadge, { backgroundColor: upside >= 0 ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)' }]}>
-                              <Text style={[s.ptUpsideText, { color: upside >= 0 ? '#34C759' : '#FF3B30' }]}>
-                                {upside >= 0 ? '+' : ''}{fmtDE(upside, 1)} %
-                              </Text>
-                              <Text style={s.ptUpsideLabel}>Potenzial</Text>
+                  {/* ── Schätzungen zu Umsatz und Gewinn ── */}
+                  {estRows.length > 0 && (
+                    <View>
+                      <SectionHeader title="Schätzungen" meta={`Umsatz in ${revScale.unit}`} />
+                      <Card>
+                        <View style={s.tHead}>
+                          <Text style={[s.tHeadText, { flex: 1 }]} numberOfLines={1}>Geschäftsjahr</Text>
+                          <Text style={[s.tHeadText, s.tRight, { flex: 1.2 }]} numberOfLines={1}>Umsatz</Text>
+                          <Text style={[s.tHeadText, s.tRight, { flex: 1.2 }]} numberOfLines={1}>Gewinn je Aktie</Text>
+                        </View>
+                        {estRows.map((est: any, i: number) => {
+                          const year = est.date?.slice(0, 4);
+                          const analysts = est.numberAnalystsEstimatedEps || est.numberAnalystEstimatedRevenue;
+                          const epsAvg = est.estimatedEpsAvg;
+                          const epsLow = est.estimatedEpsLow;
+                          const epsHigh = est.estimatedEpsHigh;
+                          const revAvg = est.estimatedRevenueAvg;
+                          const revLow = est.estimatedRevenueLow;
+                          const revHigh = est.estimatedRevenueHigh;
+                          return (
+                            <View key={est.date || i} style={s.tRow}>
+                              <View style={{ flex: 1 }}>
+                                <Text style={s.tCell} numberOfLines={1}>{year ? `GJ ${year}` : '–'}</Text>
+                                {analysts ? <Text style={s.tSub} numberOfLines={1}>{analysts} Analysten</Text> : null}
+                              </View>
+                              <View style={{ flex: 1.2, alignItems: 'flex-end' }}>
+                                <Text style={s.tCell} numberOfLines={1}>{revAvg != null ? fmtScaled(revAvg, revScale.div) : '–'}</Text>
+                                {revLow != null && revHigh != null && (
+                                  <Text style={s.tSub} numberOfLines={1}>{fmtScaled(revLow, revScale.div)} bis {fmtScaled(revHigh, revScale.div)}</Text>
+                                )}
+                              </View>
+                              <View style={{ flex: 1.2, alignItems: 'flex-end' }}>
+                                <Text style={s.tCell} numberOfLines={1}>{epsAvg != null ? `${fmtNeg(epsAvg)} ${finCur}` : '–'}</Text>
+                                {epsLow != null && epsHigh != null && (
+                                  <Text style={s.tSub} numberOfLines={1}>{fmtNeg(epsLow)} bis {fmtNeg(epsHigh)}</Text>
+                                )}
+                              </View>
                             </View>
-                          )}
-                        </View>
-                        <View style={s.ptRangeRow}>
-                          <View style={s.ptRangeItem}>
-                            <Text style={s.ptRangeLabel}>Hoch</Text>
-                            <Text style={[s.ptRangeValue, { color: '#34C759' }]}>{highTarget != null ? `${fmtDE(highTarget, 2)} $` : '—'}</Text>
-                          </View>
-                          <View style={s.ptRangeDivider} />
-                          <View style={s.ptRangeItem}>
-                            <Text style={s.ptRangeLabel}>Tief</Text>
-                            <Text style={[s.ptRangeValue, { color: '#FF3B30' }]}>{lowTarget != null ? `${fmtDE(lowTarget, 2)} $` : '—'}</Text>
-                          </View>
-                          <View style={s.ptRangeDivider} />
-                          <View style={s.ptRangeItem}>
-                            <Text style={s.ptRangeLabel}>Aktuell</Text>
-                            <Text style={s.ptRangeValue}>{currentPrice != null ? `${fmtDE(currentPrice, 2)} $` : '—'}</Text>
-                          </View>
-                        </View>
-                      </View>
+                          );
+                        })}
+                      </Card>
+                    </View>
+                  )}
 
-                      {/* Recent analyst calls */}
-                      <Text style={[s.sectionTitle, { marginTop: 16 }]}>ANALYSTEN-CALLS</Text>
-                      <View style={s.ptCallsList}>
+                  {/* ── Zum Vergleich: zuletzt gemeldete Werte ── */}
+                  {(quote?.eps || latestIncome?.revenue) && (
+                    <View>
+                      <SectionHeader title="Zuletzt gemeldet" />
+                      <InfoRows rows={[
+                        quote?.eps ? { label: 'Gewinn je Aktie (12 Monate)', value: `${fmtNeg(quote.eps)} ${finCur}` } : null,
+                        latestIncome?.revenue ? { label: 'Umsatz (letztes Geschäftsjahr)', value: fmtMoney(latestIncome.revenue, finCur) } : null,
+                        latestIncome?.netIncome ? { label: 'Gewinn (letztes Geschäftsjahr)', value: fmtMoney(latestIncome.netIncome, finCur) } : null,
+                      ]} />
+                    </View>
+                  )}
+
+                  {/* ── Einzelne Einschätzungen ── */}
+                  {priceTargets.length > 0 && (
+                    <View>
+                      <SectionHeader title="Einschätzungen der Analysten" />
+                      <Card>
                         {priceTargets.slice(0, 10).map((pt: any, i: number) => {
-                          const date = pt.publishedDate ? new Date(pt.publishedDate).toLocaleDateString('de-DE', { day: '2-digit', month: 'short', year: '2-digit' }) : '—';
                           const upPct = currentPrice && pt.priceTarget ? ((pt.priceTarget - currentPrice) / currentPrice) * 100 : null;
                           return (
-                            <View key={i} style={[s.ptCallRow, i > 0 && { borderTopWidth: 1, borderTopColor: '#2C2C2E' }]}>
-                              <View style={{ flex: 1 }}>
-                                <Text style={s.ptCallCompany} numberOfLines={1}>{pt.analystCompany || '—'}</Text>
-                                <Text style={s.ptCallDate}>{date}</Text>
+                            <View key={i} style={[s.row, i > 0 && s.rowBorder]}>
+                              <View style={s.rowInfo}>
+                                <Text style={s.rowTitle} numberOfLines={1}>{pt.analystCompany || '–'}</Text>
+                                <Text style={s.rowMeta} numberOfLines={1}>{fmtDate(pt.publishedDate)}</Text>
                               </View>
-                              <View style={{ alignItems: 'flex-end' }}>
-                                <Text style={s.ptCallTarget}>{pt.priceTarget != null ? `${fmtDE(pt.priceTarget, 2)} $` : '—'}</Text>
+                              <View style={s.rowRight}>
+                                <Text style={s.rowValue}>{pt.priceTarget != null ? `${fmtDE(pt.priceTarget, 2)} ${cur}` : '–'}</Text>
                                 {upPct != null && (
-                                  <Text style={[s.ptCallUpside, { color: upPct >= 0 ? '#34C759' : '#FF3B30' }]}>
-                                    {upPct >= 0 ? '+' : ''}{fmtDE(upPct, 1)} %
+                                  <Text style={[s.rowSub, { color: upPct >= 0 ? theme.accent.positive : theme.accent.negative }]}>
+                                    {fmtSigned(upPct, 1)} %
                                   </Text>
                                 )}
                               </View>
                             </View>
                           );
                         })}
-                      </View>
+                      </Card>
                     </View>
-                  );
-                })()}
-
-                {/* ── Aktuelle Kennzahlen ── */}
-                {(quote?.eps || latestIncome?.revenue) && (
-                  <View style={s.section}>
-                    <Text style={s.sectionTitle}>AKTUELLE KENNZAHLEN</Text>
-                    <View style={s.metricsGrid}>
-                      {quote?.eps ? <MetricCard label="EPS (TTM)" value={`${fmtDE(quote.eps)} $`} /> : null}
-                      {latestIncome?.revenue ? <MetricCard label="Umsatz (letzt. GJ)" value={formatBigNumber(latestIncome.revenue)} /> : null}
-                      {latestIncome?.netIncome ? <MetricCard label="Gewinn (letzt. GJ)" value={formatBigNumber(latestIncome.netIncome)} /> : null}
-                    </View>
-                  </View>
-                )}
-
-                {/* ── EPS & Revenue Estimates ── */}
-                {estimatesData.length === 0 ? (
-                  !ratings && priceTargets.length === 0 && (
-                    <View style={s.tabLoading}><Text style={s.noData}>Keine Schätzungen verfügbar</Text></View>
-                  )
-                ) : (
-                  <View style={s.section}>
-                    <Text style={s.sectionTitle}>EPS & UMSATZ-SCHÄTZUNGEN</Text>
-                    {estimatesData.map((est: any, i: number) => {
-                      const year = est.date?.slice(0, 4) || '—';
-                      const epsAvg = est.estimatedEpsAvg;
-                      const epsLow = est.estimatedEpsLow;
-                      const epsHigh = est.estimatedEpsHigh;
-                      const revAvg = est.estimatedRevenueAvg;
-                      const revLow = est.estimatedRevenueLow;
-                      const revHigh = est.estimatedRevenueHigh;
-                      const analysts = est.numberAnalystsEstimatedEps || est.numberAnalystEstimatedRevenue || '—';
-                      return (
-                        <View key={i} style={s.estimateCard}>
-                          <View style={s.estimateHeader}>
-                            <Text style={s.estimateYear}>{year}</Text>
-                            <Text style={s.estimateAnalysts}>{analysts} Analysten</Text>
-                          </View>
-                          <View style={s.estimateRow}>
-                            <View style={s.estimateItem}>
-                              <Text style={s.estimateLabel}>EPS (erwartet)</Text>
-                              <Text style={s.estimateValue}>{epsAvg != null ? `${fmtDE(epsAvg)} $` : '—'}</Text>
-                              {epsLow != null && epsHigh != null && (
-                                <Text style={s.estimateRange}>{fmtDE(epsLow)} $ – {fmtDE(epsHigh)} $</Text>
-                              )}
-                            </View>
-                            <View style={s.estimateDivider} />
-                            <View style={s.estimateItem}>
-                              <Text style={s.estimateLabel}>Umsatz (erwartet)</Text>
-                              <Text style={s.estimateValue}>{revAvg != null ? formatBigNumber(revAvg) : '—'}</Text>
-                              {revLow != null && revHigh != null && (
-                                <Text style={s.estimateRange}>{formatBigNumber(revLow)} – {formatBigNumber(revHigh)}</Text>
-                              )}
-                            </View>
-                          </View>
-                        </View>
-                      );
-                    })}
-                  </View>
-                )}
-              </>
-            )}
+                  )}
+                </>
+              );
+            })()}
           </View>
         )}
 
@@ -1730,101 +1660,107 @@ export default function StockScreen() {
         {activeTab === 'dividends' && (
           <View style={s.tabContent}>
             {dividendLoading ? (
-              <View style={s.tabLoading}><ActivityIndicator color="#34C759" /></View>
+              <LoadingBlock />
             ) : !dividendData ? (
-              <View style={s.tabLoading}><Text style={s.noData}>Keine Dividenden-Daten</Text></View>
+              <EmptyState mark={0} title="Keine Dividendendaten" text="Die Dividendendaten konnten gerade nicht geladen werden." />
             ) : (() => {
               const ci = dividendData.currentInfo;
-              const yearlyData = dividendData.historical as Record<string, number> | null;
-              const quarterly = dividendData.quarterlyHistory as any[] | null;
+              const yearly = Object.entries((dividendData.historical || {}) as Record<string, number>)
+                .filter(([, v]) => v > 0)
+                .sort(([a], [b]) => a.localeCompare(b))
+                .slice(-10);
+              const quarterly: any[] = Array.isArray(dividendData.quarterlyHistory) ? dividendData.quarterlyHistory : [];
               const growthRate = ci?.dividendGrowthRate;
+              const quality = typeof ci?.dividendQuality === 'string' && ci.dividendQuality !== 'Unzureichende Daten' ? ci.dividendQuality : '';
+
+              // Keine Ausschüttung erfasst: unterscheiden zwischen "zahlt nichts" und "nicht geladen"
+              if (yearly.length === 0 && quarterly.length === 0 && !(ci?.dividendPerShareTTM > 0)) {
+                return dividendData.status?.historyLoaded === false ? (
+                  <EmptyState mark={0} title="Keine Dividendendaten" text="Die Dividendenhistorie konnte gerade nicht geladen werden." />
+                ) : (
+                  <EmptyState mark={0} title="Keine Dividende" text={`Für ${ticker} sind keine Ausschüttungen erfasst.`} />
+                );
+              }
+
               return (
                 <>
-                  {/* Key metrics */}
-                  <View style={s.section}>
-                    <Text style={s.sectionTitle}>DIVIDENDEN-ÜBERSICHT</Text>
-                    <View style={s.metricsGrid}>
-                      <MetricCard label="Dividendenrendite" value={ci?.currentYield ? `${fmtDE(ci.currentYield * 100, 2)} %` : '—'} />
-                      <MetricCard label="Div./Aktie (12M)" value={ci?.dividendPerShareTTM ? `${fmtDE(ci.dividendPerShareTTM)} $` : '—'} />
-                      <MetricCard label="Ausschüttungsquote" value={ci?.payoutRatio ? `${fmtDE(ci.payoutRatio * 100, 1)} %` : '—'} />
-                      <MetricCard label="Wachstum (Ø p.a.)" value={growthRate != null ? `${fmtDE(growthRate, 1)} %` : '—'} />
-                      <MetricCard label="Qualität" value={(() => {
-                        const q = ci?.dividendQuality;
-                        if (!q?.category || q.category === '—') return '—';
-                        const labels: Record<string, string> = {
-                          excellent: 'Hervorragend', good: 'Gut', average: 'Durchschnittl.',
-                          poor: 'Schwach', none: '—',
-                        };
-                        return labels[q.category.toLowerCase()] || q.category;
-                      })()} />
-                    </View>
+                  {/* Überblick */}
+                  <View>
+                    <SectionHeader title="Dividende im Überblick" />
+                    <InfoRows rows={[
+                      { label: 'Dividendenrendite', value: ci?.currentYield ? `${fmtDE(ci.currentYield * 100, 2)} %` : '–' },
+                      { label: 'Dividende je Aktie (12 Monate)', value: ci?.dividendPerShareTTM ? `${fmtDE(ci.dividendPerShareTTM)} ${currencySymbol(dividendData?.currency ?? quote?.currency)}` : '–' },
+                      { label: 'Ausschüttungsquote', value: ci?.payoutRatio ? `${fmtDE(ci.payoutRatio * 100, 1)} %` : '–' },
+                      {
+                        label: 'Wachstum pro Jahr (Ø)',
+                        value: growthRate != null ? `${fmtSigned(growthRate, 1)} %` : '–',
+                        color: growthRate ? perfColor(growthRate) : undefined,
+                      },
+                      quality ? { label: 'Qualität', value: quality, plain: true } : null,
+                    ]} />
                   </View>
 
-                  {/* Yearly bar chart */}
-                  {yearlyData && Object.keys(yearlyData).length > 0 && (() => {
-                    const entries = Object.entries(yearlyData)
-                      .filter(([, v]) => v > 0)
-                      .sort(([a], [b]) => a.localeCompare(b))
-                      .slice(-10);
-                    const maxVal = Math.max(...entries.map(([, v]) => v));
-                    const barData = entries.map(([year, val]) => ({
+                  {/* Jahresdividende */}
+                  {yearly.length > 0 && (() => {
+                    const maxVal = Math.max(...yearly.map(([, v]) => v));
+                    const barData = yearly.map(([year, val]) => ({
                       value: val,
-                      label: year.slice(2),
-                      frontColor: '#34C759',
+                      label: year,
+                      frontColor: theme.text.primary,
+                      topLabelComponent: () => (
+                        <Text style={s.barTopLabel}>{fmtDE(val, val >= 100 ? 0 : 2)}</Text>
+                      ),
                     }));
-                    const Y_AXIS_W = 48;
-                    const CHART_PAD = 16;
-                    const CHART_W = SCREEN_WIDTH - 32 - CHART_PAD * 2;
-                    const slotW = (CHART_W - Y_AXIS_W) / barData.length;
-                    const barWidth = Math.max(12, Math.min(26, slotW - 8));
-                    const spacing = Math.max(4, slotW - barWidth);
+                    // Gleiche Maße wie "Entwicklung über die Jahre": alle Jahre ohne Wischen im Bild
+                    const chartW = SCREEN_WIDTH - 32 - 28;
+                    const slot = (chartW - 12) / Math.max(1, barData.length);
+                    const barW = Math.max(8, Math.min(30, slot * 0.64));
+                    const [lastYear, lastVal] = yearly[yearly.length - 1];
+                    const prev = yearly[yearly.length - 2];
+                    const yoyPct = prev && Number(lastYear) - Number(prev[0]) === 1 ? ((lastVal - prev[1]) / prev[1]) * 100 : null;
                     return (
-                      <View style={s.section}>
-                        <Text style={s.sectionTitle}>JAHRES-DIVIDENDE JE AKTIE</Text>
-                        <View style={s.chartCard}>
-                          <View style={{ paddingVertical: 16, paddingLeft: 4, paddingRight: 12 }}>
-                            <BarChart
-                              data={barData}
-                              barWidth={barWidth}
-                              spacing={spacing}
-                              roundedTop barBorderRadius={3}
-                              rulesType="solid"
-                              rulesColor="rgba(255,255,255,0.06)"
-                              xAxisColor="rgba(255,255,255,0.1)"
-                              yAxisColor="transparent"
-                              noOfSections={4}
-                              maxValue={maxVal * 1.15}
-                              yAxisLabelWidth={Y_AXIS_W}
-                              yAxisTextStyle={{ color: '#64748B', fontSize: 10 }}
-                              yAxisLabelSuffix=" $"
-                              formatYLabel={(v) => fmtDE(parseFloat(v), maxVal < 1 ? 2 : 1)}
-                              xAxisLabelTextStyle={{ color: '#64748B', fontSize: 10 }}
-                              backgroundColor="transparent"
-                              width={CHART_W}
-                              height={170}
-                              initialSpacing={6}
-                              endSpacing={4}
-                            />
-                          </View>
+                      <View>
+                        <SectionHeader title="Jahresdividende je Aktie" meta={`in ${cur}`} />
+                        <BarChart
+                          data={barData}
+                          barWidth={barW}
+                          spacing={Math.max(2, slot - barW)}
+                          hideRules disableScroll
+                          xAxisColor={theme.border.default} yAxisColor="transparent" hideYAxisText
+                          noOfSections={4} barBorderTopLeftRadius={3} barBorderTopRightRadius={3}
+                          xAxisLabelTextStyle={{ color: theme.text.tertiary, fontSize: 9, fontFamily: theme.family.mono }}
+                          backgroundColor="transparent" width={chartW} height={150} initialSpacing={6} endSpacing={0}
+                          maxValue={maxVal * 1.15}
+                        />
+                        <View style={s.finSummaryRow}>
+                          <Text style={s.finSummaryLabel}>
+                            {lastYear}: {' '}
+                            <Text style={s.finSummaryValue}>{fmtDE(lastVal, 2)} {currencySymbol(dividendData?.currency ?? quote?.currency)}</Text>
+                          </Text>
+                          {yoyPct !== null && (
+                            <Text style={[s.finSummaryPct, { color: yoyPct >= 0 ? theme.accent.positive : theme.accent.negative }]}>
+                              {fmtSigned(yoyPct, 1)} % zum Vorjahr
+                            </Text>
+                          )}
                         </View>
                       </View>
                     );
                   })()}
 
-                  {/* Quarterly history */}
-                  {quarterly && quarterly.length > 0 && (
-                    <View style={s.section}>
-                      <Text style={s.sectionTitle}>QUARTALSVERLAUF</Text>
-                      <View style={s.divHistoryCard}>
+                  {/* Einzelne Ausschüttungen */}
+                  {quarterly.length > 0 && (
+                    <View>
+                      <SectionHeader title="Letzte Ausschüttungen" meta="nach Ex-Tag" />
+                      <Card>
                         {quarterly.slice(0, 12).map((d: any, i: number) => (
-                          <View key={i} style={[s.divHistoryRow, i > 0 && { borderTopWidth: 1, borderTopColor: '#2C2C2E' }]}>
-                            <Text style={s.divHistoryDate}>
-                              {d.date ? new Date(d.date).toLocaleDateString('de-DE', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
+                          <View key={i} style={[s.row, i > 0 && s.rowBorder]}>
+                            <Text style={[s.rowMeta, { flex: 1, fontSize: 12.5, color: theme.text.secondary }]} numberOfLines={1}>{fmtDate(d.date, 'full')}</Text>
+                            <Text style={s.rowValue}>
+                              {Number(d.amount || d.dividend || d.adjDividend || 0).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} {cur}
                             </Text>
-                            <Text style={s.divHistoryAmount}>{fmtDE(Number(d.amount || d.dividend || d.adjDividend || 0), 4)} $</Text>
                           </View>
                         ))}
-                      </View>
+                      </Card>
                     </View>
                   )}
                 </>
@@ -1869,387 +1805,524 @@ function fmtDE(val: number, decimals = 2): string {
   return val.toLocaleString('de-DE', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 
-function formatBigNumber(val?: number): string {
-  if (!val && val !== 0) return '—';
-  if (Math.abs(val) >= 1e12) return `${fmtDE(val / 1e12, 2)} Bio. $`;
-  if (Math.abs(val) >= 1e9) return `${fmtDE(val / 1e9, 1)} Mrd. $`;
-  if (Math.abs(val) >= 1e6) return `${fmtDE(val / 1e6, 0)} Mio. $`;
-  return `${fmtDE(val, 0)} $`;
+function formatBigNumber(val?: number, cur = '$'): string {
+  if (!val && val !== 0) return '–';
+  if (Math.abs(val) >= 1e12) return `${fmtDE(val / 1e12, 2)} Bio. ${cur}`;
+  if (Math.abs(val) >= 1e9) return `${fmtDE(val / 1e9, 1)} Mrd. ${cur}`;
+  if (Math.abs(val) >= 1e6) return `${fmtDE(val / 1e6, 0)} Mio. ${cur}`;
+  return `${fmtDE(val, 0)} ${cur}`;
 }
 
-function formatMarketCap(val?: number): string {
-  if (!val) return '—';
-  if (val >= 1e12) return `${fmtDE(val / 1e12, 1)} Bio. $`;
-  if (val >= 1e9) return `${fmtDE(val / 1e9, 1)} Mrd. $`;
-  if (val >= 1e6) return `${fmtDE(val / 1e6, 0)} Mio. $`;
-  return `${fmtDE(val, 0)} $`;
+function formatMarketCap(val?: number, cur = '$'): string {
+  if (!val) return '–';
+  if (val >= 1e12) return `${fmtDE(val / 1e12, 1)} Bio. ${cur}`;
+  if (val >= 1e9) return `${fmtDE(val / 1e9, 1)} Mrd. ${cur}`;
+  if (val >= 1e6) return `${fmtDE(val / 1e6, 0)} Mio. ${cur}`;
+  return `${fmtDE(val, 0)} ${cur}`;
+}
+
+/** Stückzahlen (Aktien im Umlauf) ohne Währung */
+function formatCount(val?: number): string {
+  if (!val && val !== 0) return '–';
+  if (Math.abs(val) >= 1e9) return `${fmtDE(val / 1e9, 2)} Mrd.`;
+  if (Math.abs(val) >= 1e6) return `${fmtDE(val / 1e6, 0)} Mio.`;
+  return fmtDE(val, 0);
 }
 
 function formatVolume(val?: number): string {
-  if (!val) return '—';
+  if (!val) return '–';
   if (val >= 1e6) return `${fmtDE(val / 1e6, 1)} Mio.`;
   if (val >= 1e3) return `${fmtDE(val / 1e3, 0)} Tsd.`;
   return fmtDE(val, 0);
 }
 
+const SECTOR_NAMES: Record<string, string> = {
+  'Technology': 'Technologie', 'Healthcare': 'Gesundheit', 'Financial Services': 'Finanzen',
+  'Consumer Cyclical': 'Zyklischer Konsum', 'Consumer Defensive': 'Basiskonsum', 'Industrials': 'Industrie',
+  'Communication Services': 'Kommunikation', 'Energy': 'Energie', 'Basic Materials': 'Grundstoffe',
+  'Real Estate': 'Immobilien', 'Utilities': 'Versorger',
+};
+function translateSectorName(sector?: string | null): string | null {
+  if (!sector) return null;
+  return SECTOR_NAMES[sector] || sector;
+}
+
+// ─── Darstellung in den Reitern ──────────────────────────────
+
+/** Zahl mit Vorzeichen: "+" oder echtes Minuszeichen */
+function fmtSigned(val: number, decimals = 2): string {
+  return `${val >= 0 ? '+' : '−'}${fmtDE(Math.abs(val), decimals)}`;
+}
+
+/** Zahl mit echtem Minuszeichen, ohne Plus */
+function fmtNeg(val: number, decimals = 2): string {
+  return `${val < 0 ? '−' : ''}${fmtDE(Math.abs(val), decimals)}`;
+}
+
+/** Betrag mit Einheit ("416,2 Mrd. $"), negativ mit echtem Minuszeichen */
+function fmtMoney(val: number, cur = '$'): string {
+  return `${val < 0 ? '−' : ''}${formatBigNumber(Math.abs(val), cur)}`;
+}
+
+function parseDate(value?: string | null): Date | null {
+  if (!value) return null;
+  // FMP schreibt "2026-10-30 17:00:00": mit T dazwischen versteht es jede Engine
+  const d = new Date(typeof value === 'string' && value[10] === ' ' ? value.replace(' ', 'T') : value);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+/** short: 30.10.26 · full: 30.10.2026 · long: 30. Oktober 2026 */
+function fmtDate(value?: string | null, style: 'short' | 'full' | 'long' = 'short'): string {
+  const d = parseDate(value);
+  if (!d) return '–';
+  if (style === 'long') return d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+  return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: style === 'full' ? 'numeric' : '2-digit' });
+}
+
+function newsAge(value?: string | null): string {
+  const d = parseDate(value);
+  if (!d) return '';
+  const hours = Math.floor((Date.now() - d.getTime()) / 3600000);
+  if (hours < 1) return 'gerade eben';
+  if (hours < 24) return `vor ${hours} Std.`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return 'vor 1 Tag';
+  if (days < 31) return `vor ${days} Tagen`;
+  return fmtDate(value);
+}
+
+/** Namen in reiner Großschreibung (SEC-Meldungen, ETF-Bestände) normal schreiben */
+function tidyName(name?: string | null): string {
+  const n = (name || '').trim();
+  if (!n || n !== n.toUpperCase()) return n;
+  return n.toLowerCase().replace(/(^|[\s\-&/.(])([a-zäöü])/g, (_, a, b) => a + b.toUpperCase());
+}
+
+/**
+ * Eine Einheit für eine ganze Tabelle, damit in den Zellen nur die Zahl steht
+ * ("478,8" statt "478,8 Mrd. $") und nichts umbricht.
+ */
+function moneyScale(values: number[], cur = '$'): { div: number; unit: string } {
+  const max = values.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  if (max >= 1e10) return { div: 1e9, unit: `Mrd. ${cur}` };
+  if (max >= 1e7) return { div: 1e6, unit: `Mio. ${cur}` };
+  return { div: 1e3, unit: `Tsd. ${cur}` };
+}
+
+function fmtScaled(val: number, div: number): string {
+  const v = val / div;
+  const abs = Math.abs(v);
+  return fmtNeg(v, abs >= 1000 ? 0 : abs >= 10 ? 1 : 2);
+}
+
+type FinField = { label: string; key: string; kind?: 'perShare' | 'percent'; /** negativ = Verlust, wird rot */ loss?: boolean };
+
+const FIN_TITLES: Record<FinDetailTab, string> = {
+  income: 'Gewinn- und Verlustrechnung',
+  balance: 'Bilanz',
+  cashflow: 'Kapitalflussrechnung',
+};
+
+const FIN_FIELDS: Record<FinDetailTab, FinField[]> = {
+  income: [
+    { label: 'Umsatz', key: 'revenue' },
+    { label: 'Bruttogewinn', key: 'grossProfit', loss: true },
+    { label: 'EBITDA', key: 'ebitda', loss: true },
+    { label: 'Betriebsgewinn', key: 'operatingIncome', loss: true },
+    { label: 'Nettogewinn', key: 'netIncome', loss: true },
+    { label: 'Gewinn je Aktie', key: 'eps', kind: 'perShare', loss: true },
+    { label: 'Bruttomarge', key: 'grossProfitRatio', kind: 'percent', loss: true },
+    { label: 'Nettomarge', key: 'netIncomeRatio', kind: 'percent', loss: true },
+  ],
+  balance: [
+    { label: 'Bilanzsumme', key: 'totalAssets' },
+    { label: 'Umlaufvermögen', key: 'totalCurrentAssets' },
+    { label: 'Schulden gesamt', key: 'totalLiabilities' },
+    { label: 'Kurzfristige Schulden', key: 'totalCurrentLiabilities' },
+    { label: 'Eigenkapital', key: 'totalStockholdersEquity' },
+    { label: 'Barmittel', key: 'cashAndCashEquivalents' },
+    { label: 'Nettoverschuldung', key: 'netDebt' },
+  ],
+  cashflow: [
+    { label: 'Operativer Cashflow', key: 'operatingCashFlow', loss: true },
+    { label: 'Investitionen', key: 'capitalExpenditure' },
+    { label: 'Freier Cashflow', key: 'freeCashFlow', loss: true },
+    // Feldnamen wie in der Quelle, samt deren Schreibweise "Activites"
+    { label: 'Investitions-Cashflow', key: 'netCashUsedForInvestingActivites' },
+    { label: 'Finanzierungs-Cashflow', key: 'netCashUsedProvidedByFinancingActivities' },
+    { label: 'Dividenden', key: 'dividendsPaid' },
+    { label: 'Aktienrückkäufe', key: 'commonStockRepurchased' },
+  ],
+};
+
+const VALUATION_FIELDS: { label: string; key: string; percent?: boolean }[] = [
+  { label: 'KGV', key: 'peRatio' },
+  { label: 'KUV', key: 'priceToSalesRatio' },
+  { label: 'KBV', key: 'pbRatio' },
+  { label: 'EV/EBITDA', key: 'enterpriseValueOverEBITDA' },
+  { label: 'EV/Umsatz', key: 'evToSales' },
+  { label: 'FCF-Rendite', key: 'freeCashFlowYield', percent: true },
+  { label: 'Dividendenrendite', key: 'dividendYield', percent: true },
+  { label: 'Eigenkapitalrendite', key: 'roe', percent: true },
+  { label: 'Kapitalrendite (ROIC)', key: 'roic', percent: true },
+];
+
+type TableCell = { text: string; color?: string };
+
+function finCell(raw: unknown, field: FinField, div: number, cur = '$'): TableCell {
+  const val = raw === null || raw === undefined || raw === '' ? NaN : Number(raw);
+  if (isNaN(val)) return { text: '–', color: theme.text.muted };
+  const text = field.kind === 'percent'
+    ? `${fmtNeg(val * 100, 1)} %`
+    : field.kind === 'perShare' ? `${fmtNeg(val)} ${cur}` : fmtScaled(val, div);
+  return { text, color: field.loss && val < 0 ? theme.accent.negative : undefined };
+}
+
+/**
+ * Zahlentabelle über mehrere Jahre: die Bezeichnungen stehen fest, die Jahre
+ * lassen sich seitlich wischen. Zeilen haben feste Höhe, damit beide Hälften
+ * auf einer Linie bleiben.
+ */
+function DataTable({ corner, columns, rows }: { corner: string; columns: string[]; rows: { label: string; cells: TableCell[] }[] }) {
+  return (
+    <Card>
+      <View style={s.tbl}>
+        <View style={s.tblLabels}>
+          <View style={[s.tblHead, s.tblLabelCell]}>
+            <Text style={s.tblCorner} numberOfLines={1}>{corner}</Text>
+          </View>
+          {rows.map(r => (
+            <View key={r.label} style={[s.tblRow, s.tblLabelCell]}>
+              <Text style={s.tblLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{r.label}</Text>
+            </View>
+          ))}
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} bounces={false} contentContainerStyle={{ flexGrow: 1 }}>
+          <View style={{ flexGrow: 1 }}>
+            <View style={[s.tblHead, s.tblCells]}>
+              {columns.map((c, i) => (
+                <Text key={i} style={[s.tblCell, s.tblYear]} numberOfLines={1}>{c}</Text>
+              ))}
+            </View>
+            {rows.map(r => (
+              <View key={r.label} style={[s.tblRow, s.tblCells]}>
+                {r.cells.map((c, i) => (
+                  <Text key={i} style={[s.tblCell, s.tblValue, c.color ? { color: c.color } : null]} numberOfLines={1}>{c.text}</Text>
+                ))}
+              </View>
+            ))}
+          </View>
+        </ScrollView>
+      </View>
+    </Card>
+  );
+}
+
+type InfoRow = { label: string; value: string; /** Text statt Zahl: Systemschrift */ plain?: boolean; color?: string };
+
+/** Karte mit Zeilen "Bezeichnung links, Wert rechts" */
+function InfoRows({ rows }: { rows: (InfoRow | null)[] }) {
+  const list = rows.filter((r): r is InfoRow => !!r);
+  return (
+    <Card style={{ paddingHorizontal: 14 }}>
+      {list.map((r, i) => r.plain ? (
+        <View key={r.label} style={[s.plainRow, i < list.length - 1 && s.rowBorderBottom]}>
+          <Text style={s.plainLabel} numberOfLines={1}>{r.label}</Text>
+          <Text style={s.plainValue} numberOfLines={1}>{r.value}</Text>
+        </View>
+      ) : (
+        <StatRow key={r.label} label={r.label} value={r.value} valueColor={r.color} last={i === list.length - 1} />
+      ))}
+    </Card>
+  );
+}
+
+/**
+ * Art einer Insider-Meldung, gelesen aus transactionType ("P-Purchase",
+ * "S-Sale", "A-Award" …). Nur echte Käufe und Verkäufe am Markt bekommen Grün
+ * und Rot; Zuteilungen, Optionsausübungen und Ähnliches bleiben neutral.
+ */
+function insiderKind(tx: any): { label: string; tone: 'buy' | 'sell' | 'neutral' } {
+  const type = String(tx?.transactionType || '').toUpperCase();
+  if (type.startsWith('P-') || type.includes('PURCHASE') || type.includes('BUY')) return { label: 'Kauf', tone: 'buy' };
+  if (type.startsWith('S-') || type.includes('SALE') || type.includes('SELL')) return { label: 'Verkauf', tone: 'sell' };
+  if (type.startsWith('A-')) return { label: 'Zuteilung', tone: 'neutral' };
+  if (type.startsWith('M-') || type.startsWith('X-')) return { label: 'Optionsausübung', tone: 'neutral' };
+  if (type.startsWith('F-')) return { label: 'Einbehalt für Steuern', tone: 'neutral' };
+  if (type.startsWith('G-')) return { label: 'Schenkung', tone: 'neutral' };
+  if (type.startsWith('C-')) return { label: 'Umwandlung', tone: 'neutral' };
+  if (type.startsWith('D-')) return { label: 'Rückgabe', tone: 'neutral' };
+  if (type.startsWith('E-') || type.startsWith('H-')) return { label: 'Verfall', tone: 'neutral' };
+  // Die Quelle schreibt das Feld "acquistionOrDisposition" (mit Tippfehler)
+  const code = tx?.acquistionOrDisposition ?? tx?.acquiredDisposedCode;
+  if (code === 'A') return { label: 'Zugang', tone: 'neutral' };
+  if (code === 'D') return { label: 'Abgang', tone: 'neutral' };
+  return { label: 'Sonstiges', tone: 'neutral' };
+}
+
+/** Rolle des Meldenden: "officer: Chief Executive Officer" → "Chief Executive Officer" */
+function ownerLabel(raw?: string | null): string {
+  const v = (raw || '').replace(/\s+/g, ' ').trim();
+  if (/^director$/i.test(v)) return 'Verwaltungsrat';
+  if (/^10 percent owner$/i.test(v)) return 'Großaktionär';
+  return v.replace(/^(director,\s*)?officer:\s*/i, '');
+}
+
+type SummaryBlock = { kind: 'heading' | 'bullet' | 'text'; text: string };
+
+const SUMMARY_HEADINGS: Record<string, string> = {
+  'KENNZAHLEN': 'Kennzahlen',
+  'POSITIVE ENTWICKLUNGEN': 'Positive Entwicklungen',
+  'HERAUSFORDERUNGEN': 'Herausforderungen',
+  'GUIDANCE & AUSBLICK': 'Prognose und Ausblick',
+  'FAZIT': 'Fazit',
+};
+
+/**
+ * Die Zusammenfassung kommt als Text mit Emoji-Überschriften in Großbuchstaben
+ * und Zeilen mit "•". Hier wird sie in Überschriften, Punkte und Absätze
+ * zerlegt, damit sie in der Schrift der App steht.
+ */
+function summaryBlocks(summary: string): SummaryBlock[] {
+  const out: SummaryBlock[] = [];
+  for (const raw of summary.split('\n')) {
+    const line = raw.replace(/\*\*/g, '').trim();
+    if (!line) continue;
+    const bullet = /^[•\-*]\s+(.*)$/.exec(line);
+    if (bullet) { out.push({ kind: 'bullet', text: bullet[1] }); continue; }
+    // Führendes Emoji oder "#" abziehen
+    const stripped = line.replace(/^[^A-Za-zÄÖÜäöüß0-9$€(„"+−-]+/, '');
+    if (!stripped) continue;
+    const title = stripped.replace(/:$/, '');
+    const isCaps = title.length >= 4 && title.length <= 40 && title === title.toUpperCase() && /[A-ZÄÖÜ]/.test(title) && !/\d/.test(title);
+    if (isCaps) {
+      out.push({
+        kind: 'heading',
+        text: SUMMARY_HEADINGS[title] || title.toLowerCase().replace(/(^|[\s&\-/])([a-zäöü])/g, (_, a, b) => a + b.toUpperCase()),
+      });
+    } else if (/^#{1,4}\s/.test(line)) {
+      out.push({ kind: 'heading', text: title });
+    } else {
+      out.push({ kind: 'text', text: stripped });
+    }
+  }
+  return out;
+}
+
 // ─── Styles ──────────────────────────────────────────────────
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000000' },
-  scroll: { flex: 1, backgroundColor: '#000000' },
+  container: { flex: 1, backgroundColor: theme.bg.base },
+  scroll: { flex: 1, backgroundColor: theme.bg.base },
 
-  // Price Header
-  priceHeader: { backgroundColor: '#1C1C1E', padding: 20, borderBottomWidth: 1, borderBottomColor: '#2C2C2E' },
-  priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  priceLeft: { flexDirection: 'row', alignItems: 'center' },
-  price: { color: '#F8FAFC', fontSize: 28, fontWeight: '700', letterSpacing: -0.5 },
-  changeRow: { flexDirection: 'row', gap: 8, marginTop: 6 },
-  exchangeInfo: { alignItems: 'flex-end' },
-  exchange: { color: '#94A3B8', fontSize: 12 },
-  sector: { color: '#64748B', fontSize: 12, marginTop: 2 },
-  companyName: { color: '#94A3B8', fontSize: 13, marginTop: 8 },
+  // Kopf
+  priceHeader: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 18 },
+  identRow: { flexDirection: 'row', alignItems: 'center', gap: 13 },
+  companyName: { fontFamily: theme.family.display, fontSize: 21, lineHeight: 24, letterSpacing: -0.5, color: theme.text.primary },
+  identMeta: { ...type.meta, fontSize: 11.5, marginTop: 4 },
+  price: { color: theme.text.primary, fontSize: 40, lineHeight: 46, letterSpacing: -1.6, fontFamily: theme.family.display, fontVariant: ['tabular-nums'], marginTop: 16 },
+  changeRow: { flexDirection: 'row', alignItems: 'baseline', gap: 10, marginTop: 2 },
+  changeMeta: { ...type.meta, fontSize: 11.5 },
   watchlistBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    marginTop: 14, backgroundColor: 'rgba(34,197,94,0.12)',
-    borderWidth: 1, borderColor: 'rgba(34,197,94,0.3)',
-    borderRadius: 10, paddingHorizontal: 16, paddingVertical: 10, alignSelf: 'flex-start',
+    flexDirection: 'row', alignItems: 'center', gap: 7,
+    marginTop: 16, height: 36,
+    borderWidth: 1, borderColor: theme.border.strong,
+    borderRadius: 10, paddingHorizontal: 14, alignSelf: 'flex-start',
   },
-  watchlistBtnActive: { backgroundColor: '#34C759', borderColor: '#34C759' },
-  watchlistBtnText: { color: '#34C759', fontWeight: '600', fontSize: 14 },
-  watchlistBtnTextActive: { color: '#000000' },
-
-  // Main Tab Bar
-  mainTabBar: { backgroundColor: '#1C1C1E', borderBottomWidth: 1, borderBottomColor: '#2C2C2E' },
-  mainTabBarContent: { paddingHorizontal: 16, paddingVertical: 0, gap: 4 },
-  mainTab: { paddingHorizontal: 16, paddingVertical: 13 },
-  mainTabActive: { borderBottomWidth: 2, borderBottomColor: '#34C759' },
-  mainTabText: { color: '#64748B', fontSize: 14, fontWeight: '600' },
-  mainTabTextActive: { color: '#34C759' },
-
-  // Tab Content wrapper
-  tabContent: { padding: 16, gap: 12 },
-  tabLoading: { height: 200, alignItems: 'center', justifyContent: 'center' },
+  watchlistBtnActive: { backgroundColor: theme.text.primary, borderColor: theme.text.primary },
+  watchlistBtnText: { color: theme.text.primary, fontFamily: theme.family.display, fontSize: 13.5 },
+  watchlistBtnTextActive: { color: theme.text.inverse },
 
   // Chart
   // Chart mode toggle
-  chartModeToggle: { flexDirection: 'row', backgroundColor: '#1C1C1E', borderRadius: 10, padding: 3, marginHorizontal: 16, marginBottom: 12, marginTop: 4 },
+  chartModeToggle: { paddingHorizontal: 14, paddingTop: 14 },
   chartModeBtn: { flex: 1, paddingVertical: 7, alignItems: 'center', borderRadius: 8 },
-  chartModeBtnActive: { backgroundColor: '#2C2C2E' },
-  chartModeBtnText: { color: '#475569', fontSize: 13, fontWeight: '500' },
-  chartModeBtnTextActive: { color: '#F8FAFC', fontWeight: '600' },
+  chartModeBtnActive: { backgroundColor: theme.bg.cardElevated },
+  chartModeBtnText: { color: theme.text.muted, fontSize: 13, fontWeight: '500' },
+  chartModeBtnTextActive: { color: theme.text.primary, fontWeight: '600' },
   tvContainer: { height: 380, marginHorizontal: 0, borderRadius: 0, overflow: 'hidden' },
-  tvWebView: { flex: 1, backgroundColor: '#000000' },
-  tvLoading: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: '#000000' },
+  tvWebView: { flex: 1, backgroundColor: theme.bg.base },
+  tvLoading: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.bg.base },
 
   chartCard: {
-    backgroundColor: '#1C1C1E', marginHorizontal: 16, marginTop: 16,
-    borderRadius: 16, borderWidth: 1, borderColor: '#2C2C2E', overflow: 'hidden',
+    backgroundColor: theme.bg.card, marginHorizontal: 16, marginTop: 16,
+    borderRadius: 12, borderWidth: 1, borderColor: theme.border.default, overflow: 'hidden',
   },
   chartLoading: { height: 200, alignItems: 'center', justifyContent: 'center' },
-  noData: { color: '#475569', fontSize: 13 },
+  noData: { color: theme.text.muted, fontSize: 13 },
   chartPerfRow: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6, gap: 2 },
-  chartPerfChange: { fontSize: 16, fontWeight: '700', letterSpacing: -0.3 },
-  chartPerfLabel: { color: '#475569', fontSize: 12 },
-  chartArea: { flexDirection: 'row', alignItems: 'stretch', paddingLeft: 8 },
-  yAxis: { width: 44, justifyContent: 'space-between', alignItems: 'flex-end', paddingRight: 8, paddingVertical: 2 },
-  yLabel: { color: '#475569', fontSize: 10 },
-  xAxis: { height: 22, position: 'relative', marginLeft: 8, marginRight: 52, marginBottom: 2 },
-  xLabel: { position: 'absolute', color: '#475569', fontSize: 10, top: 2 },
-  rangePicker: {
-    flexDirection: 'row', justifyContent: 'space-around',
-    paddingHorizontal: 16, paddingVertical: 12,
-    borderTopWidth: 1, borderTopColor: '#2C2C2E', marginTop: 4,
-  },
+  chartPerfChange: { fontSize: 14, fontFamily: theme.family.monoMedium, letterSpacing: -0.3 },
+  chartPerfLabel: { color: theme.text.muted, fontSize: 12 },
+  chartArea: { paddingLeft: 8, position: 'relative' },
+  // Über dem Chart am rechten Rand: als eigene Spalte schob der Chart-Baustein sie aus der Karte
+  yAxis: { position: 'absolute', right: 0, top: 0, height: 170, width: 50, justifyContent: 'space-between', alignItems: 'flex-end', paddingRight: 10, paddingTop: 2, paddingBottom: 12 },
+  yLabel: { color: theme.text.muted, fontSize: 10, fontFamily: theme.family.mono },
+  xAxis: { height: 22, position: 'relative', marginLeft: 16, marginRight: 54, marginBottom: 2 },
+  xLabel: { position: 'absolute', color: theme.text.muted, fontSize: 10, top: 2, fontFamily: theme.family.mono },
+  rangePicker: { paddingHorizontal: 14, paddingTop: 8, paddingBottom: 14 },
   rangeBtn: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 8 },
-  rangeBtnActive: { backgroundColor: 'rgba(34,197,94,0.15)' },
-  rangeBtnText: { color: '#64748B', fontSize: 13, fontWeight: '600' },
-  rangeBtnTextActive: { color: '#34C759' },
+  rangeBtnActive: { backgroundColor: theme.bg.cardElevated },
+  rangeBtnText: { color: theme.text.tertiary, fontSize: 13, fontWeight: '600' },
+  rangeBtnTextActive: { color: theme.text.primary },
 
   // Sections
   section: { padding: 16 },
-  sectionTitle: { color: '#475569', fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 10 },
+  sectionTitle: { ...type.h3, marginBottom: 10 },
   metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  descCard: { backgroundColor: '#1C1C1E', borderRadius: 12, padding: 16, borderWidth: 1, borderColor: '#2C2C2E' },
-  descText: { color: '#94A3B8', fontSize: 14, lineHeight: 22 },
 
   // Finanzen bar chart
   finTabs: { flexDirection: 'row', gap: 8, marginBottom: 14 },
-  finTab: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: '#2C2C2E' },
-  finTabActive: { backgroundColor: 'rgba(34,197,94,0.12)', borderColor: '#34C759' },
-  finTabText: { color: '#64748B', fontSize: 12, fontWeight: '600' },
-  finTabTextActive: { color: '#34C759' },
+  finTab: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: theme.border.default },
+  finTabActive: { backgroundColor: theme.bg.cardElevated, borderColor: theme.border.strong },
+  finTabText: { color: theme.text.tertiary, fontSize: 12, fontWeight: '600' },
+  finTabTextActive: { color: theme.text.primary },
   finLoading: { height: 100, alignItems: 'center', justifyContent: 'center' },
-  barTopLabel: { color: '#94A3B8', fontSize: 9, textAlign: 'center', marginBottom: 2 },
+  barTopLabel: { color: theme.text.secondary, fontSize: 9, textAlign: 'center', marginBottom: 2 },
   finSummaryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, paddingHorizontal: 4 },
-  finSummaryLabel: { color: '#94A3B8', fontSize: 13 },
-  finSummaryValue: { color: '#F8FAFC', fontWeight: '700' },
-  finSummaryPct: { fontSize: 13, fontWeight: '600' },
+  finSummaryLabel: { color: theme.text.secondary, fontSize: 13 },
+  finSummaryValue: { color: theme.text.primary, fontWeight: '700' },
+  finSummaryPct: { fontSize: 13, fontWeight: '600', fontFamily: theme.family.mono },
 
   // AI section
   aiHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
   aiTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  aiBadge: {
-    backgroundColor: 'rgba(34,197,94,0.15)', borderRadius: 5,
-    paddingHorizontal: 6, paddingVertical: 2,
-    borderWidth: 1, borderColor: 'rgba(34,197,94,0.3)',
-  },
-  aiBadgeText: { color: '#34C759', fontSize: 10, fontWeight: '700', letterSpacing: 0.5 },
   premiumBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: 'rgba(245,158,11,0.12)', borderRadius: 6,
+    backgroundColor: theme.accent.warningSoft, borderRadius: 6,
     paddingHorizontal: 8, paddingVertical: 3,
-    borderWidth: 1, borderColor: 'rgba(245,158,11,0.25)',
+    borderWidth: 1, borderColor: theme.accent.warningSoft,
   },
-  premiumBadgeText: { color: '#34C759', fontSize: 10, fontWeight: '700' },
+  premiumBadgeText: { color: theme.text.primary, fontSize: 10, fontWeight: '700' },
   aiLoadingWrap: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 24, justifyContent: 'center' },
-  aiLoadingText: { color: '#64748B', fontSize: 13 },
+  aiLoadingText: { color: theme.text.tertiary, fontSize: 13 },
   aiBullsBears: { gap: 12 },
   aiCol: { borderRadius: 14, padding: 16, borderWidth: 1 },
-  bullsCol: { backgroundColor: 'rgba(34,197,94,0.06)', borderColor: 'rgba(34,197,94,0.2)' },
-  bearsCol: { backgroundColor: 'rgba(239,68,68,0.06)', borderColor: 'rgba(239,68,68,0.2)' },
+  bullsCol: { backgroundColor: theme.accent.positiveSoft, borderColor: theme.accent.positiveSoft },
+  bearsCol: { backgroundColor: theme.accent.negativeSoft, borderColor: theme.accent.negativeSoft },
   aiColHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
   bullEmoji: { fontSize: 18 },
   bearEmoji: { fontSize: 18 },
-  bullLabel: { color: '#34C759', fontSize: 13, fontWeight: '700' },
-  bearLabel: { color: '#FF3B30', fontSize: 13, fontWeight: '700' },
+  bullLabel: { color: theme.accent.positive, fontSize: 13, fontWeight: '700' },
+  bearLabel: { color: theme.accent.negative, fontSize: 13, fontWeight: '700' },
   argRow: { flexDirection: 'row', gap: 10, marginBottom: 10, alignItems: 'flex-start' },
-  bullDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#34C759', marginTop: 6, flexShrink: 0 },
-  bearDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#FF3B30', marginTop: 6, flexShrink: 0 },
-  argText: { color: '#CBD5E1', fontSize: 13, lineHeight: 20, flex: 1 },
+  bullDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: theme.accent.positive, marginTop: 6, flexShrink: 0 },
+  bearDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: theme.accent.negative, marginTop: 6, flexShrink: 0 },
+  argText: { color: theme.text.secondary, fontSize: 13, lineHeight: 20, flex: 1 },
   lockedCard: {
-    backgroundColor: '#1C1C1E', borderRadius: 16,
-    borderWidth: 1, borderColor: '#2C2C2E', padding: 24, alignItems: 'center',
+    backgroundColor: theme.bg.card, borderRadius: 16,
+    borderWidth: 1, borderColor: theme.border.default, padding: 24, alignItems: 'center',
   },
   lockedIconWrap: {
     width: 52, height: 52, borderRadius: 16,
-    backgroundColor: 'rgba(245,158,11,0.12)', borderWidth: 1, borderColor: 'rgba(245,158,11,0.2)',
+    backgroundColor: theme.accent.warningSoft, borderWidth: 1, borderColor: theme.accent.warningSoft,
     alignItems: 'center', justifyContent: 'center', marginBottom: 14,
   },
-  lockedTitle: { color: '#F8FAFC', fontSize: 16, fontWeight: '700', marginBottom: 8 },
-  lockedDesc: { color: '#64748B', fontSize: 13, lineHeight: 20, textAlign: 'center', marginBottom: 20 },
+  lockedTitle: { color: theme.text.primary, fontSize: 16, fontWeight: '700', marginBottom: 8, fontFamily: theme.family.display },
+  lockedDesc: { color: theme.text.tertiary, fontSize: 13, lineHeight: 20, textAlign: 'center', marginBottom: 20 },
   blurPreview: { width: '100%', marginBottom: 20, gap: 8, opacity: 0.15 },
-  previewRow: { backgroundColor: '#2C2C2E', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 12 },
-  previewLine: { height: 10, backgroundColor: '#2c2c2e', borderRadius: 5 },
-  upgradeBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#34C759', borderRadius: 12, paddingHorizontal: 24, paddingVertical: 13,
-  },
-  upgradeBtnText: { color: '#000000', fontSize: 15, fontWeight: '700' },
-
-  // Similar stocks
-  similarCard: {
-    backgroundColor: '#1C1C1E', borderRadius: 14, borderWidth: 1, borderColor: '#2C2C2E',
-    padding: 12, alignItems: 'center', gap: 6, minWidth: 80,
-  },
-  similarTicker: { color: '#F8FAFC', fontSize: 12, fontWeight: '700' },
-  similarChange: { fontSize: 11, fontWeight: '600' },
-
-  // Earnings sub-tabs
-  subTabBar: {
-    flexDirection: 'row', gap: 8, marginBottom: 16,
-  },
-  subTabBtn: {
-    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10,
-    borderWidth: 1, borderColor: '#2C2C2E', backgroundColor: '#1C1C1E',
-  },
-  subTabBtnActive: { backgroundColor: 'rgba(34,197,94,0.12)', borderColor: '#34C759' },
-  subTabText: { color: '#64748B', fontSize: 13, fontWeight: '600' },
-  subTabTextActive: { color: '#34C759' },
-
-  // Earnings surprises table
-  surprisesTable: { borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: '#2C2C2E' },
-  surprisesHeader: {
-    flexDirection: 'row', backgroundColor: '#1C1C1E',
-    paddingHorizontal: 12, paddingVertical: 10,
-    borderBottomWidth: 1, borderBottomColor: '#2C2C2E',
-  },
-  surprisesHeaderText: { color: '#475569', fontSize: 11, fontWeight: '700', letterSpacing: 0.5 },
-  surprisesRow: { flexDirection: 'row', paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#0d0d0f' },
-  surprisesRowAlt: { backgroundColor: '#000000' },
-  surprisesCell: { fontSize: 13, color: '#CBD5E1' },
-
-  // Earnings tab
-  quarterChip: {
-    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10,
-    borderWidth: 1, borderColor: '#2C2C2E', backgroundColor: '#1C1C1E',
-  },
-  quarterChipActive: { backgroundColor: 'rgba(34,197,94,0.12)', borderColor: '#34C759' },
-  quarterChipText: { color: '#64748B', fontSize: 13, fontWeight: '600' },
-  quarterChipTextActive: { color: '#34C759' },
-  earningsDate: { color: '#475569', fontSize: 12, marginTop: 4 },
-  aiSummaryCard: {
-    backgroundColor: '#1C1C1E', borderRadius: 14, padding: 16,
-    borderWidth: 1, borderColor: 'rgba(34,197,94,0.2)',
-  },
-  aiSummaryCardLocked: { borderColor: '#2C2C2E' },
-  aiSummaryHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
-  aiSummaryTitle: { color: '#F8FAFC', fontSize: 14, fontWeight: '700' },
-  aiSummaryText: { color: '#CBD5E1', fontSize: 13, lineHeight: 21, marginBottom: 8 },
-  transcriptCard: {
-    backgroundColor: '#1C1C1E', borderRadius: 14, padding: 16,
-    borderWidth: 1, borderColor: '#2C2C2E',
-  },
-  transcriptTitle: { color: '#64748B', fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 12 },
-  transcriptText: { color: '#94A3B8', fontSize: 13, lineHeight: 20 },
-  transcriptToggle: { marginTop: 12, paddingVertical: 8, alignItems: 'center' },
-  transcriptToggleText: { color: '#34C759', fontSize: 13, fontWeight: '600' },
-
-  // Investors tab
-  siSummaryRow: {
-    flexDirection: 'row', backgroundColor: '#1C1C1E', borderRadius: 14,
-    borderWidth: 1, borderColor: '#2C2C2E', padding: 16,
-  },
-  siSummaryItem: { flex: 1, alignItems: 'center' },
-  siSummaryVal: { color: '#F8FAFC', fontSize: 16, fontWeight: '700' },
-  siSummaryLabel: { color: '#475569', fontSize: 11, marginTop: 2 },
-  siRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: '#1C1C1E', borderRadius: 12, padding: 14,
-    borderWidth: 1, borderColor: '#2C2C2E',
-  },
-  siAvatar: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: '#2C2C2E', alignItems: 'center', justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  siAvatarText: { color: '#94A3B8', fontSize: 16, fontWeight: '700' },
-  siInfo: { flex: 1 },
-  siName: { color: '#F8FAFC', fontSize: 14, fontWeight: '600' },
-  siMeta: { color: '#475569', fontSize: 12, marginTop: 2 },
-  siTrend: { alignItems: 'flex-end' },
-  siTrendText: { fontSize: 16, fontWeight: '700' },
-  siChangeText: { fontSize: 11, fontWeight: '600', marginTop: 2 },
-
-  // Insider tab
-  insiderRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: '#1C1C1E', borderRadius: 12, padding: 14,
-    borderWidth: 1, borderColor: '#2C2C2E',
-  },
-  insiderBadge: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, minWidth: 66, alignItems: 'center' },
-  insiderBadgeText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.5 },
-  insiderInfo: { flex: 1 },
-  insiderName: { color: '#F8FAFC', fontSize: 13, fontWeight: '600' },
-  insiderMeta: { color: '#475569', fontSize: 11, marginTop: 2 },
-  insiderDate: { color: '#64748B', fontSize: 11 },
-
-  // Financials detail tab
-  finDetailTabs: { flexDirection: 'row', gap: 8, marginBottom: 16 },
-  finDetailTab: {
-    flex: 1, paddingVertical: 10, borderRadius: 10,
-    backgroundColor: '#1C1C1E', borderWidth: 1, borderColor: '#2C2C2E', alignItems: 'center',
-  },
-  finDetailTabActive: { backgroundColor: 'rgba(34,197,94,0.12)', borderColor: '#34C759' },
-  finDetailTabText: { color: '#64748B', fontSize: 13, fontWeight: '600' },
-  finDetailTabTextActive: { color: '#34C759' },
-  finTableHeader: { flexDirection: 'row', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: '#2C2C2E' },
-  finTableHeaderText: { color: '#475569', fontSize: 11, fontWeight: '700' },
-  finTableRow: { flexDirection: 'row', paddingVertical: 10 },
-  finTableRowAlt: { backgroundColor: 'rgba(30,41,59,0.4)' },
-  finTableCell: { width: 80, textAlign: 'right', paddingHorizontal: 6 },
-  finTableLabelCell: { width: 130, textAlign: 'left' },
-  finTableLabel: { color: '#94A3B8', fontSize: 12 },
-  finTableValue: { color: '#F8FAFC', fontSize: 12, fontWeight: '500' },
-
-  // Estimates tab
-  estimateCard: { backgroundColor: '#1C1C1E', borderRadius: 14, borderWidth: 1, borderColor: '#2C2C2E', marginHorizontal: 16, marginBottom: 10, padding: 16 },
-  estimateHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  estimateYear: { color: '#F8FAFC', fontSize: 16, fontWeight: '700' },
-  estimateAnalysts: { color: '#64748B', fontSize: 12 },
-  estimateRow: { flexDirection: 'row', alignItems: 'flex-start' },
-  estimateItem: { flex: 1, paddingHorizontal: 4 },
-  estimateDivider: { width: 1, backgroundColor: '#2C2C2E', marginHorizontal: 8, alignSelf: 'stretch' },
-  estimateLabel: { color: '#64748B', fontSize: 11, fontWeight: '600', marginBottom: 4 },
-  estimateValue: { color: '#F8FAFC', fontSize: 16, fontWeight: '700', marginBottom: 2 },
-  estimateRange: { color: '#475569', fontSize: 11 },
-
-  // Rating card
-  ratingCard: { backgroundColor: '#1C1C1E', borderRadius: 14, borderWidth: 1, borderColor: '#2C2C2E', padding: 16 },
-  ratingConsensus: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  ratingConsensusLabel: { fontSize: 22, fontWeight: '800' },
-  ratingTotal: { color: '#64748B', fontSize: 12 },
-  ratingBarContainer: { flexDirection: 'row', height: 10, borderRadius: 6, overflow: 'hidden', marginBottom: 14, gap: 2 },
-  ratingBarSegment: { borderRadius: 3 },
-  ratingLegend: { flexDirection: 'row', gap: 16 },
-  ratingLegendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  ratingDot: { width: 8, height: 8, borderRadius: 4 },
-  ratingLegendText: { color: '#94A3B8', fontSize: 12 },
-
-  // Price target card
-  ptCard: { backgroundColor: '#1C1C1E', borderRadius: 14, borderWidth: 1, borderColor: '#2C2C2E', padding: 16, marginBottom: 4 },
-  ptMainRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  ptMainItem: {},
-  ptMainLabel: { color: '#64748B', fontSize: 11, fontWeight: '600', marginBottom: 4 },
-  ptMainValue: { color: '#F8FAFC', fontSize: 24, fontWeight: '800' },
-  ptUpsideBadge: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, alignItems: 'center' },
-  ptUpsideText: { fontSize: 18, fontWeight: '800' },
-  ptUpsideLabel: { color: '#64748B', fontSize: 11, marginTop: 2 },
-  ptRangeRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 14, borderTopWidth: 1, borderTopColor: '#2C2C2E' },
-  ptRangeItem: { flex: 1, alignItems: 'center' },
-  ptRangeDivider: { width: 1, height: 28, backgroundColor: '#2C2C2E' },
-  ptRangeLabel: { color: '#64748B', fontSize: 11, marginBottom: 4 },
-  ptRangeValue: { color: '#F8FAFC', fontSize: 14, fontWeight: '700' },
-  ptCallsList: { backgroundColor: '#1C1C1E', borderRadius: 14, borderWidth: 1, borderColor: '#2C2C2E', overflow: 'hidden' },
-  ptCallRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12 },
-  ptCallCompany: { color: '#F8FAFC', fontSize: 13, fontWeight: '600' },
-  ptCallDate: { color: '#475569', fontSize: 11, marginTop: 2 },
-  ptCallTarget: { color: '#F8FAFC', fontSize: 14, fontWeight: '700' },
-  ptCallUpside: { fontSize: 11, fontWeight: '600', marginTop: 2, textAlign: 'right' },
-
-  // Dividends tab
-  divHistoryCard: { backgroundColor: '#1C1C1E', borderRadius: 14, borderWidth: 1, borderColor: '#2C2C2E', overflow: 'hidden' },
-  divHistoryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12 },
-  divHistoryDate: { color: '#94A3B8', fontSize: 13 },
-  divHistoryAmount: { color: '#F8FAFC', fontSize: 14, fontWeight: '600' },
-
-  // News
-  newsCard: { backgroundColor: '#1C1C1E', borderRadius: 14, borderWidth: 1, borderColor: '#2C2C2E', overflow: 'hidden' },
-  aiAnalyseBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: '#1C1C1E', borderRadius: 14, padding: 14,
-    borderWidth: 1, borderColor: '#34C75930',
-  },
-  aiAnalyseBadge: {
-    width: 38, height: 38, borderRadius: 10,
-    backgroundColor: '#34C75920', borderWidth: 1, borderColor: '#34C75940',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  aiAnalyseBadgeText: { fontSize: 11, fontWeight: '800', color: '#34C759' },
-  aiAnalyseTitle: { fontSize: 14, fontWeight: '700', color: '#F8FAFC' },
-  aiAnalyseSub: { fontSize: 12, color: '#64748B', marginTop: 2 },
+  previewRow: { backgroundColor: theme.bg.cardElevated, borderRadius: 8, paddingVertical: 10, paddingHorizontal: 12 },
+  previewLine: { height: 10, backgroundColor: theme.bg.cardElevated, borderRadius: 5 },
 
   // Kursalarm Button
   alertBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: 'rgba(239,68,68,0.08)', borderRadius: 12,
+    backgroundColor: theme.accent.negativeSoft, borderRadius: 12,
     padding: 14, marginHorizontal: 16, marginBottom: 8,
-    borderWidth: 1, borderColor: 'rgba(239,68,68,0.2)',
+    borderWidth: 1, borderColor: theme.accent.negativeSoft,
   },
-  alertBtnText: { flex: 1, color: '#FF3B30', fontSize: 14, fontWeight: '600' },
+  alertBtnText: { flex: 1, color: theme.accent.negative, fontSize: 14, fontWeight: '600' },
 
-  newsRow: { paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center' },
-  newsRowBorder: { borderTopWidth: 1, borderTopColor: '#2C2C2E' },
-  newsTitle: { color: '#F8FAFC', fontSize: 14, fontWeight: '500', lineHeight: 20, marginBottom: 6 },
-  newsMeta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  newsSource: { color: '#475569', fontSize: 12, fontWeight: '600' },
-  newsAge: { color: '#2c2c2e', fontSize: 12 },
+  // ── Reiter: gemeinsame Bausteine ─────────────────────────
+  tabContent: { paddingHorizontal: 16, paddingTop: 18, gap: 24 },
+  rowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default },
+  rowBorderBottom: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.border.default },
+  metaLine: { ...type.meta, fontSize: 11.5 },
+  bodyText: { color: theme.text.secondary, fontSize: 14, lineHeight: 21.5 },
+  emptyLine: { color: theme.text.tertiary, fontSize: theme.font.body, paddingVertical: 14 },
+  footnote: { color: theme.text.tertiary, fontSize: 11.5, lineHeight: 16.5, marginTop: 8, paddingHorizontal: 2 },
+  moreLink: { alignSelf: 'flex-start', marginTop: 10 },
+  moreLinkText: { color: theme.text.primary, fontSize: 13, fontWeight: theme.weight.medium },
 
-  // Forward KGV
-  fwdPeCard: { backgroundColor: '#1C1C1E', borderRadius: 14, borderWidth: 1, borderColor: '#2C2C2E', overflow: 'hidden' },
-  fwdPeRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#2C2C2E' },
-  fwdPeRowAlt: { backgroundColor: 'rgba(255,255,255,0.02)' },
-  fwdPeHeaderLabel: { color: '#475569', fontSize: 11, fontWeight: '700', flex: 1, letterSpacing: 0.5 },
-  fwdPeYear: { color: '#94A3B8', fontSize: 13, flex: 1 },
-  fwdPeEPS: { color: '#64748B', fontSize: 13, flex: 1 },
-  fwdPeValue: { fontSize: 15, fontWeight: '700', flex: 1, textAlign: 'right' as const },
+  // Listenzeilen in Karten (Nachrichten, Investoren, Insider, Positionen, Analysten)
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11 },
+  rowInfo: { flex: 1, minWidth: 0, gap: 2 },
+  rowTitle: { color: theme.text.primary, fontSize: 14, fontWeight: theme.weight.medium },
+  rowText: { color: theme.text.tertiary, fontSize: 12 },
+  rowMeta: { ...type.meta, fontSize: 11.5 },
+  rowRight: { alignItems: 'flex-end', gap: 2 },
+  rowValue: { color: theme.text.primary, fontSize: 13, fontWeight: theme.weight.medium, ...tabularStyle },
+  rowSub: { color: theme.text.tertiary, fontSize: 11.5, ...tabularStyle },
+  rank: { ...type.meta, width: 18, textAlign: 'center' },
+  logoGap: { width: 32, height: 32, borderRadius: 8, backgroundColor: theme.bg.cardElevated },
+  newsTitle: { color: theme.text.primary, fontSize: 14, lineHeight: 19.5, fontWeight: theme.weight.medium },
 
-  // ETF Holdings
-  holdingsCard: { backgroundColor: '#1C1C1E', borderRadius: 14, borderWidth: 1, borderColor: '#2C2C2E', overflow: 'hidden', marginHorizontal: 16 },
-  holdingRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, gap: 10 },
-  holdingRowBorder: { borderTopWidth: 1, borderTopColor: '#2C2C2E' },
-  holdingRank: { width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(34,197,94,0.15)', alignItems: 'center', justifyContent: 'center' },
-  holdingRankText: { color: '#34C759', fontSize: 11, fontWeight: '700' },
-  holdingSymbol: { color: '#F8FAFC', fontSize: 14, fontWeight: '600' },
-  holdingName: { color: '#475569', fontSize: 12, marginTop: 1 },
-  holdingPct: { color: '#F8FAFC', fontSize: 14, fontWeight: '700' },
-  holdingVal: { color: '#475569', fontSize: 11, marginTop: 1 },
+  // Zeile "Bezeichnung links, Text rechts" (Gegenstück zu StatRow für Werte ohne Zahl)
+  plainRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 11, gap: 12 },
+  plainLabel: { color: theme.text.secondary, fontSize: theme.font.body, flexShrink: 1 },
+  plainValue: { color: theme.text.primary, fontSize: theme.font.body, fontWeight: theme.weight.medium, flexShrink: 1, textAlign: 'right' },
+
+  // Ähnliche Aktien: die Reihe läuft bis an den Bildschirmrand
+  similarScroll: { marginHorizontal: -16 },
+  similarRow: { paddingHorizontal: 16, gap: 8 },
+  similarCard: { ...cardStyle, width: 92, paddingVertical: 12, alignItems: 'center', gap: 7 },
+  similarTicker: { color: theme.text.primary, fontSize: 12.5, fontFamily: theme.family.monoMedium, letterSpacing: -0.2 },
+  similarChange: { fontSize: 11.5, ...tabularStyle },
+
+  // Eckdaten-Karten (Investoren, Kursziele)
+  stats: { ...cardStyle, overflow: 'hidden' },
+  statsRow: { flexDirection: 'row', paddingVertical: 13 },
+  stat: { flex: 1, paddingHorizontal: 14 },
+  statDivider: { width: StyleSheet.hairlineWidth, backgroundColor: theme.border.strong },
+  statLabel: { color: theme.text.tertiary, fontSize: 11.5, marginBottom: 5 },
+  statValue: { color: theme.text.primary, fontSize: 16, fontFamily: theme.family.display, fontVariant: ['tabular-nums'], letterSpacing: -0.3 },
+  statValueMono: { color: theme.text.primary, fontSize: 14, fontFamily: theme.family.monoMedium, fontVariant: ['tabular-nums'], letterSpacing: -0.4 },
+  ptTop: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, paddingHorizontal: 14, paddingVertical: 14 },
+  ptValue: { color: theme.text.primary, fontSize: 28, lineHeight: 32, fontFamily: theme.family.display, fontVariant: ['tabular-nums'], letterSpacing: -0.9 },
+  ptUpside: { fontSize: 16, lineHeight: 22, fontFamily: theme.family.monoMedium, fontVariant: ['tabular-nums'], letterSpacing: -0.4 },
+
+  // Einfache Tabellen (Überraschungen, Schätzungen, erwartetes KGV)
+  tHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, height: 34 },
+  tHeadText: { color: theme.text.tertiary, fontSize: 11, fontWeight: theme.weight.medium },
+  tRow: {
+    flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 9, minHeight: 40,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default,
+  },
+  tCell: { color: theme.text.primary, fontSize: 12.5, letterSpacing: -0.2, ...tabularStyle },
+  tCellDim: { color: theme.text.secondary },
+  tLabel: { color: theme.text.secondary, fontSize: 12.5 },
+  tSub: { ...type.meta, fontSize: 10.5, marginTop: 2 },
+  tRight: { textAlign: 'right' },
+
+  // Jahrestabellen mit festen Bezeichnungen (Finanzen, Bewertung)
+  tbl: { flexDirection: 'row' },
+  tblLabels: { width: 150, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: theme.border.default },
+  tblHead: { height: 34, flexDirection: 'row', alignItems: 'center' },
+  tblRow: {
+    height: 38, flexDirection: 'row', alignItems: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default,
+  },
+  tblLabelCell: { paddingLeft: 14, paddingRight: 8 },
+  tblCorner: { ...type.meta, fontSize: 10.5 },
+  tblLabel: { flex: 1, color: theme.text.secondary, fontSize: 12.5 },
+  tblCells: { paddingLeft: 2, paddingRight: 12 },
+  tblCell: { width: 66, textAlign: 'right' },
+  tblYear: { ...type.meta, fontSize: 11 },
+  tblValue: { color: theme.text.primary, fontSize: 12, letterSpacing: -0.2, ...tabularStyle },
+
+  // Zusammenfassung der Telefonkonferenz
+  sumHeading: { fontFamily: theme.family.display, fontSize: 13.5, letterSpacing: -0.2, color: theme.text.primary, marginTop: 14, marginBottom: 7 },
+  sumText: { color: theme.text.secondary, fontSize: 13.5, lineHeight: 20.5, marginBottom: 6 },
+  sumBulletRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, marginBottom: 6 },
+  sumBulletText: { flex: 1, color: theme.text.secondary, fontSize: 13.5, lineHeight: 20.5 },
+  sumDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: theme.text.muted, marginTop: 8.5 },
+
+  // Empfehlungen der Analysten
+  consHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12 },
+  consBar: { flexDirection: 'row', gap: 2, height: 26 },
+  consSeg: { borderRadius: 4, justifyContent: 'center', minWidth: 4, overflow: 'hidden' },
+  consSegText: { color: theme.bg.card, fontSize: 11.5, fontFamily: theme.family.monoSemibold, paddingHorizontal: 7 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 4, marginTop: 10 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  legendBox: { width: 8, height: 8, borderRadius: 2 },
+  legendText: { color: theme.text.secondary, fontSize: 12 },
+  legendNum: { color: theme.text.primary, ...tabularStyle },
 });

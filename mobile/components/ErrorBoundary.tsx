@@ -66,8 +66,7 @@ const s = StyleSheet.create({
   iconWrap: { alignSelf: 'center', marginBottom: 18 },
   title: {
     color: theme.text.primary, fontSize: 20, fontWeight: theme.weight.bold,
-    textAlign: 'center', marginBottom: 8,
-  },
+    textAlign: 'center', marginBottom: 8, fontFamily: theme.family.display },
   desc: {
     color: theme.text.tertiary, fontSize: 14, lineHeight: 20,
     textAlign: 'center', marginBottom: 24,

@@ -1,14 +1,22 @@
 import { useState, useRef, useEffect } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet,
-  ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Modal, ScrollView, FlatList,
+  View, Text, TouchableOpacity, StyleSheet, Alert,
+  KeyboardAvoidingView, Platform, Modal, ScrollView, Switch,
 } from 'react-native';
-import { Stack, router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../lib/auth';
+import { detectTickerCurrency } from '../lib/currency';
+import { fmtPrice } from '../lib/format';
+import { searchStocks } from '../lib/api';
 import StockLogo from '../components/StockLogo';
+import Field from '../components/ui/Field';
+import Spinner from '../components/ui/Spinner';
+import { Card, SectionHeader, Button, StatRow, Chip } from '../components/ui/Controls';
+import { bookBuy, countedDepots, isSampleDepot } from '../lib/depots';
+import { theme, type, tabularStyle } from '../lib/theme';
 
 const BASE_URL = 'https://finclue.de';
 const ALERTS_KEY = 'alerts_modal_shown';
@@ -20,26 +28,126 @@ interface SearchSuggestion {
   type?: string;
 }
 
+/** Zahl aus einer Eingabe: "1.234,56", "1234,56" und "1234.56" bedeuten dasselbe */
+function parseAmount(input: string): number {
+  const t = input.trim().replace(/\s/g, '');
+  if (!t) return NaN;
+  const comma = t.lastIndexOf(',');
+  const dot = t.lastIndexOf('.');
+  let normalized = t;
+  if (comma >= 0 && dot >= 0) {
+    // Beide Zeichen: das letzte ist das Dezimalzeichen
+    normalized = comma > dot ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+  } else if (comma >= 0) {
+    normalized = t.replace(',', '.');
+  } else if (t.split('.').length > 2) {
+    // Mehrere Punkte können nur Tausenderpunkte sein
+    normalized = t.replace(/\./g, '');
+  }
+  return /^(\d+\.?\d*|\.\d+)$/.test(normalized) ? parseFloat(normalized) : NaN;
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+function todayDE() {
+  const n = new Date();
+  return `${pad(n.getDate())}.${pad(n.getMonth() + 1)}.${n.getFullYear()}`;
+}
+function todayISO() {
+  const n = new Date();
+  return `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`;
+}
+/** "24.11.2026" → "2026-11-24", bei ungültigem Datum null */
+function parseDateDE(input: string): string | null {
+  const m = input.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+  if (!m) return null;
+  const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+  const dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+  return `${y}-${pad(mo)}-${pad(d)}`;
+}
+
+/** Währung, in der /api/quotes den Kurs liefert ('.L' kommt in Pence) */
+function quoteCurrency(quote: any): string {
+  if (typeof quote?.currency === 'string' && quote.currency) return quote.currency;
+  const detected = detectTickerCurrency(quote?.symbol || '');
+  return detected === 'GBP' ? 'GBX' : detected;
+}
+
+/** Kurs in Euro. Ohne Wechselkurs null, statt mit einem geschätzten Kurs zu rechnen. */
+async function quoteInEur(price: number, currency: string): Promise<number | null> {
+  if (currency === 'EUR') return price;
+  const from = currency === 'GBX' ? 'GBP' : currency;
+  const base = currency === 'GBX' ? price / 100 : price;
+  try {
+    const res = await fetch(`${BASE_URL}/api/exchange-rate?from=${encodeURIComponent(from)}&to=EUR`);
+    if (!res.ok) return null;
+    const data = await res.json();
+    return typeof data.rate === 'number' && data.rate > 0 ? base * data.rate : null;
+  } catch {
+    return null;
+  }
+}
+
+interface DepotOption { id: string; name: string; broker_name?: string | null }
+
 export default function AddTransactionScreen() {
+  // Das Depot, aus dem die Seite geöffnet wurde. Bei "Alle Depots" fehlt die Angabe.
+  const { portfolioId: fromDepot } = useLocalSearchParams<{ portfolioId?: string }>();
+  const [depots, setDepots] = useState<DepotOption[]>([]);
+  const [depotsLoaded, setDepotsLoaded] = useState(false);
+  const [targetId, setTargetId] = useState<string | null>(null);
+  const [fees, setFees] = useState('');
   const [symbol, setSymbol] = useState('');
   const [searchResult, setSearchResult] = useState<any>(null);
+  const [priceEur, setPriceEur] = useState<number | null>(null);
   const [searching, setSearching] = useState(false);
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [quantity, setQuantity] = useState('');
   const [purchasePrice, setPurchasePrice] = useState('');
+  const [purchaseDate, setPurchaseDate] = useState(todayDE);
   const [saving, setSaving] = useState(false);
 
-  // Manage Alerts modal
+  // Einmalige Frage nach den Benachrichtigungen
   const [showAlertsModal, setShowAlertsModal] = useState(false);
   const [alertDip, setAlertDip] = useState(true);
-  const [alertDigest, setAlertDigest] = useState(true);
+  // E-Mails nur nach ausdrücklicher Wahl, wie in den Einstellungen
+  const [alertDigest, setAlertDigest] = useState(false);
   const [savingAlerts, setSavingAlerts] = useState(false);
+
+  // Depots laden: der Kauf landet im gewählten Depot, nicht mehr immer im ersten
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) { router.replace('/(auth)/login'); return; }
+        const { data, error } = await supabase
+          .from('portfolios')
+          .select('id, name, broker_name')
+          .eq('user_id', session.user.id)
+          .order('is_default', { ascending: false })
+          .order('created_at', { ascending: true });
+        if (error) throw error;
+        if (cancelled) return;
+        const list = (data || []) as DepotOption[];
+        setDepots(list);
+        const preferred = list.find(d => d.id === fromDepot) ?? countedDepots(list)[0] ?? null;
+        setTargetId(preferred?.id ?? null);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        if (!cancelled) setDepotsLoaded(true);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [fromDepot]);
 
   function handleSymbolChange(text: string) {
     setSymbol(text);
     setSearchResult(null);
+    setPriceEur(null);
     if (debounceRef.current) clearTimeout(debounceRef.current);
     if (text.trim().length < 1) { setSuggestions([]); setShowSuggestions(false); return; }
     debounceRef.current = setTimeout(() => fetchSuggestions(text.trim()), 250);
@@ -47,134 +155,118 @@ export default function AddTransactionScreen() {
 
   async function fetchSuggestions(query: string) {
     try {
-      const res = await fetch(`${BASE_URL}/api/search?query=${encodeURIComponent(query)}`);
-      if (!res.ok) return;
-      const data = await res.json();
-      const results: SearchSuggestion[] = Array.isArray(data) ? data : (data.results || []);
-      setSuggestions(results.filter(r => r.symbol && r.name).slice(0, 8));
+      const results = await searchStocks(query);
+      setSuggestions(results.slice(0, 8));
       setShowSuggestions(true);
-    } catch { /* ignore */ }
+    } catch { /* Vorschläge sind nur eine Hilfe */ }
   }
 
-  async function selectSuggestion(item: SearchSuggestion) {
+  /** Kurs laden und den Kaufkurs in Euro vorbelegen */
+  async function loadQuote(sym: string) {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
     setShowSuggestions(false);
     setSuggestions([]);
-    setSymbol(item.symbol);
     setSearching(true);
     setSearchResult(null);
+    setPriceEur(null);
     try {
-      const res = await fetch(`${BASE_URL}/api/quotes?symbols=${item.symbol}`);
+      const res = await fetch(`${BASE_URL}/api/quotes?symbols=${encodeURIComponent(sym)}`);
       if (!res.ok) throw new Error('Netzwerkfehler');
       const data = await res.json();
       const found = Array.isArray(data) ? data[0] : null;
-      if (found?.symbol) {
-        setSearchResult(found);
-        if (found.price) setPurchasePrice(found.price.toFixed(2));
+      if (!found?.symbol) {
+        Alert.alert('Nicht gefunden', `Zu „${sym}“ gibt es keinen Kurs. Bitte prüfe das Kürzel.`);
+        return;
       }
+      // Der Einstand wird in Euro gespeichert. Der Kurs kommt in der
+      // Handelswährung, deshalb vor dem Vorbelegen umrechnen. Erst danach
+      // erscheint das Formular, damit die Vorbelegung keine Eingabe überschreibt.
+      const eur = typeof found.price === 'number' && found.price > 0
+        ? await quoteInEur(found.price, quoteCurrency(found))
+        : null;
+      setPriceEur(eur);
+      setPurchasePrice(eur !== null ? eur.toFixed(2).replace('.', ',') : '');
+      setSearchResult(found);
     } catch {
-      Alert.alert('Fehler', 'Aktie konnte nicht geladen werden.');
+      Alert.alert('Kurs nicht geladen', 'Die Aktie konnte gerade nicht geladen werden. Bitte versuche es erneut.');
     } finally {
       setSearching(false);
     }
   }
 
-  async function searchStock() {
+  function selectSuggestion(item: SearchSuggestion) {
+    setSymbol(item.symbol);
+    loadQuote(item.symbol);
+  }
+
+  function searchStock() {
     const sym = symbol.trim().toUpperCase();
     if (!sym) return;
-    setShowSuggestions(false);
-    setSearching(true);
-    setSearchResult(null);
-    try {
-      const res = await fetch(`${BASE_URL}/api/quotes?symbols=${sym}`);
-      if (!res.ok) throw new Error('Netzwerkfehler');
-      const data = await res.json();
-      const found = Array.isArray(data) ? data[0] : null;
-      if (found?.symbol) {
-        setSearchResult(found);
-        if (found.price) setPurchasePrice(found.price.toFixed(2));
-      } else {
-        Alert.alert('Nicht gefunden', `"${sym}" konnte nicht gefunden werden.\nBitte prüfe das Ticker-Symbol.`);
-      }
-    } catch {
-      Alert.alert('Fehler', 'Aktie konnte nicht geladen werden.');
-    } finally {
-      setSearching(false);
-    }
+    loadQuote(sym);
   }
 
   async function saveTransaction() {
     if (!searchResult) return;
-    const qty = parseFloat(quantity.replace(',', '.'));
-    const price = parseFloat(purchasePrice.replace(',', '.'));
-    if (!qty || qty <= 0) { Alert.alert('Eingabefehler', 'Anzahl muss größer als 0 sein.'); return; }
-    if (!price || price <= 0) { Alert.alert('Eingabefehler', 'Kaufpreis muss größer als 0 sein.'); return; }
+    const qty = parseAmount(quantity);
+    const price = parseAmount(purchasePrice);
+    if (!(qty > 0)) { Alert.alert('Stückzahl fehlt', 'Die Stückzahl muss größer als 0 sein.'); return; }
+    if (!(price > 0)) { Alert.alert('Kaufkurs fehlt', 'Der Kaufkurs muss größer als 0 sein.'); return; }
+    const isoDate = parseDateDE(purchaseDate);
+    if (!isoDate) { Alert.alert('Kaufdatum prüfen', 'Bitte gib das Kaufdatum als TT.MM.JJJJ ein.'); return; }
+    if (isoDate > todayISO()) { Alert.alert('Kaufdatum prüfen', 'Das Kaufdatum darf nicht in der Zukunft liegen.'); return; }
+
+    const feeNum = fees.trim() ? parseAmount(fees) : 0;
+    if (!(feeNum >= 0)) { Alert.alert('Gebühr prüfen', 'Die Gebühr muss eine Zahl sein, zum Beispiel 1,00.'); return; }
+
+    if (!targetId) {
+      Alert.alert(
+        'Kein Depot vorhanden',
+        'Lege zuerst ein Depot an. Danach kannst du Käufe eintragen.',
+        [
+          { text: 'Abbrechen', style: 'cancel' },
+          { text: 'Depot anlegen', onPress: () => router.push('/depots/neu') },
+        ]
+      );
+      return;
+    }
 
     setSaving(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { router.replace('/(auth)/login'); return; }
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) { router.replace('/(auth)/login'); return; }
+      const userId = session.user.id;
 
-      // Ziel-Depot bestimmen — es wird keins automatisch angelegt.
-      const { data: portfolios } = await supabase
-        .from('portfolios')
-        .select('id')
-        .eq('user_id', user.id)
-        .order('is_default', { ascending: false })
-        .order('created_at', { ascending: true })
-        .limit(1);
+      // Buchung, Bestand und Bargeld wie im Web (lib/depots)
+      await bookBuy({
+        portfolioId: targetId,
+        symbol: searchResult.symbol,
+        name: searchResult.name || searchResult.symbol,
+        quantity: qty,
+        priceEur: price,
+        date: isoDate,
+        fees: feeNum,
+      });
 
-      if (!portfolios?.length) {
-        Alert.alert(
-          'Kein Depot vorhanden',
-          'Lege zuerst ein Depot an — dann kannst du Transaktionen erfassen.',
-          [
-            { text: 'Abbrechen', style: 'cancel' },
-            { text: 'Depot anlegen', onPress: () => router.push('/depots/neu') },
-          ]
-        );
-        return;
-      }
-      const portfolioId = portfolios[0].id;
-
-      // Check if holding already exists → average
-      const { data: existing } = await supabase
-        .from('portfolio_holdings')
-        .select('id, quantity, purchase_price')
-        .eq('portfolio_id', portfolioId)
-        .eq('symbol', searchResult.symbol)
-        .maybeSingle();
-
-      if (existing) {
-        const totalShares = existing.quantity + qty;
-        const avgPrice = ((existing.purchase_price * existing.quantity) + (price * qty)) / totalShares;
-        const { error: uErr } = await supabase
-          .from('portfolio_holdings')
-          .update({ quantity: totalShares, purchase_price: avgPrice, current_price: searchResult.price })
-          .eq('id', existing.id);
-        if (uErr) throw uErr;
-      } else {
-        const { error: iErr } = await supabase
-          .from('portfolio_holdings')
-          .insert({
-            portfolio_id: portfolioId,
-            symbol: searchResult.symbol,
-            name: searchResult.name || searchResult.symbol,
-            quantity: qty,
-            purchase_price: price,
-            current_price: searchResult.price,
-          });
-        if (iErr) throw iErr;
-      }
-
-      // Show alerts modal once
+      // Die Frage nach den Benachrichtigungen kommt nur beim ersten Mal
       const shown = await AsyncStorage.getItem(ALERTS_KEY);
       if (!shown) {
+        // Bestehende Einstellungen übernehmen, damit die Schalter stimmen
+        const { data: current } = await supabase
+          .from('notification_settings')
+          .select('watchlist_enabled, earnings_email_enabled')
+          .eq('user_id', userId)
+          .maybeSingle();
+        if (current) {
+          setAlertDip(!!current.watchlist_enabled);
+          setAlertDigest(!!current.earnings_email_enabled);
+        }
         setShowAlertsModal(true);
       } else {
         router.back();
       }
     } catch (e: any) {
-      Alert.alert('Fehler', e.message || 'Transaktion konnte nicht gespeichert werden.');
+      console.error(e);
+      Alert.alert('Nicht gespeichert', 'Der Kauf konnte nicht gespeichert werden. Bitte versuche es erneut.');
     } finally {
       setSaving(false);
     }
@@ -183,17 +275,21 @@ export default function AddTransactionScreen() {
   async function handleAlertsDone() {
     setSavingAlerts(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user && (alertDip || alertDigest)) {
-        await supabase.from('notification_settings').upsert({
-          user_id: user.id,
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        // Die Wahl wird immer gespeichert, auch wenn beides aus ist. Die
+        // Häufigkeit der E-Mails ändert sich nur, wenn E-Mails gewählt sind.
+        const { error } = await supabase.from('notification_settings').upsert({
+          user_id: session.user.id,
           watchlist_enabled: alertDip,
           earnings_email_enabled: alertDigest,
-          email_frequency: alertDigest ? 'daily' : 'immediate',
+          ...(alertDigest ? { email_frequency: 'daily' } : {}),
         }, { onConflict: 'user_id' });
+        if (error) throw error;
       }
       await AsyncStorage.setItem(ALERTS_KEY, '1');
     } catch (e) {
+      // Ohne Vermerk kommt die Frage beim nächsten Kauf wieder
       console.error(e);
     } finally {
       setSavingAlerts(false);
@@ -209,188 +305,224 @@ export default function AddTransactionScreen() {
     setTimeout(() => router.push('/notification-settings'), 300);
   }
 
-  return (
-    <SafeAreaView style={s.container}>
-      <Stack.Screen options={{
-        title: 'Transaktion hinzufügen',
-        headerStyle: { backgroundColor: '#1C1C1E' },
-        headerTintColor: '#F8FAFC',
-        headerBackTitle: '',
-      }} />
+  const currency = searchResult ? quoteCurrency(searchResult) : 'EUR';
+  const qtyNum = parseAmount(quantity);
+  const priceNum = parseAmount(purchasePrice);
+  const feeParsed = fees.trim() ? parseAmount(fees) : 0;
+  const total = qtyNum > 0 && priceNum > 0 ? qtyNum * priceNum + (feeParsed > 0 ? feeParsed : 0) : null;
+  const targetDepot = depots.find(d => d.id === targetId) ?? null;
+  const canSave = !!quantity.trim() && !!purchasePrice.trim() && !!purchaseDate.trim();
 
+  const hasQuote = typeof searchResult?.price === 'number' && searchResult.price > 0;
+  const priceHint = !searchResult ? undefined
+    : !hasQuote
+      ? 'Trag deinen Kaufkurs in Euro ein.'
+      : priceEur === null
+        ? `Der aktuelle Kurs liegt nur in ${currency} vor. Trag deinen Kaufkurs in Euro ein.`
+        : currency === 'EUR'
+          ? 'Vorbelegt mit dem aktuellen Kurs. Trag hier deinen tatsächlichen Kaufkurs ein.'
+          : 'Vorbelegt mit dem aktuellen Kurs, umgerechnet in Euro. Trag hier deinen tatsächlichen Kaufkurs ein.';
+
+  return (
+    <SafeAreaView style={s.container} edges={['bottom']}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
           {/* ── Aktie suchen ── */}
-          <Text style={s.sectionTitle}>AKTIE</Text>
+          <SectionHeader title="Aktie" />
           <View style={s.searchRow}>
-            <TextInput
-              style={s.searchInput}
-              placeholder="Name oder Ticker (z.B. NVIDIA)"
-              placeholderTextColor="#475569"
+            <Field
+              placeholder="Name, Kürzel oder ISIN"
               value={symbol}
               onChangeText={t => handleSymbolChange(t.toUpperCase())}
               autoCapitalize="characters"
               autoCorrect={false}
               returnKeyType="search"
               onSubmitEditing={searchStock}
+              containerStyle={{ flex: 1 }}
+              accessibilityLabel="Aktie suchen"
             />
             <TouchableOpacity
-              style={[s.searchBtn, (!symbol.trim() || searching) && { opacity: 0.5 }]}
+              style={[s.searchBtn, (!symbol.trim() || searching) && { opacity: 0.45 }]}
               onPress={searchStock}
               disabled={searching || !symbol.trim()}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Kurs laden"
             >
-              {searching
-                ? <ActivityIndicator size="small" color="#F8FAFC" />
-                : <Ionicons name="search" size={20} color="#F8FAFC" />}
+              {searching ? <Spinner size="small" /> : <Ionicons name="search" size={19} color={theme.text.primary} />}
             </TouchableOpacity>
           </View>
 
-          {/* Autocomplete Suggestions */}
+          {/* Vorschläge */}
           {showSuggestions && suggestions.length > 0 && (
-            <View style={s.suggestionBox}>
+            <Card style={{ marginTop: 6 }}>
               {suggestions.map((item, i) => (
                 <TouchableOpacity
                   key={item.symbol}
-                  style={[s.suggestionRow, i < suggestions.length - 1 && s.suggestionBorder]}
+                  style={[s.suggestionRow, i > 0 && s.rowBorder]}
                   onPress={() => selectSuggestion(item)}
                   activeOpacity={0.7}
                 >
-                  <StockLogo ticker={item.symbol} size={32} borderRadius={8} />
-                  <View style={{ flex: 1, marginLeft: 10 }}>
-                    <Text style={s.suggestionTicker}>{item.symbol}</Text>
+                  <StockLogo ticker={item.symbol} size={28} borderRadius={7} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={s.suggestionName} numberOfLines={1}>{item.name}</Text>
+                    <Text style={s.suggestionMeta} numberOfLines={1}>
+                      {item.symbol}{item.exchangeShortName ? ` · ${item.exchangeShortName}` : ''}
+                    </Text>
                   </View>
-                  {item.exchangeShortName && (
-                    <Text style={s.suggestionExchange}>{item.exchangeShortName}</Text>
-                  )}
+                  <Ionicons name="arrow-forward" size={14} color={theme.text.muted} />
                 </TouchableOpacity>
               ))}
-            </View>
+            </Card>
           )}
 
-          {/* Result card */}
+          {/* Gewählte Aktie */}
           {searchResult && (
-            <View style={s.stockCard}>
-              <StockLogo ticker={searchResult.symbol} size={42} borderRadius={10} />
-              <View style={{ flex: 1, marginLeft: 12 }}>
-                <Text style={s.stockSymbol}>{searchResult.symbol}</Text>
-                <Text style={s.stockName} numberOfLines={1}>{searchResult.name}</Text>
+            <Card style={s.stockCard}>
+              <StockLogo ticker={searchResult.symbol} size={40} borderRadius={10} />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={s.stockName} numberOfLines={1}>{searchResult.name || searchResult.symbol}</Text>
+                <Text style={s.stockMeta} numberOfLines={1}>
+                  {searchResult.symbol}{searchResult.exchange ? ` · ${searchResult.exchange}` : ''}
+                </Text>
               </View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <Text style={s.stockPrice}>${searchResult.price?.toFixed(2)}</Text>
-                <Text style={s.stockExchange}>{searchResult.exchange}</Text>
-              </View>
-            </View>
+              {hasQuote ? (
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={s.stockPrice}>{fmtPrice(searchResult.price, currency)}</Text>
+                  {currency !== 'EUR' && priceEur !== null ? (
+                    <Text style={s.stockMeta}>≈ {fmtPrice(priceEur, 'EUR')}</Text>
+                  ) : null}
+                </View>
+              ) : null}
+            </Card>
           )}
 
-          {/* ── Transaktionsdaten ── */}
+          {/* ── Kauf ── */}
           {searchResult && (
-            <>
-              <Text style={[s.sectionTitle, { marginTop: 24 }]}>TRANSAKTION</Text>
-
-              <Text style={s.label}>Anzahl Aktien</Text>
-              <TextInput
-                style={s.input}
-                placeholder="z.B. 10"
-                placeholderTextColor="#475569"
+            <View style={{ marginTop: 28 }}>
+              <SectionHeader title="Kauf" />
+              <Field
+                label="Stückzahl"
+                mono
+                placeholder="0"
                 value={quantity}
                 onChangeText={setQuantity}
                 keyboardType="decimal-pad"
               />
-
-              <Text style={[s.label, { marginTop: 14 }]}>Kaufpreis pro Aktie ($)</Text>
-              <TextInput
-                style={s.input}
-                placeholder="z.B. 150.00"
-                placeholderTextColor="#475569"
+              <Field
+                label="Kaufkurs je Aktie in €"
+                mono
+                placeholder="0,00"
                 value={purchasePrice}
                 onChangeText={setPurchasePrice}
                 keyboardType="decimal-pad"
+                hint={priceHint}
+                containerStyle={{ marginTop: 14 }}
               />
+              <View style={s.pairRow}>
+                <Field
+                  label="Kaufdatum"
+                  mono
+                  placeholder="TT.MM.JJJJ"
+                  value={purchaseDate}
+                  onChangeText={setPurchaseDate}
+                  keyboardType="numbers-and-punctuation"
+                  maxLength={10}
+                  containerStyle={{ flex: 1 }}
+                />
+                <Field
+                  label="Gebühr in € (optional)"
+                  mono
+                  placeholder="0,00"
+                  value={fees}
+                  onChangeText={setFees}
+                  keyboardType="decimal-pad"
+                  containerStyle={{ flex: 1 }}
+                />
+              </View>
 
-              {/* Gesamtwert preview */}
-              {quantity && purchasePrice ? (() => {
-                const qty = parseFloat(quantity.replace(',', '.'));
-                const price = parseFloat(purchasePrice.replace(',', '.'));
-                const total = qty * price;
-                return isNaN(total) ? null : (
-                  <View style={s.totalRow}>
-                    <Text style={s.totalLabel}>Gesamtinvestition</Text>
-                    <Text style={s.totalValue}>
-                      ${total.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </Text>
+              {/* Ziel-Depot: nur fragen, wenn es mehr als eins gibt */}
+              {depots.length > 1 && (
+                <View style={{ marginTop: 18 }}>
+                  <Text style={s.depotLabel}>Depot</Text>
+                  <View style={s.depotChips}>
+                    {depots.map(d => (
+                      <Chip
+                        key={d.id}
+                        label={isSampleDepot(d) ? `${d.name} (Beispiel)` : d.name}
+                        active={d.id === targetId}
+                        onPress={() => setTargetId(d.id)}
+                      />
+                    ))}
                   </View>
-                );
-              })() : null}
+                </View>
+              )}
 
-              <TouchableOpacity
-                style={[s.saveBtn, (saving || !quantity || !purchasePrice) && s.saveBtnDisabled]}
+              {total !== null && (
+                <Card style={s.totalCard}>
+                  <StatRow label={feeParsed > 0 ? 'Kaufwert mit Gebühr' : 'Kaufwert'} value={fmtPrice(total, 'EUR')} last={!targetDepot || depots.length < 2} />
+                  {targetDepot && depots.length > 1 ? <StatRow label="Geht in" value={targetDepot.name} last /> : null}
+                </Card>
+              )}
+
+              <Button
+                label="Kauf eintragen"
                 onPress={saveTransaction}
-                disabled={saving || !quantity || !purchasePrice}
-              >
-                {saving
-                  ? <ActivityIndicator size="small" color="#000000" />
-                  : <Text style={s.saveBtnText}>Hinzufügen</Text>}
-              </TouchableOpacity>
-            </>
+                loading={saving}
+                disabled={!canSave || !depotsLoaded}
+                style={{ marginTop: 22 }}
+              />
+            </View>
           )}
 
           <View style={{ height: 40 }} />
         </ScrollView>
       </KeyboardAvoidingView>
 
-      {/* ── Manage Alerts Modal ── */}
-      <Modal visible={showAlertsModal} transparent animationType="slide">
+      {/* ── Benachrichtigungen (einmalig nach dem ersten Kauf) ── */}
+      <Modal visible={showAlertsModal} transparent animationType="slide" onRequestClose={handleAlertsDone}>
         <View style={s.modalOverlay}>
           <View style={s.modalSheet}>
-            <View style={s.bellWrap}>
-              <Ionicons name="notifications" size={36} color="#F97316" />
-            </View>
+            <View style={s.modalHandle} />
+            <Text style={s.modalTitle}>Auf dem Laufenden bleiben</Text>
+            <Text style={s.modalSub}>
+              Dein Kauf ist eingetragen. Soll Finclue dich informieren? Du kannst das jederzeit ändern.
+            </Text>
 
-            <Text style={s.modalTitle}>Benachrichtigungen</Text>
-            <Text style={s.modalSub}>für finclue</Text>
-
-            <View style={s.alertOptions}>
-              <TouchableOpacity style={s.alertRow} onPress={() => setAlertDip(v => !v)} activeOpacity={0.7}>
-                <View style={[s.checkbox, alertDip && s.checkboxOn]}>
-                  {alertDip && <Ionicons name="checkmark" size={13} color="#F8FAFC" />}
+            <Card style={{ marginTop: 18 }}>
+              <View style={s.alertRow}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={s.alertLabel}>Kursrückgänge melden</Text>
+                  <Text style={s.alertSub}>Wenn eine Aktie deiner Watchlist deutlich fällt</Text>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={s.alertLabel}>Kursrückgang-Alarm</Text>
-                  <Text style={s.alertSub}>Wenn deine Aktien stark fallen</Text>
+                <Switch
+                  value={alertDip}
+                  onValueChange={setAlertDip}
+                  trackColor={{ false: theme.border.strong, true: theme.text.primary }}
+                  thumbColor={alertDip ? theme.bg.base : theme.text.secondary}
+                  ios_backgroundColor={theme.border.strong}
+                  accessibilityLabel="Kursrückgänge melden"
+                />
+              </View>
+              <View style={[s.alertRow, s.rowBorder]}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={s.alertLabel}>Quartalszahlen per E-Mail</Text>
+                  <Text style={s.alertSub}>Einmal täglich als Zusammenfassung</Text>
                 </View>
-              </TouchableOpacity>
+                <Switch
+                  value={alertDigest}
+                  onValueChange={setAlertDigest}
+                  trackColor={{ false: theme.border.strong, true: theme.text.primary }}
+                  thumbColor={alertDigest ? theme.bg.base : theme.text.secondary}
+                  ios_backgroundColor={theme.border.strong}
+                  accessibilityLabel="Quartalszahlen per E-Mail"
+                />
+              </View>
+            </Card>
 
-              <View style={s.alertDiv} />
-
-              <TouchableOpacity style={s.alertRow} onPress={() => setAlertDigest(v => !v)} activeOpacity={0.7}>
-                <View style={[s.checkbox, alertDigest && s.checkboxOn]}>
-                  {alertDigest && <Ionicons name="checkmark" size={13} color="#F8FAFC" />}
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={s.alertLabel}>Portfolio Digest</Text>
-                  <Text style={s.alertSub}>Tägliche Zusammenfassung deines Portfolios</Text>
-                </View>
-              </TouchableOpacity>
-            </View>
-
-            <TouchableOpacity
-              style={[s.doneBtn, savingAlerts && { opacity: 0.6 }]}
-              onPress={handleAlertsDone}
-              disabled={savingAlerts}
-            >
-              {savingAlerts
-                ? <ActivityIndicator size="small" color="#000000" />
-                : <Text style={s.doneBtnText}>Fertig</Text>}
-            </TouchableOpacity>
-
-            <TouchableOpacity onPress={handleAlertsAdvanced}>
-              <Text style={s.advancedLink}>
-                Weitere Optionen unter{' '}
-                <Text style={s.advancedHighlight}>Erweiterte Einstellungen</Text>
-              </Text>
-            </TouchableOpacity>
+            <Button label="Fertig" onPress={handleAlertsDone} loading={savingAlerts} style={{ marginTop: 18 }} />
+            <Button label="Alle Einstellungen öffnen" variant="ghost" onPress={handleAlertsAdvanced} disabled={savingAlerts} style={{ marginTop: 4 }} />
           </View>
         </View>
       </Modal>
@@ -399,101 +531,45 @@ export default function AddTransactionScreen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000000' },
-  content: { padding: 16 },
+  container: { flex: 1, backgroundColor: theme.bg.base },
+  content: { paddingHorizontal: theme.space.lg, paddingTop: theme.space.lg },
+  rowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default },
 
-  sectionTitle: { color: '#475569', fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 10 },
-  label: { color: '#94A3B8', fontSize: 12, fontWeight: '600', marginBottom: 8 },
-
-  searchRow: { flexDirection: 'row', gap: 8 },
-  searchInput: {
-    flex: 1, backgroundColor: '#1C1C1E', borderRadius: 12,
-    borderWidth: 1, borderColor: '#2C2C2E',
-    color: '#F8FAFC', fontSize: 16, paddingHorizontal: 14, paddingVertical: 13,
-  },
+  searchRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   searchBtn: {
-    backgroundColor: '#2C2C2E', borderRadius: 12, width: 50,
+    width: 50, height: 50, borderRadius: 12,
+    borderWidth: 1, borderColor: theme.border.strong,
     alignItems: 'center', justifyContent: 'center',
-    borderWidth: 1, borderColor: '#2c2c2e',
   },
 
-  suggestionBox: {
-    marginTop: 4, backgroundColor: '#1C1C1E', borderRadius: 12,
-    borderWidth: 1, borderColor: '#2C2C2E', overflow: 'hidden',
-  },
-  suggestionRow: {
-    flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10,
-  },
-  suggestionBorder: { borderBottomWidth: 1, borderBottomColor: '#2C2C2E' },
-  suggestionTicker: { color: '#F8FAFC', fontSize: 13, fontWeight: '700' },
-  suggestionName: { color: '#64748B', fontSize: 11, marginTop: 1 },
-  suggestionExchange: { color: '#475569', fontSize: 10, fontWeight: '600' },
+  suggestionRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10 },
+  suggestionName: { color: theme.text.primary, fontSize: 14, fontWeight: theme.weight.medium },
+  suggestionMeta: { ...type.meta, marginTop: 2 },
 
-  stockCard: {
-    flexDirection: 'row', alignItems: 'center', marginTop: 10,
-    backgroundColor: '#1C1C1E', borderRadius: 14,
-    borderWidth: 1, borderColor: '#2C2C2E', padding: 14,
-  },
-  stockSymbol: { color: '#F8FAFC', fontSize: 15, fontWeight: '700' },
-  stockName: { color: '#64748B', fontSize: 12, marginTop: 2 },
-  stockPrice: { color: '#F8FAFC', fontSize: 15, fontWeight: '600' },
-  stockExchange: { color: '#475569', fontSize: 11, marginTop: 2 },
+  stockCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, marginTop: 10 },
+  stockName: { color: theme.text.primary, fontSize: 15, fontFamily: theme.family.display, letterSpacing: -0.2 },
+  stockMeta: { ...type.meta, marginTop: 3 },
+  stockPrice: { color: theme.text.primary, fontSize: 15, fontWeight: theme.weight.medium, ...tabularStyle },
 
-  input: {
-    backgroundColor: '#1C1C1E', borderRadius: 12,
-    borderWidth: 1, borderColor: '#2C2C2E',
-    color: '#F8FAFC', fontSize: 16, paddingHorizontal: 14, paddingVertical: 13,
-  },
+  totalCard: { paddingHorizontal: 14, marginTop: 16 },
+  pairRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
+  depotLabel: { color: theme.text.secondary, fontSize: 12.5, marginBottom: 8 },
+  depotChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 
-  totalRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    marginTop: 14, paddingHorizontal: 4,
-  },
-  totalLabel: { color: '#64748B', fontSize: 13 },
-  totalValue: { color: '#F8FAFC', fontSize: 15, fontWeight: '600' },
-
-  saveBtn: {
-    marginTop: 28, backgroundColor: '#F8FAFC', borderRadius: 14,
-    paddingVertical: 16, alignItems: 'center',
-  },
-  saveBtnDisabled: { opacity: 0.35 },
-  saveBtnText: { color: '#000000', fontSize: 16, fontWeight: '700' },
-
-  // Modal
-  modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.75)' },
+  // Bottom-Sheet
+  modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: theme.bg.overlay },
   modalSheet: {
-    backgroundColor: '#1C1C1E', borderTopLeftRadius: 28, borderTopRightRadius: 28,
-    padding: 28, paddingBottom: 44, alignItems: 'center',
-    borderWidth: 1, borderColor: '#2C2C2E',
+    backgroundColor: theme.bg.cardElevated,
+    borderTopLeftRadius: 22, borderTopRightRadius: 22,
+    paddingHorizontal: theme.space.xl, paddingTop: theme.space.md, paddingBottom: 34,
   },
-  bellWrap: {
-    width: 72, height: 72, borderRadius: 36,
-    backgroundColor: 'rgba(249,115,22,0.12)', borderWidth: 1, borderColor: 'rgba(249,115,22,0.25)',
-    alignItems: 'center', justifyContent: 'center', marginBottom: 16,
+  modalHandle: {
+    width: 36, height: 4, borderRadius: 2, backgroundColor: theme.border.strong,
+    alignSelf: 'center', marginBottom: theme.space.lg,
   },
-  modalTitle: { color: '#F8FAFC', fontSize: 22, fontWeight: '700' },
-  modalSub: { color: '#64748B', fontSize: 14, marginTop: 2, marginBottom: 24 },
-
-  alertOptions: {
-    width: '100%', backgroundColor: '#000000', borderRadius: 16,
-    borderWidth: 1, borderColor: '#2C2C2E', marginBottom: 20, overflow: 'hidden',
-  },
-  alertRow: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 14 },
-  alertDiv: { height: 1, backgroundColor: '#2C2C2E' },
-  checkbox: {
-    width: 24, height: 24, borderRadius: 6,
-    backgroundColor: '#2C2C2E', borderWidth: 1, borderColor: '#2c2c2e',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  checkboxOn: { backgroundColor: '#374151', borderColor: '#64748B' },
-  alertLabel: { color: '#F8FAFC', fontSize: 14, fontWeight: '600' },
-  alertSub: { color: '#64748B', fontSize: 12, marginTop: 2 },
-
-  doneBtn: {
-    width: '100%', backgroundColor: '#F8FAFC', borderRadius: 14,
-    paddingVertical: 16, alignItems: 'center', marginBottom: 16,
-  },
-  doneBtnText: { color: '#000000', fontSize: 16, fontWeight: '700' },
-  advancedLink: { color: '#64748B', fontSize: 13, textAlign: 'center' },
-  advancedHighlight: { color: '#94A3B8', textDecorationLine: 'underline' },
+  modalTitle: { ...type.h2 },
+  modalSub: { color: theme.text.secondary, fontSize: 13.5, lineHeight: 20, marginTop: 6 },
+  alertRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 13 },
+  alertLabel: { color: theme.text.primary, fontSize: 14.5, fontWeight: theme.weight.medium },
+  alertSub: { color: theme.text.tertiary, fontSize: 12.5, lineHeight: 17, marginTop: 2 },
 });

@@ -5,19 +5,33 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../lib/auth';
-import { theme } from '../lib/theme';
+import { theme, type } from '../lib/theme';
+import { useAiAccess } from '../lib/finclueAi';
+import { FinclueWordmark } from './FinclueIcon';
 
 const SCREEN_W = Dimensions.get('window').width;
-const DRAWER_W = Math.min(SCREEN_W * 0.78, 320);
+const DRAWER_W = Math.min(SCREEN_W * 0.82, 330);
 
-// Diese Ziele haben keinen eigenen Tab und sind sonst nirgends erreichbar.
-const ITEMS = [
-  { label: 'Watchlist', icon: 'bookmark-outline' as const, route: '/(tabs)/watchlist' },
-  { label: 'Screener', icon: 'funnel-outline' as const, route: '/(tabs)/screener' },
-  { label: 'Finclue AI', icon: 'sparkles-outline' as const, route: '/(tabs)/ai' },
-  { label: 'Dividenden-Kalender', icon: 'calendar-outline' as const, route: '/(tabs)/calendar' },
-  { label: 'Profil & Einstellungen', icon: 'person-outline' as const, route: '/(tabs)/profile' },
+// Diese Ziele haben keinen eigenen Reiter und sind sonst nirgends erreichbar.
+const GROUPS: { title: string; items: { label: string; icon: keyof typeof Ionicons.glyphMap; route: string }[] }[] = [
+  {
+    title: 'Werkzeuge',
+    items: [
+      { label: 'Watchlist', icon: 'bookmark-outline', route: '/(tabs)/watchlist' },
+      { label: 'Screener', icon: 'funnel-outline', route: '/(tabs)/screener' },
+      { label: 'Kalender', icon: 'calendar-outline', route: '/(tabs)/calendar' },
+      { label: 'Finclue AI', icon: 'sparkles-outline', route: '/(tabs)/ai' },
+    ],
+  },
+  {
+    title: 'Konto',
+    items: [
+      { label: 'Benachrichtigungen', icon: 'notifications-outline', route: '/notifications-center' },
+      { label: 'Profil und Einstellungen', icon: 'person-outline', route: '/(tabs)/profile' },
+    ],
+  },
 ];
 
 interface Props {
@@ -26,27 +40,34 @@ interface Props {
 }
 
 /**
- * Seitenmenü mit allen Zielen ohne eigenen Tab. Lag früher nur im Dashboard,
+ * Seitenmenü mit allen Zielen ohne eigenen Reiter. Lag früher nur im Dashboard,
  * wodurch Watchlist, Screener, AI, Kalender und Profil aus den übrigen Tabs
  * unerreichbar waren.
  */
 export default function SideDrawer({ visible, onClose }: Props) {
   const slideAnim = useRef(new Animated.Value(-DRAWER_W)).current;
-  const [userName, setUserName] = useState('');
+  const fade = useRef(new Animated.Value(0)).current;
+  const [email, setEmail] = useState('');
+  const insets = useSafeAreaInsets();
+  // Finclue AI erscheint nur, wenn das Konto sie nutzen darf (solange sie nicht für alle offen ist)
+  const aiAccess = useAiAccess();
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
-      setUserName(data.user?.email?.split('@')[0] || 'Investor');
+      setEmail(data.user?.email || '');
     });
   }, []);
 
   useEffect(() => {
-    Animated.spring(slideAnim, {
-      toValue: visible ? 0 : -DRAWER_W,
-      useNativeDriver: true,
-      damping: 22,
-      stiffness: 220,
-    }).start();
+    Animated.parallel([
+      Animated.spring(slideAnim, {
+        toValue: visible ? 0 : -DRAWER_W,
+        useNativeDriver: true,
+        damping: 24,
+        stiffness: 240,
+      }),
+      Animated.timing(fade, { toValue: visible ? 1 : 0, duration: 180, useNativeDriver: true }),
+    ]).start();
   }, [visible]);
 
   function navigate(route: string) {
@@ -55,33 +76,39 @@ export default function SideDrawer({ visible, onClose }: Props) {
   }
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <Pressable style={d.backdrop} onPress={onClose} />
-      <Animated.View style={[d.drawer, { transform: [{ translateX: slideAnim }] }]}>
-        {/* User Header — manual top padding for status bar */}
-        <View style={d.userRow}>
-          <View style={d.avatar}>
-            <Text style={d.avatarText}>{(userName || 'F').charAt(0).toUpperCase()}</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={d.userName}>{userName}</Text>
-            <Text style={d.userSub}>Finclue</Text>
-          </View>
+    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
+      <Animated.View style={[d.backdrop, { opacity: fade }]}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Menü schließen" />
+      </Animated.View>
+      <Animated.View style={[d.drawer, { transform: [{ translateX: slideAnim }], paddingTop: insets.top + 14, paddingBottom: insets.bottom + 14 }]}>
+        <View style={d.head}>
+          <FinclueWordmark size={28} />
+          <TouchableOpacity onPress={onClose} hitSlop={12} style={d.closeBtn} accessibilityLabel="Menü schließen">
+            <Ionicons name="close" size={19} color={theme.text.secondary} />
+          </TouchableOpacity>
         </View>
 
-        <View style={d.divider} />
-
-        <ScrollView showsVerticalScrollIndicator={false}>
-          {ITEMS.map((item) => (
-            <TouchableOpacity key={item.route} style={d.item} onPress={() => navigate(item.route)} activeOpacity={0.7}>
-              <View style={d.iconBox}>
-                <Ionicons name={item.icon} size={20} color={theme.text.tertiary} />
-              </View>
-              <Text style={d.itemLabel}>{item.label}</Text>
-              <Ionicons name="chevron-forward" size={15} color={theme.text.muted} />
-            </TouchableOpacity>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 8 }}>
+          {GROUPS.map(group => (
+            <View key={group.title} style={d.group}>
+              <Text style={d.groupTitle}>{group.title}</Text>
+              {group.items.filter(item => item.route !== '/(tabs)/ai' || aiAccess === true).map(item => (
+                <TouchableOpacity key={item.route} style={d.item} onPress={() => navigate(item.route)} activeOpacity={0.6}>
+                  <Ionicons name={item.icon} size={20} color={theme.text.secondary} />
+                  <Text style={d.itemLabel}>{item.label}</Text>
+                  <Ionicons name="arrow-forward" size={14} color={theme.text.muted} />
+                </TouchableOpacity>
+              ))}
+            </View>
           ))}
         </ScrollView>
+
+        {email ? (
+          <View style={d.foot}>
+            <Text style={d.footLabel}>Angemeldet als</Text>
+            <Text style={d.footMail} numberOfLines={1}>{email}</Text>
+          </View>
+        ) : null}
       </Animated.View>
     </Modal>
   );
@@ -90,8 +117,8 @@ export default function SideDrawer({ visible, onClose }: Props) {
 /** Menü-Button für die Screen-Header, damit alle Tabs gleich aussehen. */
 export function DrawerButton({ onPress }: { onPress: () => void }) {
   return (
-    <TouchableOpacity style={d.menuBtn} onPress={onPress} activeOpacity={0.8} hitSlop={8}>
-      <Ionicons name="menu" size={20} color={theme.text.secondary} />
+    <TouchableOpacity style={d.menuBtn} onPress={onPress} activeOpacity={0.8} hitSlop={8} accessibilityRole="button" accessibilityLabel="Menü öffnen">
+      <Ionicons name="menu" size={20} color={theme.text.primary} />
     </TouchableOpacity>
   );
 }
@@ -101,17 +128,20 @@ const d = StyleSheet.create({
   drawer: {
     position: 'absolute', top: 0, left: 0, bottom: 0,
     width: DRAWER_W, backgroundColor: theme.bg.base,
-    borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: theme.border.default,
+    borderRightWidth: 1, borderRightColor: theme.border.default,
   },
-  userRow: { flexDirection: 'row', alignItems: 'center', gap: theme.space.lg - 2, paddingHorizontal: theme.space.xl, paddingTop: 64, paddingBottom: theme.space.xl },
-  avatar: { width: 44, height: 44, borderRadius: theme.radius.full, backgroundColor: theme.bg.card, borderWidth: 1, borderColor: theme.border.default, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: theme.text.primary, fontSize: theme.font.title1, fontWeight: theme.weight.semibold },
-  userName: { color: theme.text.primary, fontSize: theme.font.title2, fontWeight: theme.weight.semibold },
-  userSub: { color: theme.text.tertiary, fontSize: theme.font.caption, marginTop: 1 },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: theme.border.default },
-  item: { flexDirection: 'row', alignItems: 'center', gap: theme.space.lg - 2, paddingHorizontal: theme.space.xl, paddingVertical: theme.space.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.border.subtle },
-  iconBox: { width: 34, height: 34, borderRadius: theme.radius.md - 1, backgroundColor: theme.bg.card, borderWidth: 1, borderColor: theme.border.default, alignItems: 'center', justifyContent: 'center' },
-  itemLabel: { flex: 1, color: theme.text.primary, fontSize: theme.font.title3, fontWeight: theme.weight.medium },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 18 },
+  closeBtn: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: theme.border.default, alignItems: 'center', justifyContent: 'center' },
+
+  group: { paddingTop: 14 },
+  groupTitle: { ...type.eyebrow, paddingHorizontal: 20, marginBottom: 4 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, height: 52 },
+  itemLabel: { flex: 1, color: theme.text.primary, fontSize: 16, fontFamily: theme.family.displayMedium, letterSpacing: -0.2 },
+
+  foot: { paddingHorizontal: 20, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border.default },
+  footLabel: { color: theme.text.tertiary, fontSize: 11.5 },
+  footMail: { ...type.meta, color: theme.text.secondary, fontSize: 12, marginTop: 3 },
+
   menuBtn: {
     width: 38, height: 38, borderRadius: theme.radius.full,
     backgroundColor: theme.bg.card, borderWidth: 1, borderColor: theme.border.default,
