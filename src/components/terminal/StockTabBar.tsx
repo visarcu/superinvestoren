@@ -4,7 +4,8 @@
 // Tab-Leiste im Kopf der Aktienseite. Alle Tabs stehen einzeilig; passen sie
 // nicht in die Breite, lässt sich die Leiste waagerecht wischen oder scrollen.
 // Der aktive Tab wird ins Bild geholt. Die Pfeile erscheinen nur, wenn auf der
-// jeweiligen Seite Tabs verdeckt sind (ab Tablet-Breite, am Handy wird gewischt).
+// jeweiligen Seite Tabs verdeckt sind (ab Tablet-Breite). Am Handy wird gewischt,
+// dort zeigt ein Verlauf am Rand, dass weitere Tabs folgen.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -105,10 +106,11 @@ export default function StockTabBar({ tabs, trailing }: StockTabBarProps) {
           onScroll={updateHidden}
           className="st-tabs overflow-x-auto overscroll-x-contain scrollbar-none"
         >
-          {/* Am Handy wächst die Schrift mit der Breite (11 px bei 344 px, 12,5 px ab
-              390 px), damit die sechs Gruppen ab rund 335 px ohne Wischen ganz zu sehen
-              sind. Bei fester Größe war "News" unter 384 px angeschnitten. */}
-          <nav ref={listRef} className="flex w-max min-w-full items-center justify-between gap-1 sm:justify-start sm:gap-0" aria-label="Bereiche der Aktie">
+          {/* Mit den Quartalszahlen sind es sieben Tabs, die am Handy nicht nebeneinander
+              passen (bei lesbarer Schrift 527 px). Die Leiste behält dort deshalb feste
+              Schrift und Abstände und lässt sich wischen, statt alles zusammenzudrücken.
+              Ein angeschnittener Tab und der Verlauf am Rand zeigen, dass es weitergeht. */}
+          <nav ref={listRef} className="flex w-max min-w-full items-center justify-between gap-4 sm:justify-start sm:gap-0" aria-label="Bereiche der Aktie">
             {tabs.map(tab => (
               <Link
                 key={tab.id}
@@ -118,7 +120,7 @@ export default function StockTabBar({ tabs, trailing }: StockTabBarProps) {
                 aria-current={tab.active ? 'page' : undefined}
                 style={{ fontFamily: 'var(--font-display, inherit), inherit' }}
                 className={`
-                  flex-shrink-0 whitespace-nowrap text-[length:clamp(11px,3.2vw,12.5px)] font-medium transition-colors sm:pr-[22px] sm:text-[13.5px]
+                  flex-shrink-0 whitespace-nowrap text-[13px] font-medium transition-colors sm:pr-[22px] sm:text-[13.5px]
                   ${tab.active
                     ? 'text-theme-primary'
                     : tab.locked
@@ -136,6 +138,22 @@ export default function StockTabBar({ tabs, trailing }: StockTabBarProps) {
             ))}
           </nav>
         </div>
+
+        {/* Am Handy gibt es keine Pfeile: Ein Verlauf am Rand zeigt verdeckte Tabs an */}
+        {hidden.left && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-7 sm:hidden"
+            style={{ background: 'linear-gradient(to right, var(--color-bg-primary), transparent)' }}
+          />
+        )}
+        {hidden.right && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-7 sm:hidden"
+            style={{ background: 'linear-gradient(to left, var(--color-bg-primary), transparent)' }}
+          />
+        )}
 
         {hidden.right && (
           <button

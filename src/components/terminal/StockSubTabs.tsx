@@ -1,7 +1,7 @@
 'use client'
 
 // src/components/terminal/StockSubTabs.tsx
-// Zweite Ebene unter den sechs Tab-Gruppen der Aktienseite: die Ansichten der
+// Zweite Ebene unter den Tab-Gruppen der Aktienseite: die Ansichten der
 // gewählten Gruppe. Die Kennungen entsprechen den früheren Tabs, damit die
 // Produkt-Tour (data-tour="stock-tab-…") sie weiter findet.
 

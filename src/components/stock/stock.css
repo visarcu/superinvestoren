@@ -312,16 +312,17 @@ table.st-sens td.st-up { color: var(--st-up); }
 
 /* Tab-Leiste im Kopf der Aktienseite (StockTabBar). Ab 640 px steht die Seitenleiste
    daneben, der freie Platz hängt dann von ihr ab und nicht vom Fenster. Deshalb richtet
-   sich die Leiste dort nach der eigenen Breite: Die sechs Gruppen brauchen mit den
-   Desktop-Abständen 482 px. Ist weniger frei, verteilen sie sich wie am Handy über die
-   Breite, und die Schrift gibt von 13,5 bis auf 12,5 px nach. So bleiben alle sechs ab
-   345 px eigener Breite ohne Pfeil sichtbar (kleinster Fall: Fenster 640 px mit
-   ausgeklappter Seitenleiste, 355 px). Unter 640 px regeln die Klassen am Baustein. */
+   sich die Leiste dort nach der eigenen Breite: Die sieben Tabs brauchen mit den
+   Desktop-Abständen 601 px. Ist weniger frei, stehen sie wie am Handy mit festen
+   Abständen über die Breite verteilt (527 px, das reicht bis zum Fenster von 640 px mit
+   eingeklappter Seitenleiste). Was dann noch nicht passt, etwa neben der ausgeklappten
+   Seitenleiste, wird mit den Pfeilen erreicht. Unter 640 px regeln die Klassen am
+   Baustein. */
 .st-tabs { container-type: inline-size; container-name: stocktabs; }
 @media (min-width: 640px) {
-  @container stocktabs (max-width: 482px) {
-    .st-tabs > nav { justify-content: space-between; gap: 4px; }
-    .st-tabs > nav > a { padding-right: 0; font-size: clamp(12.5px, 3.3cqw, 13.5px); }
+  @container stocktabs (max-width: 601px) {
+    .st-tabs > nav { justify-content: space-between; gap: 16px; }
+    .st-tabs > nav > a { padding-right: 0; font-size: 13px; }
   }
 }
 

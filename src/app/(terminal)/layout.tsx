@@ -174,10 +174,12 @@ interface StockTabGroup {
   views: StockView[]
 }
 
-// Aus zwölf Tabs werden sechs Gruppen, die auf jeder Breite ganz sichtbar sind.
-// Die Ansichten einer Gruppe stehen in einer zweiten Zeile; sie tragen die
-// Kennungen der früheren Tabs, damit Routen und Produkt-Tour unverändert bleiben.
-// Gruppen mit nur einer Ansicht übernehmen deren Kennung.
+// Aus zwölf Tabs werden sieben: sechs Gruppen und die Quartalszahlen als eigener Tab
+// (Transkript des Earnings Calls und KI-Zusammenfassung). Am Desktop stehen alle
+// nebeneinander, am Handy lässt sich die Leiste wischen. Die Ansichten einer Gruppe
+// stehen in einer zweiten Zeile; sie tragen die Kennungen der früheren Tabs, damit
+// Routen und Produkt-Tour unverändert bleiben. Gruppen mit nur einer Ansicht
+// übernehmen deren Kennung.
 const STOCK_TAB_GROUPS: StockTabGroup[] = [
   { id: 'overview', label: 'Überblick', views: [{ id: 'overview', label: 'Überblick', href: '' }] },
   {
@@ -188,6 +190,7 @@ const STOCK_TAB_GROUPS: StockTabGroup[] = [
       { id: 'segments', label: 'Segmente', href: '/segments' },
     ],
   },
+  { id: 'quartalszahlen', label: 'Quartalszahlen', views: [{ id: 'quartalszahlen', label: 'Quartalszahlen', href: '/earnings' }] },
   {
     id: 'bewertung', label: 'Bewertung', views: [
       { id: 'valuation', label: 'Multiples', href: '/valuation' },
@@ -204,12 +207,7 @@ const STOCK_TAB_GROUPS: StockTabGroup[] = [
       { id: 'ownership', label: 'Eigentümer', href: '/ownership' },
     ],
   },
-  {
-    id: 'aktuelles', label: 'News', views: [
-      { id: 'news', label: 'Nachrichten', href: '/news' },
-      { id: 'quartalszahlen', label: 'Earnings Calls', href: '/earnings' },
-    ],
-  },
+  { id: 'news', label: 'News', views: [{ id: 'news', label: 'Nachrichten', href: '/news' }] },
 ]
 
 // ===== HOOKS =====
@@ -972,7 +970,7 @@ function LayoutContent({ children }: LayoutProps) {
                 )}
               </div>
 
-              {/* Tabs: sechs Gruppen, darunter die Ansichten der gewählten Gruppe */}
+              {/* Tabs: sieben Einträge, darunter die Ansichten der gewählten Gruppe */}
               <div data-tour="stock-tabs">
                 <StockTabBar
                   tabs={STOCK_TAB_GROUPS.map(group => ({
