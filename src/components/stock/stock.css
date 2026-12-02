@@ -230,6 +230,25 @@ table.st-nums th:first-child, table.st-nums td:first-child { position: sticky; l
 :root:not(.dark) table.st-nums thead th:first-child { background: var(--color-bg-secondary); }
 :root:not(.dark) table.st-nums tbody tr:hover td:first-child { background: var(--color-bg-hover); }
 
+/* Tab Finanzen: Abschlüsse als Tabelle. Abschnitte als eigene Zeile, Summen halbfett, abgeleitete
+   Zeilen (Margen, Wachstum) eingerückt und gedämpft. Keine getönten Zeilen: Die erste Spalte steht
+   fest und müsste jede Tönung selbst tragen. */
+table.st-fin th:first-child, table.st-fin td:first-child { min-width: 240px; }
+table.st-fin tr.st-fin-sec th, table.st-fin tr.st-fin-sec td { border-top: 0; }
+table.st-fin tr.st-fin-sec th { padding-top: 16px; padding-bottom: 4px; font-size: 11.5px; font-weight: 600; color: var(--color-text-muted); }
+table.st-fin tbody tr.st-fin-sec:first-child th { padding-top: 8px; }
+table.st-fin tr.st-fin-total td, table.st-fin tr.st-fin-major td { font-weight: 600; }
+table.st-fin tr.st-fin-total td:first-child, table.st-fin tr.st-fin-major td:first-child { color: var(--color-text-primary); }
+table.st-fin tr.st-fin-major td { border-top-color: var(--color-border); }
+table.st-fin tr.st-fin-sub td { color: var(--color-text-muted); }
+table.st-fin tr.st-fin-sub td:first-child { padding-left: 24px; color: var(--color-text-muted); }
+:root:not(.dark) table.st-fin tbody tr:hover th:first-child { background: var(--color-bg-hover); }
+/* Am Handy darf die feststehende Spalte umbrechen, sonst bleibt neben ihr kein Platz für Zahlen */
+@container stock (max-width: 559px) {
+  table.st-fin th:first-child, table.st-fin td:first-child { min-width: 148px; max-width: 168px; white-space: normal; }
+  table.st-fin th, table.st-fin td { padding-left: 10px; padding-right: 10px; }
+}
+
 /* Feld mit festem Titel statt Auswahl (Tab Wachstum) */
 .st-mtitle { align-self: flex-start; padding: 2px 0; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--color-text-primary); }
 

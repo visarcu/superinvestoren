@@ -1,65 +1,35 @@
-'use client'
+// src/app/(terminal)/analyse/stocks/[ticker]/financials/page.tsx
+import React from 'react'
+import { stocks } from '@/data/stocks'
+import StockFinancialsClient from '@/components/stock/StockFinancialsClient'
 
-import { hasPremiumAccess } from '@/lib/premiumAccess'
-import { useState, useEffect } from 'react'
-import { supabase } from '@/lib/supabaseClient'
-import FinancialsPage from '@/components/FinancialsPage'
-import LoadingSpinner from '@/components/LoadingSpinner'
+// ISR: jede Seite wird nach 3600 Sekunden neu gebaut
+export const revalidate = 3600
 
-interface User {
-  id: string
-  email: string
-  isPremium: boolean
+// Metadata für SEO
+export async function generateMetadata({ params }: { params: { ticker: string } }) {
+  const ticker = params.ticker.toUpperCase()
+  const stock = stocks.find((s) => s.ticker === ticker)
+
+  return {
+    title: stock
+      ? `${stock.name} (${ticker}) - Finanzen`
+      : `${ticker} - Finanzen`,
+    description: stock
+      ? `Finanzen von ${stock.name} (${ticker}): Gewinn- und Verlustrechnung, Bilanz und Kapitalflussrechnung je Geschäftsjahr und Quartal.`
+      : `Finanzen von ${ticker}: Gewinn- und Verlustrechnung, Bilanz und Kapitalflussrechnung je Geschäftsjahr und Quartal.`,
+  }
 }
 
-export default function FinancialsPageWrapper({ 
-  params 
-}: { 
-  params: { ticker: string } 
-}) {
-  const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    async function loadUser() {
-      try {
-        const { data: { session } } = await supabase.auth.getSession()
-        
-        if (session?.user) {
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('is_premium, subscription_status, subscription_end_date')
-            .eq('user_id', session.user.id)
-            .maybeSingle()
-
-          setUser({
-            id: session.user.id,
-            email: session.user.email || '',
-            isPremium: hasPremiumAccess(profile)
-          })
-        }
-      } catch (error) {
-        console.error('Error loading user:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    loadUser()
-  }, [])
-
-  if (loading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <LoadingSpinner />
-      </div>
-    )
-  }
+// Kein Gate gegen die statische stocks-Liste: der Client lädt live per Ticker.
+export default function FinancialsPage({ params }: { params: { ticker: string } }) {
+  const ticker = params.ticker.toUpperCase()
 
   return (
-    <FinancialsPage 
-      ticker={params.ticker} 
-      isPremium={user?.isPremium || false}
-    />
+    <div className="min-h-screen bg-theme-primary">
+      <main className="w-full px-4 py-4 sm:px-6">
+        <StockFinancialsClient ticker={ticker} />
+      </main>
+    </div>
   )
 }
