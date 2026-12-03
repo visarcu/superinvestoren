@@ -78,6 +78,31 @@ function getTicker(pos: any): string | null {
   return null
 }
 
+/**
+ * Aktienbestand je Ticker. Optionen zählen nicht mit, und mehrere Zeilen
+ * desselben Papiers werden addiert. Vorher gewann die letzte Zeile: Eine
+ * Put-Zeile über 66 Stück überschrieb bei Ken Fisher 15,5 Mio. Broadcom-Aktien,
+ * heraus kam "reduziert um 100 %, 58 Mrd. $".
+ */
+function stockPositions(positions: any[]): Map<string, any> {
+  const map = new Map<string, any>()
+  for (const p of positions) {
+    if (p.putCall || (p.optionType && p.optionType !== 'STOCK')) continue
+    const t = getTicker(p)
+    if (!t) continue
+    const shares = Number(p.shares) || 0
+    const value = Number(p.value) || 0
+    const known = map.get(t)
+    if (known) {
+      known.shares += shares
+      known.value += value
+    } else {
+      map.set(t, { ...p, shares, value })
+    }
+  }
+  return map
+}
+
 function getStockName(pos: any): string {
   if (pos.name) {
     return pos.name.includes(' - ') ? pos.name.split(' - ')[1].trim() : pos.name
@@ -108,17 +133,8 @@ export async function GET() {
       const prev = snapshots[snapshots.length - 2]
       if (!cur?.data?.positions || !prev?.data?.positions) return
 
-      const curMap = new Map<string, any>()
-      const prevMap = new Map<string, any>()
-
-      cur.data.positions.forEach((p: any) => {
-        const t = getTicker(p)
-        if (t) curMap.set(t, p)
-      })
-      prev.data.positions.forEach((p: any) => {
-        const t = getTicker(p)
-        if (t) prevMap.set(t, p)
-      })
+      const curMap = stockPositions(cur.data.positions)
+      const prevMap = stockPositions(prev.data.positions)
 
       const trades: any[] = []
 
@@ -142,7 +158,7 @@ export async function GET() {
       // ADD / REDUCE
       curMap.forEach((pos, ticker) => {
         const prevPos = prevMap.get(ticker)
-        if (!prevPos) return
+        if (!prevPos || !(prevPos.shares > 0)) return
         const delta = pos.shares - prevPos.shares
         const pct = (delta / prevPos.shares) * 100
         const pricePerShare = pos.shares > 0 ? pos.value / pos.shares : 0
