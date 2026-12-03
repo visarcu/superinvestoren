@@ -345,3 +345,74 @@ table.st-sens td.st-up { color: var(--st-up); }
 .st-est { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; }
 .st-est > * { min-width: 0; padding: 7px 0; border-top: 1px solid var(--color-border-light, var(--color-border)); }
 .st-est .st-hd { padding-top: 0; border-top: 0; font-size: 11.5px; color: var(--color-text-muted); }
+
+/* ── Tab Quartalszahlen: Earnings Calls mit Transkript und KI-Zusammenfassung ──
+   Der Baustein füllt die Höhe unter dem Kopf und scrollt selbst (h-full overflow-y-auto).
+   Schmal, also am Handy: untereinander, die Calls als Leiste zum Wischen, Zusammenfassung
+   und Transkript im Wechsel über einen Umschalter (data-view), die Seite scrollt als
+   Ganzes. Ab 900 px Breite neben
+   der Seitenleiste stehen Transkript und Zusammenfassung nebeneinander und jede Spalte
+   scrollt für sich, ab 1160 px kommen die Calls als Liste links dazu (so war die Seite
+   vorher immer gebaut, darunter blieb fürs Transkript kaum Platz). */
+.st-eq { --eq-gutter: 16px; display: flex; flex-direction: column; gap: 12px; padding: 16px var(--eq-gutter) 24px; }
+@media (min-width: 640px) { .st-eq { --eq-gutter: 24px; } }
+.st-eq-card { display: flex; flex-direction: column; min-height: 0; }
+.st-eq-cardhead { flex: none; padding: 11px 14px 10px; border-bottom: 1px solid var(--color-border); }
+.st-eq-body { padding: 14px; }
+.st-eq-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px; }
+.st-eq .st-eq-toggle { display: none; }
+
+/* Umschalter Zusammenfassung oder Transkript (nur schmal) */
+.st-eq-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 2px; border-radius: 10px; border: 1px solid var(--color-border); }
+.st-eq-switch button { height: 32px; border-radius: 8px; font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--color-text-muted); transition: color 0.12s, background-color 0.12s; }
+.st-eq-switch button:hover { color: var(--color-text-secondary); }
+.st-eq-switch button[aria-pressed='true'] { background: var(--color-bg-tertiary); color: var(--color-text-primary); }
+.st-eq[data-view='summary'] .st-eq-text, .st-eq[data-view='transcript'] .st-eq-sum { display: none; }
+
+/* Calls als Leiste: reicht am Handy bis an den Rand, damit angeschnittene Einträge zum Wischen einladen */
+.st-eq-chips { display: flex; gap: 6px; margin: 0 calc(-1 * var(--eq-gutter)); padding: 0 var(--eq-gutter); overflow-x: auto; scrollbar-width: none; scroll-padding-inline: var(--eq-gutter); }
+.st-eq-chips::-webkit-scrollbar { display: none; }
+.st-eq-chips button { flex: none; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--color-border); font-size: 12.5px; font-weight: 500; white-space: nowrap; color: var(--color-text-secondary); transition: color 0.12s, background-color 0.12s, border-color 0.12s; }
+.st-eq-chips button:hover { color: var(--color-text-primary); }
+.st-eq-chips button[aria-pressed='true'] { border-color: transparent; background: var(--color-bg-tertiary); color: var(--color-text-primary); }
+
+/* Calls als Liste (nur breit) */
+.st-eq-list { display: none; }
+.st-eq-item { position: relative; display: block; width: 100%; padding: 8px 14px; text-align: left; color: var(--color-text-secondary); transition: color 0.12s, background-color 0.12s; }
+.st-eq-item:hover { background: var(--color-bg-hover); color: var(--color-text-primary); }
+.st-eq-item[aria-current='true'] { background: var(--color-bg-tertiary); color: var(--color-text-primary); }
+.st-eq-item[aria-current='true']::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 0 2px 2px 0; background: var(--color-text-primary); }
+
+/* Transkript: Name über dem Beitrag, ab 620 px Kartenbreite links daneben */
+.st-eq-text { container-type: inline-size; container-name: eqtext; }
+.st-eq-lines { display: flex; flex-direction: column; gap: 14px; max-width: 900px; }
+.st-eq-sec { margin-top: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--color-border); font-size: 11.5px; font-weight: 600; line-height: 1.4; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-text-muted); }
+.st-eq-lines > .st-eq-sec:first-child { margin-top: 0; }
+.st-eq-say { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 3px; }
+.st-eq-say b { font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--color-text-primary); }
+.st-eq-say p, .st-eq-cont { font-size: 14px; line-height: 1.65; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+@container eqtext (min-width: 620px) {
+  .st-eq-say { grid-template-columns: 150px minmax(0, 1fr); column-gap: 20px; }
+  .st-eq-say b { padding-top: 2px; }
+  .st-eq-cont { margin-left: 170px; }
+}
+
+@container stock (min-width: 900px) {
+  .st-eq { display: grid; height: 100%; padding-bottom: 16px; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: 'chips chips' 'head sum' 'text sum'; }
+  .st-eq[data-summary='off'] { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'chips' 'head' 'text'; }
+  .st-eq-switch { display: none; }
+  .st-eq[data-view] .st-eq-text, .st-eq[data-view] .st-eq-sum { display: flex; }
+  .st-eq[data-summary='off'] .st-eq-sum { display: none; }
+  .st-eq-chips { grid-area: chips; margin: 0; padding: 0; scroll-padding-inline: 0; }
+  .st-eq-head { grid-area: head; }
+  .st-eq-sum { grid-area: sum; }
+  .st-eq-text { grid-area: text; }
+  .st-eq-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .st-eq .st-eq-toggle { display: inline-flex; }
+}
+@container stock (min-width: 1160px) {
+  .st-eq { grid-template-columns: 220px minmax(0, 1fr) 380px; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: 'list head sum' 'list text sum'; }
+  .st-eq[data-summary='off'] { grid-template-columns: 220px minmax(0, 1fr); grid-template-areas: 'list head' 'list text'; }
+  .st-eq-chips { display: none; }
+  .st-eq-list { display: flex; grid-area: list; }
+}

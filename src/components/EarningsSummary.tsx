@@ -116,22 +116,20 @@ export default function EarningsSummary({ ticker, year, quarter, content, minima
 
   // Minimal version for sidebar
   if (minimal) {
-    // Not yet requested — show generate button
+    // Noch nicht angefordert: kurzer Hinweis und Knopf. Die Karte darum trägt den Titel
+    // schon, und am Handy steht das Transkript direkt darunter, deshalb so knapp.
     if (!hasRequested && !loading) {
       return (
-        <div className="flex flex-col items-center justify-center py-10 text-center">
-          <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4">
-            <SparklesIcon className="w-6 h-6 text-emerald-400" />
-          </div>
-          <p className="text-sm font-medium text-white mb-1">KI-Zusammenfassung</p>
-          <p className="text-xs text-neutral-500 mb-5 max-w-[220px]">
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-[12.5px] leading-relaxed text-theme-muted">
             Lass Finclue AI den Earnings Call für dich analysieren und zusammenfassen.
           </p>
           <button
+            type="button"
             onClick={() => loadSummary()}
-            className="flex items-center gap-2 px-4 py-2 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-400 text-sm font-medium rounded-lg transition-colors"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-theme px-3 text-[12.5px] font-medium text-theme-primary transition-colors hover:bg-[var(--color-bg-hover)]"
           >
-            <SparklesIcon className="w-4 h-4" />
+            <SparklesIcon className="h-3.5 w-3.5" />
             Zusammenfassung generieren
           </button>
         </div>
