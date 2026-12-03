@@ -639,7 +639,11 @@ function ValuationView({ ticker, onRetry }: { ticker: string; onRetry: () => voi
     ...(lender ? [] : [{ title: 'Cashflow', rows: [metricRow('pcf'), metricRow('pfcf')] }]),
     { title: 'Dividende', rows: [metricRow('dy')] },
   ]
-  const usesMedian = ALL_KEYS.some(key => compares[key]?.median) || [ev?.evSales, ev?.evEbitda, ev?.evEbit].some(item => item?.basis === 'median')
+  // Der Satz zum Sternchen zählt nur Zeilen, die in der Tabelle stehen: Bei Banken fehlen EV und Cashflow,
+  // dort rechnet der Vergleich oft mit dem Median, ein Sternchen ist aber nirgends zu sehen
+  const tableKeys: MetricKey[] = lender ? ['pe', 'ps', 'pb', 'dy'] : ALL_KEYS
+  const usesMedian = tableKeys.some(key => compares[key]?.median)
+    || (!lender && [ev?.evSales, ev?.evEbitda, ev?.evEbit].some(item => item?.basis === 'median'))
 
   // ── Acht Werte in Kürze ────────────────────────────────────────────────────
   interface Tile { label: string; value: string; sub: string; locked?: boolean; words?: boolean; title?: string }
