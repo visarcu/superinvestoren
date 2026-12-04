@@ -669,13 +669,30 @@ function LayoutContent({ children }: LayoutProps) {
   const { theme, toggleTheme, allowsThemeToggle } = useTheme()
   const { setCurrency } = useCurrency()
 
-  const { isStockPage, currentTicker } = useMemo(() => {
+  const { isStockPage, currentTicker, tickerSegment, stockSubPath } = useMemo(() => {
     const stockMatch = pathname.match(/^\/analyse\/stocks\/([a-zA-Z0-9.-]+)(.*)$/)
     return {
       isStockPage: !!stockMatch,
-      currentTicker: stockMatch?.[1]?.toUpperCase() || null
+      currentTicker: stockMatch?.[1]?.toUpperCase() || null,
+      // Kürzel in der Schreibweise der Adresse und der Rest des Pfads (z. B. "/earnings")
+      tickerSegment: stockMatch?.[1] ?? null,
+      stockSubPath: stockMatch?.[2] ?? '',
     }
   }, [pathname])
+
+  // Aktienseiten laufen kleingeschrieben (/analyse/stocks/googl), so verlinken Tabs und Seiten.
+  // Next.js 13.5 legt seinen Router-Zwischenspeicher für das Kürzel kleingeschrieben ab, vergleicht
+  // es aber mit Groß- und Kleinschreibung. Ein Klick von /analyse/stocks/GOOGL auf
+  // /analyse/stocks/googl/earnings blieb deshalb endlos hängen, ohne Fehler: Es passierte einfach
+  // nichts. Kommt jemand über eine Adresse mit Großbuchstaben (Lesezeichen, ältere Mitteilung,
+  // Suchmaschine), laden wir einmal die kleingeschriebene Adresse. Bewusst als echtes Neuladen:
+  // router.replace ändert nur die Adresse, der Router behält den Ast mit "GOOGL" und hängt beim
+  // nächsten Klick genauso (lokal nachgestellt).
+  useEffect(() => {
+    if (!tickerSegment || tickerSegment === tickerSegment.toLowerCase()) return
+    const { search, hash } = window.location
+    window.location.replace(`/analyse/stocks/${tickerSegment.toLowerCase()}${stockSubPath}${search}${hash}`)
+  }, [tickerSegment, stockSubPath])
 
   // Kopfzeile und alle Reiter einer Aktie formatieren in deren Handelswährung
   // (ULVR.L in GBP, SAP.DE in EUR, AAPL in USD). Vorher setzte nur die
@@ -898,10 +915,13 @@ function LayoutContent({ children }: LayoutProps) {
 
         {/* STOCK HEADER: eine Zeile mit Name, Kurs und Aktionen, darunter die Tab-Gruppen */}
         {isStockPage && currentTicker && (() => {
-          const stockBase = `/analyse/stocks/${currentTicker.toLowerCase()}`
+          // Links in der Schreibweise der Adresse: Ein Wechsel nur der Groß-/Kleinschreibung
+          // des Kürzels lässt die Navigation hängen (siehe oben)
+          const stockBase = `/analyse/stocks/${tickerSegment ?? currentTicker.toLowerCase()}`
+          const stockBaseLower = stockBase.toLowerCase()
           const stockPath = pathname.toLowerCase()
           const viewActive = (href: string) =>
-            href === '' ? stockPath === stockBase : stockPath === `${stockBase}${href}` || stockPath.startsWith(`${stockBase}${href}/`)
+            href === '' ? stockPath === stockBaseLower : stockPath === `${stockBaseLower}${href}` || stockPath.startsWith(`${stockBaseLower}${href}/`)
           const activeGroup = STOCK_TAB_GROUPS.find(group => group.views.some(view => viewActive(view.href))) ?? null
           const symbol = currencySymbol(tickerCurrency ?? 'USD')
           const equivalent = quote ? formatPriceWithExchangeInfo(displayPrice(quote.price)).equivalent : null

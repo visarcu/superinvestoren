@@ -628,7 +628,7 @@ export default function PolitikerPage() {
 
                 <div className="w-28 min-w-0">
                   {trade.ticker ? (
-                    <Link href={`/analyse/stocks/${trade.ticker}`} className="group/ticker">
+                    <Link href={`/analyse/stocks/${trade.ticker.toLowerCase()}`} className="group/ticker">
                       <p className="text-sm font-medium text-white group-hover/ticker:text-neutral-300 transition-colors">
                         {trade.ticker}
                       </p>
@@ -702,7 +702,7 @@ export default function PolitikerPage() {
 
                 <div className="w-28 min-w-0">
                   {trade.ticker ? (
-                    <Link href={`/analyse/stocks/${trade.ticker}`} className="group/ticker">
+                    <Link href={`/analyse/stocks/${trade.ticker.toLowerCase()}`} className="group/ticker">
                       <p className="text-sm font-medium text-white group-hover/ticker:text-neutral-300 transition-colors">
                         {trade.ticker}
                       </p>

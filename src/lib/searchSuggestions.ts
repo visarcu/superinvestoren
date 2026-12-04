@@ -291,7 +291,9 @@ function stockResult(entry: StockEntry, signedIn: boolean): SearchResult {
     subtitle: entry.name,
     // Das Terminal leitet Besucher ohne Anmeldung sofort auf die Anmeldeseite um.
     // Sie bekommen deshalb die öffentliche Aktienseite, Angemeldete die volle Analyse.
-    href: signedIn ? `/analyse/stocks/${entry.ticker}` : `/aktie/${entry.ticker.toLowerCase()}`,
+    // Aktienseiten immer kleingeschrieben verlinken, wie die Tabs der Seite: Ein Wechsel
+    // nur der Schreibweise des Kürzels lässt die Navigation hängen (siehe (terminal)/layout.tsx).
+    href: signedIn ? `/analyse/stocks/${entry.ticker.toLowerCase()}` : `/aktie/${entry.ticker.toLowerCase()}`,
   }
 }
 

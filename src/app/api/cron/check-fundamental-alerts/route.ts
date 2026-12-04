@@ -51,7 +51,7 @@ async function notify(userId: string, title: string, message: string, symbol: st
       title,
       message,
       data: { symbol },
-      href: `/analyse/stocks/${symbol}`,
+      href: `/analyse/stocks/${symbol.toLowerCase()}`,
     })
     if (!error) await sendPushNotification(userId, title, message, { symbol })
     else console.error('[FundamentalAlerts] Error creating notification:', error)

@@ -418,7 +418,7 @@ export default function PolitikerDetailPage() {
                       return (
                         <Link
                           key={ticker}
-                          href={`/analyse/stocks/${ticker}`}
+                          href={`/analyse/stocks/${ticker.toLowerCase()}`}
                           className="flex items-center justify-between py-2.5 px-2 border-b border-neutral-800/50 last:border-b-0 hover:bg-neutral-800/30 transition-colors group"
                         >
                           <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -527,7 +527,7 @@ export default function PolitikerDetailPage() {
 
                     <div className="flex-1 min-w-0">
                       {trade.ticker ? (
-                        <Link href={`/analyse/stocks/${trade.ticker}`} className="group/t">
+                        <Link href={`/analyse/stocks/${trade.ticker.toLowerCase()}`} className="group/t">
                           <p className="text-sm font-medium text-white group-hover/t:text-neutral-300 transition-colors">
                             {trade.ticker}
                           </p>
