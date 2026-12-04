@@ -7,10 +7,8 @@ import { usePathname } from 'next/navigation'
 import {
   HomeIcon,
   UsersIcon,
-  ChartBarIcon,
-  ArrowTrendingUpIcon,
+  ArrowsRightLeftIcon,
   Squares2X2Icon,
-  FireIcon,
   EyeIcon,
   Cog6ToothIcon,
   XMarkIcon,
@@ -37,19 +35,15 @@ const navSections: NavSection[] = [
     ],
   },
   {
-    label: 'Analyse',
+    label: 'Quartal',
     items: [
-      { href: '/superinvestor/insights', label: 'Market Insights', icon: ChartBarIcon },
-      { href: '/superinvestor/momentum', label: 'Momentum', icon: ArrowTrendingUpIcon },
+      { href: '/superinvestor/activity', label: 'Käufe und Verkäufe', icon: ArrowsRightLeftIcon },
       { href: '/superinvestor/sectors', label: 'Sektoren', icon: Squares2X2Icon },
     ],
   },
   {
-    label: 'Aktivität',
-    items: [
-      { href: '/superinvestor/activity', label: 'Aktivität', icon: FireIcon },
-      { href: '/superinvestor/insider', label: 'Insider Trading', icon: EyeIcon },
-    ],
+    label: 'Täglich',
+    items: [{ href: '/superinvestor/insider', label: 'Insider-Käufe', icon: EyeIcon }],
   },
 ]
 

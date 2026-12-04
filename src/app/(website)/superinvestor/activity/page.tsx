@@ -1,21 +1,24 @@
-// Investor-Aktivität (Server): Käufe/Verkäufe je Quartal vorberechnet, damit
-// Inhalt und Links im HTML stehen und kein Holdings-Paket im Browser landet.
+// Käufe und Verkäufe der Superinvestoren im neuesten Quartal (Server).
+// Frühere Quartale: activity/[quartal]. Momentum und Market Insights leiten hierher um (middleware).
 
 import type { Metadata } from 'next'
-import { buildActivityData } from '@/lib/superinvestorActivity'
-import ActivityClient from './ActivityClient'
+import { notFound } from 'next/navigation'
+import { moodHistory, quarterActivity, quarterOptions } from '@/lib/superinvestorQuarterData'
+import ActivityView from './ActivityView'
 
 export const revalidate = 3600
 
 export function generateMetadata(): Metadata {
-  const quarter = buildActivityData().quarters[0]
+  const quarter = quarterOptions()[0]?.label
   return {
-    title: `Käufe & Verkäufe der Superinvestoren${quarter ? ` im ${quarter}` : ''}`,
-    description: `Welche Aktien haben Superinvestoren${quarter ? ` im ${quarter}` : ''} gekauft und verkauft? Die größten Transaktionen je Investor laut aktuellen 13F-Filings.`,
+    title: `Käufe und Verkäufe der Superinvestoren${quarter ? ` im ${quarter}` : ''}`,
+    description: `Welche Aktien haben Buffett, Ackman & Co.${quarter ? ` im ${quarter}` : ''} gekauft und verkauft? Die meistgekauften Aktien, die größten Wetten und alle Änderungen je Investor laut 13F.`,
     alternates: { canonical: '/superinvestor/activity' },
   }
 }
 
 export default function ActivityPage() {
-  return <ActivityClient data={buildActivityData()} />
+  const data = quarterActivity()
+  if (!data) notFound()
+  return <ActivityView data={data} options={quarterOptions()} mood={moodHistory()} />
 }

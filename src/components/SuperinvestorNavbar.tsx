@@ -23,11 +23,9 @@ import { stocks } from '@/data/stocks'
 const pageTitles: Record<string, string> = {
   '/superinvestor': 'Dashboard',
   '/superinvestor/investors': 'Alle Investoren',
-  '/superinvestor/insights': 'Market Insights',
-  '/superinvestor/momentum': 'Momentum',
   '/superinvestor/sectors': 'Sektoren',
-  '/superinvestor/activity': 'Aktivität',
-  '/superinvestor/insider': 'Insider Trading',
+  '/superinvestor/activity': 'Käufe und Verkäufe',
+  '/superinvestor/insider': 'Insider-Käufe',
 }
 
 // Get investor name from slug
@@ -457,6 +455,11 @@ export default function SuperinvestorNavbar() {
         title: pageTitles[pathname],
         isSubpage: pathname !== '/superinvestor',
       }
+    }
+
+    // Frühere Quartale: /superinvestor/activity/q2-2026
+    if (pathname.startsWith('/superinvestor/activity/')) {
+      return { title: 'Käufe und Verkäufe', isSubpage: true }
     }
 
     // Check if it's an investor detail page (/superinvestor/[slug])

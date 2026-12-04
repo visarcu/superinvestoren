@@ -62,6 +62,20 @@ export function shortCompanyName(name: string): string {
   return short.trim()
 }
 
+/**
+ * Wie shortCompanyName, schneidet zusätzlich die Aktiengattung ab, die in 13F- und
+ * FMP-Namen oft mitkommt: "Astera Labs, Inc. Common Stock" → "Astera Labs",
+ * "Suncrete, Inc. Class A Common Stock" → "Suncrete", "KNOT Offshore Partners LP" → "KNOT Offshore Partners"
+ */
+export function cleanCompanyName(name: string): string {
+  let short = name
+    .replace(/\s+(Class [A-Z]\b.*|Common (Stock|Shares|Units)\b.*|Ordinary Shares\b.*|American Depositary\b.*|Sponsored ADR\b.*)$/i, '')
+    .trim()
+  short = shortCompanyName(short)
+  for (let i = 0; i < 2; i++) short = short.replace(/,?\s+(Incorporated|L\.?P\.?|LLC|SpA|Co)\.?$/i, '').trim()
+  return short || name.trim()
+}
+
 /** "YYYY-MM-DD" → "DD.MM.YYYY" */
 export function formatIsoDate(isoDate: string | null | undefined): string | null {
   if (!isoDate || !/^\d{4}-\d{2}-\d{2}/.test(isoDate)) return null

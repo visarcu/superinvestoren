@@ -14,6 +14,9 @@ const PATH_ALIASES: Record<string, string> = {
   '/datenschutz': '/privacy',
   '/preise': '/pricing',
   '/auth/reset': '/auth/forgot-password',
+  // Momentum und Market Insights sind seit Dezember 2026 in "Käufe und Verkäufe" aufgegangen
+  '/superinvestor/momentum': '/superinvestor/activity',
+  '/superinvestor/insights': '/superinvestor/activity',
 };
 
 // Dateien aus /public (Logos, Bilder, JSON) auf dem Depot-Host direkt ausliefern
@@ -137,6 +140,8 @@ export const config = {
     '/datenschutz',
     '/preise',
     '/auth/reset',
+    '/superinvestor/momentum',
+    '/superinvestor/insights',
     '/analyse/portfolio',
     '/analyse/portfolio/:path*',
     '/analyse/mein-portfolio',

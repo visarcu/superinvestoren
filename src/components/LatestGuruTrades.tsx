@@ -283,7 +283,7 @@ export default function LatestGuruTrades({ variant = 'full', limit }: Props) {
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-theme-primary">Superinvestoren Trades</h3>
             <Link
-              href="/superinvestor/insights"
+              href="/superinvestor/activity"
               className="text-xs text-theme-muted hover:text-theme-primary transition-colors"
             >
               Alle →
@@ -339,7 +339,7 @@ export default function LatestGuruTrades({ variant = 'full', limit }: Props) {
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-sm font-medium text-theme-muted uppercase tracking-wide">Letzte Käufe und Verkäufe</h3>
         <Link
-          href="/superinvestor/insights"
+          href="/superinvestor/activity"
           className="text-xs text-theme-muted hover:text-brand-light flex items-center gap-1 transition-colors"
         >
           Alle ansehen
