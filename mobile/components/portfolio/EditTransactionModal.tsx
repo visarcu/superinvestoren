@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { updateTransaction } from '../../lib/depots';
+import { bookingMessage, logBookingError, updateTransaction } from '../../lib/depots';
 import { theme, type } from '../../lib/theme';
 import type { Transaction, TxType } from './TransactionsView';
 import Field from '../ui/Field';
@@ -93,7 +93,7 @@ export default function EditTransactionModal({ transaction, onClose, onSaved }: 
 
   async function handleSave() {
     if (!transaction) return;
-    const qNum = isCash ? 1 : isSell ? Number(transaction.quantity) : parseAmount(quantity);
+    const qNum = isCash ? 1 : parseAmount(quantity);
     // Ein leeres Feld gilt wie bisher als 0 (etwa bei Einbuchungen ohne Preis)
     const pNum = price.trim() ? parseAmount(price) : 0;
     const fNum = fee.trim() ? parseAmount(fee) : 0;
@@ -133,8 +133,8 @@ export default function EditTransactionModal({ transaction, onClose, onSaved }: 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       onSaved();
     } catch (e: any) {
-      console.error(e);
-      Alert.alert('Nicht gespeichert', 'Die Änderungen konnten nicht gespeichert werden. Bitte versuche es erneut.');
+      logBookingError(e);
+      Alert.alert('Nicht gespeichert', bookingMessage(e, 'Die Änderungen konnten nicht gespeichert werden. Bitte versuche es erneut.'));
     } finally {
       setSaving(false);
     }
@@ -172,10 +172,9 @@ export default function EditTransactionModal({ transaction, onClose, onSaved }: 
                   onChangeText={setQuantity}
                   keyboardType="decimal-pad"
                   placeholder="0"
-                  // Bei Verkäufen bleibt die Stückzahl fest: Eine Änderung müsste
-                  // Stücke zum damaligen Einstand zurückbuchen, das rechnet nur die Website.
-                  editable={!isSell}
-                  hint={isSell ? 'Die Stückzahl eines Verkaufs lässt sich nur auf finclue.de ändern.' : undefined}
+                  // Weniger verkaufte Stücke kommen zum Einstand vor dem Verkauf
+                  // zurück; lässt der sich nicht bestimmen, meldet lib/depots das.
+                  // Den Hinweis auf Bestand und Bargeld trägt der Knopf unten.
                   containerStyle={{ marginBottom: 14 }}
                 />
               )}

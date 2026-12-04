@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, RefreshControl, StyleSheet, Modal, Pressable } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, RefreshControl, StyleSheet, Modal, Pressable, ActionSheetIOS, Alert, Platform } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -107,6 +107,8 @@ export default function PortfolioScreen() {
   // wäre falsch: im Depotwert steckt das Bargeld, es zählte als Gewinn.
   const [serverGain, setServerGain] = useState<{ value: number; pct: number }>({ value: 0, pct: 0 });
   const [cashPosition, setCashPosition] = useState(0);
+  // Depot ohne Positionen, aber mit Buchungen (alles verkauft): nicht "leer" nennen
+  const [hasBookings, setHasBookings] = useState(false);
   // Positionen, die mangels Kurs oder Wechselkurs zum Einstand zählen
   const [unpriced, setUnpriced] = useState<string[]>([]);
   const [divUnconverted, setDivUnconverted] = useState<string[]>([]);
@@ -242,6 +244,17 @@ export default function PortfolioScreen() {
       const data = await summaryRes.json();
 
       if (!data.holdings?.length) {
+        // Nach einem Vollverkauf stehen noch Buchungen (und oft Bargeld) im Depot
+        let booked = false;
+        if (portfolioId) {
+          const { data: tx } = await supabase
+            .from('portfolio_transactions')
+            .select('id')
+            .eq('portfolio_id', portfolioId)
+            .limit(1);
+          booked = (tx?.length ?? 0) > 0;
+        }
+        setHasBookings(booked);
         setHoldings([]); setTotalValue(data.totalValue || 0); setTotalCost(0);
         setServerGain({ value: 0, pct: 0 }); setCashPosition(Number(data.cashPosition) || 0);
         setUnpriced([]); setDivData([]); setDivUnconverted([]);
@@ -433,11 +446,33 @@ export default function PortfolioScreen() {
   });
   const siList = Object.values(siOverview).sort((a, b) => b.tickers.length - a.tickers.length);
 
-  // Kauf eintragen: das gewählte Depot mitgeben, bei "Alle Depots" fragt das Formular
-  function openAddTransaction() {
-    router.push(selectedPortfolioId
-      ? { pathname: '/add-transaction', params: { portfolioId: selectedPortfolioId } }
-      : '/add-transaction');
+  // Buchung eintragen: das gewählte Depot mitgeben, bei "Alle Depots" fragt das Formular.
+  // Aus einer Position heraus kommen Art (Kauf oder Verkauf) und Kürzel mit.
+  function openAddTransaction(preset?: { mode: 'buy' | 'sell'; symbol: string }) {
+    const params: Record<string, string> = {};
+    if (selectedPortfolioId) params.portfolioId = selectedPortfolioId;
+    if (preset) { params.mode = preset.mode; params.symbol = preset.symbol; }
+    router.push(Object.keys(params).length ? { pathname: '/add-transaction', params } : '/add-transaction');
+  }
+
+  // Langes Drücken auf eine Position: Nachkaufen, Verkaufen oder die Aktie ansehen
+  function openPositionActions(symbol: string, name: string) {
+    const actions = [
+      { label: 'Nachkaufen', run: () => openAddTransaction({ mode: 'buy', symbol }) },
+      { label: 'Verkaufen', run: () => openAddTransaction({ mode: 'sell', symbol }) },
+      { label: 'Aktie ansehen', run: () => router.push(`/stock/${symbol}`) },
+    ];
+    if (Platform.OS === 'ios') {
+      ActionSheetIOS.showActionSheetWithOptions(
+        { title: name, options: [...actions.map(a => a.label), 'Abbrechen'], cancelButtonIndex: actions.length },
+        index => { if (index < actions.length) actions[index].run(); },
+      );
+    } else {
+      Alert.alert(name, undefined, [
+        ...actions.map(a => ({ text: a.label, onPress: a.run })),
+        { text: 'Abbrechen', style: 'cancel' as const },
+      ]);
+    }
   }
 
   const tabs: { key: Tab; label: string }[] = [
@@ -602,15 +637,31 @@ export default function PortfolioScreen() {
         ) : error ? (
           <EmptyState title="Depot konnte nicht geladen werden" text={error} action="Erneut versuchen" onAction={() => { setLoading(true); loadPortfolio(); }} />
         ) : holdings.length === 0 && activeTab !== 'transaktionen' ? (
-          <View style={{ paddingHorizontal: theme.space.lg }}>
-            <EmptyState
-              mark={0}
-              title={selectedPortfolioId === null ? 'Noch keine Positionen' : `„${portfolioName}“ ist noch leer`}
-              text="Trage deinen ersten Kauf ein. Danach siehst du hier Wert, Rendite und deine Stadt."
-            />
-            <Button label="Transaktion hinzufügen" icon="add" onPress={() => openAddTransaction()} />
-            <Button label="Weiteres Depot anlegen" variant="secondary" onPress={() => router.push('/depots/neu')} style={{ marginTop: 10 }} />
-          </View>
+          selectedPortfolioId !== null && (hasBookings || Math.abs(cashPosition) >= 0.005) ? (
+            <View style={{ paddingHorizontal: theme.space.lg }}>
+              <EmptyState
+                mark={0}
+                title="Keine offenen Positionen"
+                text={cashPosition >= 0.005
+                  ? `Im Depot liegen ${fmtCurrency(cashPosition)} Bargeld. Deine bisherigen Buchungen stehen unter Transaktionen.`
+                  : cashPosition <= -0.005
+                    ? `Im Depot steht ein Bargeld-Minus von ${fmtCurrency(Math.abs(cashPosition))}. Deine bisherigen Buchungen stehen unter Transaktionen.`
+                    : 'Deine bisherigen Buchungen stehen unter Transaktionen.'}
+              />
+              <Button label="Transaktion hinzufügen" icon="add" onPress={() => openAddTransaction()} />
+              <Button label="Zu den Transaktionen" variant="secondary" onPress={() => setActiveTab('transaktionen')} style={{ marginTop: 10 }} />
+            </View>
+          ) : (
+            <View style={{ paddingHorizontal: theme.space.lg }}>
+              <EmptyState
+                mark={0}
+                title={selectedPortfolioId === null ? 'Noch keine Positionen' : `„${portfolioName}“ ist noch leer`}
+                text="Trage deinen ersten Kauf ein. Danach siehst du hier Wert, Rendite und deine Stadt."
+              />
+              <Button label="Transaktion hinzufügen" icon="add" onPress={() => openAddTransaction()} />
+              <Button label="Weiteres Depot anlegen" variant="secondary" onPress={() => router.push('/depots/neu')} style={{ marginTop: 10 }} />
+            </View>
+          )
 
         ) : activeTab === 'overview' ? (
           /* ── ÜBERBLICK TAB ── */
@@ -673,6 +724,7 @@ export default function PortfolioScreen() {
                     key={h.symbol}
                     style={[s.row, idx === arr.length - 1 && { borderBottomWidth: 0 }]}
                     onPress={() => router.push(`/stock/${h.symbol}`)}
+                    onLongPress={() => openPositionActions(h.symbol, h.displayName || h.name || h.symbol)}
                     activeOpacity={0.6}
                   >
                     <StockLogo ticker={h.symbol} size={32} borderRadius={8} />
@@ -716,6 +768,8 @@ export default function PortfolioScreen() {
                     key={h.symbol}
                     style={[s.row, isLast && { borderBottomWidth: 0 }]}
                     onPress={() => router.push(`/stock/${h.symbol}`)}
+                    onLongPress={() => openPositionActions(h.symbol, h.displayName || h.name || h.symbol)}
+                    accessibilityHint="Lange drücken zum Nachkaufen oder Verkaufen"
                     activeOpacity={0.6}
                   >
                     <StockLogo ticker={h.symbol} size={36} borderRadius={10} />
@@ -739,6 +793,7 @@ export default function PortfolioScreen() {
                 );
               })}
             </View>
+            <Text style={s.longPressHint}>Position lange drücken, um nachzukaufen oder zu verkaufen.</Text>
             <TouchableOpacity style={s.transactionBtn} onPress={() => openAddTransaction()}>
               <Ionicons name="add" size={16} color={theme.text.primary} />
               <Text style={s.transactionBtnText}>Transaktion hinzufügen</Text>
@@ -1042,6 +1097,7 @@ export default function PortfolioScreen() {
 }
 
 const s = StyleSheet.create({
+  longPressHint: { color: theme.text.tertiary, fontSize: 12.5, lineHeight: 17, marginTop: 10, textAlign: 'center' },
   container: { flex: 1, backgroundColor: theme.bg.base },
   notice: {
     color: theme.text.tertiary, fontSize: 12.5, lineHeight: 18,

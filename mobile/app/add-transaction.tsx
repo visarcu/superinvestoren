@@ -8,17 +8,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../lib/auth';
-import { detectTickerCurrency } from '../lib/currency';
+import { amountInput, loadQuoteEur, parseAmount, parseDateDE, quoteCurrency, todayDE, todayISO } from '../lib/booking';
 import { fmtPrice } from '../lib/format';
 import { searchStocks } from '../lib/api';
 import StockLogo from '../components/StockLogo';
 import Field from '../components/ui/Field';
 import Spinner from '../components/ui/Spinner';
-import { Card, SectionHeader, Button, StatRow, Chip } from '../components/ui/Controls';
-import { bookBuy, countedDepots, isSampleDepot } from '../lib/depots';
+import { Card, SectionHeader, Button, StatRow, Chip, Segmented } from '../components/ui/Controls';
+import SellForm from '../components/portfolio/SellForm';
+import { bookBuy, bookingMessage, countedDepots, isSampleDepot, logBookingError } from '../lib/depots';
 import { theme, type, tabularStyle } from '../lib/theme';
 
-const BASE_URL = 'https://finclue.de';
 const ALERTS_KEY = 'alerts_modal_shown';
 
 interface SearchSuggestion {
@@ -28,71 +28,14 @@ interface SearchSuggestion {
   type?: string;
 }
 
-/** Zahl aus einer Eingabe: "1.234,56", "1234,56" und "1234.56" bedeuten dasselbe */
-function parseAmount(input: string): number {
-  const t = input.trim().replace(/\s/g, '');
-  if (!t) return NaN;
-  const comma = t.lastIndexOf(',');
-  const dot = t.lastIndexOf('.');
-  let normalized = t;
-  if (comma >= 0 && dot >= 0) {
-    // Beide Zeichen: das letzte ist das Dezimalzeichen
-    normalized = comma > dot ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
-  } else if (comma >= 0) {
-    normalized = t.replace(',', '.');
-  } else if (t.split('.').length > 2) {
-    // Mehrere Punkte können nur Tausenderpunkte sein
-    normalized = t.replace(/\./g, '');
-  }
-  return /^(\d+\.?\d*|\.\d+)$/.test(normalized) ? parseFloat(normalized) : NaN;
-}
-
-const pad = (n: number) => String(n).padStart(2, '0');
-function todayDE() {
-  const n = new Date();
-  return `${pad(n.getDate())}.${pad(n.getMonth() + 1)}.${n.getFullYear()}`;
-}
-function todayISO() {
-  const n = new Date();
-  return `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`;
-}
-/** "24.11.2026" → "2026-11-24", bei ungültigem Datum null */
-function parseDateDE(input: string): string | null {
-  const m = input.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-  if (!m) return null;
-  const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
-  const dt = new Date(y, mo - 1, d);
-  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
-  return `${y}-${pad(mo)}-${pad(d)}`;
-}
-
-/** Währung, in der /api/quotes den Kurs liefert ('.L' kommt in Pence) */
-function quoteCurrency(quote: any): string {
-  if (typeof quote?.currency === 'string' && quote.currency) return quote.currency;
-  const detected = detectTickerCurrency(quote?.symbol || '');
-  return detected === 'GBP' ? 'GBX' : detected;
-}
-
-/** Kurs in Euro. Ohne Wechselkurs null, statt mit einem geschätzten Kurs zu rechnen. */
-async function quoteInEur(price: number, currency: string): Promise<number | null> {
-  if (currency === 'EUR') return price;
-  const from = currency === 'GBX' ? 'GBP' : currency;
-  const base = currency === 'GBX' ? price / 100 : price;
-  try {
-    const res = await fetch(`${BASE_URL}/api/exchange-rate?from=${encodeURIComponent(from)}&to=EUR`);
-    if (!res.ok) return null;
-    const data = await res.json();
-    return typeof data.rate === 'number' && data.rate > 0 ? base * data.rate : null;
-  } catch {
-    return null;
-  }
-}
-
 interface DepotOption { id: string; name: string; broker_name?: string | null }
 
 export default function AddTransactionScreen() {
   // Das Depot, aus dem die Seite geöffnet wurde. Bei "Alle Depots" fehlt die Angabe.
-  const { portfolioId: fromDepot } = useLocalSearchParams<{ portfolioId?: string }>();
+  // mode und symbol kommen aus dem Depot ("Nachkaufen" oder "Verkaufen" an einer Position).
+  const { portfolioId: fromDepot, mode: modeParam, symbol: symbolParam } =
+    useLocalSearchParams<{ portfolioId?: string; mode?: string; symbol?: string }>();
+  const [mode, setMode] = useState<'buy' | 'sell'>(modeParam === 'sell' ? 'sell' : 'buy');
   const [depots, setDepots] = useState<DepotOption[]>([]);
   const [depotsLoaded, setDepotsLoaded] = useState(false);
   const [targetId, setTargetId] = useState<string | null>(null);
@@ -144,6 +87,16 @@ export default function AddTransactionScreen() {
     return () => { cancelled = true; };
   }, [fromDepot]);
 
+  // "Nachkaufen" an einer Position: Aktie gleich laden
+  useEffect(() => {
+    if (modeParam !== 'sell' && symbolParam) {
+      setSymbol(symbolParam);
+      loadQuote(symbolParam);
+    }
+    // nur beim Öffnen
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function handleSymbolChange(text: string) {
     setSymbol(text);
     setSearchResult(null);
@@ -170,23 +123,17 @@ export default function AddTransactionScreen() {
     setSearchResult(null);
     setPriceEur(null);
     try {
-      const res = await fetch(`${BASE_URL}/api/quotes?symbols=${encodeURIComponent(sym)}`);
-      if (!res.ok) throw new Error('Netzwerkfehler');
-      const data = await res.json();
-      const found = Array.isArray(data) ? data[0] : null;
-      if (!found?.symbol) {
-        Alert.alert('Nicht gefunden', `Zu „${sym}“ gibt es keinen Kurs. Bitte prüfe das Kürzel.`);
-        return;
-      }
       // Der Einstand wird in Euro gespeichert. Der Kurs kommt in der
       // Handelswährung, deshalb vor dem Vorbelegen umrechnen. Erst danach
       // erscheint das Formular, damit die Vorbelegung keine Eingabe überschreibt.
-      const eur = typeof found.price === 'number' && found.price > 0
-        ? await quoteInEur(found.price, quoteCurrency(found))
-        : null;
-      setPriceEur(eur);
-      setPurchasePrice(eur !== null ? eur.toFixed(2).replace('.', ',') : '');
-      setSearchResult(found);
+      const loaded = await loadQuoteEur(sym);
+      if (!loaded) {
+        Alert.alert('Nicht gefunden', `Zu „${sym}“ gibt es keinen Kurs. Bitte prüfe das Kürzel.`);
+        return;
+      }
+      setPriceEur(loaded.priceEur);
+      setPurchasePrice(loaded.priceEur !== null ? amountInput(loaded.priceEur) : '');
+      setSearchResult(loaded.quote);
     } catch {
       Alert.alert('Kurs nicht geladen', 'Die Aktie konnte gerade nicht geladen werden. Bitte versuche es erneut.');
     } finally {
@@ -265,8 +212,8 @@ export default function AddTransactionScreen() {
         router.back();
       }
     } catch (e: any) {
-      console.error(e);
-      Alert.alert('Nicht gespeichert', 'Der Kauf konnte nicht gespeichert werden. Bitte versuche es erneut.');
+      logBookingError(e);
+      Alert.alert('Nicht gespeichert', bookingMessage(e, 'Der Kauf konnte nicht gespeichert werden. Bitte versuche es erneut.'));
     } finally {
       setSaving(false);
     }
@@ -328,6 +275,24 @@ export default function AddTransactionScreen() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
+          <Segmented
+            options={[{ key: 'buy', label: 'Kauf' }, { key: 'sell', label: 'Verkauf' }]}
+            value={mode}
+            onChange={setMode}
+            stretch
+            style={{ marginBottom: 24 }}
+          />
+
+          {mode === 'sell' ? (
+            <SellForm
+              depots={depots}
+              depotsLoaded={depotsLoaded}
+              targetId={targetId}
+              onTargetChange={setTargetId}
+              initialSymbol={modeParam === 'sell' ? symbolParam ?? null : null}
+              onBooked={() => router.back()}
+            />
+          ) : (<>
           {/* ── Aktie suchen ── */}
           <SectionHeader title="Aktie" />
           <View style={s.searchRow}>
@@ -475,6 +440,7 @@ export default function AddTransactionScreen() {
               />
             </View>
           )}
+          </>)}
 
           <View style={{ height: 40 }} />
         </ScrollView>

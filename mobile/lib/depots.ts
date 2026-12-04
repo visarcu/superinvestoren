@@ -18,6 +18,25 @@ export function countedDepots<T extends { broker_name?: string | null }>(depots:
   return own.length > 0 ? own : depots;
 }
 
+/**
+ * Fehler mit einer Meldung, die so in der Oberfläche stehen darf (Eingabe
+ * oder Bestand passt nicht). Datenbankfehler bleiben davon getrennt.
+ */
+export class BookingError extends Error {}
+
+/** Meldung fürs Formular: eigene Regeln wörtlich, alles andere allgemein */
+export function bookingMessage(e: unknown, fallback: string): string {
+  return e instanceof BookingError ? e.message : fallback;
+}
+
+/**
+ * Nur echte Fehler protokollieren. Eine abgelehnte Eingabe (BookingError) ist
+ * keiner; im Entwicklermodus legte sie sonst eine rote Leiste über das Formular.
+ */
+export function logBookingError(e: unknown): void {
+  if (!(e instanceof BookingError)) console.error(e);
+}
+
 export interface BuyInput {
   portfolioId: string;
   symbol: string;
@@ -71,9 +90,9 @@ async function shiftCash(portfolioId: string, delta: number): Promise<void> {
  */
 export async function bookBuy(input: BuyInput): Promise<void> {
   const { portfolioId, symbol, name, quantity, priceEur, date, fees = 0 } = input;
-  if (!(quantity > 0)) throw new Error('Die Stückzahl muss größer als 0 sein');
-  if (!(priceEur > 0)) throw new Error('Der Kaufkurs muss größer als 0 sein');
-  if (!(fees >= 0)) throw new Error('Die Gebühr darf nicht negativ sein');
+  if (!(quantity > 0)) throw new BookingError('Die Stückzahl muss größer als 0 sein');
+  if (!(priceEur > 0)) throw new BookingError('Der Kaufkurs muss größer als 0 sein');
+  if (!(fees >= 0)) throw new BookingError('Die Gebühr darf nicht negativ sein');
 
   // Die Gebühr gehört zum Einstand, wie im Web
   const priceWithFees = priceEur + fees / quantity;
@@ -151,6 +170,90 @@ export async function bookBuy(input: BuyInput): Promise<void> {
   }
 }
 
+export interface SellInput {
+  portfolioId: string;
+  symbol: string;
+  name: string;
+  quantity: number;
+  /** Verkaufskurs je Stück in Euro, ohne Gebühr */
+  priceEur: number;
+  /** Buchungsdatum als JJJJ-MM-TT */
+  date: string;
+  /** Gebühr des Verkaufs in Euro */
+  fees?: number;
+}
+
+const fmtShares = (value: number) => value.toLocaleString('de-DE', { maximumFractionDigits: 6 });
+
+/**
+ * Verkauf buchen wie im Web (sellPosition): zuerst die Buchung, danach der
+ * Bestand (Teilverkauf: weniger Stück, Durchschnittskurs bleibt; Vollverkauf:
+ * Position weg) und, wenn das Depot Geld führt, der Erlös ins Bargeld. Die
+ * Gebühr steht wie beim Import in der Spalte fee und mindert Erlös und
+ * realisierten Gewinn (lib/portfolio/metrics auf dem Server).
+ */
+export async function bookSell(input: SellInput): Promise<{ closed: boolean }> {
+  const { portfolioId, symbol, name, quantity, priceEur, date, fees = 0 } = input;
+  if (!(quantity > 0)) throw new BookingError('Die Stückzahl muss größer als 0 sein.');
+  if (!Number.isFinite(priceEur) || priceEur < 0) throw new BookingError('Bitte einen gültigen Verkaufskurs angeben.');
+  if (!(fees >= 0)) throw new BookingError('Die Gebühr darf nicht negativ sein.');
+
+  const { data: rows, error } = await supabase
+    .from('portfolio_holdings')
+    .select('id, quantity')
+    .eq('portfolio_id', portfolioId)
+    .eq('symbol', symbol)
+    .order('quantity', { ascending: false })
+    .limit(1);
+  if (error) throw error;
+  const holding = rows?.[0];
+  if (!holding) throw new BookingError('Diese Position liegt nicht im gewählten Depot.');
+  const held = num(holding.quantity);
+  if (quantity > held + EPS_SHARES) {
+    throw new BookingError(`Im Bestand sind nur ${fmtShares(held)} Stück.`);
+  }
+  if (fees > quantity * priceEur) throw new BookingError('Die Gebühr ist höher als der Verkaufserlös.');
+
+  const tracksCash = await depotTracksCash(portfolioId);
+  const total = quantity * priceEur;
+
+  const { data: tx, error: txError } = await supabase
+    .from('portfolio_transactions')
+    .insert({
+      portfolio_id: portfolioId,
+      type: 'sell',
+      symbol,
+      name,
+      quantity,
+      price: priceEur,
+      total_value: total,
+      fee: fees,
+      date,
+    })
+    .select('id')
+    .single();
+  if (txError) throw txError;
+
+  const closed = quantity >= held - EPS_SHARES;
+  try {
+    if (closed) {
+      const { error: deleteError } = await supabase.from('portfolio_holdings').delete().eq('id', holding.id);
+      if (deleteError) throw deleteError;
+    } else {
+      const { error: updateError } = await supabase
+        .from('portfolio_holdings')
+        .update({ quantity: held - quantity })
+        .eq('id', holding.id);
+      if (updateError) throw updateError;
+    }
+    if (tracksCash) await shiftCash(portfolioId, total - fees);
+  } catch (applyError) {
+    await supabase.from('portfolio_transactions').delete().eq('id', tx.id);
+    throw applyError;
+  }
+  return { closed };
+}
+
 // ---- Buchungen löschen und bearbeiten: Wirkung auf Bargeld und Bestand ----
 // Übertragen aus src/hooks/usePortfolio.ts (deleteTransaction, updateTransaction,
 // shiftHolding, cashEffect). Vorher änderte die App nur die Zeile: Ein gelöschter
@@ -202,8 +305,13 @@ function buyCost(tx: AmountFields & { fee: StoredTransactionRow['fee'] }): numbe
   return bookedAmount(tx) + Math.abs(num(tx.fee));
 }
 
-/** Kontobewegung einer Buchung aus Sicht des Bargelds, dieselbe Regel wie beim Import */
-function cashEffect(tx: StoredTransactionRow): number {
+type CashFields = AmountFields & Pick<StoredTransactionRow, 'type' | 'fee' | 'notes'>;
+
+/**
+ * Kontobewegung einer Buchung aus Sicht des Bargelds, dieselbe Regel wie beim
+ * Import. Auch die Monatssummen unter Transaktionen rechnen damit.
+ */
+export function cashEffect(tx: CashFields): number {
   const amount = bookedAmount(tx);
   const fee = Math.abs(num(tx.fee));
   switch (tx.type) {
@@ -292,14 +400,82 @@ async function shiftHolding(params: {
   if (updateError) throw updateError;
 }
 
+async function heldQuantity(portfolioId: string, symbol: string): Promise<number | null> {
+  const { data, error } = await supabase
+    .from('portfolio_holdings')
+    .select('quantity')
+    .eq('portfolio_id', portfolioId)
+    .eq('symbol', symbol)
+    .order('quantity', { ascending: false })
+    .limit(1);
+  if (error) throw error;
+  return data?.[0] ? num(data[0].quantity) : null;
+}
+
+const SELL_ONLY_ON_WEB =
+  'Den Einstand vor diesem Verkauf kann nur die Website berechnen, etwa bei Splits oder Depotüberträgen. Bitte ändere oder lösche ihn im Depot auf finclue.de.';
+
+/**
+ * Durchschnittlicher Einstand vor einem Verkauf (Durchschnittskostenmethode wie
+ * walkCostBasis im Web), nur für Verläufe aus Käufen, Verkäufen und Dividenden.
+ * Splits, Überträge und Spin-offs rechnet nur die Website; dann null.
+ */
+async function simpleSellBasis(row: StoredTransactionRow): Promise<number | null> {
+  const { data, error } = await supabase
+    .from('portfolio_transactions')
+    .select('id, type, quantity, price, total_value, fee, notes, date, created_at')
+    .eq('portfolio_id', row.portfolio_id)
+    .eq('symbol', row.symbol)
+    .order('date', { ascending: true })
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+
+  let quantity = 0;
+  let cost = 0;
+  for (const tx of (data ?? []) as Array<StoredTransactionRow & { created_at: string | null }>) {
+    if (tx.type === 'dividend') continue;
+    if (tx.type !== 'buy' && tx.type !== 'sell') return null;
+    if (tx.notes && /split|spin|kostenbasis/i.test(tx.notes)) return null;
+    const q = num(tx.quantity);
+    if (tx.type === 'buy') {
+      quantity += q;
+      cost += buyCost(tx);
+      continue;
+    }
+    if (tx.id === row.id) return quantity > EPS_SHARES && cost > 0 ? cost / quantity : null;
+    // Mehr verkauft als gekauft: Der Verlauf ist unvollständig
+    if (quantity <= EPS_SHARES) return null;
+    const sold = Math.min(q, quantity);
+    cost -= (cost / quantity) * sold;
+    quantity -= sold;
+  }
+  return null;
+}
+
+/**
+ * Kurs, zu dem die Stücke eines Verkaufs zurück ins Depot kommen. Liegt die
+ * Position noch im Depot, bleibt ihr Durchschnittskurs (shiftHolding ohne
+ * deltaCost). Ist sie weg, entsteht sie neu zum Einstand vor dem Verkauf.
+ * Läuft vor jeder Änderung, damit bei unbekanntem Einstand nichts halb passiert.
+ */
+async function sellRestorePrice(row: StoredTransactionRow, sellBasis?: number): Promise<number> {
+  if (sellBasis && sellBasis > 0) return sellBasis;
+  if (await heldQuantity(row.portfolio_id, row.symbol) !== null) return num(row.price);
+  const basis = await simpleSellBasis(row);
+  if (basis === null) throw new BookingError(SELL_ONLY_ON_WEB);
+  return basis;
+}
+
 /**
  * Buchung löschen und ihre Wirkung zurücknehmen. sellBasis ist der
  * Durchschnittskurs der Position zum Zeitpunkt des Verkaufs: Zu ihm kommen die
- * Stücke eines gelöschten Verkaufs zurück, nicht zum Verkaufskurs.
+ * Stücke eines gelöschten Verkaufs zurück, nicht zum Verkaufskurs. Ohne Angabe
+ * rechnet sellRestorePrice ihn aus.
  * Depotüberträge bleiben Bestandssache des Nutzers, wie im Web.
  */
 export async function deleteTransaction(txId: string, sellBasis?: number): Promise<void> {
   const row = await loadStoredTransaction(txId);
+  const restorePrice = row.type === 'sell' ? await sellRestorePrice(row, sellBasis) : 0;
 
   const { error } = await supabase.from('portfolio_transactions').delete().eq('id', txId);
   if (error) throw error;
@@ -314,7 +490,7 @@ export async function deleteTransaction(txId: string, sellBasis?: number): Promi
   if (row.type === 'buy') {
     await shiftHolding({ ...position, deltaQuantity: -num(row.quantity), deltaCost: -buyCost(row), fallbackPrice: num(row.price) });
   } else if (row.type === 'sell') {
-    await shiftHolding({ ...position, deltaQuantity: num(row.quantity), fallbackPrice: sellBasis && sellBasis > 0 ? sellBasis : num(row.price) });
+    await shiftHolding({ ...position, deltaQuantity: num(row.quantity), fallbackPrice: restorePrice });
   }
 }
 
@@ -333,12 +509,12 @@ export interface TransactionUpdates {
 export async function updateTransaction(txId: string, updates: TransactionUpdates, sellBasis?: number): Promise<void> {
   if (updates.date !== undefined) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(updates.date) || Number.isNaN(new Date(updates.date).getTime())) {
-      throw new Error('Bitte ein gültiges Datum angeben');
+      throw new BookingError('Bitte ein gültiges Datum angeben');
     }
   }
-  if (updates.quantity !== undefined && !(updates.quantity > 0)) throw new Error('Die Stückzahl muss größer als 0 sein');
-  if (updates.price !== undefined && (!Number.isFinite(updates.price) || updates.price < 0)) throw new Error('Bitte einen gültigen Kurs angeben');
-  if (updates.fee !== undefined && !(updates.fee >= 0)) throw new Error('Die Gebühr darf nicht negativ sein');
+  if (updates.quantity !== undefined && !(updates.quantity > 0)) throw new BookingError('Die Stückzahl muss größer als 0 sein');
+  if (updates.price !== undefined && (!Number.isFinite(updates.price) || updates.price < 0)) throw new BookingError('Bitte einen gültigen Kurs angeben');
+  if (updates.fee !== undefined && !(updates.fee >= 0)) throw new BookingError('Die Gebühr darf nicht negativ sein');
 
   const before = await loadStoredTransaction(txId);
 
@@ -354,6 +530,24 @@ export async function updateTransaction(txId: string, updates: TransactionUpdate
     payload.total_value = q * p;
   }
   const after = { ...before, ...payload } as StoredTransactionRow;
+
+  // Verkauf mit anderer Stückzahl: vorher prüfen, ob der Bestand reicht und zu
+  // welchem Kurs zurückgegebene Stücke wieder ins Depot kommen
+  let sellRestore = 0;
+  if (before.type === 'sell') {
+    const soldMore = num(after.quantity) - num(before.quantity);
+    if (soldMore > EPS_SHARES) {
+      const held = await heldQuantity(before.portfolio_id, before.symbol);
+      if (held === null) {
+        throw new BookingError('Die Position ist schon ganz verkauft, mehr Stück lassen sich nicht verkaufen.');
+      }
+      if (soldMore > held + EPS_SHARES) {
+        throw new BookingError(`Im Bestand sind nur noch ${fmtShares(held)} Stück, so viele lassen sich nicht zusätzlich verkaufen.`);
+      }
+    } else if (soldMore < -EPS_SHARES) {
+      sellRestore = await sellRestorePrice(before, sellBasis);
+    }
+  }
 
   const { error } = await supabase.from('portfolio_transactions').update(payload).eq('id', txId);
   if (error) throw error;
@@ -371,6 +565,6 @@ export async function updateTransaction(txId: string, updates: TransactionUpdate
       await shiftHolding({ ...position, deltaQuantity: quantityDelta, deltaCost: costDelta, fallbackPrice: num(after.price) });
     }
   } else if (before.type === 'sell' && Math.abs(quantityDelta) > EPS_SHARES) {
-    await shiftHolding({ ...position, deltaQuantity: -quantityDelta, fallbackPrice: sellBasis && sellBasis > 0 ? sellBasis : num(after.price) });
+    await shiftHolding({ ...position, deltaQuantity: -quantityDelta, fallbackPrice: sellRestore > 0 ? sellRestore : num(after.price) });
   }
 }

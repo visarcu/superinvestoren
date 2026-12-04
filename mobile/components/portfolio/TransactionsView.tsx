@@ -9,7 +9,7 @@ import * as Haptics from 'expo-haptics';
 import { supabase } from '../../lib/auth';
 import { theme, type, tabularStyle, perfColor } from '../../lib/theme';
 import EditTransactionModal from './EditTransactionModal';
-import { deleteTransaction } from '../../lib/depots';
+import { bookingMessage, cashEffect, deleteTransaction, logBookingError } from '../../lib/depots';
 import { Card, Button, EmptyState } from '../ui/Controls';
 import { LoadingBlock } from '../ui/QuarterMark';
 
@@ -135,6 +135,9 @@ export default function TransactionsView({ portfolioId, refreshKey = 0, onChange
           .select('id, type, symbol, name, quantity, price, total_value, fee, date, notes, portfolio_id')
           .in('portfolio_id', ids)
           .order('date', { ascending: false })
+          // Am selben Tag die jüngste Buchung oben (ein Verkauf nach dem Kauf),
+          // id hält die Seitenfolge stabil
+          .order('created_at', { ascending: false })
           .order('id', { ascending: true })
           .range(from, from + PAGE_SIZE - 1);
         if (dbErr) throw dbErr;
@@ -206,8 +209,8 @@ export default function TransactionsView({ portfolioId, refreshKey = 0, onChange
       await load();
       onChanged?.();
     } catch (e: any) {
-      console.error(e);
-      Alert.alert('Nicht gelöscht', 'Die Transaktion konnte nicht gelöscht werden. Bitte versuche es erneut.');
+      logBookingError(e);
+      Alert.alert('Nicht gelöscht', bookingMessage(e, 'Die Transaktion konnte nicht gelöscht werden. Bitte versuche es erneut.'));
     } finally {
       setDeleting(false);
     }
@@ -286,16 +289,10 @@ export default function TransactionsView({ portfolioId, refreshKey = 0, onChange
               const txs = grouped[year][month];
               const key = `${year}-${month}`;
               const isOpen = expanded.has(key);
-              // Geldfluss des Monats: Käufe und Einzahlungen fließen ab,
-              // Verkäufe, Auszahlungen und Dividenden fließen zu.
               // Kontobewegung des Monats: Einzahlungen, Verkäufe und Dividenden
-              // kommen dazu, Käufe und Auszahlungen gehen ab. Vorher zählten
-              // Einzahlung und der damit bezahlte Kauf beide als Abgang.
-              const monthTotal = txs.reduce((sum, t) => {
-                if (t.type === 'buy' || t.type === 'cash_withdrawal') return sum - txTotal(t);
-                if (t.type === 'sell' || t.type === 'cash_deposit' || t.type === 'dividend') return sum + txTotal(t);
-                return sum;
-              }, 0);
+              // kommen dazu, Käufe und Auszahlungen gehen ab, Gebühren
+              // eingerechnet (dieselbe Regel wie beim Bargeld in lib/depots)
+              const monthTotal = txs.reduce((sum, t) => sum + cashEffect(t), 0);
               return (
                 <Card key={key} style={{ marginBottom: 8 }}>
                   <TouchableOpacity
@@ -387,20 +384,15 @@ export default function TransactionsView({ portfolioId, refreshKey = 0, onChange
                   </TouchableOpacity>
                 </Card>
 
-                {sheetTx.type === 'sell' ? (
-                  // Ein gelöschter Verkauf muss die Stücke zum damaligen Einstand
-                  // zurückbuchen. Den rechnet nur die Website vollständig (Splits,
-                  // Überträge), deshalb geht das hier nicht.
-                  <Text style={s.sheetHint}>Verkäufe lassen sich in der App nicht löschen, weil dabei der Einstand der Position neu berechnet werden muss. Das geht im Depot auf finclue.de.</Text>
-                ) : (
-                  <Button
-                    label="Löschen"
-                    variant="danger"
-                    icon="trash-outline"
-                    onPress={() => { setDeleteTx(sheetTx); setActionTx(null); }}
-                    style={{ marginTop: 12 }}
-                  />
-                )}
+                {/* Ein gelöschter Verkauf bucht die Stücke zum Einstand vor dem
+                    Verkauf zurück (lib/depots); geht das nicht, kommt eine Meldung */}
+                <Button
+                  label="Löschen"
+                  variant="danger"
+                  icon="trash-outline"
+                  onPress={() => { setDeleteTx(sheetTx); setActionTx(null); }}
+                  style={{ marginTop: 12 }}
+                />
                 <Button label="Abbrechen" variant="secondary" onPress={() => setActionTx(null)} style={{ marginTop: 10 }} />
               </>
             )}
@@ -423,7 +415,9 @@ export default function TransactionsView({ portfolioId, refreshKey = 0, onChange
             <View style={s.sheetHandle} />
             <Text style={s.sheetTitle}>Transaktion löschen?</Text>
             <Text style={s.sheetText}>
-              Die Transaktion wird endgültig gelöscht. Bestand und Bargeld des Depots werden angepasst.
+              {deleteTx?.type === 'sell'
+                ? 'Der Verkauf wird endgültig gelöscht. Die Stücke kommen zurück ins Depot, das Bargeld wird angepasst.'
+                : 'Die Transaktion wird endgültig gelöscht. Bestand und Bargeld des Depots werden angepasst.'}
             </Text>
             <Button label="Transaktion löschen" variant="danger" icon="trash-outline" onPress={handleDelete} loading={deleting} style={{ marginTop: 20 }} />
             <Button label="Abbrechen" variant="secondary" onPress={() => setDeleteTx(null)} disabled={deleting} style={{ marginTop: 10 }} />
@@ -445,7 +439,6 @@ const s = StyleSheet.create({
   summaryValue: { color: theme.text.primary, fontSize: 15, fontWeight: theme.weight.medium, ...tabularStyle },
 
   // Realisierte Gewinne
-  sheetHint: { color: theme.text.tertiary, fontSize: 12.5, lineHeight: 18, marginTop: 14 },
 
   // Jahr und Monat
   yearLabel: { ...type.meta, fontSize: 12, color: theme.text.secondary, marginBottom: 8, paddingHorizontal: 4 },
