@@ -195,14 +195,13 @@ Der Hinweis auf den Löschweg spart erfahrungsgemäß eine Rückfrage: Der Prüf
 
 Nötig ist ein Satz für 6,9 Zoll (1320 × 2868). Apple verkleinert ihn für die anderen Größen. Drei bis zehn Bilder.
 
-Fünf Bilder liegen fertig in `mobile/store-screenshots/6.9-zoll/` (der Ordner wird nicht eingecheckt):
+Sechs Bilder liegen fertig in `mobile/store-screenshots/6.9-zoll/` (der Ordner wird nicht eingecheckt):
 
 1. `01-depot.png`: Depot mit Wert, Rendite und Wertverlauf
 2. `02-allokation.png`: die Allokation als Stadt
 3. `03-investor.png`: Warren Buffett mit Stadt und größten Positionen
 4. `04-aktie.png`: Aktienseite mit Chart und Kennzahlen
 5. `05-finclue-ai.png`: Finclue AI mit Grafik
+6. `06-investoren.png`: Investoren-Übersicht mit der Stadt der meistgehaltenen Aktien und der Aktivitätsliste
 
 Die Bilder zeigen das Beispieldepot und öffentliche Daten, keine eigenen Positionen. Aufgenommen sind sie auf dem iPhone 17 Pro (1206 × 2622) und um 9 % auf das Pflichtformat vergrößert; das Seitenverhältnis ist dasselbe. Wer sie ganz scharf will, nimmt sie auf einem iPhone 17 Pro Max neu auf.
-
-Ein sechstes Bild der Investoren-Übersicht lohnt sich, sobald die korrigierte Aktivitätsliste (`/api/guru-trades`) live ist.
