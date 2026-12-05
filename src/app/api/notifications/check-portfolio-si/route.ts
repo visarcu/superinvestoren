@@ -6,6 +6,7 @@ import holdingsHistory from '@/data/holdings'
 import { stocks } from '@/data/stocks'
 import { investors } from '@/data/investors'
 import { SAMPLE_DEPOT_BROKER_NAME, countedDepots } from '@/lib/sampleDepotShared'
+import { moveChip, siMovesHeadline, sortMoves } from '@/lib/notificationDisplay'
 
 // TEST MODE: Only send notifications to this user. Set to null to send to all.
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -218,47 +219,15 @@ async function handleCheck(queryTestUserId: string | null = null) {
 
         if (existing) continue // Already notified
 
-        // Build notification
-        const buyers = tickerMoves.filter(m => m.moveType === 'neu_gekauft' || m.moveType === 'aufgestockt')
-        const sellers = tickerMoves.filter(m => m.moveType === 'reduziert' || m.moveType === 'verkauft')
-
-        let title: string
-        let message: string
-
-        if (tickerMoves.length >= 3) {
-          // Multi-investor move
-          if (buyers.length > sellers.length) {
-            title = `🔥 ${tickerMoves.length} Superinvestoren kaufen ${ticker}`
-            message = `${buyers.map(m => m.investorName).join(', ')} stocken ihre ${ticker}-Position auf.`
-          } else if (sellers.length > buyers.length) {
-            title = `⚠️ ${tickerMoves.length} Superinvestoren verkaufen ${ticker}`
-            message = `${sellers.map(m => m.investorName).join(', ')} reduzieren ihre ${ticker}-Position.`
-          } else {
-            title = `🤔 ${tickerMoves.length} Superinvestoren bewegen ${ticker}`
-            message = `Gemischte Signale: ${buyers.length} kaufen, ${sellers.length} verkaufen.`
-          }
-        } else {
-          // Single or few investors
-          const move = tickerMoves[0]
-          const actionText = {
-            neu_gekauft: 'hat eine neue Position in',
-            aufgestockt: 'hat',
-            reduziert: 'hat',
-            verkauft: 'hat',
-          }[move.moveType]
-
-          const suffix = {
-            neu_gekauft: 'eröffnet',
-            aufgestockt: `aufgestockt (+${Math.abs(move.changePercent).toFixed(0)}%)`,
-            reduziert: `reduziert (${move.changePercent.toFixed(0)}%)`,
-            verkauft: 'komplett verkauft',
-          }[move.moveType]
-
-          title = `${move.investorName} ${actionText} ${ticker} ${suffix}`
-          message = tickerMoves.length > 1
-            ? `Weitere: ${tickerMoves.slice(1).map(m => `${m.investorName} (${m.moveType})`).join(', ')}`
-            : `${ticker} ist in deinem Portfolio. Prüfe die Auswirkungen.`
-        }
+        // Text über lib/notificationDisplay: ehrlich gezählt (früher "5 Superinvestoren kaufen",
+        // obwohl einer davon verkaufte), ohne Emoji, Investoren ohne Firmennamen
+        const storedMoves = tickerMoves.map(m => ({ investor: m.investorName, type: m.moveType, changePercent: m.changePercent }))
+        const title = siMovesHeadline(ticker, storedMoves)
+        const chips = sortMoves(storedMoves).map(moveChip)
+        const message = `${chips
+          .slice(0, 6)
+          .map(c => `${c.label} ${c.value}`)
+          .join(', ')}${chips.length > 6 ? ` und ${chips.length - 6} weitere` : ''}. ${ticker} ist in deinem Depot.`
 
         // Create notification
         const { error: insertError } = await supabaseService
