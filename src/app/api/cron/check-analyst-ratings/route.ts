@@ -67,7 +67,7 @@ async function createInAppNotification(
   message: string,
   data: object,
   href: string
-) {
+): Promise<boolean> {
   const { error } = await supabaseService.from('notifications').insert({
     user_id: userId,
     type: 'analyst_rating',
@@ -78,9 +78,59 @@ async function createInAppNotification(
   })
   if (error) {
     console.error('[AnalystRatings] In-app notification error:', error)
-    return
+    return false
   }
   await sendPushNotification(userId, title, message, data)
+  return true
+}
+
+// Eine Bewertung = Aktie, Analystenhaus, Tag der Veröffentlichung, neue Note.
+// Dieselbe Normalisierung steckt in der Bereinigungs-SQL (upper/lower/btrim/left 10).
+function gradingKey(
+  symbol: string,
+  company: string | null | undefined,
+  publishedDate: string | null | undefined,
+  newGrade: string | null | undefined,
+): string {
+  return [
+    symbol.toUpperCase(),
+    (company ?? '').trim().toLowerCase(),
+    (publishedDate ?? '').slice(0, 10),
+    (newGrade ?? '').trim().toLowerCase(),
+  ].join('|')
+}
+
+// Welche Bewertungen dieser Aktie stehen bei den Konten schon in der Inbox?
+// Die Inbox selbst ist die Entdoppelung je Konto (Nutzer können Meldungen nicht löschen).
+// Liefert `${userId}|${gradingKey}`. Wirft bei Lesefehlern, damit der Lauf die Aktie
+// auslässt, statt alle Bewertungen erneut zu melden.
+async function loadNotifiedKeys(symbol: string, userIds: string[], since: Date): Promise<Set<string>> {
+  const keys = new Set<string>()
+  if (userIds.length === 0) return keys
+
+  // Eine Meldung entsteht frühestens bei Veröffentlichung der Bewertung (>= since);
+  // eine Woche Puffer für Zeitzonen und Datumsformate von FMP.
+  const from = new Date(since.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString()
+  const PAGE = 1000
+  for (let offset = 0; ; offset += PAGE) {
+    const { data, error } = await supabaseService
+      .from('notifications')
+      .select('id, user_id, data')
+      .eq('type', 'analyst_rating')
+      .eq('data->>symbol', symbol)
+      .in('user_id', userIds)
+      .gte('created_at', from)
+      .order('id', { ascending: true })
+      .range(offset, offset + PAGE - 1)
+    if (error) throw new Error(`notifications read failed: ${error.message}`)
+
+    for (const row of data ?? []) {
+      const d = (row.data ?? {}) as Record<string, string | null | undefined>
+      keys.add(`${row.user_id}|${gradingKey(symbol, d.gradingCompany, d.publishedDate, d.newGrade)}`)
+    }
+    if (!data || data.length < PAGE) break
+  }
+  return keys
 }
 
 const ANALYST_EMAIL_TEST_MODE = false // set true to redirect all emails to ANALYST_EMAIL_TEST_ADDRESS
@@ -306,9 +356,10 @@ async function handleCheck(queryTestUserId: string | null = null) {
   }
 
   // ── 3. Determine lookback window ──────────────────────────────────────────
-  // Test mode: 30 Tage, damit garantiert was gefunden wird
-  // Production: 48h um Wochenenden/Feiertage abzudecken ohne Duplikate zu erzeugen
-  const lookbackHours = testUserId ? 30 * 24 : 48
+  // Test mode: 30 Tage, damit garantiert was gefunden wird.
+  // Production: 4 Tage, damit Bewertungen von Freitag nach dem Lauf und Feiertage
+  // am Montag noch ankommen. Doppelte verhindert die Entdoppelung je Konto (Schritt 4).
+  const lookbackHours = testUserId ? 30 * 24 : 96
   const since = new Date(Date.now() - lookbackHours * 60 * 60 * 1000)
 
   const symbols = [...symbolToUsers.keys()]
@@ -317,6 +368,7 @@ async function handleCheck(queryTestUserId: string | null = null) {
   let totalNotified = 0
   let totalNew = 0
   let totalEmailsSent = 0
+  const dedupeFailedSymbols: string[] = []
   const emailDigestByUser = new Map<string, AnalystDigestItem[]>()
 
   // ── 4. Process each symbol ────────────────────────────────────────────────
@@ -329,38 +381,28 @@ async function handleCheck(queryTestUserId: string | null = null) {
 
     if (notifiable.length === 0) continue
 
+    // Users who watch this symbol and haven't disabled the feature
+    const usersToNotify = [...(symbolToUsers.get(symbol) ?? [])]
+      .filter((uid) => !disabledUsers.has(uid))
+    if (usersToNotify.length === 0) continue
+
+    // Entdoppelung je Konto, auch im Testmodus: jede Bewertung nur einmal pro Konto.
+    // Lesefehler: Aktie in diesem Lauf auslassen und den Lauf als fehlerhaft melden.
+    let alreadyNotified: Set<string>
+    try {
+      alreadyNotified = await loadNotifiedKeys(symbol, usersToNotify, since)
+    } catch (e) {
+      console.error(`[AnalystRatings] Dedupe read failed for ${symbol}, skipping symbol this run:`, e)
+      dedupeFailedSymbols.push(symbol)
+      continue
+    }
+
     for (const grading of notifiable) {
-      // Build a stable deduplication key
-      const dateStr = grading.publishedDate.slice(0, 10)
-      const actionKey = `${symbol}_${grading.gradingCompany}_${dateStr}_${grading.action}`
-        .toLowerCase()
-        .replace(/\s+/g, '_')
-
-      // Check if already seen — skip dedupe in test mode so we can re-test
-      if (!testUserId) {
-        const { data: existing } = await supabaseService
-          .from('analyst_actions_seen')
-          .select('action_key')
-          .eq('action_key', actionKey)
-          .maybeSingle()
-
-        if (existing) continue // already notified
-      }
+      const key = gradingKey(symbol, grading.gradingCompany, grading.publishedDate, grading.newGrade)
+      const recipients = usersToNotify.filter((uid) => !alreadyNotified.has(`${uid}|${key}`))
+      if (recipients.length === 0) continue
 
       totalNew++
-
-      // Mark as seen (only in production mode, not during testing)
-      if (!testUserId) {
-        await supabaseService.from('analyst_actions_seen').insert({
-          action_key: actionKey,
-          symbol,
-          grading_company: grading.gradingCompany,
-          action_type: normalizeAction(grading.action),
-          new_grade: grading.newGrade,
-          previous_grade: grading.previousGrade,
-          published_date: dateStr,
-        })
-      }
 
       // Build notification texts (German)
       const label = actionLabel(grading.action)
@@ -389,12 +431,11 @@ async function handleCheck(queryTestUserId: string | null = null) {
       }
       const href = `/analyse/stocks/${symbol.toLowerCase()}/ratings`
 
-      // Notify each user who watches this symbol and hasn't disabled the feature
-      const usersToNotify = [...(symbolToUsers.get(symbol) ?? [])]
-        .filter((uid) => !disabledUsers.has(uid))
-
-      for (const userId of usersToNotify) {
-        await createInAppNotification(userId, title, message, notifData, href)
+      for (const userId of recipients) {
+        const created = await createInAppNotification(userId, title, message, notifData, href)
+        if (!created) continue // nächster Lauf versucht es erneut
+        // FMP liefert dieselbe Bewertung mitunter doppelt: im selben Lauf nur einmal melden
+        alreadyNotified.add(`${userId}|${key}`)
 
         // Send at most one analyst email per user and cron run.
         const email = userEmailMap.get(userId)
@@ -426,16 +467,18 @@ async function handleCheck(queryTestUserId: string | null = null) {
   }
 
   console.log(
-    `[AnalystRatings] Done: ${symbols.length} symbols checked, ${totalNew} new actions, ${totalNotified} notifications sent, ${totalEmailsSent} emails sent`
+    `[AnalystRatings] Done: ${symbols.length} symbols checked, ${totalNew} new actions, ${totalNotified} notifications sent, ${totalEmailsSent} emails sent, ${dedupeFailedSymbols.length} symbols skipped (dedupe read failed)`
   )
 
+  const ok = dedupeFailedSymbols.length === 0
   return NextResponse.json({
-    success: true,
+    success: ok,
     symbolsChecked: symbols.length,
     newActions: totalNew,
     notificationsSent: totalNotified,
     emailsSent: totalEmailsSent,
-  })
+    dedupeFailedSymbols,
+  }, { status: ok ? 200 : 500 })
 }
 
 export async function GET(request: NextRequest) {
