@@ -12,6 +12,7 @@ import { Resend } from 'resend'
 import { countedDepots } from '@/lib/sampleDepotShared'
 import {
   type AnalystDigestItem,
+  type FMPGrading,
   buildAnalystDigestEmail,
   fetchRecentGradings,
   gradingKey,
@@ -221,6 +222,7 @@ async function handleCheck(queryTestUserId: string | null = null) {
   let totalNew = 0
   let totalEmailsSent = 0
   const dedupeFailedSymbols: string[] = []
+  const fmpFailedSymbols: string[] = []
   const emailDigestByUser = new Map<string, AnalystDigestItem[]>()
 
   // ── 4. Process each symbol ────────────────────────────────────────────────
@@ -228,7 +230,15 @@ async function handleCheck(queryTestUserId: string | null = null) {
     // Rate-limit: 150ms between FMP calls (stays well under 10 req/s)
     await new Promise((r) => setTimeout(r, 150))
 
-    const gradings = await fetchRecentGradings(symbol, since, FMP_API_KEY)
+    let gradings: FMPGrading[]
+    try {
+      gradings = await fetchRecentGradings(symbol, since, FMP_API_KEY)
+    } catch (e) {
+      // FMP gestört: nicht als "keine Bewertung" werten; der Rückblick holt es im nächsten Lauf nach
+      console.warn(`[AnalystRatings] FMP unavailable for ${symbol}, skipping symbol this run:`, e)
+      fmpFailedSymbols.push(symbol)
+      continue
+    }
     const notifiable = gradings.filter((g) => isNotifiableAction(g.action))
 
     if (notifiable.length === 0) continue
@@ -308,7 +318,7 @@ async function handleCheck(queryTestUserId: string | null = null) {
   }
 
   console.log(
-    `[AnalystRatings] Done: ${symbols.length} symbols checked, ${totalNew} new actions, ${totalNotified} notifications sent, ${totalEmailsSent} emails sent, ${dedupeFailedSymbols.length} symbols skipped (dedupe read failed)`
+    `[AnalystRatings] Done: ${symbols.length} symbols checked, ${totalNew} new actions, ${totalNotified} notifications sent, ${totalEmailsSent} emails sent, ${dedupeFailedSymbols.length} symbols skipped (dedupe read failed), ${fmpFailedSymbols.length} skipped (FMP unavailable)`
   )
 
   const ok = dedupeFailedSymbols.length === 0
@@ -319,6 +329,7 @@ async function handleCheck(queryTestUserId: string | null = null) {
     notificationsSent: totalNotified,
     emailsSent: totalEmailsSent,
     dedupeFailedSymbols,
+    fmpFailedSymbols,
   }, { status: ok ? 200 : 500 })
 }
 

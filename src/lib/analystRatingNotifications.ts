@@ -4,17 +4,35 @@
 // FMP-Abruf, Auswahl der meldepflichtigen Bewertungen, Schlüssel für die
 // Entdoppelung, Texte für Inbox/Push und die Sammelmail.
 // Genutzt von /api/cron/check-analyst-ratings.
+//
+// Quelle ist FMP stable/grades. Das ältere api/v4/upgrades-downgrades ordnet
+// Sammelartikel ("Wall Street's top analyst calls", "Midday Fly By") einzelnen
+// Aktien zu: am 01.12.2026 standen dort fünf META-Herabstufungen, die zu
+// anderen Aktien gehörten. stable/grades liefert nur Datum, Haus, Noten, Aktion.
+
+import { fetchFmpJson } from '@/lib/marketData/fmpRequest'
 
 export interface FMPGrading {
   symbol: string
+  /** Tag der Bewertung, YYYY-MM-DD */
   publishedDate: string
   gradingCompany: string
   action: string
   previousGrade: string
   newGrade: string
-  newsURL?: string
-  newsTitle?: string
 }
+
+interface FmpStableGrade {
+  symbol?: string
+  date?: string
+  gradingCompany?: string
+  previousGrade?: string | null
+  newGrade?: string | null
+  action?: string | null
+}
+
+/** FMP gestört (Limit, Serverfehler, Zeitüberschreitung): Aktie in diesem Lauf nicht als "keine Bewertung" werten */
+export class FmpOutageError extends Error {}
 
 export interface AnalystDigestItem {
   symbol: string
@@ -78,21 +96,25 @@ export function gradingTexts(symbol: string, grading: FMPGrading) {
   return { label, title, message, gradeChange }
 }
 
+// Bewertungen ab dem Kalendertag von `since` (UTC). Wirft FmpOutageError bei Störung;
+// eine unbekannte Aktie (403/404, leere Liste) ergibt [].
 export async function fetchRecentGradings(symbol: string, since: Date, apiKey: string): Promise<FMPGrading[]> {
-  const url = `https://financialmodelingprep.com/api/v4/upgrades-downgrades?symbol=${symbol}&apikey=${apiKey}`
-  const res = await fetch(url, { next: { revalidate: 0 } })
-  if (!res.ok) {
-    console.warn(`[AnalystRatings] FMP error for ${symbol}: ${res.status}`)
-    return []
-  }
-  const data: FMPGrading[] = await res.json()
+  const url = `https://financialmodelingprep.com/stable/grades?symbol=${encodeURIComponent(symbol)}&apikey=${apiKey}`
+  const { data, outage } = await fetchFmpJson(url)
+  if (outage) throw new FmpOutageError(`FMP grades outage for ${symbol}`)
   if (!Array.isArray(data)) return []
 
-  const sinceTime = since.getTime()
-  return data.filter((g) => {
-    if (!g.publishedDate) return false
-    return new Date(g.publishedDate).getTime() >= sinceTime
-  })
+  const sinceDay = since.toISOString().slice(0, 10)
+  return (data as FmpStableGrade[])
+    .filter((g) => typeof g.date === 'string' && g.date.slice(0, 10) >= sinceDay && !!g.gradingCompany)
+    .map((g) => ({
+      symbol,
+      publishedDate: g.date!.slice(0, 10),
+      gradingCompany: g.gradingCompany!.trim(),
+      action: g.action ?? '',
+      previousGrade: g.previousGrade ?? '',
+      newGrade: g.newGrade ?? '',
+    }))
 }
 
 function escapeHtml(value: string | undefined | null): string {
@@ -118,10 +140,7 @@ export function buildAnalystDigestEmail(
     const actionBg = label === 'Hochgestuft' ? '#f0fdf4' : '#fef2f2'
     const actionBorder = label === 'Hochgestuft' ? '#bbf7d0' : '#fecaca'
     const stockUrl = `https://finclue.de/analyse/stocks/${symbol.toLowerCase()}/ratings`
-    const date = new Date(grading.publishedDate).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })
-    const articleLink = grading.newsURL
-      ? `<a href="${escapeHtml(grading.newsURL)}" style="color:#6b7280;font-size:12px;text-decoration:underline;">Artikel lesen</a>`
-      : ''
+    const date = new Date(grading.publishedDate).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
     return `
       <div style="border:1px solid #e5e7eb;border-radius:8px;padding:18px;margin-bottom:14px;">
@@ -145,13 +164,8 @@ export function buildAnalystDigestEmail(
           `}
         </div>
 
-        ${grading.newsTitle ? `
-          <p style="color:#6b7280;font-size:13px;line-height:1.5;margin:0 0 10px;">${escapeHtml(grading.newsTitle)}</p>
-        ` : ''}
-
         <div style="display:flex;gap:14px;align-items:center;">
           <a href="${stockUrl}" style="color:#111827;font-size:13px;font-weight:600;text-decoration:underline;">In Finclue öffnen</a>
-          ${articleLink}
         </div>
       </div>`
   }).join('')
