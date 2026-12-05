@@ -74,31 +74,43 @@ function getStockName(position: any): string {
   return stock?.name || position.name || 'Unknown'
 }
 
+// Eine Meldung führt dieselbe Aktie oft in mehreren Zeilen (Berkshire meldet je
+// Tochtergesellschaft). Stück und Wert werden deshalb je Kürzel addiert, wie auf
+// den Investor-Seiten (mergePositions). Vorher blieb je Kürzel nur die letzte
+// Zeile stehen: VeriSign bei Buffett fiel von 8,99 auf 5,92 Mio. Stück und
+// erschien als "Aufgestockt +508 %", weil 5,92 Mio. gegen die letzte Zeile des
+// Vorquartals (0,97 Mio.) gerechnet wurde.
+function mergeByTicker(positions: any[]): Map<string, any> {
+  const merged = new Map<string, any>()
+  positions.forEach((pos: any) => {
+    const ticker = getTicker(pos)
+    if (!ticker) return
+    const existing = merged.get(ticker)
+    if (existing) {
+      existing.shares += pos.shares || 0
+      existing.value += pos.value || 0
+    } else {
+      merged.set(ticker, { ...pos, shares: pos.shares || 0, value: pos.value || 0 })
+    }
+  })
+  return merged
+}
+
 function calculateTrades(): Trade[] {
   const investorBestTrade = new Map<string, Trade>()
-  
+
   Object.entries(holdingsHistory).forEach(([investorSlug, snapshots]) => {
     if (!snapshots || snapshots.length < 2) return
-    
+
     const currentSnapshot = snapshots[snapshots.length - 1]
     const previousSnapshot = snapshots[snapshots.length - 2]
-    
+
     if (!currentSnapshot?.data?.positions || !previousSnapshot?.data?.positions) return
-    
-    const currentPositions = new Map<string, any>()
-    const previousPositions = new Map<string, any>()
+
+    const currentPositions = mergeByTicker(currentSnapshot.data.positions)
+    const previousPositions = mergeByTicker(previousSnapshot.data.positions)
     const investorTrades: Trade[] = []
-    
-    currentSnapshot.data.positions.forEach((pos: any) => {
-      const ticker = getTicker(pos)
-      if (ticker) currentPositions.set(ticker, pos)
-    })
-    
-    previousSnapshot.data.positions.forEach((pos: any) => {
-      const ticker = getTicker(pos)
-      if (ticker) previousPositions.set(ticker, pos)
-    })
-    
+
     // Neue Positionen (NEW)
     currentPositions.forEach((currentPos, ticker) => {
       if (!previousPositions.has(ticker) && currentPos.value > 1000000) {
@@ -121,7 +133,8 @@ function calculateTrades(): Trade[] {
     // Erhöhte/Reduzierte Positionen
     currentPositions.forEach((currentPos, ticker) => {
       const previousPos = previousPositions.get(ticker)
-      if (previousPos) {
+      // Ohne Stückzahl auf einer der beiden Seiten gibt es keine Veränderung in Prozent
+      if (previousPos && previousPos.shares > 0 && currentPos.shares > 0) {
         const sharesDelta = currentPos.shares - previousPos.shares
         const percentChange = ((sharesDelta / previousPos.shares) * 100)
         const pricePerShare = currentPos.value / currentPos.shares

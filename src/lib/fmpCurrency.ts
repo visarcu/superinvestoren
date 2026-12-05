@@ -88,6 +88,126 @@ export function isForeignReporting(info: ReportingCurrencyInfo): boolean {
   return !!(info.reportedCurrency && info.tradingCurrency && info.reportedCurrency !== info.tradingCurrency)
 }
 
+// ─── Währung der Analystenschätzungen ────────────────────────────────────────
+//
+// FMP liefert die Schätzungen nicht durchgehend in der Berichtswährung. Bei
+// Alibaba und NetEase steht der Umsatz in CNY, der Gewinn je Aktie (und der
+// daraus abgeleitete Gewinn) aber schon in USD je ADS; bei JD, PDD, Baidu, TSM
+// oder Novo Nordisk steht alles in der Berichtswährung. Wer pauschal umrechnet,
+// rechnet bei Alibaba zweimal: aus 6,38 USD wurden 0,96 USD und aus einem
+// erwarteten KGV von rund 13 eines von 89.
+//
+// Erkannt wird das an den abgeschlossenen Jahren: Dort liegen Schätzung und
+// Ist-Wert vor. Stehen beide in derselben Währung, liegt ihr Verhältnis nahe 1,
+// steht die Schätzung schon in der Kurswährung, liegt es nahe am Devisenkurs.
+
+export type EstimateGroup = 'revenue' | 'netIncome' | 'eps'
+export type EstimateUnits = Record<EstimateGroup, 'reported' | 'trading'>
+
+const REPORTED_UNITS: EstimateUnits = { revenue: 'reported', netIncome: 'reported', eps: 'reported' }
+
+// Unterhalb von Faktor 2 (EUR/USD, USD/GBP, CHF/USD) liegen "gleiche Währung"
+// und "schon umgerechnet" zu dicht beieinander: Schätzung und Ist-Wert weichen
+// allein durch bereinigte Gewinne oft um 20 bis 40 % ab. Dann bleibt es bei der
+// Berichtswährung.
+const MIN_LOG_FX = Math.log(2)
+
+/** Gruppe eines FMP-Schätzfelds (estimatedEpsAvg → eps); null für andere Felder */
+export function estimateGroupOf(key: string): EstimateGroup | null {
+  if (!key.startsWith('estimated')) return null
+  if (key.startsWith('estimatedEps')) return 'eps'
+  if (key.startsWith('estimatedNetIncome')) return 'netIncome'
+  return 'revenue'
+}
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b)
+  const mid = Math.floor(sorted.length / 2)
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2
+}
+
+/**
+ * Bestimmt je Feldgruppe, ob FMP die Schätzungen in der Berichts- oder schon in
+ * der Kurswährung liefert. `actuals` sind Jahresabschlüsse (GuV) in der
+ * Berichtswährung, `fxToTrading` der Faktor Berichts- → Kurswährung.
+ */
+export function detectEstimateUnits(
+  estimates: Array<Record<string, any>>,
+  actuals: Array<Record<string, any>>,
+  fxToTrading: number | null,
+): EstimateUnits {
+  if (fxToTrading == null || !(fxToTrading > 0)) return { ...REPORTED_UNITS }
+  const logFx = Math.log(fxToTrading)
+  if (Math.abs(logFx) < MIN_LOG_FX) return { ...REPORTED_UNITS }
+
+  const estimateByYear = new Map<string, Record<string, any>>()
+  for (const e of estimates) {
+    if (typeof e?.date === 'string') estimateByYear.set(e.date.slice(0, 4), e)
+  }
+
+  const decide = (estimateKey: string, actualKey: string): 'reported' | 'trading' | null => {
+    const logRatios: number[] = []
+    for (const a of actuals) {
+      if (typeof a?.date !== 'string') continue
+      const est = estimateByYear.get(a.date.slice(0, 4))?.[estimateKey]
+      const act = a[actualKey]
+      if (typeof est !== 'number' || typeof act !== 'number') continue
+      const ratio = est / act
+      // Vorzeichenwechsel (Verlust erwartet, Gewinn gemeldet) sagt nichts über die Währung
+      if (!Number.isFinite(ratio) || ratio <= 0) continue
+      logRatios.push(Math.log(ratio))
+    }
+    if (logRatios.length < 2) return null
+    const m = median(logRatios)
+    return Math.abs(m - logFx) < Math.abs(m) ? 'trading' : 'reported'
+  }
+
+  const eps = decide('estimatedEpsAvg', 'epsdiluted') ?? 'reported'
+  return {
+    revenue: decide('estimatedRevenueAvg', 'revenue') ?? 'reported',
+    // FMP leitet den geschätzten Gewinn aus Gewinn je Aktie mal Aktienzahl ab;
+    // ohne eigenes Ergebnis (Verlustjahre) gilt deshalb das der Gewinne je Aktie.
+    netIncome: decide('estimatedNetIncomeAvg', 'netIncome') ?? eps,
+    eps,
+  }
+}
+
+/**
+ * Bringt rohe FMP-Schätzungen einheitlich in die Berichtswährung: Felder, die
+ * FMP schon in der Kurswährung liefert, werden zurückgerechnet. Danach gilt für
+ * alle Abnehmer wieder eine Regel (Wert mal fxToTrading ergibt Kurswährung),
+ * und die Werte passen zu den historischen Zahlen in den Charts.
+ *
+ * Bei gleicher Währung, fehlendem Devisenkurs oder zu nahem Kurs (siehe
+ * MIN_LOG_FX) kommen die Zeilen unverändert zurück, ohne weiteren FMP-Abruf.
+ */
+export async function normalizeEstimatesToReported<T extends Record<string, any>>(
+  ticker: string,
+  apiKey: string,
+  estimates: T[],
+  info: ReportingCurrencyInfo,
+): Promise<T[]> {
+  const fx = info.fxToTrading
+  if (!isForeignReporting(info) || fx == null || !(fx > 0)) return estimates
+  if (Math.abs(Math.log(fx)) < MIN_LOG_FX || estimates.length === 0) return estimates
+
+  // Fehlen die Ist-Werte (FMP-Störung), bleibt es bei der Berichtswährung
+  const actuals = await fmpJson(`/income-statement/${ticker}?limit=6`, apiKey).catch(() => null)
+  if (!Array.isArray(actuals)) return estimates
+
+  const units = detectEstimateUnits(estimates, actuals, fx)
+  if (units.revenue === 'reported' && units.netIncome === 'reported' && units.eps === 'reported') return estimates
+
+  return estimates.map(row => {
+    const out: Record<string, any> = { ...row }
+    for (const [key, value] of Object.entries(row)) {
+      const group = estimateGroupOf(key)
+      if (group && units[group] === 'trading' && typeof value === 'number') out[key] = value / fx
+    }
+    return out as T
+  })
+}
+
 // In Income-, Balance- und Cashflow-Statements ist jede Zahl ein Geldbetrag
 // außer Quoten (grossProfitRatio, ebitdaratio …) und Aktienzahlen.
 const STATEMENT_NON_MONETARY = /ratio|shsout|shares/i

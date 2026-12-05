@@ -5,7 +5,7 @@
 import { z } from 'zod'
 import { getQuotes } from '@/lib/marketData/quoteService'
 import { getDailyHistory } from '@/lib/marketData/history'
-import { getReportingCurrencyInfo, isForeignReporting } from '@/lib/fmpCurrency'
+import { getReportingCurrencyInfo, isForeignReporting, normalizeEstimatesToReported } from '@/lib/fmpCurrency'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import type { AiBlock } from '../types'
 import { finite, fmp, fmpList, isoDaysAgo, round } from '../data/fmp'
@@ -232,7 +232,7 @@ export const schaetzungen = defineTool({
   label: i => `Schätzungen für ${i.symbol} laden`,
   async run({ symbol }, ctx) {
     const apiKey = process.env.FMP_API_KEY ?? ''
-    const [rows, target, consensus, grades, quotes, currency] = await Promise.all([
+    const [rawRows, target, consensus, grades, quotes, currency] = await Promise.all([
       fmpList(`/api/v3/analyst-estimates/${symbol}`, { period: 'annual', limit: 12 }, { revalidate: 6 * 3600 }),
       fmpList('/api/v4/price-target-consensus', { symbol }, { revalidate: 3600 }),
       fmpList('/api/v4/upgrades-downgrades-consensus', { symbol }, { revalidate: 3600 }),
@@ -240,6 +240,10 @@ export const schaetzungen = defineTool({
       getQuotes([symbol]),
       getReportingCurrencyInfo(symbol, apiKey).catch(() => ({ reportedCurrency: null, tradingCurrency: null, fxToTrading: null })),
     ])
+    // FMP liefert einzelne Felder bei manchen ADRs schon in der Kurswährung
+    // (Alibaba: Gewinn je Aktie in USD). Erst alles in die Berichtswährung,
+    // dann gilt unten eine Regel für das erwartete KGV.
+    const rows = await normalizeEstimatesToReported(symbol, apiKey, rawRows, currency)
     const today = berlinIsoDay(ctx.now)
     const price = quotes.get(symbol)?.price ?? null
     const foreign = isForeignReporting(currency)

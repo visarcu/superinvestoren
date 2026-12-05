@@ -6,7 +6,7 @@
 // Nicht in api-docs listen, solange `source: 'fmp'` — erst bei eigener Quelle publizieren.
 
 import { NextRequest, NextResponse } from 'next/server'
-import { getReportingCurrencyInfo } from '@/lib/fmpCurrency'
+import { getReportingCurrencyInfo, normalizeEstimatesToReported } from '@/lib/fmpCurrency'
 
 interface NormalizedEstimate {
   /** Fiscal period end (YYYY-MM-DD) */
@@ -90,7 +90,13 @@ export async function GET(
       throw new Error(`FMP analyst-estimates responded with status ${response.status}`)
     }
 
-    const raw = await response.json()
+    const fmpRows = await response.json()
+    // FMP liefert einzelne Felder bei manchen ADRs schon in der Kurswährung
+    // (Alibaba: Gewinn je Aktie in USD, Umsatz in CNY). Hier kommt alles
+    // einheitlich in die Berichtswährung, wie `currency` es zusagt.
+    const raw = Array.isArray(fmpRows)
+      ? await normalizeEstimatesToReported(ticker, apiKey, fmpRows, fx)
+      : fmpRows
     if (!Array.isArray(raw)) {
       return NextResponse.json(
         { ticker, estimates: [], ...currencyFields, source: 'fmp' } satisfies EstimatesResponse,

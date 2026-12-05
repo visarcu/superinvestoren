@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getReportingCurrencyInfo } from '@/lib/fmpCurrency'
+import { getReportingCurrencyInfo, normalizeEstimatesToReported } from '@/lib/fmpCurrency'
 
 // Die Schätzungen werden hier in die Handelswährung umgerechnet, weil alle
 // Abnehmer (Übersicht, Schätzungsseiten, Tab Multiples in
@@ -9,6 +9,12 @@ import { getReportingCurrencyInfo } from '@/lib/fmpCurrency'
 //
 // Jede Zeile trägt `currency` (Handelswährung, bei Londoner Titeln GBP) und
 // nach einer Umrechnung zusätzlich `convertedFrom` (Berichtswährung).
+//
+// FMP liefert einzelne Felder bei manchen ADRs schon in der Kurswährung
+// (Alibaba, NetEase: Gewinn je Aktie in USD, Umsatz in CNY). Solche Felder
+// bringt normalizeEstimatesToReported vorher zurück in die Berichtswährung,
+// sonst würden sie hier ein zweites Mal umgerechnet (Alibaba: erwartetes KGV
+// 89 statt rund 13).
 // /api/estimates/[ticker] ist ein Alias dieser Route.
 export async function GET(request: NextRequest, { params }: { params: { ticker: string } }) {
   const { ticker } = params
@@ -55,7 +61,9 @@ export async function GET(request: NextRequest, { params }: { params: { ticker: 
       return NextResponse.json({ error: 'Exchange rate unavailable' }, { status: 502 })
     }
 
-    const converted = estimates.map((e: Record<string, any>) => {
+    const inReported = await normalizeEstimatesToReported(ticker, apiKey, estimates, fx)
+
+    const converted = inReported.map((e: Record<string, any>) => {
       const out: Record<string, any> = { ...e }
       for (const [key, value] of Object.entries(e)) {
         if (key.startsWith('estimated') && typeof value === 'number') {
