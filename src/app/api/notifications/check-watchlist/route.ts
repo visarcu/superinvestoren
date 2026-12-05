@@ -57,7 +57,7 @@ async function createInAppNotification({
   data?: any
   href?: string
   sendPush?: boolean
-}) {
+}): Promise<boolean> {
   try {
     const { error } = await supabaseService
       .from('notifications')
@@ -72,16 +72,56 @@ async function createInAppNotification({
 
     if (error) {
       console.error('Error creating in-app notification:', error)
-    } else {
-      console.log(`✅ In-app notification created for user ${userId}: ${title}`)
-      // Also send Expo push notification to mobile app
-      if (sendPush) {
-        await sendPushNotification(userId, title, message, data)
-      }
+      return false
     }
+    console.log(`✅ In-app notification created for user ${userId}: ${title}`)
+    // Also send Expo push notification to mobile app
+    if (sendPush) {
+      await sendPushNotification(userId, title, message, data)
+    }
+    return true
   } catch (error) {
     console.error('Failed to create in-app notification:', error)
+    return false
   }
+}
+
+// Entdoppelung über notification_log: Eine Aktie wird höchstens einmal pro
+// Woche gemeldet. Davor nur, wenn sie seit der letzten Meldung eine weitere
+// Stufe unterschreitet (Schwelle, Schwelle + 10, Schwelle + 20 … Prozentpunkte
+// unter dem 52-Wochen-Hoch).
+const REMIND_AFTER_DAYS = 7
+const DEEPER_STEP_POINTS = 10
+const LOG_LOOKBACK_ROWS = 20
+
+type DipAlertType = 'new_dip' | 'persistent_dip' | 'deeper_dip'
+
+type DipLogRow = { sent_at: string | null; content: any }
+
+function dipLevel(dipAbs: number, threshold: number): number {
+  return Math.floor((dipAbs - threshold) / DEEPER_STEP_POINTS)
+}
+
+function decideDipAlert(
+  logs: DipLogRow[],
+  dipAbs: number,
+  threshold: number,
+  now: Date
+): DipAlertType | null {
+  if (logs.length === 0) return 'new_dip'
+
+  const windowStart = now.getTime() - REMIND_AFTER_DAYS * 24 * 60 * 60 * 1000
+  const recent = logs.filter(l => l.sent_at && new Date(l.sent_at).getTime() > windowStart)
+  if (recent.length === 0) return 'persistent_dip'
+
+  const recentLevels = recent
+    .map(l => Math.abs(parseFloat(String(l.content?.dipPercent))))
+    .filter(d => Number.isFinite(d))
+    .map(d => dipLevel(d, threshold))
+  // Ohne lesbaren Vergleichswert lieber bis zur Wochenfrist warten als fluten
+  if (recentLevels.length === 0) return null
+
+  return dipLevel(dipAbs, threshold) > Math.max(...recentLevels) ? 'deeper_dip' : null
 }
 
 function getTestUserFromRequest(request: NextRequest): string | null {
@@ -160,8 +200,13 @@ async function handleWatchlistCheck(queryTestUserId: string | null = null) {
 
         totalTickersChecked += uniqueItems.length
 
-        const dippedStocks = []
-        const inAppNotificationsToCreate = []
+        const threshold = userSettings.watchlist_threshold_percent
+        const candidates: {
+          stock: { ticker: string; currentPrice: number; dipPercent: string; yearHigh: number }
+          alertType: DipAlertType
+          title: string
+          message: string
+        }[] = []
 
         // 3. Für jeden Ticker: Aktuellen Kurs prüfen
         for (const item of uniqueItems) {
@@ -178,67 +223,49 @@ async function handleWatchlistCheck(queryTestUserId: string | null = null) {
 
             // Dip berechnen
             const dipPercent = ((quote.price - quote.yearHigh) / quote.yearHigh) * 100
-            const isDip = dipPercent <= -userSettings.watchlist_threshold_percent
-            
+            const isDip = dipPercent <= -threshold
+
             if (isDip) {
               totalDipsFound++
-              // Prüfen letzte Notification für diese Aktie
-              const { data: lastNotification } = await supabaseService
+              const dipAbs = Math.abs(dipPercent)
+
+              // Letzte Meldungen zu dieser Aktie (für alle Konten, nicht nur Premium)
+              const { data: logs, error: logError } = await supabaseService
                 .from('notification_log')
-                .select('sent_at, notification_type')
+                .select('sent_at, content')
                 .eq('user_id', userSettings.user_id)
                 .eq('notification_type', 'watchlist_dip')
                 .eq('reference_id', item.ticker)
                 .order('sent_at', { ascending: false })
-                .limit(1)
-                .maybeSingle()
+                .limit(LOG_LOOKBACK_ROWS)
 
-              const now = new Date()
-              let shouldSendEmail = false
-              let alertType = 'new_dip'
-
-              if (!lastNotification) {
-                // Erste E-Mail für diese Aktie
-                shouldSendEmail = true
-                alertType = 'new_dip'
-                console.log(`📧 [NEW DIP] ${item.ticker}: Erste E-Mail für ${userSettings.user_id}`)
+              let alertType: DipAlertType | null = null
+              if (logError) {
+                // Ohne Log keine Entdoppelung möglich: lieber diesen Lauf auslassen
+                console.error(`[Cron] notification_log für ${item.ticker} nicht lesbar:`, logError.message)
               } else {
-                const lastSent = new Date(lastNotification.sent_at)
-                const daysSinceLastEmail = (now.getTime() - lastSent.getTime()) / (1000 * 60 * 60 * 24)
-                
-                if (daysSinceLastEmail >= 7) {
-                  // Wöchentlicher Reminder für persistente Dips
-                  shouldSendEmail = true
-                  alertType = 'persistent_dip'
-                  console.log(`📧 [WEEKLY REMINDER] ${item.ticker}: ${daysSinceLastEmail.toFixed(1)} Tage seit letzter E-Mail`)
-                } else {
-                  console.log(`⏰ [SKIP] ${item.ticker}: Nur ${daysSinceLastEmail.toFixed(1)} Tage seit letzter E-Mail`)
-                }
+                alertType = decideDipAlert((logs || []) as DipLogRow[], dipAbs, threshold, new Date())
               }
 
-              if (shouldSendEmail) {
-                const stockData = {
-                  ticker: item.ticker,
-                  currentPrice: quote.price,
-                  dipPercent: dipPercent.toFixed(1),
-                  yearHigh: quote.yearHigh
-                }
+              if (alertType) {
+                console.log(`[Cron] ${alertType} ${item.ticker}: ${dipAbs.toFixed(1)}% unter 52W-Hoch`)
+                const title =
+                  alertType === 'new_dip'
+                    ? `${item.ticker} ist um ${dipAbs.toFixed(1)}% gefallen`
+                    : alertType === 'deeper_dip'
+                      ? `${item.ticker} fällt weiter: ${dipAbs.toFixed(1)}% unter 52W-Hoch`
+                      : `${item.ticker} weiterhin ${dipAbs.toFixed(1)}% unter 52W-Hoch`
 
-                // Für E-Mail sammeln
-                dippedStocks.push(stockData)
-
-                // ✅ In-App Notification vorbereiten
-                const title = alertType === 'new_dip' 
-                  ? `${item.ticker} ist um ${Math.abs(dipPercent).toFixed(1)}% gefallen`
-                  : `${item.ticker} weiterhin ${Math.abs(dipPercent).toFixed(1)}% unter 52W-Hoch`
-                
-                inAppNotificationsToCreate.push({
-                  userId: userSettings.user_id,
-                  type: 'watchlist_dip',
+                candidates.push({
+                  stock: {
+                    ticker: item.ticker,
+                    currentPrice: quote.price,
+                    dipPercent: dipPercent.toFixed(1),
+                    yearHigh: quote.yearHigh
+                  },
+                  alertType,
                   title,
                   message: `Aktueller Kurs: $${quote.price.toFixed(2)} (${dipPercent.toFixed(1)}% vom 52W-Hoch)`,
-                  data: { ...stockData, alertType },
-                  href: `/analyse/stocks/${item.ticker.toLowerCase()}`
                 })
               }
             }
@@ -263,15 +290,44 @@ async function handleWatchlistCheck(queryTestUserId: string | null = null) {
           }
         }
 
-        // ✅ 4. In-App Notifications erstellen (ERST)
-        for (const notificationData of inAppNotificationsToCreate) {
-          await createInAppNotification(notificationData)
+        // 4. In-App-Meldung anlegen und sofort im notification_log vermerken.
+        // Das Log ist die Grundlage der Entdoppelung und muss für jede Meldung
+        // geschrieben werden, nicht nur bei versendeter E-Mail (sonst meldet
+        // jeder Cron-Lauf dieselben Aktien bei Konten ohne Premium erneut).
+        const reported: { logId: string | null; stock: (typeof candidates)[number]['stock'] }[] = []
+        for (const c of candidates) {
+          const created = await createInAppNotification({
+            userId: userSettings.user_id,
+            type: 'watchlist_dip',
+            title: c.title,
+            message: c.message,
+            data: { ...c.stock, alertType: c.alertType },
+            href: `/analyse/stocks/${c.stock.ticker.toLowerCase()}`
+          })
+          if (!created) continue
           totalInAppNotifications++
+
+          const { data: logRow, error: logInsertError } = await supabaseService
+            .from('notification_log')
+            .insert({
+              user_id: userSettings.user_id,
+              notification_type: 'watchlist_dip',
+              reference_id: c.stock.ticker,
+              content: { ...c.stock, alertType: c.alertType },
+              email_sent: false
+            })
+            .select('id')
+            .single()
+
+          if (logInsertError) {
+            console.error(`[Cron] notification_log für ${c.stock.ticker} nicht geschrieben:`, logInsertError.message)
+          }
+          reported.push({ logId: logRow?.id ?? null, stock: c.stock })
         }
 
-        // 5. Email senden wenn Dips gefunden wurden (DANACH)
-        // ⚠️ PREMIUM CHECK: Only Premium users receive email notifications
-        if (dippedStocks.length > 0) {
+        // 5. E-Mail nur für Premium, nur mit den eben gemeldeten Aktien
+        if (reported.length > 0) {
+          const dippedStocks = reported.map(r => r.stock)
           const { data: profile } = await supabaseService
             .from('profiles')
             .select('user_id, is_premium, subscription_status, subscription_end_date')
@@ -291,36 +347,44 @@ async function handleWatchlistCheck(queryTestUserId: string | null = null) {
               }
 
               // Email-Service aufrufen
-              await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/notifications/send-email`, {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Authorization': `Bearer ${process.env.CRON_SECRET}`
-                },
-                body: JSON.stringify({
-                  type: 'watchlist_dips',
-                  userEmail: user.email,
-                  data: {
-                    dippedStocks,
-                    threshold: userSettings.watchlist_threshold_percent
-                  }
-                })
-              })
-
-              // Notification Log erstellen
-              for (const stock of dippedStocks) {
-                await supabaseService
-                  .from('notification_log')
-                  .insert({
-                    user_id: userSettings.user_id,
-                    notification_type: 'watchlist_dip',
-                    reference_id: stock.ticker,
-                    content: stock,
-                    email_sent: true
+              let emailOk = false
+              try {
+                const emailRes = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/notifications/send-email`, {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${process.env.CRON_SECRET}`
+                  },
+                  body: JSON.stringify({
+                    type: 'watchlist_dips',
+                    userEmail: user.email,
+                    data: {
+                      dippedStocks,
+                      threshold
+                    }
                   })
+                })
+                emailOk = emailRes.ok
+                if (!emailOk) {
+                  console.error(`[Cron] Watchlist-E-Mail für ${userSettings.user_id} fehlgeschlagen: HTTP ${emailRes.status}`)
+                }
+              } catch (emailError) {
+                console.error(`[Cron] Watchlist-E-Mail für ${userSettings.user_id} fehlgeschlagen:`, emailError)
               }
 
-              totalEmailsSent += dippedStocks.length
+              if (emailOk) {
+                const logIds = reported.map(r => r.logId).filter((id): id is string => !!id)
+                if (logIds.length > 0) {
+                  const { error: markError } = await supabaseService
+                    .from('notification_log')
+                    .update({ email_sent: true })
+                    .in('id', logIds)
+                  if (markError) {
+                    console.error('[Cron] email_sent im notification_log nicht gesetzt:', markError.message)
+                  }
+                }
+                totalEmailsSent += dippedStocks.length
+              }
             }
           } else if (!isPremiumUser) {
             console.log(`[Cron] Skipping email for non-Premium user ${userSettings.user_id} (in-app notification already created)`)

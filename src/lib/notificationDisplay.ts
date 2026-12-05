@@ -194,7 +194,12 @@ export function describeNotification(n: StoredNotification): NotificationView {
         ...base,
         headline: `${base.ticker} ${nf(dip)} % unter dem 52-Wochen-Hoch`,
         detail: `Kurs ${nf(price, 2)}${cur}${high > 0 ? ` · Hoch ${nf(high, 2)}${cur}` : ''}`,
-        context: d.alertType === 'persistent_dip' ? 'Watchlist · weiterhin tief' : 'Watchlist',
+        context:
+          d.alertType === 'persistent_dip'
+            ? 'Watchlist · weiterhin tief'
+            : d.alertType === 'deeper_dip'
+              ? 'Watchlist · weiter gefallen'
+              : 'Watchlist',
       }
     }
   }
