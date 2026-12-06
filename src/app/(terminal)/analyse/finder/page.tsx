@@ -1,376 +1,571 @@
-// Stock Finder - Natural Language Stock Screener
+// src/app/(terminal)/analyse/finder/page.tsx
+// Aktien-Finder: US-Aktien nach Kennzahlen filtern, in Worten oder von Hand.
+// Jeder aktive Filter steht als Marke über der Liste und lässt sich entfernen;
+// was die Suche in Worten nicht als Filter ausdrücken kann, wird benannt.
+// Regeln und Einheiten: lib/stockFinder. Daten: /api/stock-finder/search
+// (Fundamentaldaten aus der Datei, Kurse live).
 'use client'
 
-import React, { useState, useCallback, useRef, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
+import { MagnifyingGlassIcon, XMarkIcon, ChevronUpIcon, ChevronDownIcon } from '@heroicons/react/24/outline'
+import Logo from '@/components/Logo'
+import { authHeaders } from '@/lib/clientAuth'
+import { big, dateDE, integer, money, num, pct } from '@/components/stock/format'
 import {
-  MagnifyingGlassIcon,
-  SparklesIcon,
-} from '@heroicons/react/24/outline'
-import { useCurrency } from '@/lib/CurrencyContext'
-import dynamic from 'next/dynamic'
+  DEFAULT_SORT,
+  FINDER_METRICS,
+  FINDER_SECTORS,
+  hasAnyFilter,
+  metricDef,
+  sectorLabel,
+  type FinderFilters,
+  type FinderSort,
+  type FinderStock,
+  type MetricKey,
+  type RangeKey,
+} from '@/lib/stockFinder'
+import '@/components/stock/stock.css'
 
-const StockFinderAnalyst = dynamic(() => import('@/components/ai/StockFinderAnalyst'), {
-  ssr: false
-})
-
-// Typen
-interface Stock {
-  symbol: string
-  name: string
-  price: number | null
-  marketCap: number | null
-  pe: number | null
-  sector: string
-  exchange: string
-  dividendYield: number | null
-  // Erweiterte Metriken aus JSON
-  revenueGrowth1Y: number | null
-  revenueGrowth3Y: number | null
-  epsGrowth1Y: number | null
-  roe: number | null
-  netProfitMargin: number | null
+interface AsOf {
+  prices: string
+  pricesAreMarketTime: boolean
+  fundamentals: string
 }
 
-interface ParsedFilters {
-  sector?: string
-  exchange?: string
-  country?: string
-  // Bewertung
-  marketCapMin?: number
-  marketCapMax?: number
-  priceMin?: number
-  priceMax?: number
-  peMin?: number
-  peMax?: number
-  priceToBookMin?: number
-  priceToBookMax?: number
-  dividendMin?: number
-  dividendMax?: number
-  betaMin?: number
-  betaMax?: number
-  // Wachstum
-  revenueGrowth1YMin?: number
-  revenueGrowth3YMin?: number
-  revenueGrowth5YMin?: number
-  epsGrowth1YMin?: number
-  epsGrowth3YMin?: number
-  epsGrowth5YMin?: number
-  // Profitabilität
-  grossMarginMin?: number
-  operatingMarginMin?: number
-  netProfitMarginMin?: number
-  roeMin?: number
-  roaMin?: number
-  roicMin?: number
+interface SearchResult {
+  stocks: FinderStock[]
+  total: number
+  universe: number
+  /** Untergrenze der Marktkapitalisierung der Auswahl, in US-Dollar */
+  minMarketCap: number | null
+  /** Die Filter, wie die Route sie nach ihrer Prüfung angewendet hat */
+  filters: FinderFilters
+  asOf: AsOf
 }
 
-// Vorschläge für den User - erweitert um Wachstum & Profitabilität
-const SUGGESTIONS = [
-  { label: 'Wachstumsaktien', query: 'Aktien mit Umsatzwachstum über 15% und ROE über 15%' },
-  { label: 'Qualitätsaktien', query: 'Profitable Aktien mit ROE über 20% und Nettomarge über 15%' },
-  { label: 'Value Tech', query: 'Tech Aktien mit KGV unter 25' },
-  { label: 'Dividenden Champions', query: 'Large Cap mit Dividende über 3%' },
+// Vorlagen sind feste Filter, kein Suchtext: Sie brauchen kein Sprachmodell und
+// treffen immer genau die genannten Kennzahlen.
+const TEMPLATES: Array<{ id: string; label: string; filters: FinderFilters }> = [
+  { id: 'dividend', label: 'Dividendenaktien', filters: { dividendYieldMin: 3, marketCapMin: 10_000_000_000 } },
+  { id: 'quality', label: 'Qualitätsaktien', filters: { roeMin: 20, netProfitMarginMin: 15 } },
+  { id: 'growth', label: 'Wachstumsaktien', filters: { revenueGrowth3YMin: 15, roeMin: 15 } },
+  { id: 'valueTech', label: 'Günstige Tech-Werte', filters: { sector: 'Technology', peMax: 25 } },
 ]
 
+const BASE_COLUMNS: MetricKey[] = ['price', 'marketCap', 'pe', 'dividendYield', 'roe', 'netProfitMargin', 'revenueGrowth1Y', 'revenueGrowth3Y']
+const PAGE_SIZE = 100
+/** Mehr Zeilen liefert die Route nicht in einer Antwort; wer so viele Treffer hat, grenzt besser ein */
+const MAX_ROWS = 500
+const GROWTH_KEYS = new Set<MetricKey>(['revenueGrowth1Y', 'revenueGrowth3Y', 'revenueGrowth5Y', 'epsGrowth1Y', 'epsGrowth3Y', 'epsGrowth5Y'])
+
+const canonical = (filters: FinderFilters) => JSON.stringify(Object.entries(filters).sort(([a], [b]) => a.localeCompare(b)))
+const sameFilters = (a: FinderFilters, b: FinderFilters) => canonical(a) === canonical(b)
+
+// ── Schreibweisen ───────────────────────────────────────────────────────────
+
+/** Grenzwert eines Filters in der Schreibweise der Marke: "20 %", "10,0 Mrd. $", "25" */
+function boundText(key: MetricKey, value: number): string {
+  const unit = metricDef(key).unit
+  const digits = Number.isInteger(value) ? 0 : Math.abs(value) < 10 ? 2 : 1
+  if (unit === 'percent') return pct(value, digits)
+  if (unit === 'usdBig') return big(value)
+  if (unit === 'usd') return money(value, '$', Number.isInteger(value) ? 0 : 2)
+  return num(value, digits)
+}
+
+function cellText(key: MetricKey, value: number | null): { text: string; tone?: 'up' | 'down' | 'muted' } {
+  if (value == null) return { text: '–', tone: 'muted' }
+  if (key === 'price') return { text: money(value) }
+  if (key === 'marketCap') return { text: big(value) }
+  if (key === 'dividendYield') return value === 0 ? { text: 'keine', tone: 'muted' } : { text: pct(value, 2) }
+  if (GROWTH_KEYS.has(key)) {
+    const tone = value > 0 ? 'up' : value < 0 ? 'down' : undefined
+    // Aus einem Fast-Nulljahr entstehen Raten von mehreren tausend Prozent; die Zahl selbst sagt dann nichts mehr
+    if (value > 999) return { text: '> 999 %', tone }
+    if (value < -999) return { text: '< −999 %', tone }
+    return { text: pct(value, 1, true), tone }
+  }
+  if (metricDef(key).unit === 'percent') {
+    // Fast kein Eigenkapital ergibt Renditen von mehreren tausend Prozent
+    if (value > 999) return { text: '> 999 %' }
+    if (value < -999) return { text: '< −999 %' }
+    return { text: pct(value, 1) }
+  }
+  return { text: num(value, key === 'pe' ? 1 : 2) }
+}
+
+interface Chip { id: string; label: string; remove: (filters: FinderFilters) => FinderFilters }
+
+function filterChips(filters: FinderFilters): Chip[] {
+  const chips: Chip[] = []
+  const without = (key: keyof FinderFilters) => (current: FinderFilters) => {
+    const next = { ...current }
+    delete next[key]
+    return next
+  }
+  if (filters.sector) chips.push({ id: 'sector', label: `Sektor: ${sectorLabel(filters.sector)}`, remove: without('sector') })
+  if (filters.industries?.length) {
+    const shown = filters.industries.slice(0, 2).join(', ')
+    const more = filters.industries.length - 2
+    chips.push({
+      id: 'industries',
+      label: `${filters.industries.length > 1 ? 'Branchen' : 'Branche'}: ${shown}${more > 0 ? ` und ${more} weitere` : ''}`,
+      remove: without('industries'),
+    })
+  }
+  if (filters.country) chips.push({ id: 'country', label: `Sitzland: ${filters.country}`, remove: without('country') })
+  if (filters.exchange) chips.push({ id: 'exchange', label: `Börse: ${filters.exchange}`, remove: without('exchange') })
+  if (filters.nameContains) chips.push({ id: 'name', label: `Name enthält „${filters.nameContains}“`, remove: without('nameContains') })
+  for (const metric of FINDER_METRICS) {
+    for (const [bound, word] of [['Min', 'ab'], ['Max', 'bis']] as const) {
+      const key = `${metric.key}${bound}` as RangeKey
+      const value = filters[key]
+      if (value == null) continue
+      chips.push({ id: key, label: `${metric.short} ${word} ${boundText(metric.key, value)}`, remove: without(key) })
+    }
+  }
+  return chips
+}
+
+const BERLIN_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' })
+const BERLIN_TIME = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' })
+
+/** Tag eines Zeitpunkts nach deutscher Zeit: "06.12.2026" */
+const dayStamp = (iso: string): string => dateDE(BERLIN_DAY.format(new Date(iso)))
+
+/** "Kurse von heute, 16:42 Uhr" oder "Schlusskurse vom 04.12.2026" */
+function priceStamp(asOf: AsOf): string {
+  const at = new Date(asOf.prices)
+  const day = BERLIN_DAY.format(at)
+  // Ohne Handelszeit ist nur der Zeitpunkt des Abrufs bekannt, nicht der Tag der Kurse
+  if (!asOf.pricesAreMarketTime) return `Kurse abgerufen am ${dateDE(day)}, ${BERLIN_TIME.format(at)} Uhr`
+  if (day === BERLIN_DAY.format(new Date())) return `Kurse von heute, ${BERLIN_TIME.format(at)} Uhr`
+  return `Schlusskurse vom ${dateDE(day)}`
+}
+
+/**
+ * Zahl aus dem Eingabefeld, deutsch oder englisch geschrieben: "3,5", "3.5",
+ * "1.000", "1.000,5". Ein einzelner Punkt mit genau drei Ziffern dahinter gilt
+ * als Tausenderpunkt, jeder andere als Dezimalpunkt. Alles andere ergibt null.
+ */
+function parseNumber(text: string): number | null {
+  const cleaned = text.trim().replace(/\s+/g, '').replace(/[%$]$/, '').replace(/^−/, '-')
+  let normalized: string
+  if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) normalized = cleaned.replace(/\./g, '').replace(',', '.')
+  else if (/^-?\d+(,\d+)?$/.test(cleaned)) normalized = cleaned.replace(',', '.')
+  else if (/^-?\d+\.\d+$/.test(cleaned)) normalized = cleaned
+  else return null
+  const value = Number(normalized)
+  return Number.isFinite(value) ? value : null
+}
+
+// ── Seite ───────────────────────────────────────────────────────────────────
+
+type Phase = 'idle' | 'parsing' | 'loading' | 'ready'
+
 export default function StockFinderPage() {
-  const router = useRouter()
-  const { formatStockPrice, formatMarketCap } = useCurrency()
   const inputRef = useRef<HTMLInputElement>(null)
+  const requestId = useRef(0)
 
   const [query, setQuery] = useState('')
-  const [stocks, setStocks] = useState<Stock[]>([])
-  const [loading, setLoading] = useState(false)
-  const [parsing, setParsing] = useState(false)
-  const [activeFilters, setActiveFilters] = useState<ParsedFilters>({})
-  const [hasSearched, setHasSearched] = useState(false)
+  const [filters, setFilters] = useState<FinderFilters>({})
+  const [sort, setSort] = useState<FinderSort>(DEFAULT_SORT)
+  const [result, setResult] = useState<SearchResult | null>(null)
+  const [meta, setMeta] = useState<Pick<SearchResult, 'universe' | 'minMarketCap' | 'asOf'> | null>(null)
+  const [phase, setPhase] = useState<Phase>('idle')
+  const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [unsupported, setUnsupported] = useState<string[]>([])
+  const [notUnderstood, setNotUnderstood] = useState(false)
 
-  // Fokus auf Input beim Laden
-  useEffect(() => {
-    inputRef.current?.focus()
+  // Filter von Hand
+  const [manualKey, setManualKey] = useState<MetricKey>('pe')
+  const [manualBound, setManualBound] = useState<'Min' | 'Max'>('Max')
+  const [manualValue, setManualValue] = useState('')
+
+  const fetchPage = useCallback(async (nextFilters: FinderFilters, nextSort: FinderSort, offset: number, limit = PAGE_SIZE): Promise<SearchResult> => {
+    const response = await fetch('/api/stock-finder/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+      body: JSON.stringify({ filters: nextFilters, sort: nextSort, offset, limit }),
+    })
+    const body = await response.json().catch(() => null)
+    if (!response.ok || !body) {
+      throw new Error(response.status === 401 ? 'Bitte melde dich erneut an.' : body?.error || 'Die Suche ist gerade nicht möglich. Bitte versuche es erneut.')
+    }
+    return body as SearchResult
   }, [])
 
-  // Suche ausführen - nutzt jetzt lokale JSON-Daten
-  const handleSearch = useCallback(async (searchQuery?: string) => {
-    const q = searchQuery || query
-    if (!q.trim()) return
+  // Umfang und Datenstand schon vor der ersten Suche
+  useEffect(() => {
+    inputRef.current?.focus()
+    let cancelled = false
+    fetchPage({}, DEFAULT_SORT, 0, 1)
+      .then(data => { if (!cancelled) setMeta({ universe: data.universe, minMarketCap: data.minMarketCap, asOf: data.asOf }) })
+      .catch((err: Error) => { if (!cancelled) setError(err.message) })
+    return () => { cancelled = true }
+  }, [fetchPage])
 
+  const runSearch = useCallback(async (nextFilters: FinderFilters, nextSort: FinderSort) => {
+    const id = ++requestId.current
+    setFilters(nextFilters)
+    setSort(nextSort)
     setError(null)
-    setParsing(true)
-    setHasSearched(true)
-
+    if (!hasAnyFilter(nextFilters)) {
+      setResult(null)
+      setPhase('idle')
+      return
+    }
+    setPhase('loading')
     try {
-      // 1. Query parsen mit AI
-      const parseRes = await fetch('/api/stock-finder/parse', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: q })
-      })
-
-      if (!parseRes.ok) throw new Error('Failed to parse query')
-
-      const { filters } = await parseRes.json()
-      setActiveFilters(filters)
-      setParsing(false)
-      setLoading(true)
-
-      // 2. Aktien aus lokalem JSON Cache laden
-      const searchRes = await fetch('/api/stock-finder/search', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ filters, limit: 100 })
-      })
-
-      if (!searchRes.ok) throw new Error('Failed to fetch stocks')
-
-      const { stocks: data, total } = await searchRes.json()
-
-      setStocks(data)
-      console.log(`✅ ${total} Aktien gefunden`)
+      const data = await fetchPage(nextFilters, nextSort, 0)
+      if (id !== requestId.current) return
+      // Die Marken zeigen, was wirklich angewendet wurde, nicht was angefragt war
+      setFilters(data.filters)
+      setResult(data)
+      setMeta({ universe: data.universe, minMarketCap: data.minMarketCap, asOf: data.asOf })
+      setPhase('ready')
     } catch (err) {
-      console.error('Search error:', err)
-      setError('Fehler bei der Suche. Bitte versuche es erneut.')
+      if (id !== requestId.current) return
+      setResult(null)
+      setError(err instanceof Error ? err.message : 'Die Suche ist gerade nicht möglich.')
+      setPhase('idle')
+    }
+  }, [fetchPage])
+
+  const submitQuery = useCallback(async () => {
+    const text = query.trim()
+    if (!text) return
+    const id = ++requestId.current
+    setError(null)
+    setUnsupported([])
+    setNotUnderstood(false)
+    setPhase('parsing')
+    try {
+      const response = await fetch('/api/stock-finder/parse', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+        body: JSON.stringify({ query: text }),
+      })
+      const body = await response.json().catch(() => null)
+      if (id !== requestId.current) return
+      if (!response.ok || !body) throw new Error(body?.error || 'Die Suche konnte gerade nicht ausgewertet werden.')
+      const parsed = (body.filters ?? {}) as FinderFilters
+      setUnsupported(Array.isArray(body.unsupported) ? body.unsupported : [])
+      if (!hasAnyFilter(parsed)) {
+        // Nichts als Filter erkannt: lieber sagen, als die größten Aktien zu zeigen
+        setFilters({})
+        setResult(null)
+        setNotUnderstood(true)
+        setPhase('idle')
+        return
+      }
+      await runSearch(parsed, DEFAULT_SORT)
+    } catch (err) {
+      if (id !== requestId.current) return
+      setError(err instanceof Error ? err.message : 'Die Suche konnte gerade nicht ausgewertet werden.')
+      setPhase('idle')
+    }
+  }, [query, runSearch])
+
+  const applyTemplate = (template: (typeof TEMPLATES)[number]) => {
+    setQuery('')
+    setUnsupported([])
+    setNotUnderstood(false)
+    runSearch(template.filters, DEFAULT_SORT)
+  }
+
+  const changeFilters = (next: FinderFilters) => {
+    setNotUnderstood(false)
+    if (!hasAnyFilter(next)) setUnsupported([])
+    runSearch(next, sort)
+  }
+
+  const addManualFilter = (event: React.FormEvent) => {
+    event.preventDefault()
+    const entered = parseNumber(manualValue)
+    if (entered == null) return
+    // Die Marktkapitalisierung gibt man in Milliarden ein
+    const value = manualKey === 'marketCap' ? entered * 1e9 : entered
+    setManualValue('')
+    changeFilters({ ...filters, [`${manualKey}${manualBound}`]: value })
+  }
+
+  const toggleSort = (key: FinderSort['key']) => {
+    const next: FinderSort = sort.key === key
+      ? { key, dir: sort.dir === 'desc' ? 'asc' : 'desc' }
+      : { key, dir: key === 'symbol' ? 'asc' : 'desc' }
+    runSearch(filters, next)
+  }
+
+  // Lädt die Liste von vorn bis zur neuen Länge: So stammen alle Zeilen aus einer Antwort und
+  // damit aus einem Kursstand. Angehängte Seiten könnten sonst Aktien doppelt zeigen oder auslassen.
+  const loadMore = async () => {
+    if (!result || loadingMore || phase !== 'ready') return
+    const id = requestId.current
+    setLoadingMore(true)
+    try {
+      const data = await fetchPage(filters, sort, 0, Math.min(result.stocks.length + PAGE_SIZE, MAX_ROWS))
+      if (id !== requestId.current) return
+      setResult(data)
+      setMeta({ universe: data.universe, minMarketCap: data.minMarketCap, asOf: data.asOf })
+    } catch (err) {
+      if (id === requestId.current) setError(err instanceof Error ? err.message : 'Weitere Treffer ließen sich nicht laden.')
     } finally {
-      setParsing(false)
-      setLoading(false)
-    }
-  }, [query])
-
-  // Enter-Taste
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      handleSearch()
+      setLoadingMore(false)
     }
   }
 
-  // Suggestion klicken
-  const handleSuggestion = (suggestion: string) => {
-    setQuery(suggestion)
-    handleSearch(suggestion)
-  }
+  const chips = useMemo(() => filterChips(filters), [filters])
+  const activeTemplate = TEMPLATES.find(template => sameFilters(template.filters, filters))?.id ?? null
 
-  // Aktie anklicken
-  const handleStockClick = (symbol: string) => {
-    router.push(`/analyse/stocks/${symbol.toLowerCase()}`)
-  }
+  // Kennzahlen, nach denen gefiltert oder sortiert wird, bekommen eine eigene Spalte
+  const columns = useMemo(() => {
+    const extra = FINDER_METRICS
+      .map(metric => metric.key)
+      .filter(key => !BASE_COLUMNS.includes(key))
+      .filter(key => filters[`${key}Min`] != null || filters[`${key}Max`] != null || sort.key === key)
+    return [...BASE_COLUMNS, ...extra]
+  }, [filters, sort.key])
 
-  // Filter-Tags anzeigen - erweitert um neue Metriken
-  const renderFilterTags = () => {
-    const tags: string[] = []
+  const busy = phase === 'parsing' || phase === 'loading'
+  const manualUnit = manualKey === 'marketCap' ? 'Mrd. $' : metricDef(manualKey).unit === 'percent' ? '%' : metricDef(manualKey).unit === 'usd' ? '$' : ''
+  const selectClass = 'h-8 rounded-lg border border-theme bg-theme-card px-2 text-xs text-theme-secondary focus:outline-none focus:border-[var(--color-text-muted)]'
 
-    // Basis
-    if (activeFilters.sector) tags.push(activeFilters.sector)
-    if (activeFilters.exchange) tags.push(activeFilters.exchange)
-
-    // Bewertung
-    if (activeFilters.marketCapMin) tags.push(`MCap > ${formatMarketCap(activeFilters.marketCapMin)}`)
-    if (activeFilters.marketCapMax) tags.push(`MCap < ${formatMarketCap(activeFilters.marketCapMax)}`)
-    if (activeFilters.peMin) tags.push(`P/E > ${activeFilters.peMin}`)
-    if (activeFilters.peMax) tags.push(`P/E < ${activeFilters.peMax}`)
-    if (activeFilters.dividendMin) tags.push(`Div > ${activeFilters.dividendMin}%`)
-
-    // Wachstum
-    if (activeFilters.revenueGrowth1YMin) tags.push(`Rev 1Y > ${activeFilters.revenueGrowth1YMin}%`)
-    if (activeFilters.revenueGrowth3YMin) tags.push(`Rev 3Y > ${activeFilters.revenueGrowth3YMin}%`)
-    if (activeFilters.revenueGrowth5YMin) tags.push(`Rev 5Y > ${activeFilters.revenueGrowth5YMin}%`)
-    if (activeFilters.epsGrowth1YMin) tags.push(`EPS 1Y > ${activeFilters.epsGrowth1YMin}%`)
-    if (activeFilters.epsGrowth3YMin) tags.push(`EPS 3Y > ${activeFilters.epsGrowth3YMin}%`)
-    if (activeFilters.epsGrowth5YMin) tags.push(`EPS 5Y > ${activeFilters.epsGrowth5YMin}%`)
-
-    // Profitabilität
-    if (activeFilters.roeMin) tags.push(`ROE > ${activeFilters.roeMin}%`)
-    if (activeFilters.roicMin) tags.push(`ROIC > ${activeFilters.roicMin}%`)
-    if (activeFilters.netProfitMarginMin) tags.push(`Nettomarge > ${activeFilters.netProfitMarginMin}%`)
-    if (activeFilters.grossMarginMin) tags.push(`Bruttomarge > ${activeFilters.grossMarginMin}%`)
-
-    if (tags.length === 0) return null
-
-    return (
-      <div className="flex flex-wrap gap-2 mt-3">
-        {tags.map((tag, i) => (
-          <span
-            key={i}
-            className="px-2 py-1 text-xs font-medium bg-brand/20 text-brand rounded-md"
-          >
-            {tag}
-          </span>
-        ))}
-      </div>
-    )
-  }
+  const sortHead = (column: FinderSort['key'], label: string, title?: string) => (
+    <th key={column} aria-sort={sort.key === column ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined} title={title}>
+      <button
+        type="button"
+        onClick={() => toggleSort(column)}
+        className={`inline-flex items-center gap-1 transition-colors hover:text-theme-primary ${sort.key === column ? 'text-theme-primary' : ''}`}
+      >
+        {label}
+        {sort.key === column && (sort.dir === 'asc' ? <ChevronUpIcon className="h-3 w-3" /> : <ChevronDownIcon className="h-3 w-3" />)}
+      </button>
+    </th>
+  )
 
   return (
-    <div className="min-h-screen bg-theme-bg">
-      <div className="max-w-6xl mx-auto px-4 py-8">
+    <div className="stock-ui min-h-screen bg-theme-primary">
+      <div className="px-4 pb-3 pt-6 sm:px-6 lg:px-8">
+        <h1 className="text-xl font-semibold text-theme-primary">Aktien-Finder</h1>
+        <p className="mt-0.5 text-sm text-theme-muted">
+          {meta
+            ? `${integer(meta.universe)} in den USA gelistete Aktien nach Kennzahlen durchsuchen. ${priceStamp(meta.asOf)}, Fundamentaldaten vom ${dayStamp(meta.asOf.fundamentals)}.`
+            : 'In den USA gelistete Aktien nach Kennzahlen durchsuchen.'}
+        </p>
+      </div>
 
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <SparklesIcon className="w-6 h-6 text-brand" />
-            <h1 className="text-2xl font-semibold text-theme-primary">Stock Finder</h1>
+      <main className="flex flex-col gap-3 px-4 pb-10 sm:px-6 lg:px-8">
+        <section className="st-card flex flex-col gap-3 p-3">
+          <form
+            className="flex gap-2"
+            onSubmit={event => { event.preventDefault(); submitQuery() }}
+          >
+            <label className="relative min-w-0 flex-1">
+              <span className="sr-only">Suche in Worten</span>
+              <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-theme-muted" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={query}
+                maxLength={200}
+                onChange={event => setQuery(event.target.value)}
+                placeholder="Zum Beispiel: Tech-Aktien mit KGV unter 25 und Nettomarge über 20 %"
+                className="h-10 w-full rounded-lg border border-theme bg-transparent pl-9 pr-3 text-sm text-theme-primary placeholder:text-theme-muted focus:border-[var(--color-text-muted)] focus:outline-none"
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={busy || !query.trim()}
+              className="h-10 flex-none rounded-lg bg-[var(--color-text-primary)] px-4 text-sm font-medium text-[var(--color-bg-primary)] transition-opacity hover:opacity-90 disabled:opacity-40"
+            >
+              {phase === 'parsing' ? 'Lese Suche' : 'Suchen'}
+            </button>
+          </form>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-theme-muted">Vorlagen</span>
+            {TEMPLATES.map(template => (
+              <button
+                key={template.id}
+                type="button"
+                className="st-chip"
+                aria-pressed={activeTemplate === template.id}
+                onClick={() => applyTemplate(template)}
+              >
+                {template.label}
+              </button>
+            ))}
           </div>
-          <p className="text-theme-secondary text-sm">
-            Beschreibe was du suchst - in natürlicher Sprache
-          </p>
-        </div>
 
-        {/* Search Input */}
-        <div className="max-w-2xl mx-auto mb-6">
-          <div className="relative">
-            <MagnifyingGlassIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-theme-muted" />
-            <input
-              ref={inputRef}
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="z.B. Tech Aktien mit KGV unter 30..."
-              className="w-full pl-12 pr-4 py-4 bg-theme-card border border-white/10 rounded-xl text-theme-primary placeholder-theme-muted focus:outline-none focus:border-brand/50 focus:ring-1 focus:ring-brand/50 transition-all"
-            />
-            {(parsing || loading) && (
-              <div className="absolute right-4 top-1/2 -translate-y-1/2">
-                <div className="w-5 h-5 border-2 border-brand border-t-transparent rounded-full animate-spin" />
+          <form className="flex flex-wrap items-center gap-2 border-t border-theme-light pt-3" onSubmit={addManualFilter}>
+            <span className="text-xs text-theme-muted">Filter von Hand</span>
+            <select
+              aria-label="Sektor"
+              className={selectClass}
+              value={filters.sector ?? ''}
+              onChange={event => {
+                const next = { ...filters }
+                if (event.target.value) next.sector = event.target.value
+                else delete next.sector
+                changeFilters(next)
+              }}
+            >
+              <option value="">Alle Sektoren</option>
+              {Object.entries(FINDER_SECTORS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+            <select aria-label="Kennzahl" className={selectClass} value={manualKey} onChange={event => setManualKey(event.target.value as MetricKey)}>
+              {FINDER_METRICS.map(metric => <option key={metric.key} value={metric.key}>{metric.label}</option>)}
+            </select>
+            <select aria-label="Grenze" className={selectClass} value={manualBound} onChange={event => setManualBound(event.target.value as 'Min' | 'Max')}>
+              <option value="Min">mindestens</option>
+              <option value="Max">höchstens</option>
+            </select>
+            <span className="st-input !w-28">
+              <input
+                className="st-num"
+                inputMode="decimal"
+                aria-label="Wert"
+                placeholder="Wert"
+                value={manualValue}
+                onChange={event => setManualValue(event.target.value)}
+              />
+              {manualUnit ? <span>{manualUnit}</span> : null}
+            </span>
+            <button type="submit" className="st-chip" disabled={parseNumber(manualValue) == null}>Hinzufügen</button>
+          </form>
+        </section>
+
+        {chips.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2" aria-label="Aktive Filter">
+            {chips.map(chip => (
+              <button
+                key={chip.id}
+                type="button"
+                className="st-chip st-num"
+                title="Filter entfernen"
+                onClick={() => changeFilters(chip.remove(filters))}
+              >
+                {chip.label}
+                <XMarkIcon className="h-3 w-3 text-theme-muted" />
+              </button>
+            ))}
+            <button type="button" className="text-xs text-theme-muted underline-offset-2 hover:text-theme-primary hover:underline" onClick={() => changeFilters({})}>
+              Alle entfernen
+            </button>
+          </div>
+        )}
+
+        {unsupported.length > 0 && (
+          <p className="text-xs text-theme-secondary">
+            Nicht berücksichtigt: {unsupported.join(', ')}. Der Finder filtert nach Kennzahlen, Sektor, Branche, Sitzland und Größe.
+          </p>
+        )}
+
+        {notUnderstood && (
+          <section className="st-card px-4 py-6 text-sm text-theme-secondary">
+            Aus dieser Suche ließ sich kein Filter ableiten. Nenne eine Kennzahl mit Grenze, etwa „Dividende über 3 %“ oder „Umsatzwachstum über 15 %“, oder setze die Filter von Hand.
+          </section>
+        )}
+
+        {error && (
+          <section className="st-card px-4 py-3 text-sm text-theme-primary" role="alert">
+            {error}
+          </section>
+        )}
+
+        {phase === 'loading' && !result && (
+          <section className="st-card px-4 py-10 text-center text-sm text-theme-muted">Suche läuft</section>
+        )}
+
+        {result && (
+          <section className={`st-card overflow-hidden transition-opacity ${phase === 'loading' ? 'opacity-60' : ''}`}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-theme px-3 py-2.5">
+              <p className="text-sm text-theme-primary">
+                <span className="st-num font-semibold">{integer(result.total)}</span> Treffer{' '}
+                <span className="text-theme-muted">von {integer(result.universe)} Aktien</span>
+              </p>
+              <p className="text-xs text-theme-muted">
+                {priceStamp(result.asOf)}. Fundamentaldaten vom {dayStamp(result.asOf.fundamentals)}.
+              </p>
+            </div>
+
+            {result.stocks.length === 0 ? (
+              <p className="px-4 py-10 text-center text-sm text-theme-secondary">
+                Keine Aktie erfüllt alle Bedingungen. Lockere eine Grenze oder entferne einen Filter.
+              </p>
+            ) : (
+              <div className="st-tablewrap">
+                <table className="st-nums st-num text-theme-primary">
+                  <caption className="sr-only">Trefferliste des Aktien-Finders</caption>
+                  <thead>
+                    <tr>
+                      {sortHead('symbol', 'Unternehmen')}
+                      {columns.map(key => sortHead(key, metricDef(key).short, metricDef(key).label))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.stocks.map(stock => (
+                      <tr key={stock.symbol} className="hover:[&>td]:!bg-[var(--color-bg-hover)]">
+                        <td>
+                          <Link href={`/analyse/stocks/${stock.symbol.toLowerCase()}`} className="flex items-center gap-2.5">
+                            <Logo ticker={stock.symbol} alt="" variant="icon" className="h-6 w-6 flex-none rounded-md" />
+                            <span className="min-w-0">
+                              <span className="block font-medium text-theme-primary">{stock.symbol}</span>
+                              <span className="block max-w-[220px] truncate text-[11.5px] text-theme-muted" title={`${stock.name}, ${stock.industry}`}>
+                                {stock.name}
+                              </span>
+                            </span>
+                          </Link>
+                        </td>
+                        {columns.map(key => {
+                          const cell = cellText(key, stock[key])
+                          return (
+                            <td key={key} className={cell.tone === 'up' ? 'st-up' : cell.tone === 'down' ? 'st-down' : cell.tone === 'muted' ? 'text-theme-muted' : undefined}>
+                              {cell.text}
+                            </td>
+                          )
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
-          </div>
 
-          {/* Filter Tags */}
-          {renderFilterTags()}
-
-          {/* Suggestions */}
-          {!hasSearched && (
-            <div className="flex flex-wrap gap-2 mt-4 justify-center">
-              {SUGGESTIONS.map((s, i) => (
-                <button
-                  key={i}
-                  onClick={() => handleSuggestion(s.query)}
-                  className="px-3 py-1.5 text-sm bg-theme-secondary/30 hover:bg-theme-secondary/50 text-theme-secondary hover:text-theme-primary rounded-lg transition-all flex items-center gap-1.5"
-                >
-                  <SparklesIcon className="w-3.5 h-3.5" />
-                  {s.label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Error */}
-        {error && (
-          <div className="max-w-2xl mx-auto mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-sm text-center">
-            {error}
-          </div>
-        )}
-
-        {/* Results */}
-        {hasSearched && !loading && !parsing && (
-          <div>
-            <StockFinderAnalyst stocks={stocks} query={query} />
-
-            <div className="bg-theme-card border border-white/[0.04] rounded-xl overflow-hidden">
-              {/* Results Header */}
-              <div className="px-4 py-3 border-b border-white/[0.04] flex items-center justify-between">
-                <span className="text-sm text-theme-secondary">
-                  {stocks.length} Ergebnisse
-                </span>
+            {result.stocks.length < result.total && (
+              <div className="border-t border-theme px-3 py-2.5 text-center">
+                {result.stocks.length < MAX_ROWS ? (
+                  <button type="button" className="st-chip" onClick={loadMore} disabled={loadingMore || phase !== 'ready'}>
+                    {loadingMore ? 'Lade weitere' : `Weitere ${integer(Math.min(PAGE_SIZE, result.total - result.stocks.length, MAX_ROWS - result.stocks.length))} zeigen`}
+                  </button>
+                ) : (
+                  <p className="text-xs text-theme-muted">
+                    Die Liste zeigt die ersten {integer(MAX_ROWS)} Treffer. Mit einem weiteren Filter wird sie kürzer.
+                  </p>
+                )}
               </div>
-
-              {/* Table - erweitert um Wachstum & Profitabilität */}
-              {stocks.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b border-white/[0.04]">
-                        <th className="text-left px-4 py-3 text-xs font-medium text-theme-muted uppercase tracking-wider">Unternehmen</th>
-                        <th className="text-left px-4 py-3 text-xs font-medium text-theme-muted uppercase tracking-wider">Sektor</th>
-                        <th className="text-right px-4 py-3 text-xs font-medium text-theme-muted uppercase tracking-wider">Kurs</th>
-                        <th className="text-right px-4 py-3 text-xs font-medium text-theme-muted uppercase tracking-wider">P/E</th>
-                        <th className="text-right px-4 py-3 text-xs font-medium text-theme-muted uppercase tracking-wider">Rev 3Y</th>
-                        <th className="text-right px-4 py-3 text-xs font-medium text-theme-muted uppercase tracking-wider">ROE</th>
-                        <th className="text-right px-4 py-3 text-xs font-medium text-theme-muted uppercase tracking-wider">Div</th>
-                        <th className="text-right px-4 py-3 text-xs font-medium text-theme-muted uppercase tracking-wider">MCap</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {stocks.slice(0, 50).map((stock) => (
-                        <tr
-                          key={stock.symbol}
-                          onClick={() => handleStockClick(stock.symbol)}
-                          className="border-b border-white/[0.02] hover:bg-theme-hover cursor-pointer transition-colors"
-                        >
-                          <td className="px-4 py-3">
-                            <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-lg bg-theme-secondary/30 flex items-center justify-center text-xs font-bold text-theme-primary">
-                                {stock.symbol.slice(0, 2)}
-                              </div>
-                              <div>
-                                <div className="font-medium text-theme-primary">{stock.symbol}</div>
-                                <div className="text-xs text-theme-muted truncate max-w-[180px]">{stock.name}</div>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="px-4 py-3">
-                            <span className="px-2 py-0.5 text-xs bg-theme-secondary/30 text-theme-secondary rounded">
-                              {stock.sector || '-'}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3 text-right font-mono text-theme-primary">
-                            {stock.price ? formatStockPrice(stock.price) : '-'}
-                          </td>
-                          <td className="px-4 py-3 text-right font-mono text-theme-secondary">
-                            {stock.pe ? stock.pe.toFixed(1) : '-'}
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            {stock.revenueGrowth3Y !== null ? (
-                              <span className={`font-mono text-sm ${stock.revenueGrowth3Y >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                                {stock.revenueGrowth3Y >= 0 ? '+' : ''}{stock.revenueGrowth3Y.toFixed(1)}%
-                              </span>
-                            ) : (
-                              <span className="text-theme-muted">-</span>
-                            )}
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            {stock.roe !== null ? (
-                              <span className={`font-mono text-sm ${stock.roe >= 15 ? 'text-green-400' : 'text-theme-secondary'}`}>
-                                {stock.roe.toFixed(1)}%
-                              </span>
-                            ) : (
-                              <span className="text-theme-muted">-</span>
-                            )}
-                          </td>
-                          <td className="px-4 py-3 text-right font-mono text-theme-secondary">
-                            {stock.dividendYield !== null ? `${(stock.dividendYield * 100).toFixed(1)}%` : '-'}
-                          </td>
-                          <td className="px-4 py-3 text-right font-mono text-theme-secondary">
-                            {stock.marketCap ? formatMarketCap(stock.marketCap) : '-'}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <div className="px-4 py-12 text-center text-theme-muted">
-                  Keine Aktien gefunden. Versuche eine andere Suche.
-                </div>
-              )}
-            </div>
-          </div>
+            )}
+          </section>
         )}
 
-        {/* Loading State */}
-        {(loading || parsing) && (
-          <div className="bg-theme-card border border-white/[0.04] rounded-xl p-12">
-            <div className="flex flex-col items-center justify-center gap-3">
-              <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin" />
-              <span className="text-theme-secondary text-sm">
-                {parsing ? 'Analysiere Anfrage...' : 'Lade Aktien...'}
-              </span>
-            </div>
-          </div>
+        {phase === 'idle' && !result && !notUnderstood && !error && (
+          <section className="st-card px-4 py-8 text-sm text-theme-secondary">
+            Beschreibe oben, was du suchst, wähle eine Vorlage oder setze einen Filter von Hand. Jede Bedingung erscheint danach als Marke und lässt sich einzeln wieder entfernen.
+          </section>
         )}
 
-      </div>
+        <p className="max-w-4xl text-[11.5px] leading-relaxed text-theme-muted">
+          Aktien an NASDAQ, NYSE und NYSE American{meta?.minMarketCap ? ` ab ${big(meta.minMarketCap)} Marktkapitalisierung` : ''}, ohne Fonds, Vorzugsserien und Börsenmäntel. KGV, KBV, KUV und
+          Dividendenrendite: letzte zwölf Monate zum aktuellen Kurs. Eigenkapital- und Kapitalrendite: letzte zwölf Monate. Margen: letztes
+          Geschäftsjahr. Wachstum: über Geschäftsjahre, bei 3 und 5 Jahren als Durchschnitt pro Jahr. Bei Banken und Versicherern entfallen
+          Bruttomarge, Kapitalrendite, KUV und Verschuldung, bei Banken und Brokern auch Margen und Umsatzwachstum, weil ihr Umsatz
+          Zinserträge enthält. Bei negativem Eigenkapital entfallen Eigenkapitalrendite, KBV und Verschuldung. Eine Aktie
+          ohne Wert in einer gefilterten Kennzahl erscheint nicht. Quelle: Financial Modeling Prep. Keine Anlageberatung.
+        </p>
+      </main>
     </div>
   )
 }

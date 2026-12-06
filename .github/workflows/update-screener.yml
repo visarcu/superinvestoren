@@ -1,0 +1,76 @@
+# Erneuert die Fundamentaldaten des Aktien-Finders (public/data/stocks-screener.json).
+#
+# Kurse und kursabhängige Kennzahlen holt der Finder bei jeder Suche live; diese
+# Datei liefert nur, was sich mit den Quartalsberichten ändert (Renditen, Margen,
+# Wachstum). Ein Lauf dauert rund 90 Minuten, weil der FMP-Tarif keine
+# Massen-Endpunkte kennt und das Skript bewusst langsam abfragt.
+#
+# Der Workflow tut nichts, solange im Repository kein Secret FMP_API_KEY liegt
+# (Settings > Secrets and variables > Actions). Ein Lauf von Hand geht über
+# "Run workflow" oder lokal mit `npm run update-screener`.
+name: Aktien-Finder Fundamentaldaten
+
+on:
+  schedule:
+    # Samstag 06:00 UTC: US-Börsen geschlossen, die Website fragt wenig ab
+    - cron: '0 6 * * 6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-screener
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+    steps:
+      - name: Schlüssel vorhanden?
+        id: key
+        run: |
+          if [ -z "$FMP_API_KEY" ]; then
+            echo "Kein Secret FMP_API_KEY hinterlegt, Lauf übersprungen."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.present == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.present == 'true'
+        with:
+          node-version: 20
+          cache: npm
+
+      # Ohne Installationsskripte: Der Lauf braucht weder Prisma noch den Next-Build
+      - name: Abhängigkeiten
+        if: steps.key.outputs.present == 'true'
+        run: npm ci --ignore-scripts
+
+      # Bricht ohne Änderung an der Datei ab, wenn FMP ausfällt oder deutlich weniger Aktien
+      # Fundamentaldaten haben als beim letzten Lauf (Grenzen stehen oben im Skript)
+      - name: Fundamentaldaten laden
+        if: steps.key.outputs.present == 'true'
+        run: npm run update-screener
+
+      - name: Datei committen
+        if: steps.key.outputs.present == 'true'
+        run: |
+          if git diff --quiet -- public/data/stocks-screener.json; then
+            echo "Datei unverändert."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/stocks-screener.json
+          git commit -m "Aktien-Finder: Fundamentaldaten aktualisiert"
+          # Zwischenzeitliche Commits auf main zuerst holen, damit der Push nicht scheitert
+          git pull --rebase
+          git push

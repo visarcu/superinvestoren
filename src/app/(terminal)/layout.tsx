@@ -27,6 +27,7 @@ import {
   CalculatorIcon,
   BeakerIcon,
   BellIcon,
+  FunnelIcon,
 } from '@heroicons/react/24/outline'
 import { useTheme } from '@/lib/useTheme'
 import { CurrencyProvider, useCurrency } from '@/lib/CurrencyContext'
@@ -147,10 +148,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'watchlist', label: 'Watchlist', icon: BookmarkIcon, href: '/analyse/watchlist' },
   { id: 'calendar', label: 'Kalender', icon: CalendarIcon, href: '/analyse/calendar' },
   { id: 'dividends', label: 'Dividenden', icon: CurrencyDollarIcon, href: '/analyse/dividends' },
-  // Finder vorerst nicht verlinkt (2026-12-05): Die Seite rechnet mit einem
-  // Datenstand vom Januar 2026 (Kurse, Dividendenrendite mal 100) und filtert
-  // nach ROE, Marge und Wachstum gar nicht. Erst nach dem Umbau auf aktuelle
-  // Daten wieder eintragen: { id: 'finder', label: 'Finder', href: '/analyse/finder' }
+  { id: 'finder', label: 'Finder', icon: FunnelIcon, href: '/analyse/finder' },
   { id: 'dcf', label: 'DCF', icon: CalculatorIcon, href: '/analyse/dcf', premium: true },
   { id: 'simulator', label: 'Aktien-Simulator', icon: BeakerIcon, href: '/tools/aktien-simulator', isNew: true },
   { id: 'insider', label: 'Insider', icon: EyeIcon, href: '/analyse/insider' },

@@ -595,6 +595,12 @@ export default function WatchlistPage() {
                   >
                     Super-Investoren entdecken
                   </Link>
+                  <Link
+                    href="/analyse/finder"
+                    className="px-4 py-2 text-neutral-400 hover:text-white transition-colors text-sm"
+                  >
+                    Aktien finden
+                  </Link>
                 </div>
               </div>
             ) : (
