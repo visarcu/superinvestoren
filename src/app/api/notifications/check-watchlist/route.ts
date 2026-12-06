@@ -89,9 +89,12 @@ async function createInAppNotification({
 // Entdoppelung über notification_log: Eine Aktie wird höchstens einmal pro
 // Woche gemeldet. Davor nur, wenn sie seit der letzten Meldung eine weitere
 // Stufe unterschreitet (Schwelle, Schwelle + 10, Schwelle + 20 … Prozentpunkte
-// unter dem 52-Wochen-Hoch).
+// unter dem 52-Wochen-Hoch) und dabei mindestens MIN_DEEPER_GAP_POINTS tiefer
+// steht als die tiefste Meldung der Woche. Ohne den Abstand reicht schon ein
+// kleiner Schritt über eine Stufengrenze (etwa 18,6 auf 20,2 %).
 const REMIND_AFTER_DAYS = 7
 const DEEPER_STEP_POINTS = 10
+const MIN_DEEPER_GAP_POINTS = 5
 const LOG_LOOKBACK_ROWS = 20
 
 type DipAlertType = 'new_dip' | 'persistent_dip' | 'deeper_dip'
@@ -114,14 +117,18 @@ function decideDipAlert(
   const recent = logs.filter(l => l.sent_at && new Date(l.sent_at).getTime() > windowStart)
   if (recent.length === 0) return 'persistent_dip'
 
-  const recentLevels = recent
+  const recentDips = recent
     .map(l => Math.abs(parseFloat(String(l.content?.dipPercent))))
     .filter(d => Number.isFinite(d))
-    .map(d => dipLevel(d, threshold))
   // Ohne lesbaren Vergleichswert lieber bis zur Wochenfrist warten als fluten
-  if (recentLevels.length === 0) return null
+  if (recentDips.length === 0) return null
 
-  return dipLevel(dipAbs, threshold) > Math.max(...recentLevels) ? 'deeper_dip' : null
+  const deepestRecent = Math.max(...recentDips)
+  const newLevel = dipLevel(dipAbs, threshold) > dipLevel(deepestRecent, threshold)
+  // Auf eine Nachkommastelle wie in der Meldung, damit 15,1 → 20,1 als 5 Punkte zählt
+  const gap = Math.round((dipAbs - deepestRecent) * 10) / 10
+  const farEnough = gap >= MIN_DEEPER_GAP_POINTS
+  return newLevel && farEnough ? 'deeper_dip' : null
 }
 
 function getTestUserFromRequest(request: NextRequest): string | null {
