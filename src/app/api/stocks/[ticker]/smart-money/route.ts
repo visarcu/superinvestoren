@@ -1,6 +1,6 @@
 // API route: Smart-Money-Events (Superinvestoren + Insider + Kongress) für den Chart-Layer
 import { NextRequest, NextResponse } from 'next/server'
-import { getCongressEvents, getInsiderEvents, getSuperinvestorEvents } from '@/lib/smartMoney'
+import { getCongressEventsLive, getInsiderEvents, getSuperinvestorEvents } from '@/lib/smartMoney'
 
 // Schwerer Holdings-Import + Auswertung über die komplette Historie —
 // nicht beim Build vorrendern (gleiches Pattern wie super-investor-analysis).
@@ -19,7 +19,7 @@ export async function GET(
     const [events, insiderEvents, congressEvents] = await Promise.all([
       Promise.resolve().then(() => getSuperinvestorEvents(ticker)),
       getInsiderEvents(ticker),
-      Promise.resolve().then(() => getCongressEvents(ticker)),
+      getCongressEventsLive(ticker),
     ])
 
     return NextResponse.json(

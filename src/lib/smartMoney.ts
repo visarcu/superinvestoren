@@ -4,12 +4,11 @@
 // ACHTUNG: importiert die komplette Holdings-Historie (~38 MB) — nie client-
 // seitig importieren; Typen dafür liegen separat in smartMoney.types.ts.
 
-import fs from 'fs'
-import path from 'path'
 import holdingsHistory from '@/data/holdings'
 import { investors } from '@/data/investors'
 import { investorCiks } from '@/lib/cikMapping'
 import { getPositionTicker } from '@/lib/holdingsTicker'
+import { getCongressTradesForTicker, loadLocalCongressData, type CongressTrade } from '@/lib/congressTrades'
 import type { CongressEvent, InsiderEvent, SmartMoneyAction, SmartMoneyEvent } from './smartMoney.types'
 
 // Nur echte Aktienpositionen werten: Puts/Calls würden falsche Kauf-/Verkaufs-
@@ -260,8 +259,6 @@ export async function getInsiderEvents(ticker: string): Promise<InsiderEvent[]> 
 
 // ─── Kongress-Events (PTR-Meldungen) ─────────────────────────────────────────
 
-const CONGRESS_DATA_DIR = path.join(process.cwd(), 'src/data/politician-trades')
-
 // PTR-Beträge kommen als Spanne: "$500,001 - $1,000,000"
 function parseAmountRange(amount?: string | null): { min: number; max: number } {
   if (!amount) return { min: 0, max: 0 }
@@ -298,87 +295,50 @@ function shortParty(party?: string | null): string | null {
   return party.charAt(0).toUpperCase()
 }
 
-// Einmalig beim ersten Zugriff: alle Politiker-Dateien (~130 Stück, ~9K Trades)
-// zu einem Per-Ticker-Index aggregieren und im Modul-Scope cachen.
-// Gleiches fs-Pattern wie /api/politicians/top-buys — läuft so bereits in Prod.
-let congressIndexCache: Map<string, CongressEvent[]> | null = null
+// Lesen, Bereinigen (Datum, Kammer) und die Ergänzung aus FMP stehen in
+// lib/congressTrades. Hier wird ein Trade nur noch zum Chart-Ereignis.
+function toCongressEvent(trade: CongressTrade, photoBySlug: Map<string, string | null>): CongressEvent | null {
+  if (!trade.ticker || !trade.transactionDate) return null
+  // exchange/receive sind keine Kauf-/Verkaufssignale
+  const action = trade.type === 'purchase' ? 'buy' : trade.type === 'sale' ? 'sell' : null
+  if (!action) return null
 
-function loadCongressIndex(): Map<string, CongressEvent[]> {
-  if (congressIndexCache) return congressIndexCache
-
-  const map = new Map<string, CongressEvent[]>()
-  try {
-    // Meta (Partei, Kammer, Foto) aus dem Index
-    const meta = new Map<string, { party: string | null; chamber: 'house' | 'senate' | null; photoUrl: string | null }>()
-    try {
-      const indexRaw = JSON.parse(fs.readFileSync(path.join(CONGRESS_DATA_DIR, 'index.json'), 'utf8'))
-      for (const p of indexRaw as any[]) {
-        if (p?.slug) {
-          meta.set(p.slug, {
-            party: shortParty(p.party),
-            chamber: p.chamber === 'house' || p.chamber === 'senate' ? p.chamber : null,
-            photoUrl: p.photoUrl || null,
-          })
-        }
-      }
-    } catch {
-      // Index fehlt → Events kommen ohne Partei/Foto
-    }
-
-    for (const file of fs.readdirSync(CONGRESS_DATA_DIR)) {
-      if (!file.endsWith('.json') || file === 'index.json') continue
-      let parsed: any
-      try {
-        parsed = JSON.parse(fs.readFileSync(path.join(CONGRESS_DATA_DIR, file), 'utf8'))
-      } catch {
-        continue
-      }
-      const slug: string = parsed?.slug || file.replace(/\.json$/, '')
-      const m = meta.get(slug)
-
-      for (const t of parsed?.trades ?? []) {
-        const ticker = String(t?.ticker || '').toUpperCase().trim()
-        if (!ticker || !t?.transactionDate) continue
-        const type = String(t?.type || '').toLowerCase()
-        // exchange/receive sind keine Kauf-/Verkaufssignale
-        const action = type === 'purchase' ? 'buy' : type.startsWith('sale') ? 'sell' : null
-        if (!action) continue
-
-        const { label, mid } = formatAmountRangeDE(t.amount)
-        const event: CongressEvent = {
-          source: 'congress',
-          action,
-          date: String(t.transactionDate).slice(0, 10),
-          disclosedDate: t.disclosureDate ? String(t.disclosureDate).slice(0, 10) : null,
-          actor: {
-            slug,
-            name: parsed?.name || t.representative || slug,
-            party: m?.party ?? null,
-            chamber: m?.chamber ?? (parsed?.chamber === 'house' || parsed?.chamber === 'senate' ? parsed.chamber : null),
-            state: parsed?.state || t.state || null,
-            photoUrl: m?.photoUrl ?? null,
-          },
-          amountRange: label,
-          amountMidUsd: mid,
-          owner: t.owner || null,
-          sourceUrl: t.link || null,
-        }
-
-        const list = map.get(ticker)
-        if (list) list.push(event)
-        else map.set(ticker, [event])
-      }
-    }
-
-    map.forEach(list => list.sort((a, b) => a.date.localeCompare(b.date)))
-  } catch {
-    // Verzeichnis nicht lesbar → leerer Index, Route funktioniert trotzdem
+  const { label, mid } = formatAmountRangeDE(trade.amount)
+  return {
+    source: 'congress',
+    action,
+    date: trade.transactionDate,
+    disclosedDate: trade.disclosureDate || null,
+    actor: {
+      slug: trade.slug,
+      name: trade.politicianName,
+      party: shortParty(trade.party),
+      chamber: trade.chamber ?? null,
+      state: trade.state || null,
+      photoUrl: photoBySlug.get(trade.slug) ?? null,
+    },
+    amountRange: label,
+    amountMidUsd: mid,
+    owner: trade.owner || null,
+    sourceUrl: trade.link || null,
   }
-
-  congressIndexCache = map
-  return map
 }
 
+function toCongressEvents(trades: CongressTrade[]): CongressEvent[] {
+  const photoBySlug = new Map(loadLocalCongressData().index.map(entry => [entry.slug, entry.photoUrl || null]))
+  return trades
+    .map(trade => toCongressEvent(trade, photoBySlug))
+    .filter((event): event is CongressEvent => event !== null)
+    .sort((a, b) => a.date.localeCompare(b.date))
+}
+
+/** Nur die eigenen Dateien (Trades bis 2026-03-31), ohne Netzabruf */
 export function getCongressEvents(ticker: string): CongressEvent[] {
-  return loadCongressIndex().get(ticker.toUpperCase()) ?? []
+  return toCongressEvents(loadLocalCongressData().byTicker.get(ticker.toUpperCase()) ?? [])
+}
+
+/** Eigene Dateien plus die jüngeren Meldungen aus FMP, für den Kurschart */
+export async function getCongressEventsLive(ticker: string): Promise<CongressEvent[]> {
+  const { trades } = await getCongressTradesForTicker(ticker)
+  return toCongressEvents(trades)
 }

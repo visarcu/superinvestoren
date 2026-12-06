@@ -116,6 +116,8 @@ export default function PolitikerTickerPage() {
   const [trades, setTrades] = useState<PoliticianTrade[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  // false: Die laufende Ergänzung war nicht abrufbar, es stehen nur die Trades bis März 2026 da
+  const [complete, setComplete] = useState(true)
   const [timeframe, setTimeframe] = useState<'1Y' | '2Y' | 'all'>('2Y')
 
   useEffect(() => {
@@ -128,6 +130,7 @@ export default function PolitikerTickerPage() {
         if (!res.ok) throw new Error('Fehler beim Laden der Daten')
         const data = await res.json()
         setTrades(data.trades || [])
+        setComplete(data.complete !== false)
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unbekannter Fehler')
       } finally {
@@ -209,7 +212,7 @@ export default function PolitikerTickerPage() {
               <span className="font-medium text-theme-primary">{ticker}</span>
             </p>
             <p className="text-xs text-theme-muted mt-0.5">
-              Quellen: STOCK Act Disclosures • House & Senate Stock Watcher
+              Quelle: Meldungen nach dem STOCK Act (Repräsentantenhaus und Senat)
             </p>
           </div>
 
@@ -251,6 +254,14 @@ export default function PolitikerTickerPage() {
             </p>
           </div>
         </div>
+
+        {!complete && (
+          <div className="bg-theme-card rounded-xl border border-amber-500/30 p-4">
+            <p className="text-theme-secondary text-sm">
+              Die jüngsten Meldungen konnten gerade nicht geladen werden. Die Liste endet deshalb im März 2026.
+            </p>
+          </div>
+        )}
 
         {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

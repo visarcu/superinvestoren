@@ -12,6 +12,7 @@
 
 import { getDailyHistory } from '@/lib/marketData/history'
 import { fmpList, fmp, finite } from './fmp'
+import { LENDER_INDUSTRY } from '@/lib/lenderIndustry'
 
 export const VALUATION_METRICS = {
   kgv: { label: 'KGV', formel: 'Kurs geteilt durch den verwässerten Gewinn je Anteil der letzten zwölf gemeldeten Monate' },
@@ -71,8 +72,8 @@ export interface ValuationSeries {
   lender: boolean
 }
 
-/** Keine EV-Kennzahlen für diese Branchen, ebenso nicht bei Zinsertrag über 20 % des Umsatzes */
-const LENDER_INDUSTRY = /\bbanks?\b|insurance|capital markets|mortgage/i
+// Keine EV-Kennzahlen für die Branchen aus lib/lenderIndustry, ebenso nicht bei
+// Zinsertrag über 20 % des Umsatzes
 
 const DAY = 86_400_000
 

@@ -85,6 +85,11 @@ const PRESETS: Array<{ id: string; label: string; slots: MetricId[] }> = [
   { id: 'kapital', label: 'Kapital', slots: ['cashDebt', 'shares', 'dps', 'roic'] },
   { id: 'segmente', label: 'Segmente und Einsatz', slots: ['segProduct', 'segGeo', 'rd', 'capex'] },
 ]
+// Banken, Versicherer und Kreditgeber: Der Free Cashflow schwankt dort mit dem
+// Kredit- und Einlagengeschäft (JPMorgan: -148 Mrd. $) und die Bruttomarge sagt
+// nichts. In der Vorlage "Basis" stehen deshalb Eigenkapitalrendite und Dividende.
+const BASIS_LENDER: MetricId[] = ['revenue', 'eps', 'roe', 'dps']
+const PRESETS_LENDER = PRESETS.map(preset => (preset.id === 'basis' ? { ...preset, slots: BASIS_LENDER } : preset))
 
 
 interface Estimate { year: number; revenue: number | null; eps: number | null; revenueAnalysts: number | null; epsAnalysts: number | null }
@@ -320,9 +325,11 @@ interface Props {
   isPremium: boolean
   /** Jahreszahlen an die Seite zurückgeben (für die Kennzahlen-Leiste) */
   onAnnualFrame?: (frame: MetricFrame | null) => void
+  /** Bank, Versicherer oder Kreditgeber: andere Vorauswahl der vier Felder */
+  lender?: boolean
 }
 
-export default function MetricFields({ ticker, isPremium, onAnnualFrame }: Props) {
+export default function MetricFields({ ticker, isPremium, onAnnualFrame, lender = false }: Props) {
   const [period, setPeriod] = useState<Period>('annual')
   const [span, setSpan] = useState(isPremium ? 10 : 5)
   const [view, setView] = useState<'charts' | 'table'>('charts')
@@ -337,6 +344,15 @@ export default function MetricFields({ ticker, isPremium, onAnnualFrame }: Props
   onAnnualRef.current = onAnnualFrame
   const tickerRef = useRef(ticker)
   tickerRef.current = ticker
+
+  // Die Branche steht erst nach dem Laden des Profils fest. Die Vorauswahl
+  // wechselt nur, solange niemand ein Feld umgestellt hat.
+  const presets = lender ? PRESETS_LENDER : PRESETS
+  useEffect(() => {
+    const from = lender ? PRESETS[0].slots : BASIS_LENDER
+    const to = lender ? BASIS_LENDER : PRESETS[0].slots
+    setSlots(current => (current.join() === from.join() ? to : current))
+  }, [lender])
 
   // Ohne Premium: fünf Jahre, keine Quartale
   useEffect(() => {
@@ -468,7 +484,7 @@ export default function MetricFields({ ticker, isPremium, onAnnualFrame }: Props
       </div>
 
       <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]" role="group" aria-label="Vorlagen">
-        {PRESETS.map(preset => (
+        {presets.map(preset => (
           <button key={preset.id} type="button" className="st-chip" aria-pressed={preset.slots.join() === slots.join()} onClick={() => setSlots(preset.slots)}>
             {preset.label}
           </button>

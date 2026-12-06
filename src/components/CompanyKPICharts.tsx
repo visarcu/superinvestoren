@@ -69,13 +69,49 @@ function isDateMetric(key: string, metric: KPIMetric): boolean {
   return metric.unit === 'date' || /_date$/.test(key)
 }
 
+// Laufende Nummer eines Quartals aus der Bezeichnung ("Q1 2026", "Q2 FY2026").
+// Das Datum in der Tabelle taugt dafür nicht: es ist teils der Tag der Meldung
+// und liegt dann vor dem des Vorquartals (Apple: "Q4 2024" hinter "Q1 2025").
+function quarterIndex(period: string): number | null {
+  const match = /^Q([1-4])\s+(?:FY)?(\d{4})$/.exec(period.trim())
+  return match ? Number(match[2]) * 4 + (Number(match[1]) - 1) : null
+}
+
+// Reihe in der Folge der Geschäftsquartale. Lässt sich eine Bezeichnung nicht
+// lesen, bleibt die gelieferte Reihenfolge stehen.
+function orderByQuarter(data: KPIDataPoint[]): KPIDataPoint[] {
+  const indexed = data.map(point => ({ point, index: quarterIndex(point.period) }))
+  if (indexed.some(entry => entry.index == null)) return data
+  const byQuarter = new Map<number, KPIDataPoint>()
+  for (const { point, index } of indexed) {
+    const current = byQuarter.get(index as number)
+    // Dasselbe Quartal unter zwei Schreibweisen: der später gemeldete Wert gilt
+    if (!current || point.periodDate > current.periodDate) byQuarter.set(index as number, point)
+  }
+  return Array.from(byQuarter.entries()).sort((a, b) => a[0] - b[0]).map(entry => entry[1])
+}
+
+// Veränderung gegen dasselbe Quartal des Vorjahres. Fehlt dieses Quartal in der
+// Reihe, gibt es keine Rate. Vier Plätze zurückzuzählen verglich bei Lücken
+// ungleiche Quartale (iPhone: Weihnachtsquartal gegen Herbstquartal, +84,5 %
+// statt +23,3 %).
+function yearOverYear(data: KPIDataPoint[], position: number): number | null {
+  const point = data[position]
+  const index = point ? quarterIndex(point.period) : null
+  if (index == null) return null
+  const previous = data.find(candidate => quarterIndex(candidate.period) === index - 4)
+  if (!previous || !previous.value) return null
+  return ((point.value - previous.value) / Math.abs(previous.value)) * 100
+}
+
 // Dieselbe Kennzahl liegt teils unter zwei Schlüsseln (z. B. Wearables bei
 // Apple, einmal mit nur einer Periode). Je Bezeichnung bleibt die Reihe mit
 // dem jüngsten Stand, bei Gleichstand die längere.
 function selectMetrics(metrics: Record<string, KPIMetric>): Array<[string, KPIMetric]> {
   const byLabel = new Map<string, [string, KPIMetric]>()
-  for (const [key, metric] of Object.entries(metrics)) {
-    if (!metric.data?.length || isDateMetric(key, metric)) continue
+  for (const [key, raw] of Object.entries(metrics)) {
+    if (!raw.data?.length || isDateMetric(key, raw)) continue
+    const metric: KPIMetric = { ...raw, data: orderByQuarter(raw.data) }
     const label = metric.label.trim().toLowerCase()
     const current = byLabel.get(label)
     if (!current) {
@@ -96,8 +132,7 @@ function selectMetrics(metrics: Record<string, KPIMetric>): Array<[string, KPIMe
 
 function KPIModal({ metric, metricKey, onClose }: { metric: KPIMetric; metricKey: string; onClose: () => void }) {
   const latest = metric.data[metric.data.length - 1]
-  const yearAgo = metric.data[metric.data.length - 5]
-  const yoy = yearAgo ? ((latest.value - yearAgo.value) / Math.abs(yearAgo.value)) * 100 : null
+  const yoy = yearOverYear(metric.data, metric.data.length - 1)
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8" onClick={onClose}>
@@ -161,9 +196,7 @@ function KPIModal({ metric, metricKey, onClose }: { metric: KPIMetric; metricKey
                 content={({ active, payload, label }) => {
                   if (!active || !payload?.[0]) return null
                   const value = payload[0].value as number
-                  const idx = metric.data.findIndex(d => d.period === label)
-                  const prev = idx >= 4 ? metric.data[idx - 4] : null
-                  const change = prev ? ((value - prev.value) / Math.abs(prev.value)) * 100 : null
+                  const change = yearOverYear(metric.data, metric.data.findIndex(d => d.period === label))
 
                   return (
                     <div style={tooltipStyle}>
@@ -211,8 +244,7 @@ function KPIModal({ metric, metricKey, onClose }: { metric: KPIMetric; metricKey
 
 function KPICard({ metricKey, metric, onExpand }: { metricKey: string; metric: KPIMetric; onExpand: () => void }) {
   const latest = metric.data[metric.data.length - 1]
-  const yearAgo = metric.data[metric.data.length - 5]
-  const yoy = yearAgo ? ((latest.value - yearAgo.value) / Math.abs(yearAgo.value)) * 100 : null
+  const yoy = yearOverYear(metric.data, metric.data.length - 1)
 
   return (
     <div className="bg-theme-card rounded-lg p-4 hover:bg-theme-hover transition-all duration-300 group">
@@ -279,9 +311,7 @@ function KPICard({ metricKey, metric, onExpand }: { metricKey: string; metric: K
               content={({ active, payload, label }) => {
                 if (!active || !payload?.[0]) return null
                 const value = payload[0].value as number
-                const idx = metric.data.findIndex(d => d.period === label)
-                const prev = idx >= 4 ? metric.data[idx - 4] : null
-                const change = prev ? ((value - prev.value) / Math.abs(prev.value)) * 100 : null
+                const change = yearOverYear(metric.data, metric.data.findIndex(d => d.period === label))
 
                 return (
                   <div style={tooltipStyle}>

@@ -27,6 +27,7 @@ import { big, dateDE, money, num, pct } from '@/components/stock/format'
 import type { MetricFrame } from '@/components/stock/metricData'
 import { useFinclueScore } from '@/components/stock/useFinclueScore'
 import { scoreGrade } from '@/lib/scoreGrade'
+import { isLenderIndustry } from '@/lib/lenderIndustry'
 import '@/components/stock/stock.css'
 
 // ─── Typdefinitionen ────────────────────────────────────────────────────────
@@ -136,6 +137,9 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
   const { scores } = useFinclueScore(ticker)
   const [pegTTM, setPegTTM] = useState<number | null>(null)
   const [psTTM, setPsTTM] = useState<number | null>(null)
+  // Für Banken und Versicherer statt FCF-Rendite und Bruttomarge
+  const [pbTTM, setPbTTM] = useState<number | null>(null)
+  const [roeTTM, setRoeTTM] = useState<number | null>(null)
   const [grossMargin, setGrossMargin] = useState<number | null>(null)
   const [operatingMargin, setOperatingMargin] = useState<number | null>(null)
   const [profitMargin, setProfitMargin] = useState<number | null>(null)
@@ -416,6 +420,8 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
           setPeTTM(r.peRatioTTM ?? null)
           setPegTTM(r.pegRatioTTM ?? null)
           setPsTTM(r.priceSalesRatioTTM ?? null)
+          setPbTTM(r.priceToBookRatioTTM ?? null)
+          setRoeTTM(r.returnOnEquityTTM ?? null)
         } catch {
           console.warn(`[AnalysisClient] CompanyOutlook für ${ticker} fehlgeschlagen.`)
         }
@@ -609,6 +615,13 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
     ? (livePrice - week52Low) / (week52High - week52Low)
     : null
 
+  // Banken, Versicherer und Kreditgeber: Free Cashflow und Bruttomarge sagen dort
+  // nichts (JPMorgan stand mit negativer FCF-Rendite und 63 % Bruttomarge da).
+  // An ihrer Stelle stehen Kurs-Buchwert-Verhältnis und Eigenkapitalrendite. Die
+  // Bewertungsrechnung kennt zusätzlich den Zinsanteil am Umsatz, sie lädt aber
+  // nur mit Premium, deshalb gilt bis dahin die Branche aus dem Profil.
+  const lender = ev?.lender ?? isLenderIndustry(profileData?.industry)
+
   const kpiCells: KpiCell[] = [
     { key: 'cap', label: 'Marktkap.', value: liveMarketCap != null ? big(liveMarketCap, symbol) : null, sub: shares ? big(shares, 'Aktien') : null },
     {
@@ -618,17 +631,21 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
       title: peNote ? `${peNote.label}: ${peNote.short}` : undefined,
     },
     { key: 'fpe', label: 'KGV erwartet', locked: !premium, value: forwardPE != null ? num(forwardPE, 1) : null, sub: 'laut Analysten' },
-    {
-      key: 'fcf', label: 'FCF-Rendite', locked: !premium,
-      value: fcfYield != null ? pct(fcfYield * 100, 2) : null,
-      sub: sbcAdjFcfYield != null ? `nach SBC ${pct(sbcAdjFcfYield * 100, 2)}` : null,
-    },
+    lender
+      ? { key: 'pb', label: 'KBV', locked: !premium, value: pbTTM != null && pbTTM > 0 ? num(pbTTM, 2) : null, sub: 'Kurs zu Buchwert' }
+      : {
+        key: 'fcf', label: 'FCF-Rendite', locked: !premium,
+        value: fcfYield != null ? pct(fcfYield * 100, 2) : null,
+        sub: sbcAdjFcfYield != null ? `nach SBC ${pct(sbcAdjFcfYield * 100, 2)}` : null,
+      },
     {
       key: 'div', label: 'Dividende',
       value: hasDividend ? pct((dividendYield as number) * 100, 2) : noDividend ? 'keine' : null,
       sub: paysDividend && dividendPerShare ? `${money(dividendPerShare, symbol)} je Aktie` : null,
     },
-    { key: 'gm', label: 'Bruttomarge', locked: !premium, value: grossMargin != null ? pct(grossMargin * 100, 1) : null, sub: previousGross != null ? `Vorjahr ${pct(previousGross, 1)}` : null },
+    lender
+      ? { key: 'roe', label: 'EK-Rendite', locked: !premium, value: roeTTM != null ? pct(roeTTM * 100, 1) : null, sub: 'letzte 12 Monate', title: 'Eigenkapitalrendite: Gewinn der letzten 12 Monate im Verhältnis zum Eigenkapital' }
+      : { key: 'gm', label: 'Bruttomarge', locked: !premium, value: grossMargin != null ? pct(grossMargin * 100, 1) : null, sub: previousGross != null ? `Vorjahr ${pct(previousGross, 1)}` : null },
     { key: 'nm', label: 'Nettomarge', locked: !premium, value: profitMargin != null ? pct(profitMargin * 100, 1) : null, sub: previousNet != null ? `Vorjahr ${pct(previousNet, 1)}` : null },
     {
       key: 'range', label: '52 Wochen',
@@ -711,7 +728,7 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
 
       <MoreFigures groups={figureGroups} />
 
-      <MetricFields ticker={ticker} isPremium={premium} onAnnualFrame={setAnnualFrame} />
+      <MetricFields ticker={ticker} isPremium={premium} onAnnualFrame={setAnnualFrame} lender={lender} />
 
       <div className="st-sechead mt-3">
         <h2>Aktuelles und Einordnung</h2>
