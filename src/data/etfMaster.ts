@@ -52,7 +52,7 @@ export const etfMaster: ETFMasterEntry[] = [
     xetraTicker: 'VWCE.DE',
     name: 'Vanguard FTSE All-World UCITS ETF (Acc)',
     issuer: 'Vanguard',
-    ter: 0.22,
+    ter: 0.14,
     category: 'Global All-World',
     // VWCE.L gibt es weder bei FMP noch bei Yahoo — der Kurs kam nur über den
     // Yahoo-Rückfall. FMP führt VWCE.DE direkt (geprüft 21.10.2026: 171,32 €).
@@ -268,7 +268,7 @@ export const etfMaster: ETFMasterEntry[] = [
     xetraTicker: 'VGWL.DE',
     name: 'Vanguard FTSE All-World UCITS ETF (Dist)',
     issuer: 'Vanguard',
-    ter: 0.22,
+    ter: 0.14,
     category: 'Global All-World',
     priceSource: { type: 'fmp_direct' },
     verified: true,

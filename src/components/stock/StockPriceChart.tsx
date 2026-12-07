@@ -40,6 +40,8 @@ interface Props {
   onSelect: (next: SmartSelection) => void
   /** Höhe der Spalte daneben; steht sie neben dem Chart, füllt der Chart sie aus */
   matchHeight?: number | null
+  /** Reiner Kurschart (ETF-Seite): ohne Quartalsteilung der 13F-Meldungen und ohne Zeile zu den Spuren */
+  plain?: boolean
 }
 
 type RangeId = '1T' | '5T' | '1M' | '3M' | '6M' | 'YTD' | '1J' | '5J' | '10J' | 'MAX'
@@ -79,7 +81,7 @@ function rangeText(range: RangeId, ipoYear?: string | null): string {
 }
 
 export default function StockPriceChart({
-  ticker, companyName, data, livePrice, previousClose, week52High, week52Low, ipoYear, model, selection, onSelect, matchHeight,
+  ticker, companyName, data, livePrice, previousClose, week52High, week52Low, ipoYear, model, selection, onSelect, matchHeight, plain = false,
 }: Props) {
   const [range, setRange] = useState<RangeId>('1J')
   const [mode, setMode] = useState<'price' | 'perf'>('price')
@@ -334,7 +336,7 @@ export default function StockPriceChart({
     })
 
     // Quartalsgrenzen: 13F ist quartalsgenau, deshalb teilt das Quartal den Chart
-    if (!isIntraday && pxQuarter >= 30 && days > 40) {
+    if (!plain && !isIntraday && pxQuarter >= 30 && days > 40) {
       const first = new Date(t0 * 86_400_000)
       let year = first.getUTCFullYear()
       let quarter = Math.floor(first.getUTCMonth() / 3)
@@ -553,7 +555,7 @@ export default function StockPriceChart({
     }
 
     return { W, H, plotW, mt, axisY, pts, values, base, perf, benchPerf, x, y, back, marks, locate }
-  }, [width, visible, isIntraday, previousClose, perfMode, showMA, points, benchOn, bench, show52, week52High, week52Low, small, plotH, lanes, model, selection, range])
+  }, [width, visible, isIntraday, previousClose, perfMode, showMA, points, benchOn, bench, show52, week52High, week52Low, small, plotH, lanes, model, selection, range, plain])
 
   // Hinweis am Zeiger nach dem Zeichnen an den Rand anpassen
   useLayoutEffect(() => {
@@ -710,8 +712,8 @@ export default function StockPriceChart({
         )}
       </div>
 
-      <div className="st-foot flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-theme-muted">
-        {isIntraday ? (
+      {(!plain || benchOn || (showMA && !perfMode && !isIntraday)) && <div className="st-foot flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-theme-muted">
+        {plain ? null : isIntraday ? (
           <span>Im Tagesverlauf gibt es keine Spuren. Sie erscheinen ab 5 Handelstagen.</span>
         ) : !hasEvents ? (
           <span>Für diese Aktie liegen keine Meldungen von Superinvestoren, Insidern oder aus dem Kongress vor.</span>
@@ -726,7 +728,7 @@ export default function StockPriceChart({
         )}
         {benchOn && <span className="min-w-0">Graue Linie: {BENCHMARK_LABEL}, Kursentwicklung ohne Dividenden</span>}
         {showMA && !perfMode && !isIntraday && <span className="min-w-0">Dünne Linie: Durchschnitt der letzten 50 Handelstage</span>}
-      </div>
+      </div>}
 
       {mounted && scene && hover && hoverPoint && createPortal(
         <div ref={tipRef} className="stock-ui st-tip">

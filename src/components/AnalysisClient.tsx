@@ -28,6 +28,7 @@ import type { MetricFrame } from '@/components/stock/metricData'
 import { useFinclueScore } from '@/components/stock/useFinclueScore'
 import { scoreGrade } from '@/lib/scoreGrade'
 import { isLenderIndustry } from '@/lib/lenderIndustry'
+import EtfOverviewClient from '@/components/stock/EtfOverviewClient'
 import '@/components/stock/stock.css'
 
 // ─── Typdefinitionen ────────────────────────────────────────────────────────
@@ -49,6 +50,7 @@ type Profile = {
   volAvg?: number
   ceo?: string
   isin?: string
+  isEtf?: boolean
 }
 
 type SegmentEntry = {
@@ -562,6 +564,12 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
         <LoadingSpinner />
       </div>
     )
+  }
+
+  // ETF außerhalb der kuratierten Liste (vor allem US-ETFs): eigene Ansicht mit
+  // Zusammensetzung, Kosten und Ausschüttungen statt Unternehmenskennzahlen.
+  if (profileData?.isEtf) {
+    return <EtfOverviewClient ticker={ticker} />
   }
 
   // Ticker außerhalb der statischen Liste: erst laden lassen, dann anhand der

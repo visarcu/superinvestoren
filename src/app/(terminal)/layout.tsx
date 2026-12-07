@@ -44,6 +44,7 @@ import { stocks } from '@/data/stocks'
 import { WORKSPACE_PATH, depotHref, fromDepotPath, isOnDepotHost, mainSiteHref } from '@/lib/siteHosts'
 import { isWorkspacePathname } from '@/lib/depotRoutes'
 import { searchETFs } from '@/lib/etfUtils'
+import { knownEtfName } from '@/lib/etfDetection'
 import ScoreBadge from '@/components/ScoreBadge'
 import StockTabBar from '@/components/terminal/StockTabBar'
 import StockSubTabs from '@/components/terminal/StockSubTabs'
@@ -53,6 +54,7 @@ import { landingFontVars } from '@/components/landing/landingFonts'
 import { currencySymbol } from '@/lib/displayFormat'
 import { money, pct } from '@/components/stock/format'
 import '@/components/stock/stock.css'
+import '@/components/portfolio/depot-theme.css'
 import dynamic from 'next/dynamic'
 import { aiFetch } from '@/components/finclue-ai/useFinclueAi'
 import Mark from '@/components/finclue-ai/Mark'
@@ -373,12 +375,20 @@ const CommandPalette = React.memo(({
     
     const searchTerm = query.toUpperCase()
     if (searchTerm.length > 0) {
-      // Aktien durchsuchen
+      // ETFs durchsuchen. Die Liste führt für den Import auch einzelne Aktien (ohne
+      // Kostenquote): die gehören nicht unter die ETF-Treffer.
+      const matchingETFs = searchETFs(query, 8)
+        .filter(etf => typeof etf.ter === 'number' && etf.ter > 0)
+        .slice(0, 6)
+      const etfTickers = new Set(matchingETFs.map(e => e.symbol.toUpperCase()))
+
+      // Aktien durchsuchen (ohne die ETFs, die schon oben stehen)
       const q = query.toLowerCase()
       const matchingStocks = stocks
         .filter(stock =>
-          stock.ticker.includes(searchTerm) ||
-          stock.name.toLowerCase().includes(q)
+          !etfTickers.has(stock.ticker) &&
+          (stock.ticker.includes(searchTerm) ||
+          stock.name.toLowerCase().includes(q))
         )
         .sort((a, b) => {
           const score = (s: typeof a) =>
@@ -390,17 +400,19 @@ const CommandPalette = React.memo(({
         })
         .slice(0, 6)
 
-      const stockCommands = matchingStocks.map(stock => ({
-        id: `stock-${stock.ticker}`,
-        title: `${stock.ticker} - ${stock.name}`,
-        subtitle: `${stock.sector} • Aktienanalyse öffnen`,
-        icon: ChartBarIcon,
-        href: `/analyse/stocks/${stock.ticker.toLowerCase()}`,
-        category: 'navigation' as const
-      }))
+      // Die Aktienliste enthält auch ETFs (aus den 13F-Meldungen): die stehen unter den ETFs
+      const stockCommands = matchingStocks.map(stock => {
+        const isFund = knownEtfName(stock.ticker) !== null
+        return {
+          id: `${isFund ? 'etf' : 'stock'}-${stock.ticker}`,
+          title: `${stock.ticker} - ${stock.name}`,
+          subtitle: isFund ? 'Zusammensetzung, Kosten und Ausschüttungen' : `${stock.sector} • Aktienanalyse öffnen`,
+          icon: ChartBarIcon,
+          href: `/analyse/stocks/${stock.ticker.toLowerCase()}`,
+          category: 'navigation' as const
+        }
+      })
 
-      // ETFs durchsuchen
-      const matchingETFs = searchETFs(query, 6)
       const etfCommands = matchingETFs.map(etf => ({
         id: `etf-${etf.symbol}`,
         title: `${etf.symbol} - ${etf.name}`,
@@ -424,7 +436,7 @@ const CommandPalette = React.memo(({
         .map(r => ({
           id: `${r.type === 'etf' ? 'etf' : 'stock'}-${r.ticker}`,
           title: `${r.ticker} - ${r.name}`,
-          subtitle: `${r.exchange ? r.exchange + ' • ' : ''}Aktienanalyse öffnen`,
+          subtitle: `${r.exchange ? r.exchange + ' • ' : ''}${r.type === 'etf' ? 'ETF öffnen' : 'Aktienanalyse öffnen'}`,
           icon: ChartBarIcon,
           href: `/analyse/stocks/${encodeURIComponent(r.ticker.toLowerCase())}`,
           category: 'navigation' as const
@@ -499,7 +511,7 @@ const CommandPalette = React.memo(({
             <input
               ref={inputRef}
               type="text"
-              placeholder="Aktie suchen oder Frage stellen"
+              placeholder="Aktie oder ETF suchen oder Frage stellen"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -708,6 +720,23 @@ function LayoutContent({ children }: LayoutProps) {
   const displayPrice = (price: number): number => fmpPriceToTickerCurrency(currentTicker ?? '', price)
 
   const { quote, profile, loading: stockLoading, error: stockError } = useStockData(currentTicker)
+
+  // ETFs laufen über die Adresse der Aktienseite, haben aber nur eine Ansicht: keine Tabs für
+  // Finanzen, Bewertung oder Schätzungen, kein Score, keine Kennzahlen-Alarme. Bekannte ETFs
+  // stehen sofort fest, alle anderen sagt das Profil. Das Profil zählt nur, wenn es zu diesem
+  // Kürzel gehört: Beim Wechsel von einem ETF zu einer Aktie steht bis zum Abruf noch das alte da.
+  const profileIsEtf = profile?.isEtf === true && profile.symbol?.toUpperCase() === currentTicker
+  const isEtfPage = useMemo(
+    () => !!currentTicker && (knownEtfName(currentTicker) !== null || profileIsEtf),
+    [currentTicker, profileIsEtf],
+  )
+  // Wer bei einem ETF auf einem Aktien-Tab landet (altes Lesezeichen, Link aus einer Mitteilung),
+  // kommt zur ETF-Ansicht statt zu leeren Kennzahlen
+  useEffect(() => {
+    if (!isEtfPage || !tickerSegment || !stockSubPath || stockSubPath === '/') return
+    if (tickerSegment !== tickerSegment.toLowerCase()) return // erst die Umleitung auf Kleinschreibung
+    router.replace(`/analyse/stocks/${tickerSegment}`)
+  }, [isEtfPage, tickerSegment, stockSubPath, router])
   const marketStatus = useMemo(() => getMarketStatus(), [currentTime])
 
   useEffect(() => {
@@ -836,9 +865,11 @@ function LayoutContent({ children }: LayoutProps) {
     isWorkspacePathname(pathname) ||
     pathname.startsWith('/analyse/portfolio/stocks/')
 
+  // depot-theme: Geltungsbereich des hellen Depot-Themes (depot-theme.css),
+  // im dunklen Theme ohne Wirkung
   if (isPortfolioFocusRoute) {
     return (
-      <div className="min-h-screen bg-theme-primary text-theme-primary">
+      <div className="depot-theme min-h-screen bg-theme-primary text-theme-primary">
         {children}
       </div>
     )
@@ -881,7 +912,7 @@ function LayoutContent({ children }: LayoutProps) {
               <MagnifyingGlassIcon className="h-4 w-4 flex-none text-theme-muted" />
               <span className="min-w-0 flex-1 truncate text-[13px] text-theme-muted transition-colors group-hover:text-theme-secondary">
                 <span className="sm:hidden">Suchen oder fragen</span>
-                <span className="hidden sm:inline">Aktie suchen oder Frage stellen</span>
+                <span className="hidden sm:inline">Aktie oder ETF suchen oder Frage stellen</span>
               </span>
               <div className="fai hidden items-center gap-2 sm:flex">
                 <Mark size={13} />
@@ -953,7 +984,9 @@ function LayoutContent({ children }: LayoutProps) {
                       </h1>
                       <p className="mt-px truncate text-[11.5px] text-theme-muted md:text-xs">
                         <b className="st-num font-medium text-theme-secondary">{quote.symbol}</b> · {quote.exchange || profile.exchange}
-                        <span className="hidden min-[1400px]:inline"> · {profile.industry}</span>
+                        {isEtfPage
+                          ? <span> · ETF</span>
+                          : <span className="hidden min-[1400px]:inline"> · {profile.industry}</span>}
                       </p>
                     </div>
 
@@ -970,15 +1003,17 @@ function LayoutContent({ children }: LayoutProps) {
                     </div>
 
                     <div className="flex flex-none items-center gap-1.5 md:ml-auto md:gap-2">
-                      <div className="hidden md:block">
-                        <ScoreBadge ticker={currentTicker} variant="chip" />
-                      </div>
+                      {!isEtfPage && (
+                        <div className="hidden md:block">
+                          <ScoreBadge ticker={currentTicker} variant="chip" />
+                        </div>
+                      )}
                       <WatchlistButton ticker={currentTicker} variant="header" />
-                      <FundamentalAlertsButton ticker={currentTicker} compact />
+                      {!isEtfPage && <FundamentalAlertsButton ticker={currentTicker} compact />}
                       <button
                         type="button"
                         onClick={() => setShowCommandPalette(true)}
-                        title="Finclue AI zu dieser Aktie fragen"
+                        title={isEtfPage ? 'Finclue AI zu diesem ETF fragen' : 'Finclue AI zu dieser Aktie fragen'}
                         className="hidden h-8 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg border border-theme px-2 text-[12.5px] font-medium text-theme-secondary transition-colors hover:text-theme-primary md:inline-flex lg:px-3"
                       >
                         <SparklesIcon className="h-4 w-4" />
@@ -991,8 +1026,8 @@ function LayoutContent({ children }: LayoutProps) {
                 )}
               </div>
 
-              {/* Tabs: sieben Einträge, darunter die Ansichten der gewählten Gruppe */}
-              <div data-tour="stock-tabs">
+              {/* Tabs: sieben Einträge, darunter die Ansichten der gewählten Gruppe. ETFs haben nur eine Ansicht. */}
+              {!isEtfPage && <div data-tour="stock-tabs">
                 <StockTabBar
                   tabs={STOCK_TAB_GROUPS.map(group => ({
                     id: group.id,
@@ -1021,7 +1056,7 @@ function LayoutContent({ children }: LayoutProps) {
                     }))}
                   />
                 )}
-              </div>
+              </div>}
             </div>
           )
         })()}

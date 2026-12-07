@@ -59,6 +59,16 @@ export function isETF(symbol: string): boolean {
 }
 
 /**
+ * Sicher ein Fonds: steht mit Kostenquote in der Liste. Für die Entscheidung, ob eine Seite die
+ * ETF-Ansicht statt der Aktienkennzahlen zeigt. Die Listen führen für die ISIN-Zuordnung beim
+ * Import auch einzelne Aktien (BHP.DE, MICC); die haben keine Kostenquote und zählen hier nicht.
+ */
+export function isListedFund(symbol: string): boolean {
+  const etf = getETFBySymbol(symbol)
+  return !!etf && typeof etf.ter === 'number' && etf.ter > 0
+}
+
+/**
  * ETF anhand ISIN finden (z.B. für PDF-Import).
  * Prüft statische Daten und Runtime-Cache.
  */

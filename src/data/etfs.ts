@@ -18,7 +18,7 @@ export const etfs: ETF[] = [
     assetClass: 'Equity', 
     category: 'Global All-World',
     isin: 'IE00BK5BQT80',
-    ter: 0.22
+    ter: 0.14
   },
   {
     symbol: 'EUNL.DE',
@@ -91,7 +91,7 @@ export const etfs: ETF[] = [
     assetClass: 'Equity',
     category: 'Global All-World',
     isin: 'IE00B3RBWM25',
-    ter: 0.22
+    ter: 0.14
   },
   {
     symbol: 'V3AA.DE',
