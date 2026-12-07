@@ -25,6 +25,7 @@ import {
   PresentationChartLineIcon,
   BriefcaseIcon,
   BeakerIcon,
+  CalculatorIcon,
 } from '@heroicons/react/24/outline'
 import { supabase } from '@/lib/supabaseClient'
 import { getSearchSuggestions, type SearchResult } from '@/lib/searchSuggestions'
@@ -334,6 +335,7 @@ const produkteSections: { title: string; links: ProduktLink[] }[] = [
       { href: '/superinvestor', label: 'Super-Investoren', description: 'Portfolio Tracking', icon: UsersIcon },
       { href: '/politiker', label: 'Politiker-Trades', description: 'US-Kongress Offenlegungen', icon: BuildingLibraryIcon },
       { href: '/tools/aktien-simulator', label: 'Aktien-Simulator', description: 'Wie viele Aktien brauchst du?', icon: BeakerIcon },
+      { href: '/tools/altersvorsorgedepot-rechner', label: 'Altersvorsorgedepot', description: 'Rechner zur Förderung ab 2027', icon: CalculatorIcon },
     ],
   },
   {

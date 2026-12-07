@@ -10,6 +10,7 @@
     "start": "next start",
     "lint": "next lint",
     "test:simulator": "tsx --test src/lib/aktienSimulator.test.ts",
+    "test:av-depot": "tsx --test src/lib/avDepot.test.ts",
     "test:tour": "tsx --test src/lib/tourConfig.test.ts",
     "test:ing": "tsx --test src/lib/ingPDFParser.test.ts",
     "check:isin": "tsx scripts/checkIsinIntegrity.ts",
