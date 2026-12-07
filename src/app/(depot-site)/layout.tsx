@@ -24,6 +24,14 @@ function DepotMark() {
 export default function DepotSiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={`${landingFontVars} flex min-h-screen flex-col bg-[#0D0E0C] text-[#ECEDE8]`}>
+      {/* Die Startseite hat ein festes Design. Wer im Depot das helle Design
+          gewählt hat, bringt die Klasse "light" an <html> mit (Skript im
+          Root-Layout, derselbe Speicher): hier vor dem ersten Bild zurücksetzen. */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html: "document.documentElement.classList.remove('light');document.documentElement.classList.add('dark')",
+        }}
+      />
       <header className="fixed inset-x-0 top-0 z-50 border-b border-[#1F211D] bg-[#0D0E0C]/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-2 text-[15px] font-semibold text-[#ECEDE8]" style={DISPLAY}>

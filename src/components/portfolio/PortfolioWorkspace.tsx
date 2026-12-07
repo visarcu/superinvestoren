@@ -38,6 +38,7 @@ import RenamePortfolioModal from '@/components/portfolio/RenamePortfolioModal'
 import ShareDepotModal from '@/components/portfolio/ShareDepotModal'
 import CSVImportModal from '@/components/portfolio/CSVImportModal'
 import DepotAccountMenu from '@/components/portfolio/DepotAccountMenu'
+import { DepotThemeButton } from './DepotThemeToggle'
 import DepotAsk, { DepotAiView, useAiAccess } from '@/components/finclue-ai/DepotAsk'
 import { DepotCards, DepotIcon, DepotOverviewCard, DepotSidebarList, SampleBadge, sortDepots } from '@/components/portfolio/DepotList'
 import DepotOnboarding from '@/components/portfolio/DepotOnboarding'
@@ -817,7 +818,7 @@ export default function PortfolioWorkspace() {
         <div className="flex items-start gap-3 rounded-lg border border-red-500/20 bg-red-500/10 p-4">
           <ExclamationTriangleIcon className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-400" />
           <div className="flex-1">
-            <p className="text-sm text-red-700 dark:text-red-200">Deine Depots konnten gerade nicht geladen werden.</p>
+            <p className="text-sm text-red-200">Deine Depots konnten gerade nicht geladen werden.</p>
             <button
               onClick={() => p.loadPortfolio(p.depotIdParam)}
               className="mt-2 text-xs text-red-400 underline hover:text-red-300"
@@ -874,6 +875,7 @@ export default function PortfolioWorkspace() {
 
           <div className="flex shrink-0 items-center gap-3">
             <div className="hidden items-center gap-2 md:flex">
+              <DepotThemeButton />
               <button
                 type="button"
                 onClick={p.refresh}
@@ -941,21 +943,21 @@ export default function PortfolioWorkspace() {
             {p.error && (
               <div className="flex items-center gap-3 rounded-lg border border-red-500/20 bg-red-500/10 p-3">
                 <ExclamationTriangleIcon className="h-5 w-5 flex-shrink-0 text-red-400" />
-                <p className="flex-1 text-sm text-red-700 dark:text-red-200">Das Depot konnte nicht geladen werden.</p>
+                <p className="flex-1 text-sm text-red-200">Das Depot konnte nicht geladen werden.</p>
                 <button onClick={() => p.loadPortfolio(p.depotIdParam)} className="text-xs text-red-400 underline hover:text-red-300">Erneut versuchen</button>
               </div>
             )}
             {p.exchangeRateError && (
               <div className="flex items-center gap-3 rounded-lg border border-amber-500/20 bg-amber-500/10 p-3">
                 <ExclamationTriangleIcon className="h-5 w-5 flex-shrink-0 text-amber-400" />
-                <p className="flex-1 text-sm text-amber-700 dark:text-amber-200">{p.exchangeRateError}</p>
+                <p className="flex-1 text-sm text-amber-200">{p.exchangeRateError}</p>
                 <button onClick={p.loadExchangeRate} className="text-xs text-amber-400 underline hover:text-amber-300">Erneut versuchen</button>
               </div>
             )}
             {p.priceLoadError && (
               <div className="flex items-center gap-3 rounded-lg border border-red-500/20 bg-red-500/10 p-3">
                 <ExclamationTriangleIcon className="h-5 w-5 flex-shrink-0 text-red-400" />
-                <p className="flex-1 text-sm text-red-700 dark:text-red-200">{p.priceLoadError}</p>
+                <p className="flex-1 text-sm text-red-200">{p.priceLoadError}</p>
                 <button onClick={() => p.loadPortfolio(p.depotIdParam)} className="text-xs text-red-400 underline hover:text-red-300">Erneut versuchen</button>
               </div>
             )}
@@ -992,7 +994,7 @@ export default function PortfolioWorkspace() {
                     <button
                       type="button"
                       onClick={() => setShareDepotId(p.portfolio!.id)}
-                      className="inline-flex items-center gap-1.5 self-center rounded-md bg-emerald-500/10 px-1.5 py-1 text-[11px] font-medium leading-none text-emerald-600 transition-colors hover:bg-emerald-500/20 dark:text-emerald-400"
+                      className="inline-flex items-center gap-1.5 self-center rounded-md bg-emerald-500/10 px-1.5 py-1 text-[11px] font-medium leading-none transition-colors hover:bg-emerald-500/20 text-emerald-400"
                       title="Dieses Depot hat einen öffentlichen Link"
                     >
                       <ShareIcon className="h-3 w-3" />

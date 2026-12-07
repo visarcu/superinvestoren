@@ -1197,174 +1197,178 @@
    Override hardcoded dark theme colors for light mode
    ===================================================================== */
 
+/* Das Depot hat ein eigenes helles Theme (components/portfolio/depot-theme.css).
+   Die Sammelregeln hier nehmen es deshalb aus: :not(:where(.depot-theme, .depot-theme *)).
+   :where() hält die Gewichtung der Selektoren unverändert. */
+
 /* Light mode: Override hardcoded dark backgrounds */
 :root:not(.dark) {
   /* Make borders visible in light mode */
 }
 
 /* Override hardcoded border colors in light mode */
-:root:not(.dark) [class*="border-white"],
-:root:not(.dark) [class*="border-neutral-8"],
-:root:not(.dark) [class*="border-neutral-7"],
-:root:not(.dark) [class*="border-gray-8"],
-:root:not(.dark) [class*="border-gray-7"] {
+:root:not(.dark) [class*="border-white"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="border-neutral-8"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="border-neutral-7"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="border-gray-8"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="border-gray-7"]:not(:where(.depot-theme, .depot-theme *)) {
   border-color: var(--color-border) !important;
 }
 
 /* Override hardcoded dark backgrounds in light mode */
-:root:not(.dark) [class*="bg-neutral-9"],
-:root:not(.dark) [class*="bg-neutral-8"],
-:root:not(.dark) [class*="bg-gray-9"],
-:root:not(.dark) [class*="bg-gray-8"],
-:root:not(.dark) [class*="bg-\[#0"],
-:root:not(.dark) [class*="bg-\[#1"] {
+:root:not(.dark) [class*="bg-neutral-9"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="bg-neutral-8"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="bg-gray-9"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="bg-gray-8"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="bg-\[#0"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="bg-\[#1"]:not(:where(.depot-theme, .depot-theme *)) {
   background-color: var(--color-bg-card) !important;
 }
 
 /* Override secondary/hover backgrounds in light mode */
-:root:not(.dark) [class*="bg-neutral-800/"],
-:root:not(.dark) [class*="bg-gray-800/"],
-:root:not(.dark) [class*="bg-neutral-700/"],
-:root:not(.dark) [class*="bg-gray-700/"] {
+:root:not(.dark) [class*="bg-neutral-800/"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="bg-gray-800/"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="bg-neutral-700/"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="bg-gray-700/"]:not(:where(.depot-theme, .depot-theme *)) {
   background-color: var(--color-bg-secondary) !important;
 }
 
 /* Ensure text is readable in light mode */
-:root:not(.dark) [class*="text-white"] {
+:root:not(.dark) [class*="text-white"]:not(:where(.depot-theme, .depot-theme *)) {
   color: var(--color-text-primary) !important;
 }
 
-:root:not(.dark) [class*="text-neutral-4"],
-:root:not(.dark) [class*="text-neutral-5"],
-:root:not(.dark) [class*="text-gray-4"],
-:root:not(.dark) [class*="text-gray-5"] {
+:root:not(.dark) [class*="text-neutral-4"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="text-neutral-5"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="text-gray-4"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="text-gray-5"]:not(:where(.depot-theme, .depot-theme *)) {
   color: var(--color-text-secondary) !important;
 }
 
-:root:not(.dark) [class*="text-neutral-3"],
-:root:not(.dark) [class*="text-gray-3"] {
+:root:not(.dark) [class*="text-neutral-3"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="text-gray-3"]:not(:where(.depot-theme, .depot-theme *)) {
   color: var(--color-text-primary) !important;
 }
 
 /* Cards and elevated surfaces in light mode */
-:root:not(.dark) .card,
-:root:not(.dark) [class*="bg-theme-card"] {
+:root:not(.dark) .card:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="bg-theme-card"]:not(:where(.depot-theme, .depot-theme *)) {
   background-color: var(--color-bg-card) !important;
   border: 1px solid var(--color-border) !important;
   box-shadow: var(--shadow-card) !important;
 }
 
 /* All card-like containers should have borders in light mode */
-:root:not(.dark) [class*="rounded-xl"],
-:root:not(.dark) [class*="rounded-lg"],
-:root:not(.dark) [class*="rounded-2xl"] {
+:root:not(.dark) [class*="rounded-xl"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="rounded-lg"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="rounded-2xl"]:not(:where(.depot-theme, .depot-theme *)) {
   border-color: var(--color-border);
 }
 
 /* Ensure cards on gray background stand out */
-:root:not(.dark) [class*="bg-theme-card"]:not([class*="border"]) {
+:root:not(.dark) [class*="bg-theme-card"]:not([class*="border"]):not(:where(.depot-theme, .depot-theme *)) {
   border: 1px solid var(--color-border) !important;
 }
 
 /* Sidebar in light mode */
-:root:not(.dark) aside,
-:root:not(.dark) [class*="sidebar"] {
+:root:not(.dark) aside:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="sidebar"]:not(:where(.depot-theme, .depot-theme *)) {
   background-color: var(--color-sidebar-bg) !important;
   border-right: 1px solid var(--color-border) !important;
 }
 
 /* Main content area border */
-:root:not(.dark) main {
+:root:not(.dark) main:not(:where(.depot-theme, .depot-theme *)) {
   background-color: var(--color-bg-primary) !important;
 }
 
 /* Dropdowns and popups in light mode */
-:root:not(.dark) [class*="dropdown"],
-:root:not(.dark) [class*="popup"],
-:root:not(.dark) [class*="menu"] {
+:root:not(.dark) [class*="dropdown"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="popup"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="menu"]:not(:where(.depot-theme, .depot-theme *)) {
   background-color: var(--color-bg-card) !important;
   border-color: var(--color-border) !important;
   box-shadow: var(--shadow-dropdown) !important;
 }
 
 /* Dividers in light mode */
-:root:not(.dark) [class*="divide-"] > * + * {
+:root:not(.dark) [class*="divide-"] > * + *:not(:where(.depot-theme, .depot-theme *)) {
   border-color: var(--color-divider) !important;
 }
 
-:root:not(.dark) hr,
-:root:not(.dark) [class*="h-px"][class*="bg-"] {
+:root:not(.dark) hr:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="h-px"][class*="bg-"]:not(:where(.depot-theme, .depot-theme *)) {
   background-color: var(--color-divider) !important;
 }
 
 /* Input fields in light mode */
-:root:not(.dark) input,
-:root:not(.dark) textarea,
-:root:not(.dark) select {
+:root:not(.dark) input:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) textarea:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) select:not(:where(.depot-theme, .depot-theme *)) {
   background-color: var(--color-bg-input) !important;
   border-color: var(--color-border) !important;
   color: var(--color-text-primary) !important;
 }
 
-:root:not(.dark) input::placeholder,
-:root:not(.dark) textarea::placeholder {
+:root:not(.dark) input:not(:where(.depot-theme, .depot-theme *))::placeholder,
+:root:not(.dark) textarea:not(:where(.depot-theme, .depot-theme *))::placeholder {
   color: var(--color-text-muted) !important;
 }
 
 /* Buttons in light mode - ensure visibility */
-:root:not(.dark) button[class*="bg-neutral"],
-:root:not(.dark) button[class*="bg-gray"] {
+:root:not(.dark) button[class*="bg-neutral"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) button[class*="bg-gray"]:not(:where(.depot-theme, .depot-theme *)) {
   background-color: var(--color-bg-secondary) !important;
   border-color: var(--color-border) !important;
 }
 
-:root:not(.dark) button[class*="bg-neutral"]:hover,
-:root:not(.dark) button[class*="bg-gray"]:hover {
+:root:not(.dark) button[class*="bg-neutral"]:hover:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) button[class*="bg-gray"]:hover:not(:where(.depot-theme, .depot-theme *)) {
   background-color: var(--color-bg-tertiary) !important;
 }
 
 /* Terminal sidebar specific */
-:root:not(.dark) [class*="w-16"][class*="flex-col"],
-:root:not(.dark) [class*="w-\\[64px\\]"] {
+:root:not(.dark) [class*="w-16"][class*="flex-col"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="w-\\[64px\\]"]:not(:where(.depot-theme, .depot-theme *)) {
   background-color: var(--color-sidebar-bg) !important;
   border-right: 1px solid var(--color-border) !important;
 }
 
 /* Tables in light mode */
-:root:not(.dark) table {
+:root:not(.dark) table:not(:where(.depot-theme, .depot-theme *)) {
   border-color: var(--color-border) !important;
 }
 
-:root:not(.dark) th,
-:root:not(.dark) td {
+:root:not(.dark) th:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) td:not(:where(.depot-theme, .depot-theme *)) {
   border-color: var(--color-border-light) !important;
 }
 
-:root:not(.dark) thead {
+:root:not(.dark) thead:not(:where(.depot-theme, .depot-theme *)) {
   background-color: var(--color-bg-secondary) !important;
 }
 
-:root:not(.dark) tbody tr:hover {
+:root:not(.dark) tbody tr:hover:not(:where(.depot-theme, .depot-theme *)) {
   background-color: var(--color-bg-hover) !important;
 }
 
 /* Override semi-transparent white backgrounds in light mode */
-:root:not(.dark) [class*="bg-white/[0.0"],
-:root:not(.dark) [class*="bg-white/[0.1"] {
+:root:not(.dark) [class*="bg-white/[0.0"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="bg-white/[0.1"]:not(:where(.depot-theme, .depot-theme *)) {
   background-color: var(--color-bg-secondary) !important;
 }
 
 /* Override dark hover states in light mode */
-:root:not(.dark) [class*="hover\:bg-gray-700"]:hover,
-:root:not(.dark) [class*="hover\:bg-gray-800"]:hover,
-:root:not(.dark) [class*="hover\:bg-neutral-700"]:hover,
-:root:not(.dark) [class*="hover\:bg-neutral-800"]:hover {
+:root:not(.dark) [class*="hover\:bg-gray-700"]:hover:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="hover\:bg-gray-800"]:hover:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="hover\:bg-neutral-700"]:hover:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="hover\:bg-neutral-800"]:hover:not(:where(.depot-theme, .depot-theme *)) {
   background-color: var(--color-bg-hover) !important;
 }
 
 /* Override ring colors in light mode */
-:root:not(.dark) [class*="ring-white"],
-:root:not(.dark) [class*="ring-\[#0"] {
+:root:not(.dark) [class*="ring-white"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="ring-\[#0"]:not(:where(.depot-theme, .depot-theme *)) {
   --tw-ring-color: var(--color-bg-primary) !important;
 }
 
@@ -1430,26 +1434,26 @@ select optgroup {
 }
 
 /* Preserve colored elements */
-:root:not(.dark) [class*="text-emerald"],
-:root:not(.dark) [class*="text-green"],
-:root:not(.dark) [class*="text-red"],
-:root:not(.dark) [class*="text-yellow"],
-:root:not(.dark) [class*="text-blue"],
-:root:not(.dark) [class*="text-purple"],
-:root:not(.dark) [class*="text-amber"],
-:root:not(.dark) [class*="text-brand"] {
+:root:not(.dark) [class*="text-emerald"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="text-green"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="text-red"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="text-yellow"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="text-blue"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="text-purple"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="text-amber"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="text-brand"]:not(:where(.depot-theme, .depot-theme *)) {
   /* Keep original colors */
   color: inherit;
 }
 
-:root:not(.dark) [class*="bg-emerald"],
-:root:not(.dark) [class*="bg-green"],
-:root:not(.dark) [class*="bg-red"],
-:root:not(.dark) [class*="bg-yellow"],
-:root:not(.dark) [class*="bg-blue"],
-:root:not(.dark) [class*="bg-purple"],
-:root:not(.dark) [class*="bg-amber"],
-:root:not(.dark) [class*="bg-brand"] {
+:root:not(.dark) [class*="bg-emerald"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="bg-green"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="bg-red"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="bg-yellow"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="bg-blue"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="bg-purple"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="bg-amber"]:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="bg-brand"]:not(:where(.depot-theme, .depot-theme *)) {
   /* Keep original colors */
   background-color: inherit;
 }
@@ -1460,34 +1464,34 @@ select optgroup {
    ===================================================================== */
 
 /* Logo in sidebar - use dark colors in light mode */
-:root:not(.dark) [class*="bg-brand/10"] {
+:root:not(.dark) [class*="bg-brand/10"]:not(:where(.depot-theme, .depot-theme *)) {
   background-color: rgba(0, 0, 0, 0.06) !important;
 }
 
-:root:not(.dark) [class*="border-brand/20"] {
+:root:not(.dark) [class*="border-brand/20"]:not(:where(.depot-theme, .depot-theme *)) {
   border-color: rgba(0, 0, 0, 0.15) !important;
 }
 
 /* Profile badge - darker in light mode (scoped to small badges only) */
 
-:root:not(.dark) [class*="bg-green-400"] {
+:root:not(.dark) [class*="bg-green-400"]:not(:where(.depot-theme, .depot-theme *)) {
   background-color: #44403c !important; /* stone-700 */
 }
 
-:root:not(.dark) [class*="bg-green-300"] {
+:root:not(.dark) [class*="bg-green-300"]:not(:where(.depot-theme, .depot-theme *)) {
   background-color: #57534e !important; /* stone-600 */
 }
 
 /* Profile badge - dark background in light mode */
-:root:not(.dark) .w-7.h-7.bg-brand,
-:root:not(.dark) [class*="rounded-lg"][class*="bg-brand"]:not([class*="/"]) {
+:root:not(.dark) .w-7.h-7.bg-brand:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) [class*="rounded-lg"][class*="bg-brand"]:not([class*="/"]):not(:where(.depot-theme, .depot-theme *)) {
   background-color: #18181b !important;
   color: #ffffff !important;
 }
 
 /* Ensure profile initials are visible */
-:root:not(.dark) .w-7.h-7.bg-brand span,
-:root:not(.dark) .w-7.h-7.bg-brand div {
+:root:not(.dark) .w-7.h-7.bg-brand span:not(:where(.depot-theme, .depot-theme *)),
+:root:not(.dark) .w-7.h-7.bg-brand div:not(:where(.depot-theme, .depot-theme *)) {
   color: #ffffff !important;
 }
 

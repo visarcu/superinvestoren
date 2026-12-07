@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
+import { isOnDepotHost } from '@/lib/siteHosts'
 
 export type Theme = 'light' | 'dark'
 
@@ -32,15 +33,20 @@ export function useTheme() {
     '/news'
   ]
 
+  // Auf depot.finclue.de ist alles Depot: Der Workspace liegt dort auf "/" und
+  // die Depots heißen, wie der Nutzer sie nennt. Die Pfadregeln der Hauptseite
+  // gelten dort nicht, es zählt die gespeicherte Wahl (Umschalter im Depot).
+  const onDepotHost = isOnDepotHost()
+
   // ✅ FIXED: Bessere Route-Matching Logic
-  const allowsThemeToggle = !LIGHT_THEME_DISABLED && themeToggleRoutes.some(route =>
+  const allowsThemeToggle = !LIGHT_THEME_DISABLED && (onDepotHost || themeToggleRoutes.some(route =>
     pathname.startsWith(route)
-  )
+  ))
 
   // ✅ FIXED: Homepage und spezifische Dark Routes
-  const isAlwaysDark = LIGHT_THEME_DISABLED || pathname === '/' || alwaysDarkRoutes.some(route =>
+  const isAlwaysDark = LIGHT_THEME_DISABLED || (!onDepotHost && (pathname === '/' || alwaysDarkRoutes.some(route =>
     pathname.startsWith(route)
-  )
+  )))
 
   // Client-side mounting und Theme laden
   useEffect(() => {
@@ -99,6 +105,17 @@ export function useTheme() {
       }
     }
   }, [pathname, mounted, isAlwaysDark, allowsThemeToggle])
+
+  // Das Design kann auch außerhalb dieser Instanz wechseln (Umschalter im
+  // Depot, andere Aufrufer des Hooks): Klasse an <html> mitlesen, damit
+  // "theme" überall stimmt
+  useEffect(() => {
+    const root = document.documentElement
+    const sync = () => setTheme(root.classList.contains('dark') ? 'dark' : 'light')
+    const observer = new MutationObserver(sync)
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] })
+    return () => observer.disconnect()
+  }, [])
 
   // Hilfsfunktion um Theme anzuwenden
   const applyTheme = (newTheme: Theme) => {

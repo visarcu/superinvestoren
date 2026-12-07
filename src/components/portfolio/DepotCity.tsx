@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Skyline, type SkylineHit } from '@/components/landing/skyline/engine'
 import { cityFromWeights, floorScale } from '@/components/landing/skyline/plan'
 import { SkylineTip, de, labelFactory, placeTip, type TipContent } from '@/components/landing/skyline/shared'
+import { useDepotTheme } from '@/lib/depotTheme'
 
 export interface DepotCityTower {
   symbol: string
@@ -31,7 +32,8 @@ interface DepotCityProps {
   onScale?: (percentPerFloor: number) => void
 }
 
-const createLabel = labelFactory('dark')
+// Schilder je Design: im dunklen Depot die Abendstimmung, im hellen das Papiermodell bei Tag
+const createLabel = { dark: labelFactory('dark'), light: labelFactory('light') }
 
 const scaleInWords = (scale: number) =>
   scale >= 1 ? `ein Stockwerk steht für ${scale === 1 ? 'ein' : scale} Prozent` : `${Math.round(1 / scale)} Stockwerke stehen für ein Prozent`
@@ -44,6 +46,7 @@ export default function DepotCity({ towers, formatCurrency, onHover, onScale }: 
   const engineRef = useRef<Skyline | null>(null)
   const [tip, setTip] = useState<TipContent | null>(null)
   const [unsupported, setUnsupported] = useState(false)
+  const { theme } = useDepotTheme()
   const scale = floorScale(towers.map(t => t.percent))
   // Aktuelle Werte für die Rückrufe der Szene, ohne sie neu aufzubauen
   const live = useRef({ towers, formatCurrency, onHover, onScale, scale })
@@ -68,7 +71,7 @@ export default function DepotCity({ towers, formatCurrency, onHover, onScale }: 
       // Beschriftet sind die drei größten, dieselben, deren Balken in der Liste hervorgehoben sind
       labels: 3,
       yoursAmt: 0,
-      createLabel,
+      createLabel: createLabel[theme],
       labelText: (city, plot) => {
         const t = live.current.towers[city.symAt[plot]]
         return [t?.symbol ?? '', t ? `${de(t.percent)} %` : '']
@@ -88,6 +91,7 @@ export default function DepotCity({ towers, formatCurrency, onHover, onScale }: 
       return
     }
     engineRef.current = engine
+    if (theme === 'light') engine.setNight(false, true)
     engine.setCity(cityFromWeights(live.current.towers.map(t => t.percent / live.current.scale)), { instant: true })
     engine.grow()
     engine.start()
@@ -96,7 +100,8 @@ export default function DepotCity({ towers, formatCurrency, onHover, onScale }: 
       engine.destroy()
       engineRef.current = null
     }
-  }, [])
+    // Wechselt das Design, entsteht die Szene neu: Palette und Schilder gehören zusammen
+  }, [theme])
 
   // Anderes Depot oder andere Gewichte (Cash dazu/weg): die Stadt baut um
   const signature = towers.map(t => `${t.symbol}:${t.percent.toFixed(2)}`).join('|')
@@ -139,7 +144,7 @@ export default function DepotCity({ towers, formatCurrency, onHover, onScale }: 
           }}
         />
       </div>
-      <SkylineTip ref={tipRef} tip={tip} theme="dark" />
+      <SkylineTip ref={tipRef} tip={tip} theme={theme} />
     </div>
   )
 }

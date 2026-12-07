@@ -190,7 +190,7 @@ export default function FundamentalTab({ holdings, formatCurrency }: Fundamental
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <div className="w-5 h-5 border-2 border-black/10 border-t-black/40 dark:border-white/10 dark:border-t-white/40 rounded-full animate-spin" />
+        <div className="w-5 h-5 border-2 border-white/10 border-t-white/40 rounded-full animate-spin" />
       </div>
     )
   }

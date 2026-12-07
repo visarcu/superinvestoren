@@ -1,4 +1,25 @@
 // tailwind.config.js
+const palette = require('tailwindcss/colors')
+
+// Farben mit Variable und dem Tailwind-Standardwert als Rückfall:
+// rgb(var(--tw-neutral-500, 115 115 115) / <alpha>). Solange die Variable nicht
+// gesetzt ist, kommt exakt der Standardwert heraus, an der Seite ändert sich
+// also nichts. Gesetzt wird sie nur im hellen Depot (depot-theme.css): dort
+// stehen die für dunklen Grund geschriebenen Klassen (text-white,
+// bg-white/[0.04], text-neutral-400, text-emerald-400 …) dann für die
+// passenden Töne auf hellem Grund.
+const SHADES = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950']
+const toRgb = hex => {
+  const n = parseInt(hex.slice(1), 16)
+  return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`
+}
+const themable = name =>
+  Object.fromEntries(SHADES.map(shade => [shade, `rgb(var(--tw-${name}-${shade}, ${toRgb(palette[name][shade])}) / <alpha-value>)`]))
+const THEMABLE_SCALES = [
+  'neutral', 'red', 'rose', 'orange', 'amber', 'yellow', 'green', 'emerald', 'teal',
+  'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'pink',
+]
+
 module.exports = {
   darkMode: 'class',
   content: [
@@ -8,6 +29,11 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Standardfarben mit Variable, siehe oben
+        white: 'rgb(var(--tw-white, 255 255 255) / <alpha-value>)',
+        black: 'rgb(var(--tw-black, 0 0 0) / <alpha-value>)',
+        ...Object.fromEntries(THEMABLE_SCALES.map(name => [name, themable(name)])),
+
         // ═══════════════════════════════════════════════════════════════
         // BRAND COLORS - EINE STELLE ZUM ÄNDERN
         // Ändere diese Werte und die gesamte App ändert sich

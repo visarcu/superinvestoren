@@ -666,7 +666,7 @@ export default function PortfolioStockDetail({ ticker }: PortfolioStockDetailPro
                     <p className="mb-1 text-xs text-neutral-500">Positionswert</p>
                     {isClosed ? (
                       <>
-                        <p className="text-lg font-semibold text-neutral-500 dark:text-neutral-400">Geschlossen</p>
+                        <p className="text-lg font-semibold text-neutral-400">Geschlossen</p>
                         <p className="mt-1 text-xs text-neutral-500">Position vollständig verkauft</p>
                       </>
                     ) : (
@@ -719,7 +719,7 @@ export default function PortfolioStockDetail({ ticker }: PortfolioStockDetailPro
                     </p>
 
                     {hasReturnBreakdown && (
-                      <div className="mt-2 space-y-0.5 border-t border-neutral-100 pt-2 dark:border-white/[0.05]">
+                      <div className="mt-2 space-y-0.5 border-t pt-2 border-white/[0.05]">
                         <div className="flex justify-between text-[10px]">
                           <span className="text-neutral-500">Kursgewinn</span>
                           <span className={`tabular-nums ${perfColor(performance.unrealizedGain, 'muted')}`}>
@@ -734,14 +734,14 @@ export default function PortfolioStockDetail({ ticker }: PortfolioStockDetailPro
                         </div>
                         <div className="flex justify-between text-[10px]">
                           <span className="text-neutral-500">Dividenden</span>
-                          <span className="tabular-nums text-emerald-600/70 dark:text-emerald-400/70">
+                          <span className="tabular-nums text-emerald-400/70">
                             +{formatCurrency(performance.totalDividends)}
                           </span>
                         </div>
                         {totalFees > 0 && (
                           <div className="flex justify-between text-[10px]">
                             <span className="text-neutral-500">Ordergebühren</span>
-                            <span className="tabular-nums text-amber-600/70 dark:text-amber-400/70">
+                            <span className="tabular-nums text-amber-400/70">
                               -{formatCurrency(totalFees)}
                               {feePercent !== null && <span className="text-neutral-500"> ({formatFeePercent(feePercent)})</span>}
                             </span>
@@ -785,7 +785,7 @@ export default function PortfolioStockDetail({ ticker }: PortfolioStockDetailPro
                   <h2 className="text-sm font-medium text-theme-primary">Positionsdetails</h2>
                   <p className="mt-1 text-xs text-theme-muted">Alle Werte in Euro</p>
 
-                  <div className="mt-4 divide-y divide-neutral-100 dark:divide-white/[0.05]">
+                  <div className="mt-4 divide-y divide-white/[0.05]">
                     <DetailRow
                       label="Aktueller Kurs"
                       value={currentPriceEUR !== null ? formatCurrency(currentPriceEUR) : '–'}
@@ -810,7 +810,7 @@ export default function PortfolioStockDetail({ ticker }: PortfolioStockDetailPro
                         <DetailRow
                           label="Dividenden"
                           value={`+${formatCurrency(performance.totalDividends)}`}
-                          valueClass={performance.totalDividends > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-500'}
+                          valueClass={performance.totalDividends > 0 ? 'text-emerald-400' : 'text-neutral-500'}
                         />
                       </>
                     )}
@@ -818,7 +818,7 @@ export default function PortfolioStockDetail({ ticker }: PortfolioStockDetailPro
                       <DetailRow
                         label="Ordergebühren"
                         value={`-${formatCurrency(totalFees)}`}
-                        valueClass="text-amber-600 dark:text-amber-400"
+                        valueClass="text-amber-400"
                       />
                     )}
                     {feePercent !== null && (
@@ -848,9 +848,9 @@ export default function PortfolioStockDetail({ ticker }: PortfolioStockDetailPro
                   {showEtfSavings && etfSavings && (
                     <div className="mt-4 rounded-lg border border-amber-500/20 bg-amber-500/[0.06] p-3">
                       <div className="flex items-start gap-2.5">
-                        <ExclamationTriangleIcon className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-500 dark:text-amber-400" />
+                        <ExclamationTriangleIcon className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-400" />
                         <div className="min-w-0">
-                          <p className="text-[12px] font-medium text-amber-700 dark:text-amber-300">
+                          <p className="text-[12px] font-medium text-amber-300">
                             Sparpotenzial: {formatCurrency(etfSavings.savingsPerYear)}/Jahr
                           </p>
                           <p className="mt-1 text-[11px] leading-relaxed text-theme-muted">
@@ -929,7 +929,7 @@ export default function PortfolioStockDetail({ ticker }: PortfolioStockDetailPro
                       return (
                         <div
                           key={depot.portfolioId}
-                          className="grid grid-cols-2 gap-x-4 gap-y-2 border-b border-neutral-100 px-2 py-3 last:border-b-0 dark:border-white/[0.05] sm:grid-cols-12 sm:items-center sm:gap-4"
+                          className="grid grid-cols-2 gap-x-4 gap-y-2 border-b px-2 py-3 last:border-b-0 border-white/[0.05] sm:grid-cols-12 sm:items-center sm:gap-4"
                         >
                           <div className="col-span-2 flex min-w-0 items-center gap-2.5 sm:col-span-4">
                             <span
@@ -967,7 +967,7 @@ export default function PortfolioStockDetail({ ticker }: PortfolioStockDetailPro
 
                           <div className="sm:col-span-2 sm:text-right">
                             <p className="text-[11px] text-neutral-500 sm:hidden">Dividenden</p>
-                            <p className={`text-[13px] tabular-nums ${p.totalDividends > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-500'}`}>
+                            <p className={`text-[13px] tabular-nums ${p.totalDividends > 0 ? 'text-emerald-400' : 'text-neutral-500'}`}>
                               +{formatCurrency(p.totalDividends)}
                             </p>
                           </div>
@@ -1024,9 +1024,9 @@ export default function PortfolioStockDetail({ ticker }: PortfolioStockDetailPro
 
                       if (tx.type === 'buy') {
                         badge = `K${++count.buy}`
-                        badgeClass = 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                        badgeClass = 'bg-emerald-500/10 text-emerald-400'
                         typeLabel = 'Kauf'
-                        typeClass = 'text-emerald-600/90 dark:text-emerald-400/80'
+                        typeClass = 'text-emerald-400/80'
                         const cost = tx.quantity * tx.price
                         detail = `${formatQuantity(tx.quantity)} × ${formatCurrency(tx.price)}`
                         amount = formatCurrency(cost)
@@ -1034,9 +1034,9 @@ export default function PortfolioStockDetail({ ticker }: PortfolioStockDetailPro
                         resultPercent = cost > 0 ? (resultValue / cost) * 100 : 0
                       } else if (tx.type === 'sell') {
                         badge = `V${++count.sell}`
-                        badgeClass = 'bg-red-500/10 text-red-600 dark:text-red-400'
+                        badgeClass = 'bg-red-500/10 text-red-400'
                         typeLabel = 'Verkauf'
-                        typeClass = 'text-red-600/90 dark:text-red-400/80'
+                        typeClass = 'text-red-400/80'
                         const rgInfo = performance.realizedGainByTxId.get(tx.id)
                         detail = `${formatQuantity(tx.quantity)} × ${formatCurrency(tx.price)}`
                         amount = formatCurrency(tx.quantity * tx.price)
@@ -1044,16 +1044,16 @@ export default function PortfolioStockDetail({ ticker }: PortfolioStockDetailPro
                         resultPercent = rgInfo?.realizedGainPercent ?? 0
                       } else if (tx.type === 'dividend') {
                         badge = `D${++count.dividend}`
-                        badgeClass = 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                        badgeClass = 'bg-blue-500/10 text-blue-400'
                         typeLabel = 'Dividende'
-                        typeClass = 'text-blue-600/90 dark:text-blue-400/80'
+                        typeClass = 'text-blue-400/80'
                         resultValue = tx.total_value
                       } else {
                         const isIn = tx.type === 'transfer_in'
                         badge = `T${++count.transfer}`
-                        badgeClass = 'bg-violet-500/10 text-violet-600 dark:text-violet-400'
+                        badgeClass = 'bg-violet-500/10 text-violet-400'
                         typeLabel = isIn ? 'Einbuchung' : 'Ausbuchung'
-                        typeClass = 'text-violet-600/90 dark:text-violet-400/80'
+                        typeClass = 'text-violet-400/80'
                         detail = `${formatQuantity(tx.quantity)} × ${formatCurrency(tx.price)}`
                         amount = formatCurrency(tx.quantity * tx.price)
                       }
@@ -1061,7 +1061,7 @@ export default function PortfolioStockDetail({ ticker }: PortfolioStockDetailPro
                       return (
                         <div
                           key={tx.id}
-                          className="grid grid-cols-2 gap-x-4 gap-y-1 rounded-lg border-b border-neutral-100 px-2 py-2.5 transition-colors last:border-b-0 hover:bg-neutral-50 dark:border-white/[0.05] dark:hover:bg-white/[0.04] sm:grid-cols-12 sm:items-center sm:gap-4"
+                          className="grid grid-cols-2 gap-x-4 gap-y-1 rounded-lg border-b px-2 py-2.5 transition-colors last:border-b-0 border-white/[0.05] hover:bg-white/[0.04] sm:grid-cols-12 sm:items-center sm:gap-4"
                         >
                           <div className="col-span-2 flex items-center gap-2.5 sm:col-span-3">
                             <span

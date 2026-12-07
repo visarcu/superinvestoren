@@ -1,0 +1,138 @@
+/* Helles Theme des Depots (depot.finclue.de und /analyse/portfolio/…).
+   Gilt nur innerhalb von .depot-theme und nur, wenn <html> nicht .dark trägt.
+   Im dunklen Theme greift hier keine einzige Regel.
+
+   Die Depot-Komponenten sind für dunklen Grund geschrieben (text-white,
+   bg-white/[0.04], text-neutral-400, text-emerald-400 …). Statt jede Klasse
+   einzeln zu überschreiben, werden die Farben selbst umgestellt: Tailwind
+   liest Weiß, Schwarz, die Grautöne und die Akzentfarben über Variablen mit
+   dem Standardwert als Rückfall (siehe tailwind.config.js). Hier bekommen sie
+   den Wert, der auf hellem Grund dieselbe Rolle spielt. Neue Klassen dieser
+   Familien passen damit von selbst.
+
+   Die alten Sammelregeln für den hellen Modus in globals.css nehmen
+   .depot-theme ausdrücklich aus. */
+
+:root:not(.dark) .depot-theme {
+  /* Flächen, Text und Linien (Papier und Tinte der Landingpages) */
+  --color-bg-primary: #edeee8;
+  --color-bg-card: #fafaf7;
+  --color-bg-hover: #e4e5df;
+  --color-bg-secondary: #e4e5df;
+  --color-bg-tertiary: #d9dbd2;
+  --color-bg-input: #fafaf7;
+  --color-bg-elevated: #ffffff;
+  --color-text-primary: #111210;
+  --color-text-secondary: #4b4d46;
+  --color-text-muted: #6f7269;
+  --color-text-faint: #c9cbc3;
+  --color-border: #d9dbd2;
+  --color-border-light: #e4e5df;
+  --color-divider: #e4e5df;
+  --color-sidebar-bg: transparent;
+  --chart-grid: rgba(17, 18, 16, 0.07);
+  --chart-axis: #a0a39a;
+
+  /* Weiß steht im Depot für "Vordergrund", Schwarz für "Grund" */
+  --tw-white: 17 18 16;
+  --tw-black: 250 250 247;
+
+  /* Grautöne gespiegelt: kleine Stufen sind kräftiger Text, große Stufen Flächen */
+  --tw-neutral-50: 22 23 20;
+  --tw-neutral-100: 35 37 31;
+  --tw-neutral-200: 47 49 43;
+  --tw-neutral-300: 61 63 57;
+  --tw-neutral-400: 85 88 79;
+  --tw-neutral-500: 111 114 105;
+  --tw-neutral-600: 154 156 147;
+  --tw-neutral-700: 196 198 189;
+  --tw-neutral-800: 220 222 213;
+  --tw-neutral-900: 240 241 235;
+  --tw-neutral-950: 250 250 247;
+
+  /* Akzentfarben: die hellen Stufen (50 bis 400, auf dunklem Grund Text und
+     Markierungen) werden kräftige Töne. Ab 500 bleibt alles, wie es ist:
+     volle Flächen, zarte Tönungen und die Klassen, die schon für hellen
+     Grund geschrieben sind. */
+  --tw-red-50: 69 10 10; --tw-red-100: 127 29 29; --tw-red-200: 153 27 27; --tw-red-300: 185 28 28; --tw-red-400: 214 40 40;
+  --tw-rose-50: 76 5 25; --tw-rose-100: 136 19 55; --tw-rose-200: 159 18 57; --tw-rose-300: 190 18 60; --tw-rose-400: 225 29 72;
+  --tw-orange-50: 67 20 7; --tw-orange-100: 124 45 18; --tw-orange-200: 154 52 18; --tw-orange-300: 194 65 12; --tw-orange-400: 221 80 10;
+  --tw-amber-50: 69 26 3; --tw-amber-100: 120 53 15; --tw-amber-200: 146 64 14; --tw-amber-300: 180 83 9; --tw-amber-400: 194 101 6;
+  --tw-yellow-50: 66 32 6; --tw-yellow-100: 113 63 18; --tw-yellow-200: 133 77 14; --tw-yellow-300: 161 98 7; --tw-yellow-400: 180 115 5;
+  --tw-green-50: 5 46 22; --tw-green-100: 20 83 45; --tw-green-200: 22 101 52; --tw-green-300: 21 128 61; --tw-green-400: 22 147 68;
+  --tw-emerald-50: 2 44 34; --tw-emerald-100: 6 78 59; --tw-emerald-200: 6 95 70; --tw-emerald-300: 4 120 87; --tw-emerald-400: 5 138 98;
+  --tw-teal-50: 4 47 46; --tw-teal-100: 19 78 74; --tw-teal-200: 17 94 89; --tw-teal-300: 15 118 110; --tw-teal-400: 14 133 124;
+  --tw-cyan-50: 8 51 68; --tw-cyan-100: 22 78 99; --tw-cyan-200: 21 94 117; --tw-cyan-300: 14 116 144; --tw-cyan-400: 8 145 178;
+  --tw-sky-50: 8 47 73; --tw-sky-100: 12 74 110; --tw-sky-200: 7 89 133; --tw-sky-300: 3 105 161; --tw-sky-400: 2 132 199;
+  --tw-blue-50: 23 37 84; --tw-blue-100: 30 58 138; --tw-blue-200: 30 64 175; --tw-blue-300: 29 78 216; --tw-blue-400: 37 99 235;
+  --tw-indigo-50: 30 27 75; --tw-indigo-100: 49 46 129; --tw-indigo-200: 55 48 163; --tw-indigo-300: 67 56 202; --tw-indigo-400: 79 70 229;
+  --tw-violet-50: 46 16 101; --tw-violet-100: 76 29 149; --tw-violet-200: 91 33 182; --tw-violet-300: 109 40 217; --tw-violet-400: 124 58 237;
+  --tw-purple-50: 59 7 100; --tw-purple-100: 88 28 135; --tw-purple-200: 107 33 168; --tw-purple-300: 126 34 206; --tw-purple-400: 147 51 234;
+  --tw-pink-50: 80 7 36; --tw-pink-100: 131 24 67; --tw-pink-200: 157 23 77; --tw-pink-300: 190 24 93; --tw-pink-400: 219 39 119;
+
+  /* Linien in Diagrammen (Recharts liest sie als var(--depot-…, <Dunkelwert>)) */
+  --depot-line: #0e857c;
+  --depot-line-blue: #2563eb;
+  --depot-line-violet: #7c3aed;
+  --depot-line-amber: #c26506;
+  --depot-line-green: #058a62;
+  --depot-line-red: #d62828;
+  --depot-tick: #7c7f76;
+  --depot-tooltip-bg: #ffffff;
+  --depot-tooltip-border: #d9dbd2;
+  --depot-tooltip-text: #111210;
+  --depot-cursor: rgba(17, 18, 16, 0.06);
+
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+}
+
+/* Auch hinter der Seite (Überscrollen am Handy) liegt der helle Depot-Grund */
+:root:not(.dark):has(.depot-theme) body {
+  background-color: #edeee8;
+}
+
+/* Volle Akzentflächen (Knöpfe wie "Einzahlen", Platzhalter-Logos): Schrift
+   darauf bleibt weiß. */
+:root:not(.dark) .depot-theme :is(
+  [class~="bg-emerald-500"], [class~="bg-emerald-600"], [class~="bg-emerald-500/90"],
+  [class~="bg-green-500"], [class~="bg-green-600"],
+  [class~="bg-red-500"], [class~="bg-red-600"], [class~="bg-red-500/90"],
+  [class~="bg-rose-600"], [class~="bg-orange-600"], [class~="bg-orange-500/90"],
+  [class~="bg-amber-600"], [class~="bg-teal-600"], [class~="bg-cyan-600"],
+  [class~="bg-sky-600"], [class~="bg-blue-500"], [class~="bg-blue-600"], [class~="bg-blue-500/90"],
+  [class~="bg-indigo-600"], [class~="bg-violet-600"], [class~="bg-violet-500/90"],
+  [class~="bg-purple-600"], [class~="bg-pink-600"], [class~="bg-lime-600"],
+  .depot-keep-white
+) {
+  --tw-white: 255 255 255;
+  --tw-black: 0 0 0;
+}
+
+/* Abdunklung hinter Dialogen: ein ruhiger Schleier statt 80 % Schwarz */
+:root:not(.dark) .depot-theme :is([class^="bg-black/"], [class*=" bg-black/"]) {
+  background-color: rgb(17 18 16 / 0.32);
+}
+
+/* Dialogflächen aus Glas (bg-white/[0.04] direkt über dem Schleier) wären auf
+   hellem Grund durchsichtig: sie werden eine feste Karte */
+:root:not(.dark) .depot-theme .fixed.inset-0:is([class^="bg-black/"], [class*=" bg-black/"]) > :is([class^="bg-white/["], [class*=" bg-white/["]) {
+  background-color: var(--color-bg-card);
+}
+
+/* Schwebende Flächen (Dialoge, Menüs) heben sich auf hellem Grund über einen
+   weichen Schatten ab, nicht über Helligkeit */
+:root:not(.dark) .depot-theme :is(.shadow-2xl, .shadow-xl) {
+  --tw-shadow-color: rgb(17 18 16 / 0.14);
+  --tw-shadow: 0 18px 44px -14px var(--tw-shadow-color), 0 2px 6px -2px rgb(17 18 16 / 0.08);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
+/* Wechsel des Designs: Farben kurz überblenden statt hart umzuspringen.
+   Die Klasse sitzt nur für einen Augenblick an <html> (lib/depotTheme). */
+@media (prefers-reduced-motion: no-preference) {
+  html.depot-theme-switching .depot-theme,
+  html.depot-theme-switching .depot-theme * {
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+  }
+}

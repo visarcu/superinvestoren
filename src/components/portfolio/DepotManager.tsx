@@ -195,7 +195,7 @@ export default function DepotManager({ depots, summaries, onOpen, onChanged, for
                     <button
                       type="button"
                       onClick={() => onShare(depot.id)}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-emerald-600 transition-colors hover:bg-emerald-500/20 dark:text-emerald-400"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium leading-none transition-colors hover:bg-emerald-500/20 text-emerald-400"
                       title="Dieses Depot hat einen öffentlichen Link"
                     >
                       <ShareIcon className="h-2.5 w-2.5" />

@@ -123,7 +123,7 @@ export default function InvestmentCaseCard({ ticker, portfolioId }: InvestmentCa
             <p className="mt-1 text-xs text-theme-muted">
               Zuletzt aktualisiert {new Date(updatedAt).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}
               {ageInMonths !== null && ageInMonths >= 6 && (
-                <span className="ml-2 text-amber-600 dark:text-amber-400/80">· vor {ageInMonths} Monaten. Noch aktuell?</span>
+                <span className="ml-2 text-amber-400/80">· vor {ageInMonths} Monaten. Noch aktuell?</span>
               )}
             </p>
           )}
@@ -150,7 +150,7 @@ export default function InvestmentCaseCard({ ticker, portfolioId }: InvestmentCa
             autoFocus
           />
           <div className="flex items-center justify-between mt-2">
-            <span className={`text-[10px] tabular-nums ${MAX_LENGTH - text.length < 50 ? 'text-amber-500 dark:text-amber-400' : 'text-neutral-500'}`}>
+            <span className={`text-[10px] tabular-nums ${MAX_LENGTH - text.length < 50 ? 'text-amber-400' : 'text-neutral-500'}`}>
               {text.length}/{MAX_LENGTH}
             </span>
             <div className="flex items-center gap-2">

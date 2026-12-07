@@ -493,24 +493,24 @@ export default function DividendIncomeChart({
               layout="vertical"
               margin={{ top: 8, right: 18, left: 4, bottom: 8 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.07)" horizontal={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--tw-white, 255 255 255) / 0.07)" horizontal={false} />
               <XAxis
                 type="number"
-                tick={{ fill: '#737373', fontSize: 11 }}
+                tick={{ fill: 'var(--depot-tick, #737373)', fontSize: 11 }}
                 tickLine={false}
-                axisLine={{ stroke: 'rgba(255,255,255,0.1)' }}
+                axisLine={{ stroke: 'rgb(var(--tw-white, 255 255 255) / 0.1)' }}
                 tickFormatter={formatCompactEuro}
               />
               <YAxis
                 type="category"
                 dataKey="label"
-                tick={{ fill: '#a3a3a3', fontSize: 11 }}
+                tick={{ fill: 'rgb(var(--tw-neutral-400, 163 163 163))', fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
                 width={72}
               />
               <Tooltip
-                cursor={{ fill: 'rgba(255,255,255,0.03)' }}
+                cursor={{ fill: 'rgb(var(--tw-white, 255 255 255) / 0.03)' }}
                 content={({ active, payload }) => {
                   if (!active || !payload?.length) return null
                   const item = payload[0]?.payload as Series & { percent: number }
@@ -541,24 +541,24 @@ export default function DividendIncomeChart({
         <div className="h-[300px]">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={chartModel.data} margin={{ top: 8, right: 18, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.07)" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--tw-white, 255 255 255) / 0.07)" />
               <XAxis
                 dataKey="label"
-                tick={{ fill: '#737373', fontSize: 11 }}
+                tick={{ fill: 'var(--depot-tick, #737373)', fontSize: 11 }}
                 tickLine={false}
-                axisLine={{ stroke: 'rgba(255,255,255,0.1)' }}
+                axisLine={{ stroke: 'rgb(var(--tw-white, 255 255 255) / 0.1)' }}
                 interval="preserveStartEnd"
               />
               <YAxis
-                tick={{ fill: '#737373', fontSize: 11 }}
+                tick={{ fill: 'var(--depot-tick, #737373)', fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
                 tickFormatter={formatCompactEuro}
                 width={50}
               />
-              <ReferenceLine y={0} stroke="rgba(255,255,255,0.12)" strokeWidth={1} />
+              <ReferenceLine y={0} stroke="rgb(var(--tw-white, 255 255 255) / 0.12)" strokeWidth={1} />
               <Tooltip
-                cursor={{ fill: 'rgba(255,255,255,0.03)' }}
+                cursor={{ fill: 'rgb(var(--tw-white, 255 255 255) / 0.03)' }}
                 content={<DividendTooltip formatCurrency={formatCurrency} />}
               />
               {chartModel.series.map(series => (
@@ -575,7 +575,7 @@ export default function DividendIncomeChart({
                 <Line
                   type="monotone"
                   dataKey="ttmAverage"
-                  stroke="rgba(255,255,255,0.42)"
+                  stroke="rgb(var(--tw-white, 255 255 255) / 0.42)"
                   strokeWidth={1.5}
                   dot={false}
                   strokeDasharray="5 5"

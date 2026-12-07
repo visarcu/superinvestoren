@@ -443,8 +443,8 @@ function CorrelationCard({ corr }: { corr: CorrelationPayload }) {
                       key={colSymbol}
                       className="text-center text-[10px] tabular-nums rounded"
                       style={{
-                        backgroundColor: value === null ? 'rgba(255,255,255,0.02)' : corrColor(value),
-                        color: value === null ? '#525252' : i === j ? 'rgba(255,255,255,0.35)' : '#fff',
+                        backgroundColor: value === null ? 'rgb(var(--tw-white, 255 255 255) / 0.02)' : corrColor(value),
+                        color: value === null ? 'rgb(var(--tw-neutral-600, 82 82 82))' : i === j ? 'rgb(var(--tw-white, 255 255 255) / 0.35)' : 'rgb(var(--tw-white, 255 255 255))',
                         width: 40,
                         height: 26,
                       }}
@@ -554,20 +554,20 @@ function MonteCarloCard({ mc, borrowed, formatCurrency }: { mc: MonteCarloPayloa
       <div className="h-56">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: 4 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--tw-white, 255 255 255) / 0.05)" vertical={false} />
             <XAxis
               dataKey="years"
               type="number"
               domain={[0, mc.horizonYears]}
               ticks={[0, 2, 4, 6, 8, 10].filter(t => t <= mc.horizonYears)}
               tickFormatter={(v: number) => `${v}J`}
-              tick={{ fill: '#737373', fontSize: 10 }}
+              tick={{ fill: 'var(--depot-tick, #737373)', fontSize: 10 }}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
               tickFormatter={(v: number) => formatCompactEur(v)}
-              tick={{ fill: '#737373', fontSize: 10 }}
+              tick={{ fill: 'var(--depot-tick, #737373)', fontSize: 10 }}
               width={62}
               axisLine={false}
               tickLine={false}
@@ -580,11 +580,11 @@ function MonteCarloCard({ mc, borrowed, formatCurrency }: { mc: MonteCarloPayloa
                 return [formatCompactEur(value), 'Median']
               }}
               labelFormatter={(v: number) => `nach ${v.toLocaleString('de-DE', { maximumFractionDigits: 1 })} Jahren`}
-              contentStyle={{ backgroundColor: '#171717', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 11 }}
+              contentStyle={{ backgroundColor: 'var(--depot-tooltip-bg, #171717)', border: '1px solid rgb(var(--tw-white, 255 255 255) / 0.1)', borderRadius: 8, fontSize: 11 }}
             />
             <Area dataKey="outer" stroke="none" fill="#14b8a6" fillOpacity={0.1} isAnimationActive={false} />
             <Area dataKey="inner" stroke="none" fill="#14b8a6" fillOpacity={0.2} isAnimationActive={false} />
-            <Line dataKey="median" stroke="#2dd4bf" strokeWidth={1.5} dot={false} isAnimationActive={false} />
+            <Line dataKey="median" stroke="var(--depot-line, #2dd4bf)" strokeWidth={1.5} dot={false} isAnimationActive={false} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>

@@ -125,7 +125,7 @@ export default function CashEditModal({ open, cashPosition, formatCurrency, onCl
             <button
               onClick={handleSave}
               disabled={saving || amount === '' || parseFloat(amount) === cashPosition}
-              className="flex-1 py-2.5 text-[13px] font-medium bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 hover:opacity-90 disabled:bg-theme-secondary disabled:text-theme-muted disabled:cursor-not-allowed rounded-xl transition-colors"
+              className="flex-1 py-2.5 text-[13px] font-medium bg-white text-neutral-950 hover:opacity-90 disabled:bg-theme-secondary disabled:text-theme-muted disabled:cursor-not-allowed rounded-xl transition-colors"
             >
               {saving ? 'Speichern…' : 'Speichern'}
             </button>

@@ -48,7 +48,7 @@ function ScoreCircle({ score }: { score: number }) {
   const radius = 28
   const circumference = 2 * Math.PI * radius
   const offset = circumference - (score / 100) * circumference
-  const color = score >= 70 ? '#2dd4bf' : score >= 40 ? '#94a3b8' : '#f87171'
+  const color = score >= 70 ? 'var(--depot-line, #2dd4bf)' : score >= 40 ? '#94a3b8' : 'rgb(var(--tw-red-400, 248 113 113))'
 
   return (
     <div className="relative w-20 h-20 flex-shrink-0">

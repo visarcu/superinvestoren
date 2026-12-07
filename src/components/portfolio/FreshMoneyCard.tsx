@@ -103,7 +103,7 @@ export default function FreshMoneyCard({ transactions, formatCurrency }: FreshMo
         />
       </div>
       {stats.externallyFinanced > 0 && (
-        <p className="mt-3 text-[11px] text-amber-500 dark:text-amber-400/80 leading-relaxed">
+        <p className="mt-3 text-[11px] text-amber-400/80 leading-relaxed">
           Du hast netto {formatCurrency(stats.netInvested)} investiert, aber nur{' '}
           {formatCurrency(stats.netDeposits)} eingezahlt. Die Differenz von{' '}
           <span className="font-medium">{formatCurrency(stats.externallyFinanced)}</span>{' '}

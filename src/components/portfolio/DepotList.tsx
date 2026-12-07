@@ -23,7 +23,7 @@ export function sortDepots(depots: Portfolio[]): Portfolio[] {
 
 export function SampleBadge({ className = '' }: { className?: string }) {
   return (
-    <span className={`shrink-0 rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-amber-600 dark:text-amber-300 ${className}`}>
+    <span className={`shrink-0 rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-amber-300 ${className}`}>
       Beispiel
     </span>
   )

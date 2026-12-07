@@ -150,7 +150,7 @@ export default function AnalysisTab({
         label,
         value,
         percent: (value / total) * 100,
-        color: label === 'Cash' ? '#525252' : PALETTE[i % PALETTE.length],
+        color: label === 'Cash' ? 'rgb(var(--tw-neutral-600, 82 82 82))' : PALETTE[i % PALETTE.length],
       }))
   }, [holdings, stockValue, cashPosition])
 

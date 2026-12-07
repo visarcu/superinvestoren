@@ -503,20 +503,20 @@ export default function PortfolioValueChart({
               <ComposedChart data={valueData}>
                 <defs>
                   <linearGradient id="valueGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#2dd4bf" stopOpacity={0.18} />
-                    <stop offset="95%" stopColor="#2dd4bf" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--depot-line, #2dd4bf)" stopOpacity={0.18} />
+                    <stop offset="95%" stopColor="var(--depot-line, #2dd4bf)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: '#737373', fontSize: 11 }}
+                  tick={{ fill: 'var(--depot-tick, #737373)', fontSize: 11 }}
                   tickLine={false}
                   axisLine={{ stroke: 'var(--color-border)' }}
                   interval="preserveStartEnd"
                 />
                 <YAxis
-                  tick={{ fill: '#737373', fontSize: 11 }}
+                  tick={{ fill: 'var(--depot-tick, #737373)', fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(v) => {
@@ -532,7 +532,7 @@ export default function PortfolioValueChart({
                 <Area
                   type="monotone"
                   dataKey="value"
-                  stroke="#2dd4bf"
+                  stroke="var(--depot-line, #2dd4bf)"
                   strokeWidth={2}
                   fill="url(#valueGradient)"
                 />
@@ -548,7 +548,7 @@ export default function PortfolioValueChart({
                   <Line
                     type="monotone"
                     dataKey="contributed"
-                    stroke="#f59e0b"
+                    stroke="var(--depot-line-amber, #f59e0b)"
                     strokeOpacity={0.65}
                     strokeWidth={1}
                     strokeDasharray="2 3"
@@ -569,13 +569,13 @@ export default function PortfolioValueChart({
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: '#737373', fontSize: 11 }}
+                  tick={{ fill: 'var(--depot-tick, #737373)', fontSize: 11 }}
                   tickLine={false}
                   axisLine={{ stroke: 'var(--color-border)' }}
                   interval="preserveStartEnd"
                 />
                 <YAxis
-                  tick={{ fill: '#737373', fontSize: 11 }}
+                  tick={{ fill: 'var(--depot-tick, #737373)', fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(v) => `${formatDecimal(v, 0)}%`}
@@ -603,28 +603,28 @@ export default function PortfolioValueChart({
                 <Line
                   type="monotone"
                   dataKey="portfolioPerformance"
-                  stroke="#2dd4bf"
+                  stroke="var(--depot-line, #2dd4bf)"
                   strokeWidth={2}
                   dot={false}
                 />
                 <Line
                   type="monotone"
                   dataKey="spyPerformance"
-                  stroke="#60a5fa"
+                  stroke="var(--depot-line-blue, #60a5fa)"
                   strokeWidth={2}
                   dot={false}
                 />
                 <Line
                   type="monotone"
                   dataKey="msciWorldPerformance"
-                  stroke="#a78bfa"
+                  stroke="var(--depot-line-violet, #a78bfa)"
                   strokeWidth={1.5}
                   dot={false}
                 />
                 <Line
                   type="monotone"
                   dataKey="ftseAllWorldPerformance"
-                  stroke="#fbbf24"
+                  stroke="var(--depot-line-amber, #fbbf24)"
                   strokeWidth={1.5}
                   dot={false}
                 />

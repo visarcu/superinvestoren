@@ -14,6 +14,7 @@ import {
 } from '@heroicons/react/24/outline'
 import { supabase } from '@/lib/supabaseClient'
 import { leaveDepotHref } from '@/lib/siteHosts'
+import { DepotThemeSwitch } from './DepotThemeToggle'
 
 /** isPremium weglassen, wenn der Status auf der Seite nicht bekannt ist */
 export default function DepotAccountMenu({ isPremium }: { isPremium?: boolean }) {
@@ -104,6 +105,9 @@ export default function DepotAccountMenu({ isPremium }: { isPremium?: boolean })
               <Cog6ToothIcon className="h-4 w-4 shrink-0" />
               Einstellungen
             </Link>
+          </div>
+          <div className="mt-1.5 border-t border-theme pt-1.5">
+            <DepotThemeSwitch />
           </div>
           <div className="mt-1.5 border-t border-theme pt-1.5">
             <button type="button" role="menuitem" onClick={signOut} disabled={signingOut} className={`${itemClass} disabled:opacity-60`}>

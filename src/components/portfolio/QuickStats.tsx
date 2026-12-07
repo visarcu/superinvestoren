@@ -43,7 +43,7 @@ function InfoTooltip({ title, children }: { title: string; children: React.React
     <div className="relative inline-flex" ref={ref}>
       <button
         onClick={(e) => { e.stopPropagation(); setOpen(!open) }}
-        className="ml-1 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors"
+        className="ml-1 text-neutral-400 hover:text-neutral-300 transition-colors"
         aria-label={`Info: ${title}`}
       >
         <InformationCircleIcon className="w-3.5 h-3.5" />
@@ -54,8 +54,8 @@ function InfoTooltip({ title, children }: { title: string; children: React.React
           <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-px">
             <div className="w-2 h-2 hidden rotate-45 translate-y-1" />
           </div>
-          <p className="text-xs font-medium text-neutral-900 dark:text-white mb-1.5">{title}</p>
-          <div className="text-[11px] text-neutral-600 dark:text-neutral-400 leading-relaxed space-y-1.5">
+          <p className="text-xs font-medium text-white mb-1.5">{title}</p>
+          <div className="text-[11px] text-neutral-400 leading-relaxed space-y-1.5">
             {children}
           </div>
         </div>
@@ -99,7 +99,7 @@ export default function QuickStats({
       {/* Wertpapiere (der Gesamtwert steht groß im Kopf darüber) */}
       <div className={statCardClass}>
         <p className="text-xs text-neutral-500 mb-1">Wertpapiere</p>
-        <p className="depot-num text-lg font-semibold text-neutral-900 dark:text-white">{formatCurrency(securitiesValue)}</p>
+        <p className="depot-num text-lg font-semibold text-white">{formatCurrency(securitiesValue)}</p>
         <p className="text-xs text-neutral-500 mt-1">
           {activeInvestments} Position{activeInvestments !== 1 ? 'en' : ''}
         </p>
@@ -112,13 +112,13 @@ export default function QuickStats({
 
       {/* Cash */}
       <div
-        className={`${statCardClass} ${onCashClick ? 'cursor-pointer hover:border-neutral-300 dark:hover:border-teal-300/30 dark:hover:bg-white/[0.05] transition-colors' : ''}`}
+        className={`${statCardClass} ${onCashClick ? 'cursor-pointer hover:border-teal-300/30 hover:bg-white/[0.05] transition-colors' : ''}`}
         onClick={onCashClick}
       >
         <p className="text-xs text-neutral-500 mb-1">
-          {borrowed ? 'Kredit' : 'Cash'} {onCashClick && <span className="text-neutral-400 dark:text-neutral-600">✎</span>}
+          {borrowed ? 'Kredit' : 'Cash'} {onCashClick && <span className="text-neutral-600">✎</span>}
         </p>
-        <p className={`depot-num text-lg font-semibold ${cashPosition < 0 ? 'text-red-500 dark:text-red-400' : 'text-neutral-900 dark:text-white'}`}>{formatCurrency(cashPosition)}</p>
+        <p className={`depot-num text-lg font-semibold ${cashPosition < 0 ? 'text-red-400' : 'text-white'}`}>{formatCurrency(cashPosition)}</p>
         <p className="text-xs text-neutral-500 mt-1">
           {borrowed
             ? `${formatDecimal(securitiesValue > 0 ? (-cashPosition / securitiesValue) * 100 : 0, 1)} % der Wertpapiere beliehen`
@@ -129,13 +129,13 @@ export default function QuickStats({
       {/* Wertpapierkredit — nur anzeigen wenn vorhanden */}
       {hasCredit && (
         <div
-          className={`bg-theme-card border border-theme rounded-xl p-4 border-red-200/30 dark:border-red-400/20 ${onCreditClick ? 'cursor-pointer hover:border-red-300/50 dark:hover:border-red-400/35 transition-colors' : ''}`}
+          className={`bg-theme-card border border-theme rounded-xl p-4 !border-red-400/20 ${onCreditClick ? 'cursor-pointer hover:!border-red-400/35 transition-colors' : ''}`}
           onClick={onCreditClick}
         >
           <p className="text-xs text-neutral-500 mb-1">
-            Wertpapierkredit {onCreditClick && <span className="text-neutral-400 dark:text-neutral-600">✎</span>}
+            Wertpapierkredit {onCreditClick && <span className="text-neutral-600">✎</span>}
           </p>
-          <p className="depot-num text-lg font-semibold text-red-500 dark:text-red-400">{formatCurrency(brokerCredit)}</p>
+          <p className="depot-num text-lg font-semibold text-red-400">{formatCurrency(brokerCredit)}</p>
           <p className="text-xs text-neutral-500 mt-1">
             {formatDecimal(totalValue > 0 ? Math.abs((brokerCredit / totalValue) * 100) : 0, 1)}% Leverage-Quote
           </p>
@@ -151,27 +151,27 @@ export default function QuickStats({
               Dein gesamter Gewinn oder Verlust in diesem Depot. Alle Zeilen zusammen ergeben die Summe.
             </p>
             <p className="mt-1">
-              <span className="font-medium text-neutral-800 dark:text-neutral-200">Kursgewinn:</span> Wertzuwachs der Positionen, die du noch hältst.
+              <span className="font-medium text-neutral-200">Kursgewinn:</span> Wertzuwachs der Positionen, die du noch hältst.
             </p>
             <p>
-              <span className="font-medium text-neutral-800 dark:text-neutral-200">Realisiert:</span> Verkäufe nach Gebühren und Steuern.
+              <span className="font-medium text-neutral-200">Realisiert:</span> Verkäufe nach Gebühren und Steuern.
             </p>
             <p>
-              <span className="font-medium text-neutral-800 dark:text-neutral-200">Dividenden:</span> so, wie dein Broker sie gutgeschrieben hat.
+              <span className="font-medium text-neutral-200">Dividenden:</span> so, wie dein Broker sie gutgeschrieben hat.
             </p>
             {otherRows.some(row => row.label === 'Zinsen') && (
               <p>
-                <span className="font-medium text-neutral-800 dark:text-neutral-200">Zinsen:</span> Guthabenzinsen minus Kreditzinsen.
+                <span className="font-medium text-neutral-200">Zinsen:</span> Guthabenzinsen minus Kreditzinsen.
               </p>
             )}
             {otherRows.some(row => row.label === 'Kontogebühren') && (
               <p>
-                <span className="font-medium text-neutral-800 dark:text-neutral-200">Kontogebühren:</span> Abo und Gebühren auf Einzahlungen.
+                <span className="font-medium text-neutral-200">Kontogebühren:</span> Abo und Gebühren auf Einzahlungen.
               </p>
             )}
             {otherRows.some(row => row.label === 'Überträge') && (
               <p>
-                <span className="font-medium text-neutral-800 dark:text-neutral-200">Überträge:</span> Wertzuwachs von Anteilen, die du in ein anderes Depot übertragen hast, bis zum Übertrag.
+                <span className="font-medium text-neutral-200">Überträge:</span> Wertzuwachs von Anteilen, die du in ein anderes Depot übertragen hast, bis zum Übertrag.
               </p>
             )}
             {(orderFees > 0 || orderTaxes > 0) && (
@@ -193,7 +193,7 @@ export default function QuickStats({
 
         {/* Breakdown: nur anzeigen wenn Realisiert oder Dividenden vorhanden */}
         {hasBreakdown && (
-          <div className="mt-2 pt-2 border-t border-neutral-100 dark:border-white/[0.05] space-y-0.5">
+          <div className="mt-2 pt-2 border-t border-white/[0.05] space-y-0.5">
             <div className="flex justify-between text-[10px]">
               <span className="text-neutral-500">Kursgewinn</span>
               <span className={perfColor(priceGain, 'muted')}>
@@ -204,7 +204,7 @@ export default function QuickStats({
               <button
                 type="button"
                 onClick={onRealizedClick}
-                className="group flex w-full items-center justify-between rounded-md -mx-1 px-1 py-0.5 text-[10px] transition-colors hover:bg-neutral-100 dark:hover:bg-white/[0.05] focus:outline-none focus:ring-2 focus:ring-teal-400/30"
+                className="group flex w-full items-center justify-between rounded-md -mx-1 px-1 py-0.5 text-[10px] transition-colors hover:bg-white/[0.05] focus:outline-none focus:ring-2 focus:ring-teal-400/30"
                 title="Details zu realisierten Gewinnen anzeigen"
               >
                 <span className="flex items-center gap-1 text-neutral-500">
@@ -250,13 +250,13 @@ export default function QuickStats({
           Interner Zinsfuß (XIRR)
           <InfoTooltip title="Interner Zinsfuß (XIRR)">
             <p>
-              Der XIRR (Extended Internal Rate of Return) ist die <span className="font-medium text-neutral-800 dark:text-neutral-200">annualisierte Rendite</span> deines Portfolios, also deine Rendite pro Jahr.
+              Der XIRR (Extended Internal Rate of Return) ist die <span className="font-medium text-neutral-200">annualisierte Rendite</span> deines Portfolios, also deine Rendite pro Jahr.
             </p>
             <p className="mt-1">
-              Im Gegensatz zur einfachen Gesamtrendite berücksichtigt der XIRR den <span className="font-medium text-neutral-800 dark:text-neutral-200">Zeitpunkt</span> jeder Transaktion (Käufe, Verkäufe, Dividenden).
+              Im Gegensatz zur einfachen Gesamtrendite berücksichtigt der XIRR den <span className="font-medium text-neutral-200">Zeitpunkt</span> jeder Transaktion (Käufe, Verkäufe, Dividenden).
             </p>
             <p className="mt-1">
-              <span className="font-medium text-neutral-800 dark:text-neutral-200">Beispiel:</span> +20% Gesamtrendite in 2 Jahren → XIRR ≈ +9,5% p.a.
+              <span className="font-medium text-neutral-200">Beispiel:</span> +20% Gesamtrendite in 2 Jahren → XIRR ≈ +9,5% p.a.
             </p>
             <p className="mt-1 text-neutral-500">
               Der XIRR ist vergleichbar mit dem Zinssatz eines Sparkontos und eignet sich daher gut, um deine Performance mit anderen Anlagen zu vergleichen.
@@ -275,8 +275,8 @@ export default function QuickStats({
           </>
         ) : (
           <>
-            <p className="depot-num text-lg font-semibold text-neutral-400 dark:text-neutral-600">–</p>
-            <p className="text-xs text-neutral-400 dark:text-neutral-600 mt-1">min. 30 Tage Haltedauer</p>
+            <p className="depot-num text-lg font-semibold text-neutral-600">–</p>
+            <p className="text-xs text-neutral-600 mt-1">min. 30 Tage Haltedauer</p>
           </>
         )}
       </div>
