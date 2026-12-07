@@ -2,12 +2,17 @@
 // 1.1.2027: Was bringt die Förderung gegenüber einem freien ETF-Sparplan, und
 // was verlangen die Anbieter? Ohne Anmeldung, alles rechnet im Browser.
 // Regeln und Erklärtexte stehen im Server-HTML, der Rechner ist ein Client-Baustein.
+// Gleiches Design wie /depot: heller Kopf und heller Rechner auf Papiergrund,
+// darunter die Regeln auf warmem Fast-Schwarz, jeder Abschnitt in voller Breite.
 
 import type { Metadata } from 'next'
+import AbschnittKopf from '@/components/av-depot/AbschnittKopf'
 import AvDepotCheck from '@/components/av-depot/AvDepotCheck'
 import AvDepotCta from '@/components/av-depot/AvDepotCta'
-import { schuetze } from '@/components/av-depot/format'
-import { landingFontVars } from '@/components/landing/landingFonts'
+import { euro, schuetze } from '@/components/av-depot/format'
+import QuarterMark from '@/components/landing/QuarterMark'
+import { DISPLAY, MONO, landingFontVars } from '@/components/landing/landingFonts'
+import { AV_REGELN, grundzulage } from '@/lib/avDepot'
 
 const GESETZ_URL = 'https://www.recht.bund.de/bgbl/1/2026/156/regelungstext.pdf?__blob=publicationFile&v=1'
 
@@ -16,6 +21,7 @@ const TITLE = 'Altersvorsorgedepot-Rechner: Lohnt sich das für dich?'
 const DESCRIPTION =
   'Ab 2027 gibt der Staat bis zu 540 € im Jahr zum Altersvorsorgedepot dazu. Rechne aus, was dir das gegenüber einem freien ETF-Sparplan bringt und was die Anbieter kosten.'
 
+// Das Vorschaubild für geteilte Links kommt aus opengraph-image.tsx in diesem Ordner (gilt auch für X/Twitter).
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
@@ -27,12 +33,25 @@ export const metadata: Metadata = {
     url: PFAD,
     title: TITLE,
     description: DESCRIPTION,
-    images: [{ url: '/laptop-finclue-preview.png', width: 1200, height: 630, alt: 'Finclue' }],
   },
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
 }
 
-const linkKlasse = 'text-theme-secondary underline decoration-neutral-600 underline-offset-4 hover:text-theme-primary hover:decoration-neutral-400'
+// Die drei Zahlen im Kopf kommen aus denselben Gesetzeswerten wie der Rechner
+const KURZ: { zahl: string; text: string }[] = [
+  {
+    zahl: euro(grundzulage(AV_REGELN.stufe2Bis)),
+    text: 'legt der Staat im Jahr höchstens dazu. Die volle Zulage gibt es ab 150 € Eigenbeitrag im Monat.',
+  },
+  {
+    zahl: euro(AV_REGELN.kinderzulageMax),
+    text: 'kommen im Jahr für jedes Kind obendrauf, solange du Kindergeld bekommst.',
+  },
+  {
+    zahl: String(AV_REGELN.rentenalterMin),
+    text: 'Jahre musst du mindestens alt sein, bevor ausgezahlt wird. Die Auszahlung wird versteuert.',
+  },
+]
 
 const REGELN: { titel: string; text: string; quelle: string }[] = [
   {
@@ -109,70 +128,119 @@ const ANNAHMEN: string[] = [
   'Nicht abgebildet: Beiträge über 1.800 € im Jahr, die Zulage für Ehepartner ohne eigene Förderberechtigung, alte Riester-Verträge und die Entnahme für Wohneigentum.',
 ]
 
+const RAHMEN = 'mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'
+const linkHell = 'underline decoration-[#BFC1B7] underline-offset-4 hover:text-[#111210] hover:decoration-[#111210]'
+
 export default function AltersvorsorgedepotRechnerPage() {
   return (
-    <div className={landingFontVars}>
-      <div className="mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
-        <p className="text-sm text-theme-muted">Altersvorsorgedepot-Rechner</p>
-        <h1 className="mt-2 max-w-3xl text-2xl font-semibold tracking-tight text-theme-primary sm:text-3xl">Altersvorsorgedepot: Lohnt sich das für dich?</h1>
-        <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-theme-secondary">
-          Ab dem 1. Januar 2027 legt der Staat bis zu 540&nbsp;€ im Jahr auf dein Depot drauf, für Kinder noch mehr. Dafür ist das Geld bis 65 gebunden, und die Auszahlung
-          wird versteuert. Der Rechner zeigt, was unterm Strich bleibt, verglichen mit einem ganz normalen ETF-Sparplan, und ab welchen Kosten der Anbieter die
-          Förderung auffrisst.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          <span className="text-theme-muted">
-            Grundlage:{' '}
-            <a href={GESETZ_URL} target="_blank" rel="noopener noreferrer" className={linkKlasse}>
-              Altersvorsorgereformgesetz, Bundesgesetzblatt 2026 I Nr. 156
-            </a>
-          </span>
-          <a href="#av-regeln" className={linkKlasse}>
-            Die Regeln in Kürze
-          </a>
-        </div>
+    <div className={`${landingFontVars} bg-[#0D0E0C] text-[#ECEDE8]`}>
+      {/* Kopf (hell): links worum es geht, rechts die drei Zahlen, auf die es ankommt */}
+      <section className="bg-[#EDEEE8] text-[#111210]">
+        <div className={`${RAHMEN} grid gap-x-12 gap-y-10 pb-12 pt-14 md:pb-14 md:pt-20 lg:grid-cols-12`}>
+          <div className="lg:col-span-7">
+            <div className="flex w-fit items-center gap-2.5 text-[15px] text-[#4B4D46]">
+              <QuarterMark filled={1} light />
+              Altersvorsorgedepot-Rechner
+            </div>
+            {/* Das lange Wort muss auch auf 320 px in eine Zeile passen, daher wächst die Schrift mit der Breite */}
+            <h1 className="mt-7 text-[length:clamp(1.6rem,8.4vw,2.6rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-[#111210] sm:text-6xl" style={DISPLAY}>
+              Altersvorsorge&shy;depot.
+              <span className="block text-[#8A8C84]">Lohnt sich das für dich?</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3A3C36] md:text-xl">
+              Ab 2027 zahlt der Staat Zulagen in ein Depot mit Fonds und ETFs, wenn du fürs Alter sparst. Der Rechner zeigt, was dir das gegenüber einem normalen
+              ETF-Sparplan bringt und ab welchen Kosten der Anbieter die Förderung auffrisst.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <a href="#rechner" className="inline-flex items-center rounded-xl bg-[#111210] px-6 py-3 font-medium text-[#EDEEE8] transition-colors hover:bg-black">
+                Jetzt ausrechnen
+              </a>
+              <a href="#anbieter" className="rounded-xl border border-[#BFC1B7] px-6 py-3 text-[#111210] transition-colors hover:bg-[#E4E5DE]">
+                Anbieter ansehen
+              </a>
+            </div>
+            <p className="mt-7 text-sm leading-relaxed text-[#4B4D46]">
+              Grundlage:{' '}
+              <a href={GESETZ_URL} target="_blank" rel="noopener noreferrer" className={linkHell}>
+                Altersvorsorgereformgesetz, Bundesgesetzblatt 2026 I Nr. 156
+              </a>
+              . Ohne Anmeldung, gerechnet wird in deinem Browser.
+            </p>
+          </div>
 
-        <div className="mt-8">
-          <AvDepotCheck />
+          <div className="lg:col-span-5 lg:pt-14">
+            <h2 className="text-[15px] text-[#4B4D46]">Kurz erklärt</h2>
+            <dl className="mt-3 divide-y divide-[#D9DBD2] border-y border-[#D9DBD2]">
+              {KURZ.map(k => (
+                <div key={k.zahl} className="flex items-start gap-5 py-5">
+                  <dt className="w-[6.5rem] shrink-0 text-3xl font-medium leading-none tabular-nums tracking-[-0.03em] text-[#111210] sm:w-32 sm:text-4xl" style={MONO}>
+                    {k.zahl}
+                  </dt>
+                  <dd className="text-[15px] leading-relaxed text-[#3A3C36] sm:pt-1">{schuetze(k.text)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
+      </section>
 
-        <section id="av-regeln" className="mt-6 scroll-mt-24 rounded-xl border border-theme bg-theme-card p-4 sm:p-6" aria-labelledby="av-regeln-titel">
-          <h2 id="av-regeln-titel" className="text-lg font-semibold text-theme-primary">
-            Die Regeln in Kürze
-          </h2>
-          <p className="mt-1 text-sm text-theme-muted">So steht es im Gesetz vom 29. Mai 2026. Es gilt für Verträge, die ab 2027 abgeschlossen werden.</p>
-          <dl className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+      <AvDepotCheck />
+
+      {/* Die Regeln (dunkel) */}
+      <section id="av-regeln" className="scroll-mt-16" aria-labelledby="av-regeln-titel">
+        <div className={`${RAHMEN} py-20 md:py-24`}>
+          <AbschnittKopf
+            marke={3}
+            etikett="Die Regeln"
+            titel="Was im Gesetz steht."
+            titelId="av-regeln-titel"
+            text="Die zwölf Punkte, auf die es ankommt, mit dem Paragrafen dazu. Sie gelten für Verträge, die ab 2027 abgeschlossen werden."
+          />
+          <dl className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-[#1F211D] bg-[#1F211D] md:grid-cols-2 lg:grid-cols-3">
             {REGELN.map(regel => (
-              <div key={regel.titel}>
-                <dt className="text-sm font-medium text-theme-primary">{regel.titel}</dt>
-                <dd className="mt-1 text-sm leading-relaxed text-theme-secondary">
-                  {schuetze(regel.text)} <span className="whitespace-nowrap text-xs text-theme-muted">{regel.quelle}</span>
+              <div key={regel.titel} className="bg-[#0D0E0C] p-6 md:p-7">
+                <dt className="text-lg font-semibold text-[#ECEDE8]" style={DISPLAY}>
+                  {regel.titel}
+                </dt>
+                <dd className="mt-2 text-[15px] leading-relaxed text-[#B4B6AE]">{schuetze(regel.text)}</dd>
+                <dd className="mt-3 text-xs text-[#7C7F76]" style={MONO}>
+                  {regel.quelle}
                 </dd>
               </div>
             ))}
           </dl>
-        </section>
-
-        <section className="mt-6 rounded-xl border border-theme bg-theme-card p-4 sm:p-6" aria-labelledby="av-annahmen">
-          <h2 id="av-annahmen" className="text-lg font-semibold text-theme-primary">
-            So rechnet der Rechner
-          </h2>
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-theme-secondary marker:text-neutral-600">
-            {ANNAHMEN.map(annahme => (
-              <li key={annahme}>{schuetze(annahme)}</li>
-            ))}
-          </ul>
-        </section>
-
-        <p className="mt-6 text-xs leading-relaxed text-theme-muted">
-          Modellrechnung, keine Anlage- oder Steuerberatung. Niemand kennt die Wertentwicklung, die Kosten und die Steuern der nächsten Jahrzehnte. Der Rechner zeigt,
-          wie die Regeln zusammenwirken, nicht was sicher herauskommt.
-        </p>
-
-        <div className="mt-8">
-          <AvDepotCta />
         </div>
-      </div>
+      </section>
+
+      {/* So rechnet der Rechner (dunkel): Kopf links, Annahmen rechts */}
+      <section className="border-t border-[#1F211D]" aria-labelledby="av-annahmen">
+        <div className={`${RAHMEN} grid gap-x-12 gap-y-10 py-20 md:py-24 lg:grid-cols-12`}>
+          <div className="lg:col-span-5">
+            <AbschnittKopf
+              marke={4}
+              etikett="Die Rechnung"
+              titel="So rechnet der Rechner."
+              titelId="av-annahmen"
+              text="Jede Annahme steht hier. Die wichtigsten kannst du oben unter „Annahmen ändern“ selbst einstellen."
+            />
+          </div>
+          <div className="lg:col-span-7">
+            <ul className="divide-y divide-[#1F211D] border-y border-[#1F211D]">
+              {ANNAHMEN.map(annahme => (
+                <li key={annahme} className="py-4 text-[15px] leading-relaxed text-[#B4B6AE]">
+                  {schuetze(annahme)}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 text-xs leading-relaxed text-[#7C7F76]">
+              Modellrechnung, keine Anlage- oder Steuerberatung. Niemand kennt die Wertentwicklung, die Kosten und die Steuern der nächsten Jahrzehnte. Der Rechner
+              zeigt, wie die Regeln zusammenwirken, nicht was sicher herauskommt.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <AvDepotCta />
     </div>
   )
 }

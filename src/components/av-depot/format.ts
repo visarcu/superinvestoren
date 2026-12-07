@@ -1,7 +1,15 @@
 // Gemeinsame Formatierung und Farben des Altersvorsorgedepot-Rechners.
 
+// Farben wie auf /depot: helles Papier, darauf eine dunkle Karte. Grün nur klein, bei Zahlen und Linien.
 export const AV_FARBE = '#30a46c'
 export const ETF_FARBE = '#a3a3a3'
+/** Dieselben zwei Reihen auf hellem Grund, dunkler für genug Kontrast */
+export const AV_FARBE_HELL = '#18794e'
+export const ETF_FARBE_HELL = '#7c7f76'
+
+/** Zahlen in JetBrains Mono, Überschriften in Instrument Sans (Variablen aus landingFonts) */
+export const ZAHL = 'font-[family-name:var(--font-mono)] tabular-nums'
+export const TITEL = 'font-[family-name:var(--font-display)]'
 
 const MINUS = '−'
 // Geschütztes Leerzeichen: Zahl und Einheit dürfen am Zeilenende nicht getrennt werden.

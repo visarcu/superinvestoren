@@ -1,14 +1,15 @@
 // Verlauf des Altersvorsorgedepots gegen den freien ETF-Sparplan als schlichtes
 // SVG (wie die Charts des Aktien-Simulators). Werte vor Steuern, je Jahresende.
+// Gezeichnet für hellen Grund, der Tooltip ist dunkel.
 'use client'
 
 import React, { useRef, useState } from 'react'
 import type { AvJahr } from '@/lib/avDepot'
 import { useBreite } from '@/components/aktien-simulator/shared'
-import { AV_FARBE, ETF_FARBE, euro } from './format'
+import { AV_FARBE, AV_FARBE_HELL, ETF_FARBE, ETF_FARBE_HELL, ZAHL, euro } from './format'
 
-const ACHSE = 'fill-neutral-500 text-[11px]'
-const RASTER = 'stroke-neutral-800'
+const ACHSE = 'fill-[#5A5C55] text-[11px]'
+const RASTER = 'stroke-[#D9DBD2]'
 
 /** Runde Obergrenze und Schrittweite für vier bis fünf Rasterlinien */
 function achse(max: number): { oben: number; schritt: number } {
@@ -84,36 +85,36 @@ export default function AvVerlaufChart({ verlauf, startAlter }: { verlauf: AvJah
           </text>
         ))}
 
-        <path d={pfad(p => p.eingezahlt)} fill="none" stroke="#6b6b6b" strokeWidth={1.5} strokeDasharray="4 4" />
-        <path d={pfad(p => p.etf)} fill="none" stroke={ETF_FARBE} strokeWidth={2} />
-        <path d={pfad(p => p.av + p.neben)} fill="none" stroke={AV_FARBE} strokeWidth={2.5} />
+        <path d={pfad(p => p.eingezahlt)} fill="none" stroke="#A9ABA2" strokeWidth={1.5} strokeDasharray="4 4" />
+        <path d={pfad(p => p.etf)} fill="none" stroke={ETF_FARBE_HELL} strokeWidth={2} />
+        <path d={pfad(p => p.av + p.neben)} fill="none" stroke={AV_FARBE_HELL} strokeWidth={2.5} />
 
         {punkt && (
           <g>
-            <line x1={x(punkt.jahr)} x2={x(punkt.jahr)} y1={pad.t} y2={pad.t + plotH} stroke="rgba(255,255,255,0.25)" strokeWidth={1} />
-            <circle cx={x(punkt.jahr)} cy={y(punkt.etf)} r={3.5} fill={ETF_FARBE} />
-            <circle cx={x(punkt.jahr)} cy={y(punkt.av + punkt.neben)} r={3.5} fill={AV_FARBE} />
+            <line x1={x(punkt.jahr)} x2={x(punkt.jahr)} y1={pad.t} y2={pad.t + plotH} stroke="rgba(17,18,16,0.25)" strokeWidth={1} />
+            <circle cx={x(punkt.jahr)} cy={y(punkt.etf)} r={3.5} fill={ETF_FARBE_HELL} />
+            <circle cx={x(punkt.jahr)} cy={y(punkt.av + punkt.neben)} r={3.5} fill={AV_FARBE_HELL} />
           </g>
         )}
       </svg>
 
       {punkt && (
         <div
-          className="pointer-events-none absolute top-2 rounded-lg border border-neutral-700 bg-neutral-900/95 px-3 py-2 text-xs text-neutral-200 shadow-lg"
+          className="pointer-events-none absolute top-2 rounded-lg bg-[#161814] px-3 py-2 text-xs text-[#C9CBC3] shadow-[0_12px_24px_-12px_rgba(17,18,16,0.5)]"
           style={tooltipLinks ? { right: breite - x(punkt.jahr) + 10 } : { left: x(punkt.jahr) + 10 }}
         >
-          <div className="font-medium text-white">Mit {punkt.alter} Jahren</div>
+          <div className="font-medium text-[#ECEDE8]">Mit {punkt.alter} Jahren</div>
           <div className="mt-1 flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: AV_FARBE }} />
-            Altersvorsorgedepot <span className="ml-auto pl-3 font-[family-name:var(--font-mono)] tabular-nums">{euro(punkt.av + punkt.neben)}</span>
+            Altersvorsorgedepot <span className={`ml-auto pl-3 ${ZAHL}`}>{euro(punkt.av + punkt.neben)}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: ETF_FARBE }} />
-            Freier Sparplan <span className="ml-auto pl-3 font-[family-name:var(--font-mono)] tabular-nums">{euro(punkt.etf)}</span>
+            Freier Sparplan <span className={`ml-auto pl-3 ${ZAHL}`}>{euro(punkt.etf)}</span>
           </div>
-          <div className="flex items-center gap-1.5 text-neutral-400">
-            <span className="h-2 w-2 rounded-full bg-neutral-500" />
-            Eingezahlt <span className="ml-auto pl-3 font-[family-name:var(--font-mono)] tabular-nums">{euro(punkt.eingezahlt)}</span>
+          <div className="flex items-center gap-1.5 text-[#9A9C94]">
+            <span className="h-2 w-2 rounded-full bg-[#6E7168]" />
+            Eingezahlt <span className={`ml-auto pl-3 ${ZAHL}`}>{euro(punkt.eingezahlt)}</span>
           </div>
         </div>
       )}
