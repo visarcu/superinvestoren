@@ -205,7 +205,12 @@ export async function getFinancialData(
         .select('*')
         .eq('ticker', ticker.toUpperCase())
         .eq('fiscal_period', period === 'annual' ? 'FY' : 'Q1') // Prüfe ob wir Daten haben
-        .order('fiscal_year', { ascending: false })
+        // Die zuletzt geschriebene Zeile entscheidet, nicht die mit der höchsten
+        // Jahreszahl: Aus der Zeit vor fiscalYearOfPeriodEnd liegen bei Firmen mit
+        // Stichtag Anfang Januar Zeilen unter dem Folgejahr (Snap-on "2026" für das
+        // Jahr bis 03.01.2026). Die schreibt niemand mehr neu; hinge die Frische an
+        // ihnen, liefe jeder Abruf zur SEC.
+        .order('updated_at', { ascending: false })
         .limit(1)
 
       if (!error && rows && rows.length > 0 && isFresh(rows[0].updated_at)) {
@@ -213,10 +218,18 @@ export async function getFinancialData(
         // DESC ordern + limit, damit wir die NEUESTEN `years` Jahre bekommen –
         // ASC+limit hätte die ÄLTESTEN ausgeliefert (Bug: z.B. 2007-2016 statt 2016-2025).
         // Für annual nur FY-Rows, sonst mischen sich Quartale rein.
+        // Nur Zeilen, die selbst frisch sind: Ein Abruf über wenige Jahre erneuert
+        // nur diese, ältere blieben sonst monatelang liegen (HD 2019/2020 standen
+        // im Dezember 2026 noch auf April). Seit die Jahresperioden nach
+        // fiscalYearOfPeriodEnd benannt sind, trügen solche Altzeilen bei Firmen
+        // mit 52/53-Wochen-Jahr außerdem das falsche Geschäftsjahr. Reichen die
+        // frischen Zeilen nicht, greift unten der Abruf bei der SEC.
+        const freshSince = new Date(Date.now() - CACHE_TTL_HOURS * 60 * 60 * 1000).toISOString()
         let query = db
           .from('SecFinancialData')
           .select('*')
           .eq('ticker', ticker.toUpperCase())
+          .gte('updated_at', freshSince)
           .order('fiscal_year', { ascending: false })
           .limit(years)
         if (period === 'annual') {

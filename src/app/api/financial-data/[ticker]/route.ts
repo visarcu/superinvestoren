@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getFinancialData as getSecData } from '@/lib/sec/secDataStore'
+import { fiscalYearOfPeriodEnd } from '@/lib/sec/secFinancialService'
 import {
   getReportingCurrencyInfo,
   isForeignReporting,
@@ -78,6 +79,54 @@ interface SecOverride {
   freeCashFlow?: number
   dividendsPaid?: number
   commonStockRepurchased?: number
+}
+
+/**
+ * Schlüssel einer FMP-Jahreszeile für die Zuordnung der SEC-Periode: aus dem
+ * Stichtag, nicht aus calendarYear. FMP benennt das Jahr so, wie die Firma es
+ * nennt, und das ist nicht einheitlich: Home Depot führt das Jahr bis 01.02.2026
+ * als 2025, Nvidia das Jahr bis 25.01.2026 als 2026. Mit calendarYear trug bei
+ * Home Depot, Target und Lowe's jede Zeile die SEC-Werte des Vorjahres (HD 2025:
+ * Umsatz 159,5 statt 164,7 Mrd. $), bei Johnson & Johnson die Zeilen 2021 und 2022.
+ * Die SEC-Perioden sind nach derselben Funktion benannt (secFinancialService).
+ */
+function secPeriodKey(stmt: any): string | null {
+  const fiscalYear = fiscalYearOfPeriodEnd(stmt?.date)
+  if (fiscalYear != null) return String(fiscalYear)
+  return stmt?.calendarYear ? String(stmt.calendarYear) : null
+}
+
+/** Ab dieser Abweichung der Umsatzkosten (in Anteilen vom Umsatz) gilt der SEC-Bruttogewinn als unbrauchbar */
+const MAX_COST_GAP = 0.05
+
+const finite = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+
+/**
+ * Passt der Bruttogewinn aus den SEC-Daten zu den Kosten, die FMP ausweist?
+ *
+ * Viele Firmen melden keinen Bruttogewinn. secFinancialService rechnet ihn dann
+ * als Umsatz minus Umsatzkosten, und das Kostenfeld der SEC deckt nicht immer
+ * alle Kosten ab: Bei UnitedHealth sind es nur die Kosten verkaufter Produkte
+ * (50,7 Mrd. $), die Leistungen für Versicherte fehlen. Heraus kamen 396,9 Mrd. $
+ * Bruttogewinn bei 447,6 Mrd. $ Umsatz, also 88,7 % Marge statt 18,5 %. Genauso
+ * bei Elevance (89 statt 26 %), CVS (45 statt 14 %) und Cigna (22 statt 10 %).
+ *
+ * Verglichen werden die Kosten (Umsatz minus Bruttogewinn) beider Quellen, jede
+ * mit ihrem eigenen Umsatz, damit ein anders abgegrenzter Umsatz hier nicht
+ * mitzählt. Kleine Unterschiede sind Abgrenzung (Caterpillar 1,5 Punkte), die
+ * falschen Fälle liegen ab 12 Punkten aufwärts. Ohne Vergleichswert von FMP
+ * bleibt es beim SEC-Wert.
+ */
+function secGrossProfitFits(stmt: any, o: SecOverride): boolean {
+  if (o.grossProfit === undefined) return false
+  const fmpRevenue = finite(stmt?.revenue)
+  const fmpGross = finite(stmt?.grossProfit)
+  if (fmpRevenue == null || fmpRevenue <= 0 || fmpGross == null) return true
+  const fmpCost = fmpRevenue - fmpGross
+  // FMP ohne Umsatzkosten (Bruttogewinn gleich Umsatz) taugt nicht als Maßstab
+  if (fmpCost <= 0) return true
+  const secCost = (o.revenue ?? fmpRevenue) - o.grossProfit
+  return Math.abs(secCost - fmpCost) / fmpRevenue <= MAX_COST_GAP
 }
 
 async function getSecOverrides(
@@ -263,19 +312,22 @@ export async function GET(
 
       // Income Statements patchen
       incomeStatements = incomeStatements.map((stmt: any) => {
-        const year = stmt.calendarYear || stmt.date?.slice(0, 4)
+        const year = secPeriodKey(stmt)
         if (!year) return stmt
         const o = overrides.get(year)
         if (!o) return stmt
         secPeriodsApplied++
+        // Bruttogewinn und Umsatzkosten nur gemeinsam und nur, wenn sie zu FMP passen;
+        // sonst bleiben beide von FMP (siehe secGrossProfitFits)
+        const grossFromSec = secGrossProfitFits(stmt, o)
         return {
           ...stmt,
           // Income Statement Felder
           ...(o.revenue !== undefined && { revenue: o.revenue }),
           ...(o.netIncome !== undefined && { netIncome: o.netIncome }),
-          ...(o.grossProfit !== undefined && { grossProfit: o.grossProfit }),
+          ...(grossFromSec && { grossProfit: o.grossProfit }),
           ...(o.operatingIncome !== undefined && { operatingIncome: o.operatingIncome }),
-          ...(o.costOfRevenue !== undefined && { costOfGoodsAndServicesSold: o.costOfRevenue, costOfRevenue: o.costOfRevenue }),
+          ...(grossFromSec && o.costOfRevenue !== undefined && { costOfGoodsAndServicesSold: o.costOfRevenue, costOfRevenue: o.costOfRevenue }),
           ...(o.researchAndDevelopmentExpenses !== undefined && { researchAndDevelopmentExpenses: o.researchAndDevelopmentExpenses }),
           ...(o.sellingGeneralAndAdministrative !== undefined && { sellingGeneralAndAdministrative: o.sellingGeneralAndAdministrative }),
           ...(o.incomeTaxExpense !== undefined && { incomeTaxExpense: o.incomeTaxExpense }),
@@ -286,7 +338,7 @@ export async function GET(
 
       // Balance Sheets patchen
       balanceSheets = (Array.isArray(balanceSheets) ? balanceSheets : []).map((stmt: any) => {
-        const year = stmt.calendarYear || stmt.date?.slice(0, 4)
+        const year = secPeriodKey(stmt)
         if (!year) return stmt
         const o = overrides.get(year)
         if (!o) return stmt
@@ -310,7 +362,7 @@ export async function GET(
 
       // Cash Flows patchen
       cashFlows = (Array.isArray(cashFlows) ? cashFlows : []).map((stmt: any) => {
-        const year = stmt.calendarYear || stmt.date?.slice(0, 4)
+        const year = secPeriodKey(stmt)
         if (!year) return stmt
         const o = overrides.get(year)
         if (!o) return stmt

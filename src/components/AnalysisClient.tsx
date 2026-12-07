@@ -597,15 +597,28 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
   const symbol = currencySymbol(detectTickerCurrency(ticker))
   const base = `/analyse/stocks/${ticker.toLowerCase()}`
 
-  // Vorjahresmargen aus den Jahreszahlen der Kennzahlen-Felder
+  // Margen des jüngsten Geschäftsjahres und des Vorjahres aus derselben Zahlenreihe,
+  // den Jahreszahlen der Kennzahlen-Felder (/api/financial-data). Vorher kam der
+  // aktuelle Wert aus /api/income-statement (nur FMP), das Vorjahr aus dieser Reihe
+  // (bei US-Firmen SEC). Bei Banken rechnet FMP die Zinserträge zum Umsatz, die SEC
+  // nicht: JPMorgan stand mit 20,4 % Nettomarge neben "Vorjahr 32,9 %".
+  // Die FMP-Quote bleibt nur als Ersatz, solange die Reihe fehlt, dann ohne Vorjahr.
   const frameLast = annualFrame ? annualFrame.labels.length - 1 : -1
   const marginAt = (part: Array<number | null> | undefined, index: number): number | null => {
     const revenue = annualFrame?.revenue[index]
     const value = part?.[index]
     return revenue && value != null ? (value / revenue) * 100 : null
   }
-  const previousGross = frameLast > 0 ? marginAt(annualFrame?.grossProfit, frameLast - 1) : null
-  const previousNet = frameLast > 0 ? marginAt(annualFrame?.netIncome, frameLast - 1) : null
+  const marginPair = (part: Array<number | null> | undefined, fallbackRatio: number | null) => {
+    const current = frameLast >= 0 ? marginAt(part, frameLast) : null
+    return {
+      current: current ?? (fallbackRatio != null ? fallbackRatio * 100 : null),
+      previous: current != null && frameLast > 0 ? marginAt(part, frameLast - 1) : null,
+    }
+  }
+  const grossMargins = marginPair(annualFrame?.grossProfit, grossMargin)
+  const operatingMargins = marginPair(annualFrame?.operatingIncome, operatingMargin)
+  const netMargins = marginPair(annualFrame?.netIncome, profitMargin)
 
   const shares = sharesOutstanding ?? currentShares
   // KGV ohne Sondereffekte: gleiche Regel wie bisher in der Übersicht
@@ -653,8 +666,8 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
     },
     lender
       ? { key: 'roe', label: 'EK-Rendite', locked: !premium, value: roeTTM != null ? pct(roeTTM * 100, 1) : null, sub: 'letzte 12 Monate', title: 'Eigenkapitalrendite: Gewinn der letzten 12 Monate im Verhältnis zum Eigenkapital' }
-      : { key: 'gm', label: 'Bruttomarge', locked: !premium, value: grossMargin != null ? pct(grossMargin * 100, 1) : null, sub: previousGross != null ? `Vorjahr ${pct(previousGross, 1)}` : null },
-    { key: 'nm', label: 'Nettomarge', locked: !premium, value: profitMargin != null ? pct(profitMargin * 100, 1) : null, sub: previousNet != null ? `Vorjahr ${pct(previousNet, 1)}` : null },
+      : { key: 'gm', label: 'Bruttomarge', locked: !premium, value: grossMargins.current != null ? pct(grossMargins.current, 1) : null, sub: grossMargins.previous != null ? `Vorjahr ${pct(grossMargins.previous, 1)}` : null },
+    { key: 'nm', label: 'Nettomarge', locked: !premium, value: netMargins.current != null ? pct(netMargins.current, 1) : null, sub: netMargins.previous != null ? `Vorjahr ${pct(netMargins.previous, 1)}` : null },
     {
       key: 'range', label: '52 Wochen',
       range: rangePosition != null
@@ -702,7 +715,7 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
     },
     {
       title: 'Margen', locked: !premium,
-      rows: premium ? rows([operatingMargin != null && { label: 'Operative Marge', value: pct(operatingMargin * 100, 1) }]) : [],
+      rows: premium ? rows([operatingMargins.current != null && { label: 'Operative Marge', value: pct(operatingMargins.current, 1) }]) : [],
     },
   ]
 

@@ -77,11 +77,40 @@ interface XbrlCompanyFacts {
   }
 }
 
+const DAY_MS = 86_400_000
+/** Stichtage in den ersten 15 Januartagen zählen noch zum alten Geschäftsjahr */
+const FISCAL_YEAR_SHIFT_DAYS = 15
+
+/**
+ * Jahr, unter dem ein Geschäftsjahr mit diesem Stichtag geführt wird: das
+ * Kalenderjahr des Stichtags, nur Stichtage bis zum 15. Januar zählen noch zum
+ * alten Jahr.
+ *
+ * Firmen mit 52/53-Wochen-Jahr schließen mal Ende Dezember, mal Anfang Januar
+ * ab (Johnson & Johnson: 01.01.2023 und 31.12.2023). Mit dem bloßen Kalenderjahr
+ * fielen dort zwei Geschäftsjahre auf denselben Schlüssel: eines ging verloren,
+ * das Jahr davor fehlte, und alle früheren standen ein Jahr zu spät. Die Grenze
+ * liegt Mitte Januar, weil dort kaum jemand abschließt (die einen spätestens am
+ * 4. Januar, der Einzelhandel frühestens um den 25. Januar).
+ *
+ * Die Zahl ist NICHT die Bezeichnung der Firma: Home Depot nennt das Jahr bis
+ * 01.02.2026 "2025", hier heißt es 2026. Wer SEC-Perioden mit fremden Zeilen
+ * zusammenführt (FMP), schickt deren Stichtag durch dieselbe Funktion und
+ * verlässt sich nicht auf deren Jahresbezeichnung.
+ */
+export function fiscalYearOfPeriodEnd(isoDate: string | null | undefined): number | null {
+  const t = Date.parse(`${String(isoDate ?? '').slice(0, 10)}T00:00:00Z`)
+  if (!Number.isFinite(t)) return null
+  return new Date(t - FISCAL_YEAR_SHIFT_DAYS * DAY_MS).getUTCFullYear()
+}
+
 export interface SecFinancialPeriod {
-  period: string          // "2024" oder "Q3 2024"
+  period: string          // "2024" oder "Q3 2024"; Jahresperioden nach fiscalYearOfPeriodEnd
   fiscalYear: number
   fiscalPeriod: string    // "FY", "Q1", "Q2", "Q3"
   filed: string           // Wann bei SEC eingereicht
+  /** Stichtag der Periode (ISO). Nur bei frischem SEC-Abruf, der DB-Cache speichert ihn nicht. */
+  periodEnd?: string
   // Income Statement
   revenue: number | null
   netIncome: number | null
@@ -281,9 +310,11 @@ function extractConcept(
           if (days < 300) continue
         }
 
+        // Jahresperioden nach Geschäftsjahr, nicht nach Kalenderjahr des Stichtags
+        // (sonst kollidieren 52/53-Wochen-Jahre, siehe fiscalYearOfPeriodEnd)
         const endYear = endDate.slice(0, 4)
         const key = formFilter === 'annual'
-          ? `${endYear}-FY`
+          ? `${fiscalYearOfPeriodEnd(endDate) ?? endYear}-FY`
           : `${endYear}-${entry.fp}`
 
         const existing = conceptResults.get(key)
@@ -383,9 +414,7 @@ export async function getSecFinancials(
 
     // Revenue-Eintrag als Referenz für `filed` Datum und End-Datum
     const revenueEntry = conceptData.revenue?.get(key)
-    // Das End-Datum bestimmt das Kalenderjahr der Periode
     const endDate = revenueEntry?.end || ''
-    const calendarYear = endDate ? endDate.slice(0, 4) : endYear
 
     const getValue = (conceptKey: string): number | null => {
       const entry = conceptData[conceptKey]?.get(key)
@@ -408,10 +437,13 @@ export async function getSecFinancials(
     }
 
     return {
-      period: fiscalPeriod === 'FY' ? calendarYear : `${fp} ${calendarYear}`,
+      // Die Bezeichnung folgt dem Schlüssel: Jahresperioden tragen das Geschäftsjahr
+      // aus fiscalYearOfPeriodEnd, Quartale das Kalenderjahr ihres Stichtags.
+      period: fiscalPeriod === 'FY' ? endYear : `${fp} ${endYear}`,
       fiscalYear,
       fiscalPeriod,
       filed: revenueEntry?.filed || '',
+      ...(endDate && { periodEnd: endDate }),
       // Income Statement
       revenue: getValue('revenue'),
       netIncome: getValue('netIncome'),
