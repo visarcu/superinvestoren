@@ -10,11 +10,12 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArchiveBoxXMarkIcon, ArrowRightIcon, EllipsisHorizontalIcon, PencilIcon, PlusIcon, StarIcon, TrashIcon } from '@heroicons/react/24/outline'
+import { ArchiveBoxXMarkIcon, ArrowRightIcon, EllipsisHorizontalIcon, PencilIcon, PlusIcon, ShareIcon, StarIcon, TrashIcon } from '@heroicons/react/24/outline'
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid'
 import { DepotIcon, SampleBadge, sortDepots } from '@/components/portfolio/DepotList'
 import type { DepotSummary, Portfolio } from '@/hooks/usePortfolio'
 import { getBrokerDisplayName } from '@/lib/brokerConfig'
+import type { DepotShare } from '@/lib/depotShare'
 import { countedDepots, depotLabel, isSampleDepot } from '@/lib/sampleDepotShared'
 import { supabase } from '@/lib/supabaseClient'
 import { perfColor } from '@/utils/formatters'
@@ -30,9 +31,13 @@ interface DepotManagerProps {
   onChanged: () => void
   formatCurrency: (value: number) => string
   formatPercentage: (value: number) => string
+  /** Depots mit öffentlichem Link (Depot-ID → Freigabe) */
+  shares?: Map<string, DepotShare>
+  /** Dialog "Depot teilen" öffnen */
+  onShare?: (depotId: string) => void
 }
 
-export default function DepotManager({ depots, summaries, onOpen, onChanged, formatCurrency, formatPercentage }: DepotManagerProps) {
+export default function DepotManager({ depots, summaries, onOpen, onChanged, formatCurrency, formatPercentage, shares, onShare }: DepotManagerProps) {
   const sorted = useMemo(() => sortDepots(depots), [depots])
   const [menuId, setMenuId] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -170,6 +175,7 @@ export default function DepotManager({ depots, summaries, onOpen, onChanged, for
         const cash = depot.cash_position || 0
         const value = summary ? summary.stockValue + cash : undefined
         const busy = busyId === depot.id
+        const shared = !sample && !!shares?.has(depot.id)
         // Derselbe Brokername wie in der Seitenleiste (aus dem Brokertyp, nicht nur aus dem freien Namensfeld)
         const broker = getBrokerDisplayName(depot.broker_type, depot.broker_name)
         return (
@@ -177,13 +183,26 @@ export default function DepotManager({ depots, summaries, onOpen, onChanged, for
             <div className="flex min-w-0 items-center gap-3 pr-10 sm:pr-0">
               <DepotIcon depot={depot} size={32} />
               <div className="min-w-0">
-                <button type="button" onClick={() => onOpen(depot.id)} className="group flex max-w-full items-center gap-2 text-left">
-                  <span className="line-clamp-2 text-[13px] font-medium leading-snug text-theme-primary underline-offset-4 group-hover:underline">{depotLabel(depot)}</span>
-                  {depot.is_default && !sample && (
-                    <StarIconSolid className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-label="Hauptdepot" />
+                <div className="flex max-w-full items-center gap-2">
+                  <button type="button" onClick={() => onOpen(depot.id)} className="group flex min-w-0 items-center gap-2 text-left">
+                    <span className="line-clamp-2 text-[13px] font-medium leading-snug text-theme-primary underline-offset-4 group-hover:underline">{depotLabel(depot)}</span>
+                    {depot.is_default && !sample && (
+                      <StarIconSolid className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-label="Hauptdepot" />
+                    )}
+                    {sample && <SampleBadge />}
+                  </button>
+                  {shared && onShare && (
+                    <button
+                      type="button"
+                      onClick={() => onShare(depot.id)}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-emerald-600 transition-colors hover:bg-emerald-500/20 dark:text-emerald-400"
+                      title="Dieses Depot hat einen öffentlichen Link"
+                    >
+                      <ShareIcon className="h-2.5 w-2.5" />
+                      Öffentlich
+                    </button>
                   )}
-                  {sample && <SampleBadge />}
-                </button>
+                </div>
                 <p className="truncate text-[11px] text-theme-muted">
                   {sample ? 'Zählt in den Summen nicht mit' : depot.is_default ? `${broker} · Hauptdepot` : broker}
                 </p>
@@ -233,6 +252,12 @@ export default function DepotManager({ depots, summaries, onOpen, onChanged, for
                     <PencilIcon className="h-4 w-4 text-theme-muted" />
                     Bearbeiten
                   </Link>
+                  {onShare && !sample && (
+                    <button type="button" role="menuitem" onClick={() => { setMenuId(null); onShare(depot.id) }} className={`${menuItem} text-theme-primary hover:bg-theme-hover`}>
+                      <ShareIcon className="h-4 w-4 text-theme-muted" />
+                      {shared ? 'Öffentlicher Link' : 'Teilen'}
+                    </button>
+                  )}
                   {!depot.is_default && !sample && (
                     <button type="button" role="menuitem" onClick={() => setDefault(depot)} className={`${menuItem} text-theme-primary hover:bg-theme-hover`}>
                       <StarIcon className="h-4 w-4 text-theme-muted" />

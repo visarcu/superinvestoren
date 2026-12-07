@@ -149,3 +149,25 @@ export function cityFromWeights(weights: number[]): City {
   })
   return c
 }
+
+/**
+ * Prozent je Stockwerk für ein Depot mit beliebigen Gewichten (eigenes Depot im Workspace,
+ * geteiltes Depot). Üblich ist 1. Zwei Sonderfälle bekommen einen anderen Maßstab, damit die
+ * Stadt ins Bild passt:
+ * - wenige, sehr große Positionen: eine einzige Position wäre sonst eine Nadel aus 100 Stockwerken
+ * - viele gleich kleine Positionen: sonst ein flaches Feld aus zwei, drei Stockwerken
+ */
+export function floorScale(percents: number[]): number {
+  const max = percents[0] ?? 0
+  if (max <= 0) return 1
+  if (max < 4) return 0.25
+  if (max < 8) return 0.5
+  // Breite der Stadt: der äußerste bebaute Platz, so wie die Kamera in der Engine rechnet
+  const city = cityFromWeights(percents)
+  let radius = 2.2
+  city.symAt.forEach((sym, plot) => {
+    if (sym >= 0) radius = Math.max(radius, PLAN.plots[plot].r + FOOT * 0.75)
+  })
+  // Der höchste Turm soll höchstens etwas höher sein, als die Stadt breit ist
+  return Math.max(1, Math.ceil(max / (11 * radius)))
+}

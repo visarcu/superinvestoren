@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { usePortfolio, type Holding, type Portfolio } from '@/hooks/usePortfolio'
 import { useLookthrough } from '@/hooks/useLookthrough'
 import { useDepotValues } from '@/hooks/useDepotValues'
+import { useDepotShares } from '@/hooks/useDepotShares'
 import { getBrokerDisplayName } from '@/lib/brokerConfig'
 import QuickStats from '@/components/portfolio/QuickStats'
 import PositionsTable from '@/components/portfolio/PositionsTable'
@@ -34,6 +35,7 @@ import TopUpPositionModal from '@/components/portfolio/TopUpPositionModal'
 import CashEditModal from '@/components/portfolio/CashEditModal'
 import BrokerCreditModal from '@/components/portfolio/BrokerCreditModal'
 import RenamePortfolioModal from '@/components/portfolio/RenamePortfolioModal'
+import ShareDepotModal from '@/components/portfolio/ShareDepotModal'
 import CSVImportModal from '@/components/portfolio/CSVImportModal'
 import DepotAccountMenu from '@/components/portfolio/DepotAccountMenu'
 import DepotAsk, { DepotAiView, useAiAccess } from '@/components/finclue-ai/DepotAsk'
@@ -79,6 +81,7 @@ import {
   PlusIcon,
   ReceiptPercentIcon,
   RectangleGroupIcon,
+  ShareIcon,
   Squares2X2Icon,
   ViewfinderCircleIcon,
   WalletIcon,
@@ -618,6 +621,8 @@ export default function PortfolioWorkspace() {
   // Zieldepot, wenn der Import aus "Alle Depots" gestartet wird
   const [importDepotId, setImportDepotId] = useState<string | null>(null)
   const [showNameModal, setShowNameModal] = useState(false)
+  // Depot, dessen Dialog "Depot teilen" offen ist
+  const [shareDepotId, setShareDepotId] = useState<string | null>(null)
 
   // Cash-Toggle für die Allokation (mit/ohne Cash im Donut)
   const [includeCashInAllocation, setIncludeCashInAllocation] = useState(true)
@@ -722,6 +727,12 @@ export default function PortfolioWorkspace() {
   const valuesPending = !p.dataReady || isSwitchingDepot
 
   const isSampleOpen = !isSwitchingDepot && !p.isAllDepotsView && isSampleDepot(p.portfolio)
+
+  // Öffentliche Links der Depots (lib/depotShare): Schild am Depotnamen und Dialog "Depot teilen"
+  const depotShares = useDepotShares(p.allPortfolios.length > 0)
+  const openDepotShare = !p.isAllDepotsView && p.portfolio?.id ? depotShares.shares.get(p.portfolio.id) ?? null : null
+  const shareDepot = shareDepotId ? p.allPortfolios.find(depot => depot.id === shareDepotId) ?? null : null
+  const closeShare = useCallback(() => setShareDepotId(null), [])
   const loadedDepotName = p.isAllDepotsView
     ? 'Alle Depots'
     : p.portfolio ? depotLabel(p.portfolio) : 'Portfolio'
@@ -974,6 +985,30 @@ export default function PortfolioWorkspace() {
                   >
                     <PencilIcon className="h-3.5 w-3.5" />
                   </button>
+                )}
+                {/* Öffentlicher Link: als Schild sichtbar, solange er aktiv ist, damit ihn niemand vergisst */}
+                {!p.isAllDepotsView && !isSwitchingDepot && !isSampleOpen && p.portfolio?.id && (
+                  openDepotShare ? (
+                    <button
+                      type="button"
+                      onClick={() => setShareDepotId(p.portfolio!.id)}
+                      className="inline-flex items-center gap-1.5 self-center rounded-md bg-emerald-500/10 px-1.5 py-1 text-[11px] font-medium leading-none text-emerald-600 transition-colors hover:bg-emerald-500/20 dark:text-emerald-400"
+                      title="Dieses Depot hat einen öffentlichen Link"
+                    >
+                      <ShareIcon className="h-3 w-3" />
+                      Öffentlich
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setShareDepotId(p.portfolio!.id)}
+                      className="inline-flex items-center gap-1 self-center rounded-lg px-1.5 py-1 text-[12px] text-neutral-500 transition-colors hover:bg-white/[0.06] hover:text-white"
+                      title="Depot über einen öffentlichen Link teilen"
+                    >
+                      <ShareIcon className="h-3.5 w-3.5" />
+                      Teilen
+                    </button>
+                  )
                 )}
                 {valuesPending ? (
                   <HeaderPlaceholder className="h-4 w-44" animate={p.loading} />
@@ -1256,6 +1291,8 @@ export default function PortfolioWorkspace() {
                 onChanged={() => p.loadPortfolio(p.depotIdParam)}
                 formatCurrency={p.formatCurrency}
                 formatPercentage={p.formatPercentage}
+                shares={depotShares.shares}
+                onShare={setShareDepotId}
               />
             )}
 
@@ -1431,6 +1468,12 @@ export default function PortfolioWorkspace() {
         currentName={p.portfolio?.name || ''}
         onClose={() => setShowNameModal(false)}
         onSave={p.updatePortfolioName}
+      />
+      <ShareDepotModal
+        depot={shareDepot ? { id: shareDepot.id, name: depotLabel(shareDepot) } : null}
+        share={shareDepot ? depotShares.shares.get(shareDepot.id) ?? null : null}
+        onSave={depotShares.save}
+        onClose={closeShare}
       />
       {importDepot && (
         <CSVImportModal

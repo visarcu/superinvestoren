@@ -10,7 +10,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Skyline, type SkylineHit } from '@/components/landing/skyline/engine'
-import { FOOT, PLAN, cityFromWeights } from '@/components/landing/skyline/plan'
+import { cityFromWeights, floorScale } from '@/components/landing/skyline/plan'
 import { SkylineTip, de, labelFactory, placeTip, type TipContent } from '@/components/landing/skyline/shared'
 
 export interface DepotCityTower {
@@ -32,27 +32,6 @@ interface DepotCityProps {
 }
 
 const createLabel = labelFactory('dark')
-
-/**
- * Prozent je Stockwerk. Üblich ist 1. Zwei Sonderfälle bekommen einen anderen Maßstab,
- * damit die Stadt in die Karte passt:
- * - wenige, sehr große Positionen: eine einzige Position wäre sonst eine Nadel aus 100 Stockwerken
- * - viele gleich kleine Positionen: sonst ein flaches Feld aus zwei, drei Stockwerken
- */
-function floorScale(percents: number[]): number {
-  const max = percents[0] ?? 0
-  if (max <= 0) return 1
-  if (max < 4) return 0.25
-  if (max < 8) return 0.5
-  // Breite der Stadt: der äußerste bebaute Platz, so wie die Kamera in der Engine rechnet
-  const city = cityFromWeights(percents)
-  let radius = 2.2
-  city.symAt.forEach((sym, plot) => {
-    if (sym >= 0) radius = Math.max(radius, PLAN.plots[plot].r + FOOT * 0.75)
-  })
-  // Der höchste Turm soll höchstens etwas höher sein, als die Stadt breit ist
-  return Math.max(1, Math.ceil(max / (11 * radius)))
-}
 
 const scaleInWords = (scale: number) =>
   scale >= 1 ? `ein Stockwerk steht für ${scale === 1 ? 'ein' : scale} Prozent` : `${Math.round(1 / scale)} Stockwerke stehen für ein Prozent`
