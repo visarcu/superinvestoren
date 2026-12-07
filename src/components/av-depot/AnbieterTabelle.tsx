@@ -13,6 +13,25 @@ import { TITEL, datumKurz, datumLang, prozent, schuetze } from './format'
 const SPALTEN = 'md:grid md:grid-cols-[1.1fr_1.2fr_1.5fr_12.5rem] md:gap-x-6'
 const ETIKETT = 'text-xs text-[#5A5C55] md:hidden'
 
+// Was das Gesetz für jeden Anbieter regelt, falls er die Kosten später anhebt (AltZertG in der Fassung ab 1.1.2027)
+const KLEINGEDRUCKTES: { titel: string; text: string; quelle: string }[] = [
+  {
+    titel: 'Kosten können steigen',
+    text: 'Auch nach einer Aktion oder einem Versprechen wie „kostenlos“, wenn der Vertrag des Anbieters das vorsieht. Im Standarddepot liegt die Grenze bei 1,0 % Effektivkosten im Jahr.',
+    quelle: '§ 2a Abs. 2 AltZertG',
+  },
+  {
+    titel: 'Vier Monate Vorlauf',
+    text: 'Eine Erhöhung muss dir der Anbieter mindestens vier Monate vorher anzeigen, zum Ende eines Quartals, kostenlos und mit den Kosten vorher und nachher.',
+    quelle: '§ 7c AltZertG',
+  },
+  {
+    titel: 'Dann kostenfrei wechseln',
+    text: 'Nach einer Kostenerhöhung darf der alte Anbieter für den Wechsel nichts verlangen, auch nicht in den ersten fünf Jahren. Gekündigt wird mit drei Monaten zum Quartalsende. Der neue Anbieter darf einmalig bis zu 150 € nehmen.',
+    quelle: '§ 1 Abs. 1 AltZertG',
+  },
+]
+
 function ansatz(a: AvAnbieter): string {
   if (!a.rechner) return ''
   const { kosten, aktionJahre } = a.rechner
@@ -106,6 +125,25 @@ export default function AnbieterTabelle({ aktiv, onUebernehmen }: { aktiv: strin
               )
             })}
           </ul>
+        </div>
+
+        <div id="av-kleingedrucktes" className="mt-5 scroll-mt-24 rounded-2xl border border-[#D9DBD2] bg-[#F6F7F2] p-5 sm:p-8">
+          <h3 className={`text-xl font-semibold text-[#111210] ${TITEL}`}>Das Kleingedruckte: Kein Preis ist für immer zugesagt.</h3>
+          <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-[#3A3C36]">
+            Das gilt für jeden Anbieter in der Tabelle, auch für die mit 0 %. Was er später ändern kann und was du dann tun kannst, steht im Gesetz:
+          </p>
+          <dl className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-3">
+            {KLEINGEDRUCKTES.map(punkt => (
+              <div key={punkt.titel}>
+                <dt className="text-[15px] font-semibold text-[#111210]">{punkt.titel}</dt>
+                <dd className="mt-1.5 text-[15px] leading-relaxed text-[#3A3C36]">{schuetze(punkt.text)}</dd>
+                <dd className="mt-2 text-xs text-[#5A5C55]">{punkt.quelle}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-6 max-w-3xl text-[13px] leading-relaxed text-[#5A5C55]">
+            Was das für dich ausmacht, zeigt der Rechner unter „Was die Kosten ausmachen“: Dort steht dein Vorteil auch für den teuersten Fall mit 1&nbsp;% Kosten.
+          </p>
         </div>
 
         <p className="mt-6 max-w-3xl text-xs leading-relaxed text-[#5A5C55]">

@@ -4,9 +4,12 @@
 // teilbar ist.
 // Aussehen wie /depot: helles Papier, die Eingaben als helle Karte links, das
 // Ergebnis als dunkle Karte rechts daneben, damit man beim Schieben sieht, was sich ändert.
+// Die Annahmen (vor allem die Wertentwicklung) stehen sichtbar bei den Eingaben und
+// im Ergebnis, nicht erst nach dem Aufklappen: Sonst liest man das Ergebnis als Zusage.
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronDownIcon } from '@heroicons/react/24/outline'
 import { track } from '@vercel/analytics'
 import {
   AV_GRENZEN,
@@ -117,8 +120,11 @@ export default function AvDepotCheck() {
   /** Anbieter, dessen Kosten zuletzt aus der Tabelle übernommen wurden */
   const [anbieter, setAnbieter] = useState<AvAnbieter | null>(null)
   const [kopiert, setKopiert] = useState(false)
+  /** Regler für die Annahmen aufgeklappt; zugeklappt stehen dort die Werte */
+  const [annahmenOffen, setAnnahmenOffen] = useState(false)
   const geaendert = useRef(false)
   const ergebnisRef = useRef<HTMLElement>(null)
+  const annahmenRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     setE(leseEingaben(leseUrl()))
@@ -147,6 +153,15 @@ export default function AvDepotCheck() {
     ergebnisRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
+  /** Aus der Ergebniskarte: Annahmen aufklappen, dorthin springen und den ersten Regler anwählen */
+  function annahmenZeigen() {
+    setAnnahmenOffen(true)
+    requestAnimationFrame(() => {
+      annahmenRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      document.getElementById('av-rendite')?.focus({ preventScroll: true })
+    })
+  }
+
   async function linkKopieren() {
     setzeUrl(schreibeEingaben(e))
     try {
@@ -173,6 +188,25 @@ export default function AvDepotCheck() {
   const bonusMoeglich = e.alter < AV_REGELN.einsteigerBonusBisAlter
   const vollGefoerdert = eigenJahr >= AV_REGELN.stufe2Bis
 
+  // Annahmen, die ohne Aufklappen sichtbar sind: bei den Eingaben die vier Regler aus dem Klappteil,
+  // im Ergebnis alles, was die große Zahl am stärksten bewegt
+  const annahmenEingaben: { label: string; wert: string }[] = [
+    { label: 'Wertentwicklung im Jahr, vor Kosten', wert: prozent(e.rendite, 1) },
+    { label: 'Beginn der Auszahlung', wert: `mit ${e.rentenalter}` },
+    { label: 'Steuersatz im Ruhestand', wert: prozent(e.steuerRente, 0) },
+    { label: 'Kosten des freien ETF-Sparplans', wert: prozent(e.kostenEtf) },
+  ]
+  const annahmenErgebnis: { label: string; wert: string }[] = [
+    { label: 'Wertentwicklung im Jahr, vor Kosten', wert: prozent(e.rendite, 1) },
+    {
+      label: e.aktionJahre > 0 ? `Kosten Altersvorsorgedepot, nach ${e.aktionJahre} ${e.aktionJahre === 1 ? 'Jahr' : 'Jahren'} ohne Kosten` : 'Kosten Altersvorsorgedepot im Jahr',
+      wert: prozent(e.kosten),
+    },
+    { label: 'Kosten ETF-Sparplan im Jahr', wert: prozent(e.kostenEtf) },
+    { label: 'Steuer im Ruhestand', wert: prozent(e.steuerRente, 0) },
+  ]
+  const nebenAnnahmen = `${e.erstattungAnlegen ? 'Die Steuererstattung wird jedes Jahr angelegt' : 'Die Steuererstattung wird nicht angelegt'}, der Sparerpauschbetrag ist im Ruhestand ${e.pauschbetrag ? 'frei' : 'schon verbraucht'}.`
+
   return (
     <>
       <section id="rechner" className="scroll-mt-20 bg-[#EDEEE8] text-[#111210]" aria-label="Rechner">
@@ -183,7 +217,7 @@ export default function AvDepotCheck() {
               <h2 id="av-eingaben" className={`text-xl font-semibold text-[#111210] ${TITEL}`}>
                 Deine Angaben
               </h2>
-              <p className="mt-1 text-sm leading-relaxed text-[#4B4D46]">Vier Angaben reichen. Alles Weitere steht unter „Annahmen“ und lässt sich dort ändern.</p>
+              <p className="mt-1 text-sm leading-relaxed text-[#4B4D46]">Vier Angaben reichen. Womit der Rechner sonst rechnet, steht darunter bei den Annahmen und lässt sich ändern.</p>
 
               <div className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-1">
                 <Regler
@@ -244,11 +278,38 @@ export default function AvDepotCheck() {
                 />
               </div>
 
-              <details className="mt-6 border-t border-[#D9DBD2] pt-4">
-                <summary className="cursor-pointer text-[15px] font-medium text-[#111210]">Annahmen ändern</summary>
-                <div className="mt-5 grid gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-1">
-                  <Regler feld="rentenalter" label="Beginn der Auszahlung" wert={e.rentenalter} anzeige={`mit ${e.rentenalter}`} onChange={v => aendere({ rentenalter: v })} hinweis="Das Gesetz erlaubt die Auszahlung frühestens mit 65 und spätestens mit 70." />
+              {/* Annahmen: zugeklappt stehen die Werte da, aufgeklappt die Regler */}
+              <div ref={annahmenRef} className="mt-6 scroll-mt-24 border-t border-[#D9DBD2] pt-6">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className={`text-[17px] font-semibold text-[#111210] ${TITEL}`}>Annahmen der Rechnung</h3>
+                  <button
+                    type="button"
+                    onClick={() => setAnnahmenOffen(offen => !offen)}
+                    aria-expanded={annahmenOffen}
+                    aria-controls="av-annahmen"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#BFC1B7] px-3.5 py-2 text-sm font-medium text-[#111210] transition-colors hover:bg-[#E4E5DE]"
+                  >
+                    {annahmenOffen ? 'Schließen' : 'Ändern'}
+                    <ChevronDownIcon className={`h-4 w-4 transition-transform ${annahmenOffen ? 'rotate-180' : ''}`} aria-hidden="true" />
+                  </button>
+                </div>
+                {!annahmenOffen && (
+                  <>
+                    <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4">
+                      {annahmenEingaben.map(annahme => (
+                        <div key={annahme.label} className="min-w-0">
+                          <dt className="text-[13px] leading-snug text-[#5A5C55]">{annahme.label}</dt>
+                          <dd className={`mt-0.5 text-[15px] font-semibold text-[#111210] ${ZAHL}`}>{annahme.wert}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <p className="mt-4 text-[13px] leading-relaxed text-[#5A5C55]">{nebenAnnahmen} Garantiert ist davon nichts, du kannst jeden Wert ändern.</p>
+                  </>
+                )}
+                {/* Kein hidden-Attribut: die Klasse grid würde es überstimmen */}
+                <div id="av-annahmen" className={annahmenOffen ? 'mt-5 grid gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-1' : 'hidden'}>
                   <Regler feld="rendite" label="Wertentwicklung vor Kosten" wert={e.rendite} anzeige={`${prozent(e.rendite, 1)} pro Jahr`} onChange={v => aendere({ rendite: v })} hinweis="Gilt für beide Wege gleich. Eine Garantie gibt es dafür nicht." />
+                  <Regler feld="rentenalter" label="Beginn der Auszahlung" wert={e.rentenalter} anzeige={`mit ${e.rentenalter}`} onChange={v => aendere({ rentenalter: v })} hinweis="Das Gesetz erlaubt die Auszahlung frühestens mit 65 und spätestens mit 70." />
                   <Regler feld="steuerRente" label="Steuersatz im Ruhestand" wert={e.steuerRente} anzeige={prozent(e.steuerRente, 0)} onChange={v => aendere({ steuerRente: v })} hinweis="Auszahlungen aus dem Altersvorsorgedepot werden mit deinem persönlichen Steuersatz im Ruhestand versteuert." />
                   <Regler feld="kostenEtf" label="Kosten des freien ETF-Sparplans" wert={e.kostenEtf} anzeige={`${prozent(e.kostenEtf)} pro Jahr`} onChange={v => aendere({ kostenEtf: v })} />
                   <div>
@@ -288,7 +349,7 @@ export default function AvDepotCheck() {
                     />
                   </div>
                 </div>
-              </details>
+              </div>
             </div>
 
             {/* Ergebnis: bleibt ab lg beim Scrollen stehen, solange die Eingaben länger sind */}
@@ -312,9 +373,32 @@ export default function AvDepotCheck() {
                   : `${r.vorteil > 0 ? 'Mehr' : 'Weniger'} als mit einem freien ETF-Sparplan, zum Rentenbeginn und nach Steuern.`}
               </p>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#9A9C94]">
-                Bei gleichem Eigenbeitrag von {euro(e.beitrag)} im Monat über {r.jahre} Jahre und {prozent(e.rendite, 1)} Wertentwicklung vor Kosten.
+                Bei gleichem Eigenbeitrag von {euro(e.beitrag)} im Monat über {r.jahre} Jahre.
                 {anbieter && ` Kosten wie bei ${anbieter.name}${anbieter.rechner?.annahme ? ` (${schuetze(anbieter.rechner.annahme)})` : ''}.`}
               </p>
+
+              {/* Womit gerechnet wurde, direkt unter der großen Zahl */}
+              <div className="mt-6 rounded-xl border border-[#2E312B] px-4 py-4 sm:px-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 className="text-[13px] text-[#9A9C94]">Gerechnet mit diesen Annahmen</h3>
+                  <button
+                    type="button"
+                    onClick={annahmenZeigen}
+                    className="text-[13px] font-medium text-[#ECEDE8] underline decoration-[#5A5C55] underline-offset-4 transition-colors hover:decoration-[#ECEDE8]"
+                  >
+                    Annahmen ändern
+                  </button>
+                </div>
+                <dl className="mt-3 grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-4">
+                  {annahmenErgebnis.map(annahme => (
+                    <div key={annahme.label} className="flex min-w-0 flex-col-reverse justify-end">
+                      <dt className="mt-1 text-xs leading-snug text-[#9A9C94]">{annahme.label}</dt>
+                      <dd className={`text-xl text-[#ECEDE8] ${ZAHL}`}>{annahme.wert}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-3 text-xs leading-relaxed text-[#9A9C94]">Modellrechnung, keine Zusage. Die Wertentwicklung schwankt und kann auch niedriger ausfallen.</p>
+              </div>
 
               <dl className="mt-7 grid gap-x-6 gap-y-6 border-t border-[#262923] pt-6 sm:grid-cols-3">
                 <Kennzahl titel="Förderung im ersten Jahr" wert={euro(erstes.zulagen + erstes.erstattung)}>
@@ -384,7 +468,10 @@ export default function AvDepotCheck() {
             {/* Verlauf. min-w-0: sonst dehnt das Diagramm die Spalte über den Bildschirm hinaus */}
             <div className={`min-w-0 lg:col-span-8 ${KARTE_HELL}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-                <h3 className={`text-xl font-semibold text-[#111210] ${TITEL}`}>Depotwert vor Steuern</h3>
+                <div>
+                  <h3 className={`text-xl font-semibold text-[#111210] ${TITEL}`}>Depotwert vor Steuern</h3>
+                  <p className="mt-1 text-[13px] text-[#5A5C55]">Bei {prozent(e.rendite, 1)} Wertentwicklung im Jahr vor Kosten, jedes Jahr gleich.</p>
+                </div>
                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#4B4D46]">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: AV_FARBE_HELL }} /> Altersvorsorgedepot{e.erstattungAnlegen && r.neben.brutto > 0 ? ' mit angelegter Erstattung' : ''}
@@ -443,6 +530,13 @@ export default function AvDepotCheck() {
                     </div>
                   ))}
                 </dl>
+                <p className="mt-3 text-[13px] leading-relaxed text-[#5A5C55]">
+                  Das Kleingedruckte: Ein Anbieter kann seine Kosten später anheben, im Standarddepot bis höchstens {prozent(AV_REGELN.kostendeckelStandard)} im Jahr. Die letzte Zeile ist also
+                  der teuerste Fall.{' '}
+                  <a href="#av-kleingedrucktes" className="underline decoration-[#BFC1B7] underline-offset-2 hover:text-[#111210] hover:decoration-[#111210]">
+                    Was dann gilt
+                  </a>
+                </p>
               </div>
               <div className="mt-auto pt-6">
                 <button

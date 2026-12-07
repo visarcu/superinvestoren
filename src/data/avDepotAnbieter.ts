@@ -158,10 +158,10 @@ const ANBIETER: AvAnbieter[] = [
     name: 'Trade Republic',
     produkt: 'Standarddepot',
     start: 'Geplant zum 1. Januar 2027',
-    fondskosten: 'Kein Satz genannt. Bei Dutzenden ETFs von BlackRock, DWS und Vanguard sollen die Produktkosten entfallen.',
+    fondskosten: 'Laut Trade Republic „komplett kostenfrei“, auch das Standarddepot. Bei Dutzenden ETFs von BlackRock, DWS und Vanguard entfallen die Produktkosten. Ein Satz für die Effektivkosten ist nicht genannt.',
     gebuehren: 'Depot und Sparplan 0 €',
-    aktion: 'Ohne Enddatum, laut Pressemitteilung „langfristig“',
-    danach: 'Welche ETFs im Standarddepot liegen und was gilt, falls die Kostenfreiheit endet, sagt Trade Republic nicht.',
+    aktion: 'Ohne Enddatum. Die Produktseite wirbt mit „Kostenlos investieren bis zur Rente“, die Pressemitteilung nennt die ETFs ohne Produktkosten „langfristig“.',
+    danach: 'Ob das im Vertrag zugesagt ist und was gilt, falls die Kostenfreiheit endet, steht auf der Produktseite nicht. Welche ETFs im Standarddepot liegen, auch nicht.',
     rechner: { kosten: 0, aktionJahre: 0, annahme: 'solange die Kostenfreiheit gilt' },
     quellen: [
       { titel: 'Produktseite', url: 'https://traderepublic.com/de-de/altersvorsorgedepot', datum: null },

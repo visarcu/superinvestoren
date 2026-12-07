@@ -221,7 +221,7 @@ export default function AltersvorsorgedepotRechnerPage() {
               etikett="Die Rechnung"
               titel="So rechnet der Rechner."
               titelId="av-annahmen"
-              text="Jede Annahme steht hier. Die wichtigsten kannst du oben unter „Annahmen ändern“ selbst einstellen."
+              text="Jede Annahme steht hier. Die wichtigsten stehen oben im Rechner bei „Annahmen der Rechnung“ und lassen sich dort ändern."
             />
           </div>
           <div className="lg:col-span-7">
