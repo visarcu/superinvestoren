@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 import StripeConnectButton from '@/components/StripeConnectButton';
 import { usePremiumStatus } from '@/lib/premiumUtils';
+import { authHeaders } from '@/lib/clientAuth';
 import Link from 'next/link';
 import {
   UserIcon,
@@ -41,6 +42,7 @@ export default function ProfilePageClient() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [verifyMail, setVerifyMail] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -141,6 +143,23 @@ export default function ProfilePageClient() {
       window.history.replaceState({}, '', newUrl);
     }
   }, [searchParams, loading]);
+
+  // Bestätigungsmail für die eigene Adresse (lib/emailVerification)
+  const sendVerificationMail = async () => {
+    setVerifyMail('sending');
+    try {
+      const res = await fetch('/api/auth/send-verification', {
+        method: 'POST',
+        headers: await authHeaders(),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const body = await res.json();
+      if (body.status === 'already_verified' && user?.id) await loadProfile(user.id);
+      setVerifyMail('sent');
+    } catch {
+      setVerifyMail('error');
+    }
+  };
 
   const refreshUserData = async () => {
     console.log('🔄 Refreshing user data...');
@@ -328,6 +347,23 @@ export default function ProfilePageClient() {
                   <span className="text-xs text-theme-muted">
                     {profile?.email_verified ? 'E-Mail verifiziert' : 'E-Mail nicht verifiziert'}
                   </span>
+                  {!profile?.email_verified && (
+                    verifyMail === 'sent' ? (
+                      <span className="text-xs text-emerald-400">Mail gesendet, bitte Postfach prüfen</span>
+                    ) : (
+                      <button
+                        onClick={sendVerificationMail}
+                        disabled={verifyMail === 'sending'}
+                        className="text-xs text-theme-secondary hover:text-theme-primary underline underline-offset-2 disabled:opacity-50"
+                      >
+                        {verifyMail === 'sending'
+                          ? 'Wird gesendet…'
+                          : verifyMail === 'error'
+                            ? 'Fehlgeschlagen, erneut senden'
+                            : 'Bestätigungsmail senden'}
+                      </button>
+                    )
+                  )}
                 </div>
               </div>
             </div>

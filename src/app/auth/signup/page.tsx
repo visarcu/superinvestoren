@@ -139,7 +139,7 @@ export default function SignUpPage() {
     setLoading(true)
 
     try {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -154,7 +154,25 @@ export default function SignUpPage() {
         const translatedError = translateAuthError(error.message)
         setError(translatedError)
       } else {
-        setSuccess('Account erstellt! Bitte überprüfe deine E-Mails.')
+        // Supabase bestätigt Konten selbst und schickt keine Mail. Die
+        // Bestätigungsmail kommt von Finclue (lib/emailVerification).
+        let mailSent = false
+        if (data.session?.access_token) {
+          try {
+            const res = await fetch('/api/auth/send-verification', {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${data.session.access_token}` },
+            })
+            mailSent = res.ok
+          } catch {
+            mailSent = false
+          }
+        }
+        setSuccess(
+          mailSent
+            ? 'Account erstellt! Wir haben dir eine Bestätigungsmail geschickt.'
+            : 'Account erstellt! Die Bestätigungsmail kannst du dir im Profil schicken.'
+        )
         setTimeout(() => {
           router.replace(signinHref('registered=1'))
         }, 2000)
