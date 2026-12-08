@@ -253,7 +253,7 @@ export default function AvDepotCheck() {
                       wert={e.kinderJahre}
                       anzeige={`${e.kinderJahre} ${e.kinderJahre === 1 ? 'Jahr' : 'Jahre'}`}
                       onChange={v => aendere({ kinderJahre: v })}
-                      hinweis="Je Kind gibt es bis zu 300 € im Jahr dazu, solange du für das Kind Kindergeld bekommst."
+                      hinweis="Je Kind gibt es bis zu 300 € im Jahr dazu, solange du für das Kind Kindergeld bekommst. Bei verheirateten Eltern geht sie 2027 an die Mutter, außer beide beantragen es anders."
                     />
                   )}
                 </div>
@@ -404,7 +404,7 @@ export default function AvDepotCheck() {
                 <Kennzahl titel="Förderung im ersten Jahr" wert={euro(erstes.zulagen + erstes.erstattung)}>
                   {euro(erstes.zulagen)} Zulage ins Depot{erstes.bonus > 0 && `, darin ${euro(erstes.bonus)} Einsteigerbonus`}
                   {erstes.kinderzulage > 0 && `, darin ${euro(erstes.kinderzulage)} für ${e.kinder === 1 ? 'dein Kind' : `${e.kinder} Kinder`}`}.{' '}
-                  {erstes.erstattung > 0 ? `Dazu rund ${euro(erstes.erstattung)} Steuererstattung.` : 'Keine Steuererstattung, weil die Zulage höher ist als dein Steuervorteil.'}
+                  {erstes.erstattung > 0 ? `Dazu rund ${euro(erstes.erstattung)} Steuererstattung über die Steuererklärung.` : 'Keine Steuererstattung, weil die Zulage höher ist als dein Steuervorteil.'}
                 </Kennzahl>
                 <Kennzahl titel="Förderung bis zur Rente" wert={euro(foerderungGesamt)}>
                   Auf {euro(r.summeEigenbeitrag)} eigene Einzahlungen. Das sind {Math.round(r.foerderquote * 100)} Cent Förderung je eingezahltem Euro.

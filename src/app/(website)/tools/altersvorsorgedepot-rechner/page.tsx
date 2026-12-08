@@ -61,13 +61,13 @@ const REGELN: { titel: string; text: string; quelle: string }[] = [
   },
   {
     titel: 'Kinderzulage',
-    text: 'Je Kind so viel, wie du selbst einzahlst, höchstens 300 € im Jahr. Sie läuft, solange du für das Kind Kindergeld bekommst.',
+    text: 'Je Kind so viel, wie du selbst einzahlst, höchstens 300 € im Jahr. Sie läuft, solange für das Kind Kindergeld gezahlt wird. Bei verheirateten Eltern geht sie 2027 an die Mutter, auf Antrag beider an den Vater. Ab 2028 bekommt sie, wer das Kindergeld bezieht.',
     quelle: '§ 85 EStG',
   },
   {
-    titel: 'Mindestbeitrag',
-    text: 'Wer weniger als 120 € im Jahr einzahlt, bekommt keine Zulage.',
-    quelle: '§ 86 EStG',
+    titel: 'Mindest- und Höchstbeitrag',
+    text: 'Wer weniger als 120 € im Jahr einzahlt, bekommt keine Zulage. Mehr als 6.840 € im Jahr nimmt der Vertrag nicht an, gefördert werden davon 1.800 €.',
+    quelle: '§ 86 EStG, § 1 Abs. 1 AltZertG',
   },
   {
     titel: 'Einsteigerbonus',
@@ -76,12 +76,12 @@ const REGELN: { titel: string; text: string; quelle: string }[] = [
   },
   {
     titel: 'Steuerabzug',
-    text: 'Beiträge bis 1.800 € plus Zulage zählen als Sonderausgaben. Spart das mehr Steuer, als die Zulage ausmacht, erstattet das Finanzamt den Unterschied.',
+    text: 'Beiträge bis 1.800 € plus Zulage zählen als Sonderausgaben. Spart das mehr Steuer, als die Zulage ausmacht, erstattet das Finanzamt den Unterschied. Das gibt es nur mit einer Steuererklärung.',
     quelle: '§ 10a EStG',
   },
   {
     titel: 'Wer gefördert wird',
-    text: 'Wie bisher alle, die in der gesetzlichen Rente pflichtversichert sind (fast alle Angestellten), und Beamte. Neu auch Selbstständige unter 67, die eine Steuererklärung abgeben.',
+    text: 'Wie bisher alle, die in der gesetzlichen Rente pflichtversichert sind (fast alle Angestellten), und Beamte. Neu auch Selbstständige unter 67, die eine Steuererklärung abgeben, und Angestellte unter 67, die Pflichtmitglied in einem Versorgungswerk sind.',
     quelle: '§ 10a EStG',
   },
   {
@@ -100,6 +100,11 @@ const REGELN: { titel: string; text: string; quelle: string }[] = [
     quelle: '§ 1 Abs. 1 AltZertG',
   },
   {
+    titel: 'Vorzeitig und im Todesfall',
+    text: 'Wer vor der Rente an das Geld geht, zahlt die Zulagen und Steuervorteile darauf zurück, außer für eine selbst genutzte Wohnung. Das gilt auch, wenn du stirbst: Deine Erben bekommen das Depot, die Förderung geht an den Staat zurück. Ausnahme: Das Geld wird auf einen Altersvorsorgevertrag deines Ehepartners übertragen.',
+    quelle: '§ 93 Abs. 1 EStG',
+  },
+  {
     titel: 'Steuer im Ruhestand',
     text: 'Im Depot fällt keine Abgeltungsteuer an. Dafür wird die Auszahlung mit deinem persönlichen Steuersatz versteuert.',
     quelle: '§ 22 Nr. 5 EStG',
@@ -109,16 +114,12 @@ const REGELN: { titel: string; text: string; quelle: string }[] = [
     text: 'In den ersten fünf Jahren darf der alte Anbieter höchstens 150 € verlangen, danach nichts mehr. Der neue darf einmalig bis zu 150 € Verwaltungspauschale nehmen.',
     quelle: '§ 1 Abs. 1 AltZertG',
   },
-  {
-    titel: 'Obergrenze',
-    text: 'Mehr als 6.840 € im Jahr nimmt der Vertrag nicht an. Gefördert werden davon 1.800 €.',
-    quelle: '§ 1 Abs. 1 AltZertG',
-  },
 ]
 
 const ANNAHMEN: string[] = [
   'Gerechnet wird der geförderte Bereich bis 150 € im Monat. Beide Wege zahlen denselben Eigenbeitrag, in gleichen Monatsraten.',
-  'Zulage und Steuererstattung eines Jahres fließen zu Beginn des Folgejahres.',
+  'Zulage und Steuererstattung eines Jahres fließen zu Beginn des Folgejahres. Die Erstattung setzt voraus, dass du jedes Jahr eine Steuererklärung abgibst.',
+  'Das Geld bleibt bis zur Auszahlung im Depot. Wer vorher entnimmt oder stirbt, verliert die Förderung darauf, außer bei den Ausnahmen in den Regeln oben.',
   'Einkommensteuer nach dem Grundtarif 2026 für eine Person, ohne Solidaritätszuschlag und Kirchensteuer. Einkommen und Tarif bleiben über die Jahre gleich.',
   'Das zu versteuernde Einkommen schätzt der Rechner für Angestellte aus dem Brutto: Arbeitnehmer-Pauschbetrag, Sonderausgaben-Pauschbetrag und pauschal rund 20 % Sozialabgaben bis zur Beitragsbemessungsgrenze.',
   'Die Wertentwicklung ist jedes Jahr gleich und vor Kosten für beide Wege dieselbe. Inflation ist nicht eingerechnet.',
