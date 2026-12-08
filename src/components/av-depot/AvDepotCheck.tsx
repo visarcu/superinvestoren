@@ -521,7 +521,7 @@ export default function AvDepotCheck() {
                     <div key={stufe.kosten} className="flex items-baseline justify-between gap-3 py-1.5">
                       <dt className="text-[#3A3C36]">
                         <span className={ZAHL}>{prozent(stufe.kosten)}</span>
-                        {stufe.kosten === AV_REGELN.kostendeckelStandard && <span className="text-[#5A5C55]"> (gesetzliche Obergrenze)</span>}
+                        {stufe.kosten === AV_REGELN.kostendeckelStandard && <span className="text-[#5A5C55]"> (Obergrenze im Standarddepot)</span>}
                       </dt>
                       <dd className={`whitespace-nowrap font-semibold ${ZAHL}`} style={{ color: stufe.vorteil >= 0 ? AV_FARBE_HELL : VERLUST_HELL }}>
                         {stufe.vorteil > 0 ? '+' : ''}
@@ -532,7 +532,7 @@ export default function AvDepotCheck() {
                 </dl>
                 <p className="mt-3 text-[13px] leading-relaxed text-[#5A5C55]">
                   Das Kleingedruckte: Ein Anbieter kann seine Kosten später anheben, im Standarddepot bis höchstens {prozent(AV_REGELN.kostendeckelStandard)} im Jahr. Die letzte Zeile ist also
-                  der teuerste Fall im Standarddepot.{' '}
+                  der teuerste Fall im Standarddepot. Für Depots mit anderen Fonds gibt es keine Obergrenze.{' '}
                   <a href="#av-kleingedrucktes" className="underline decoration-[#BFC1B7] underline-offset-2 hover:text-[#111210] hover:decoration-[#111210]">
                     Was dann gilt
                   </a>
