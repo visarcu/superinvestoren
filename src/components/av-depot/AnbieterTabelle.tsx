@@ -7,7 +7,7 @@
 import React from 'react'
 import { CheckIcon } from '@heroicons/react/24/outline'
 import { AV_ANBIETER, AV_ANBIETER_STAND, type AvAnbieter } from '@/data/avDepotAnbieter'
-import AbschnittKopf from './AbschnittKopf'
+import AbschnittKopf from '@/components/landing/AbschnittKopf'
 import { TITEL, datumKurz, datumLang, prozent, schuetze } from './format'
 
 const SPALTEN = 'md:grid md:grid-cols-[1.1fr_1.2fr_1.5fr_12.5rem] md:gap-x-6'

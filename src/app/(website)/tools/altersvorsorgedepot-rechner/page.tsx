@@ -6,7 +6,7 @@
 // darunter die Regeln auf warmem Fast-Schwarz, jeder Abschnitt in voller Breite.
 
 import type { Metadata } from 'next'
-import AbschnittKopf from '@/components/av-depot/AbschnittKopf'
+import AbschnittKopf from '@/components/landing/AbschnittKopf'
 import AvDepotCheck from '@/components/av-depot/AvDepotCheck'
 import AvDepotCta from '@/components/av-depot/AvDepotCta'
 import { euro, schuetze } from '@/components/av-depot/format'

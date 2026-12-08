@@ -2,13 +2,17 @@
 // Verlauf einer Aktie auf logarithmischer Skala vor einem blassen Fächer und
 // ein Histogramm der Depot-Renditen. Breite wird gemessen, damit die Schrift
 // auf dem Handy lesbar bleibt.
+// Gezeichnet für helles Papier wie auf /depot (helle Karte), der Hinweis beim
+// Zeigen ist eine dunkle Karte.
 'use client'
 
 import React, { useMemo, useRef, useState } from 'react'
 import { GRUEN, ROT, formatEuro, formatEuroAchse, formatGanzzahl, formatRendite, useBreite } from './shared'
 
-const ACHSE = 'fill-neutral-500 text-[11px]'
-const RASTER = 'stroke-neutral-800'
+const ACHSE = 'fill-[#5A5C55] text-[11px]'
+const RASTER = 'stroke-[#D9DBD2]'
+const TINTE = '#111210'
+const TOOLTIP = 'pointer-events-none absolute rounded-lg bg-[#161814] px-3 py-2 text-xs shadow-[0_12px_24px_-12px_rgba(17,18,16,0.5)]'
 
 // — Verlauf (log) —
 
@@ -18,7 +22,8 @@ export function VerlaufChart({
 }: {
   /** Blasse Hintergrund-Verläufe, je ein Wert pro Jahr ab Jahr 0 */
   faecher: number[][]
-  auswahl: { verlauf: number[]; farbe: string; titel: string } | null
+  /** farbe: Linie auf hellem Grund, farbeDunkel: Strich im dunklen Hinweis */
+  auswahl: { verlauf: number[]; farbe: string; farbeDunkel?: string; titel: string } | null
 }) {
   const box = useRef<HTMLDivElement>(null)
   const breite = useBreite(box)
@@ -94,7 +99,7 @@ export function VerlaufChart({
         {dekaden.map(k => (
           <g key={k}>
             <line x1={pad.l} x2={breite - pad.r} y1={y(10 ** k)} y2={y(10 ** k)} className={RASTER} strokeWidth={1} />
-            <text x={pad.l - 8} y={y(10 ** k) + 4} textAnchor="end" className={k === 0 ? 'fill-neutral-300 text-[11px]' : ACHSE}>
+            <text x={pad.l - 8} y={y(10 ** k) + 4} textAnchor="end" className={k === 0 ? 'fill-[#111210] text-[11px] font-medium' : ACHSE}>
               {formatEuroAchse(10 ** k)}
             </text>
           </g>
@@ -106,10 +111,10 @@ export function VerlaufChart({
         ))}
 
         {faecherPfade.map((d, i) => (
-          <path key={i} d={d} fill="none" stroke="rgba(255,255,255,0.11)" strokeWidth={1} />
+          <path key={i} d={d} fill="none" stroke="rgba(17,18,16,0.10)" strokeWidth={1} />
         ))}
 
-        <line x1={pad.l} x2={breite - pad.r} y1={y(1)} y2={y(1)} stroke="#a3a3a3" strokeDasharray="5 4" strokeWidth={1.25} />
+        <line x1={pad.l} x2={breite - pad.r} y1={y(1)} y2={y(1)} stroke="#8A8C84" strokeDasharray="5 4" strokeWidth={1.25} />
 
         {auswahl && (
           <path d={pfad(auswahl.verlauf)} fill="none" stroke={auswahl.farbe} strokeWidth={2.25} strokeLinejoin="round" />
@@ -117,9 +122,9 @@ export function VerlaufChart({
 
         {jahrHover !== null && (
           <g pointerEvents="none">
-            <line x1={x(jahrHover)} x2={x(jahrHover)} y1={pad.t} y2={pad.t + plotH} stroke="#525252" strokeWidth={1} />
+            <line x1={x(jahrHover)} x2={x(jahrHover)} y1={pad.t} y2={pad.t + plotH} stroke="rgba(17,18,16,0.25)" strokeWidth={1} />
             {auswahl && (
-              <circle cx={x(jahrHover)} cy={y(auswahl.verlauf[jahrHover])} r={4.5} fill={auswahl.farbe} stroke="#111113" strokeWidth={2} />
+              <circle cx={x(jahrHover)} cy={y(auswahl.verlauf[jahrHover])} r={4.5} fill={auswahl.farbe} stroke="#F6F7F2" strokeWidth={2} />
             )}
           </g>
         )}
@@ -127,21 +132,21 @@ export function VerlaufChart({
 
       {jahrHover !== null && (
         <div
-          className="pointer-events-none absolute top-2 rounded-lg border border-white/10 bg-[#161618] px-3 py-2 text-xs shadow-lg"
+          className={`top-2 ${TOOLTIP}`}
           style={tooltipLinks ? { right: breite - x(jahrHover) + 10 } : { left: x(jahrHover) + 10 }}
         >
-          <div className="text-neutral-400">{jahrHover === 0 ? 'Start' : `Nach ${jahrHover} ${jahrHover === 1 ? 'Jahr' : 'Jahren'}`}</div>
+          <div className="text-[#9A9C94]">{jahrHover === 0 ? 'Start' : `Nach ${jahrHover} ${jahrHover === 1 ? 'Jahr' : 'Jahren'}`}</div>
           {auswahl && (
             <div className="mt-1 flex items-center gap-2">
-              <span className="inline-block h-0.5 w-3 rounded-full" style={{ backgroundColor: auswahl.farbe }} />
-              <span className="font-[family-name:var(--font-mono)] tabular-nums font-semibold text-white">{formatEuro(auswahl.verlauf[jahrHover])}</span>
-              <span className="text-neutral-400">{auswahl.titel}</span>
+              <span className="inline-block h-0.5 w-3 rounded-full" style={{ backgroundColor: auswahl.farbeDunkel ?? auswahl.farbe }} />
+              <span className="font-[family-name:var(--font-mono)] tabular-nums font-semibold text-[#ECEDE8]">{formatEuro(auswahl.verlauf[jahrHover])}</span>
+              <span className="text-[#9A9C94]">{auswahl.titel}</span>
             </div>
           )}
           <div className="mt-1 flex items-center gap-2">
-            <span className="inline-block h-0.5 w-3 rounded-full bg-white/30" />
-            <span className="font-[family-name:var(--font-mono)] tabular-nums text-neutral-200">{formatEuro(median[jahrHover])}</span>
-            <span className="text-neutral-400">Median der {faecher.length} blassen Linien</span>
+            <span className="inline-block h-0.5 w-3 rounded-full bg-[#5A5C55]" />
+            <span className="font-[family-name:var(--font-mono)] tabular-nums text-[#C9CBC3]">{formatEuro(median[jahrHover])}</span>
+            <span className="text-[#9A9C94]">Median der {faecher.length} blassen Linien</span>
           </div>
         </div>
       )}
@@ -260,31 +265,31 @@ export function RenditeHistogramm({
           ) : null,
         )}
 
-        <line x1={x(markt)} x2={x(markt)} y1={pad.t - 6} y2={pad.t + plotH} stroke="#e5e5e5" strokeDasharray="4 3" strokeWidth={1.5} />
+        <line x1={x(markt)} x2={x(markt)} y1={pad.t - 6} y2={pad.t + plotH} stroke={TINTE} strokeDasharray="4 3" strokeWidth={1.5} />
         <text
           x={x(markt)}
           y={pad.t - 10}
           textAnchor={x(markt) > breite - 90 ? 'end' : x(markt) < pad.l + 60 ? 'start' : 'middle'}
-          className="fill-neutral-200 text-[11px] font-medium"
+          className="fill-[#111210] text-[11px] font-medium"
         >
           Markt {formatRendite(markt)}
         </text>
 
         {wurf !== null && (
           <g>
-            <line x1={x(wurf)} x2={x(wurf)} y1={pad.t + plotH - 14} y2={pad.t + plotH + 4} stroke="#ffffff" strokeWidth={2} />
-            <circle cx={x(wurf)} cy={pad.t + plotH - 16} r={3.5} fill="#ffffff" />
+            <line x1={x(wurf)} x2={x(wurf)} y1={pad.t + plotH - 14} y2={pad.t + plotH + 4} stroke={TINTE} strokeWidth={2} />
+            <circle cx={x(wurf)} cy={pad.t + plotH - 16} r={3.5} fill={TINTE} stroke="#F6F7F2" strokeWidth={1.5} />
           </g>
         )}
       </svg>
 
       {hover !== null && (
         <div
-          className="pointer-events-none absolute top-6 rounded-lg border border-white/10 bg-[#161618] px-3 py-2 text-xs shadow-lg"
+          className={`top-6 ${TOOLTIP}`}
           style={tooltipLinks ? { right: breite - (pad.l + hover * balkenB) + 6 } : { left: pad.l + (hover + 1) * balkenB + 6 }}
         >
-          <div className="font-[family-name:var(--font-mono)] tabular-nums font-semibold text-white">{formatGanzzahl(bins.zaehler[hover])} Depots</div>
-          <div className="mt-0.5 text-neutral-400">
+          <div className="font-[family-name:var(--font-mono)] tabular-nums font-semibold text-[#ECEDE8]">{formatGanzzahl(bins.zaehler[hover])} Depots</div>
+          <div className="mt-0.5 text-[#9A9C94]">
             {formatRendite(hoverVon)} bis {formatRendite(hoverVon + bins.schritt)} pro Jahr
           </div>
         </div>

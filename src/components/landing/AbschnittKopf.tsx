@@ -1,9 +1,12 @@
 // Kopf eines Abschnitts wie auf /depot: das Quadrat-Motiv aus dem Logo, ein
 // kurzes Etikett, die Überschrift in Instrument Sans. `hell` für Abschnitte auf
 // hellem Grund. Ohne eigenen Zustand, läuft im Server-HTML wie im Client.
+// Genutzt von den öffentlichen Tool-Seiten (Altersvorsorgedepot-Rechner, Aktien-Simulator).
+// Die Schrift kommt über die CSS-Variable aus landingFontVars, die die Seite setzt.
 
-import QuarterMark from '@/components/landing/QuarterMark'
-import { TITEL } from './format'
+import QuarterMark from './QuarterMark'
+
+const TITEL = 'font-[family-name:var(--font-display)]'
 
 export default function AbschnittKopf({
   marke,
