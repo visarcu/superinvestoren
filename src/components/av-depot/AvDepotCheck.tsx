@@ -309,7 +309,7 @@ export default function AvDepotCheck() {
                 {/* Kein hidden-Attribut: die Klasse grid würde es überstimmen */}
                 <div id="av-annahmen" className={annahmenOffen ? 'mt-5 grid gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-1' : 'hidden'}>
                   <Regler feld="rendite" label="Wertentwicklung vor Kosten" wert={e.rendite} anzeige={`${prozent(e.rendite, 1)} pro Jahr`} onChange={v => aendere({ rendite: v })} hinweis="Gilt für beide Wege gleich. Eine Garantie gibt es dafür nicht." />
-                  <Regler feld="rentenalter" label="Beginn der Auszahlung" wert={e.rentenalter} anzeige={`mit ${e.rentenalter}`} onChange={v => aendere({ rentenalter: v })} hinweis="Das Gesetz erlaubt die Auszahlung frühestens mit 65 und spätestens mit 70." />
+                  <Regler feld="rentenalter" label="Beginn der Auszahlung" wert={e.rentenalter} anzeige={`mit ${e.rentenalter}`} onChange={v => aendere({ rentenalter: v })} hinweis="Das Gesetz erlaubt die Auszahlung frühestens mit 65 (früher nur mit einer früheren gesetzlichen Altersrente) und spätestens mit 70." />
                   <Regler feld="steuerRente" label="Steuersatz im Ruhestand" wert={e.steuerRente} anzeige={prozent(e.steuerRente, 0)} onChange={v => aendere({ steuerRente: v })} hinweis="Auszahlungen aus dem Altersvorsorgedepot werden mit deinem persönlichen Steuersatz im Ruhestand versteuert." />
                   <Regler feld="kostenEtf" label="Kosten des freien ETF-Sparplans" wert={e.kostenEtf} anzeige={`${prozent(e.kostenEtf)} pro Jahr`} onChange={v => aendere({ kostenEtf: v })} />
                   <div>
@@ -532,7 +532,7 @@ export default function AvDepotCheck() {
                 </dl>
                 <p className="mt-3 text-[13px] leading-relaxed text-[#5A5C55]">
                   Das Kleingedruckte: Ein Anbieter kann seine Kosten später anheben, im Standarddepot bis höchstens {prozent(AV_REGELN.kostendeckelStandard)} im Jahr. Die letzte Zeile ist also
-                  der teuerste Fall.{' '}
+                  der teuerste Fall im Standarddepot.{' '}
                   <a href="#av-kleingedrucktes" className="underline decoration-[#BFC1B7] underline-offset-2 hover:text-[#111210] hover:decoration-[#111210]">
                     Was dann gilt
                   </a>

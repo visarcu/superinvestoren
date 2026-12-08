@@ -24,7 +24,7 @@ export const AV_REGELN = {
   kinderzulageMax: 300,
   /** § 10a Abs. 1 EStG: Beiträge bis 1.800 € zuzüglich Zulage abziehbar */
   sonderausgabenMax: 1800,
-  /** § 1 Abs. 1 Nr. 2 AltZertG: Auszahlung nicht vor 65, nicht erstmals nach 70 */
+  /** § 1 Abs. 1 Nr. 2 AltZertG: Auszahlung nicht vor 65 (außer bei früherer gesetzlicher Altersrente), nicht erstmals nach 70 */
   rentenalterMin: 65,
   rentenalterMax: 70,
   /** § 1 Abs. 1 Nr. 4 Buchst. b AltZertG: Auszahlungsplan endet frühestens mit 85 */
@@ -120,7 +120,7 @@ export type Foerderjahr = {
  * Förderung eines Beitragsjahres. Günstigerprüfung nach § 10a Abs. 2 EStG:
  * Abgezogen werden Eigenbeitrag (bis 1.800 €) plus Zulage. Spart das mehr
  * Steuer als die Zulage ausmacht, gibt es die Differenz als Erstattung.
- * Der Einsteigerbonus bleibt dabei außen vor (§ 10a Abs. 1 Satz 5 EStG).
+ * Der Einsteigerbonus bleibt dabei außen vor (§ 10a Abs. 1 EStG, bisher Satz 5, ab 2027 Satz 6).
  */
 export function foerderung(opts: { eigenbeitrag: number; kinder: number; zvE: number; mitBonus: boolean }): Foerderjahr {
   const eigenbeitrag = Math.max(0, opts.eigenbeitrag)

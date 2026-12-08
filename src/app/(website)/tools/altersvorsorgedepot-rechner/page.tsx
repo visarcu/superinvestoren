@@ -49,7 +49,7 @@ const KURZ: { zahl: string; text: string }[] = [
   },
   {
     zahl: String(AV_REGELN.rentenalterMin),
-    text: 'Jahre musst du mindestens alt sein, bevor ausgezahlt wird. Die Auszahlung wird versteuert.',
+    text: 'Jahre musst du in der Regel alt sein, bevor ausgezahlt wird. Früher nur, wenn deine gesetzliche Altersrente früher beginnt.',
   },
 ]
 
@@ -81,7 +81,7 @@ const REGELN: { titel: string; text: string; quelle: string }[] = [
   },
   {
     titel: 'Wer gefördert wird',
-    text: 'Angestellte und Beamte wie bisher, neu auch Selbstständige unter 67, die eine Steuererklärung abgeben.',
+    text: 'Wie bisher alle, die in der gesetzlichen Rente pflichtversichert sind (fast alle Angestellten), und Beamte. Neu auch Selbstständige unter 67, die eine Steuererklärung abgeben.',
     quelle: '§ 10a EStG',
   },
   {
@@ -96,7 +96,7 @@ const REGELN: { titel: string; text: string; quelle: string }[] = [
   },
   {
     titel: 'Auszahlung',
-    text: 'Frühestens mit 65, spätestens mit 70. Als lebenslange Rente oder als Auszahlplan, der mindestens bis 85 läuft. Bis zu 30 % gehen zum Start auf einmal.',
+    text: 'Frühestens mit 65 oder mit einer früheren gesetzlichen Altersrente, spätestens mit 70. Als lebenslange Rente oder als Auszahlplan, der mindestens bis 85 läuft. Bis zu 30 % gehen zum Start auf einmal.',
     quelle: '§ 1 Abs. 1 AltZertG',
   },
   {
@@ -122,6 +122,7 @@ const ANNAHMEN: string[] = [
   'Einkommensteuer nach dem Grundtarif 2026 für eine Person, ohne Solidaritätszuschlag und Kirchensteuer. Einkommen und Tarif bleiben über die Jahre gleich.',
   'Das zu versteuernde Einkommen schätzt der Rechner für Angestellte aus dem Brutto: Arbeitnehmer-Pauschbetrag, Sonderausgaben-Pauschbetrag und pauschal rund 20 % Sozialabgaben bis zur Beitragsbemessungsgrenze.',
   'Die Wertentwicklung ist jedes Jahr gleich und vor Kosten für beide Wege dieselbe. Inflation ist nicht eingerechnet.',
+  'Angenommen ist, dass du im Altersvorsorgedepot wie im freien Sparplan ganz in Aktien anlegst. Im Standarddepot entscheidest du selbst über die Aufteilung auf die zwei Fonds. Vereinbarst du nichts anderes, schichtet der Anbieter ab fünf Jahren vor der Auszahlung schrittweise in den Fonds mit wenig Risiko um. Das ist nicht eingerechnet.',
   'Freier Sparplan: thesaurierender Aktien-ETF, 30 % Teilfreistellung, 26,375 % Abgeltungsteuer mit Solidaritätszuschlag auf den Gewinn bei der Entnahme. Die jährliche Vorabpauschale ist nicht eingerechnet, das begünstigt den freien Sparplan leicht.',
   'Der Sparerpauschbetrag von 1.000 € wird für jedes Jahr der Auszahlzeit bis 85 angesetzt, wenn er eingeschaltet ist.',
   'Altersvorsorgedepot: Die ganze Auszahlung wird mit dem Steuersatz versteuert, den du für den Ruhestand einstellst. Krankenkassenbeiträge auf die Auszahlung sind nicht angesetzt.',
