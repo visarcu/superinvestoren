@@ -26,6 +26,7 @@ const TITLE = 'Aktien-Simulator: Wie viele Aktien brauchst du?'
 const DESCRIPTION =
   '1.000 Aktien, alle gleich gut, und trotzdem landen 60 % im Minus. Probier aus, wie wenige Gewinner den ganzen Ertrag machen und wie viele Aktien du brauchst.'
 
+// Das Vorschaubild für geteilte Links kommt aus opengraph-image.tsx in diesem Ordner (gilt auch für X/Twitter).
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
@@ -37,7 +38,6 @@ export const metadata: Metadata = {
     url: PFAD,
     title: TITLE,
     description: DESCRIPTION,
-    images: [{ url: '/laptop-finclue-preview.png', width: 1200, height: 630, alt: 'Finclue' }],
   },
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
 }
