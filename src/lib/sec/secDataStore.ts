@@ -225,23 +225,32 @@ export async function getFinancialData(
         // mit 52/53-Wochen-Jahr außerdem das falsche Geschäftsjahr. Reichen die
         // frischen Zeilen nicht, greift unten der Abruf bei der SEC.
         const freshSince = new Date(Date.now() - CACHE_TTL_HOURS * 60 * 60 * 1000).toISOString()
+        // Quartale: vier Zeilen je Jahr und nur Quartalszeilen. Ohne den Filter
+        // kamen die jüngsten `years` Zeilen gleich welcher Art zurück, also Jahre
+        // und Quartale gemischt und ein Viertel der Menge. Geschäftsjahr und
+        // Quartal (Q4 vor Q1) ergeben zusammen die zeitliche Reihenfolge.
+        const expectedRows = period === 'annual' ? years : years * 4
         let query = db
           .from('SecFinancialData')
           .select('*')
           .eq('ticker', ticker.toUpperCase())
           .gte('updated_at', freshSince)
           .order('fiscal_year', { ascending: false })
-          .limit(years)
+          .limit(expectedRows)
         if (period === 'annual') {
           query = query.eq('fiscal_period', 'FY')
+        } else {
+          query = query
+            .in('fiscal_period', ['Q1', 'Q2', 'Q3', 'Q4'])
+            .order('fiscal_period', { ascending: false })
         }
         const { data: descRows } = await query
         // Chronologisch (oldest → newest) für die UI, die `income[income.length - 1]`
         // als „latest" interpretiert.
         const allRows = descRows ? [...descRows].reverse() : null
 
-        // Nur Cache nutzen wenn genug Perioden vorhanden (mind. 80% der angefragten Jahre)
-        if (allRows && allRows.length >= Math.min(years * 0.8, years - 2)) {
+        // Nur Cache nutzen wenn genug Perioden vorhanden (mind. 80% der angefragten Menge)
+        if (allRows && allRows.length >= Math.min(expectedRows * 0.8, expectedRows - 2)) {
           const periods = allRows.map(rowToPeriod)
           const latestRow = allRows[allRows.length - 1]
 
