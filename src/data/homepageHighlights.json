@@ -1,71 +1,29 @@
 {
-  "generatedAt": "2026-11-18T21:12:27.768Z",
+  "generatedAt": "2026-12-02T16:12:05.481Z",
   "filingQuarter": "2026-Q4",
   "reportQuarter": "Q3 2026",
   "latestFilingDate": "2026-11-16",
   "trackedInvestors": 101,
-  "reportedInvestors": 23,
+  "reportedInvestors": 65,
   "mostBought": [
-    {
-      "ticker": "NVDA",
-      "name": "NVIDIA Corporation",
-      "logo": "/logos/nvda.png",
-      "investorCount": 5,
-      "totalValue": 2006212792,
-      "investors": [
-        {
-          "slug": "dodgecox",
-          "name": "Van Duyn Dodge & E. Morris Cox"
-        },
-        {
-          "slug": "loeb",
-          "name": "Daniel Loeb"
-        },
-        {
-          "slug": "ark_investment_management",
-          "name": "Catherine Wood"
-        }
-      ]
-    },
     {
       "ticker": "AMZN",
       "name": "Amazon.com, Inc.",
       "logo": "/logos/amzn.png",
-      "investorCount": 4,
-      "totalValue": 1629247914,
+      "investorCount": 11,
+      "totalValue": 3574871388,
       "investors": [
         {
           "slug": "dodgecox",
           "name": "Van Duyn Dodge & E. Morris Cox"
         },
         {
-          "slug": "ainslie",
-          "name": "Lee Ainslie"
+          "slug": "mandel",
+          "name": "Stephen Mandel"
         },
         {
-          "slug": "ark_investment_management",
-          "name": "Catherine Wood"
-        }
-      ]
-    },
-    {
-      "ticker": "SPCX",
-      "name": "SpaceX (Space Exploration Technologies Corp.)",
-      "logo": null,
-      "investorCount": 4,
-      "totalValue": 992023275,
-      "investors": [
-        {
-          "slug": "tepper",
-          "name": "David Tepper"
-        },
-        {
-          "slug": "ark_investment_management",
-          "name": "Catherine Wood"
-        },
-        {
-          "slug": "loeb",
-          "name": "Daniel Loeb"
+          "slug": "armitage",
+          "name": "John Armitage"
         }
       ]
     },
@@ -73,9 +31,13 @@
       "ticker": "META",
       "name": "Meta Platforms, Inc.",
       "logo": "/logos/meta.png",
-      "investorCount": 4,
-      "totalValue": 952888536,
+      "investorCount": 10,
+      "totalValue": 2233166908,
       "investors": [
+        {
+          "slug": "mandel",
+          "name": "Stephen Mandel"
+        },
         {
           "slug": "loeb",
           "name": "Daniel Loeb"
@@ -83,31 +45,27 @@
         {
           "slug": "ainslie",
           "name": "Lee Ainslie"
-        },
-        {
-          "slug": "ark_investment_management",
-          "name": "Catherine Wood"
         }
       ]
     },
     {
-      "ticker": "MU",
-      "name": "Micron Technology, Inc.",
-      "logo": null,
-      "investorCount": 4,
-      "totalValue": 314105397,
+      "ticker": "NVDA",
+      "name": "NVIDIA Corporation",
+      "logo": "/logos/nvda.png",
+      "investorCount": 9,
+      "totalValue": 2410961759,
       "investors": [
         {
-          "slug": "tepper",
-          "name": "David Tepper"
+          "slug": "dodgecox",
+          "name": "Van Duyn Dodge & E. Morris Cox"
         },
         {
-          "slug": "soros",
-          "name": "George Soros"
+          "slug": "loeb",
+          "name": "Daniel Loeb"
         },
         {
-          "slug": "fisher",
-          "name": "Ken Fisher"
+          "slug": "ark_investment_management",
+          "name": "Catherine Wood"
         }
       ]
     },
@@ -115,20 +73,62 @@
       "ticker": "TSM",
       "name": "Taiwan Semiconductor Mnf Company",
       "logo": null,
-      "investorCount": 4,
-      "totalValue": 308002609,
+      "investorCount": 9,
+      "totalValue": 1540526259,
       "investors": [
+        {
+          "slug": "mandel",
+          "name": "Stephen Mandel"
+        },
+        {
+          "slug": "viking",
+          "name": "Ole Andreas Halvorsen"
+        },
         {
           "slug": "dodgecox",
           "name": "Van Duyn Dodge & E. Morris Cox"
+        }
+      ]
+    },
+    {
+      "ticker": "SPCX",
+      "name": "SpaceX (Space Exploration Technologies Corp.)",
+      "logo": null,
+      "investorCount": 9,
+      "totalValue": 1492924759,
+      "investors": [
+        {
+          "slug": "tepper",
+          "name": "David Tepper"
         },
         {
-          "slug": "ainslie",
-          "name": "Lee Ainslie"
+          "slug": "greenblatt",
+          "name": "Joel Greenblatt"
         },
         {
           "slug": "ark_investment_management",
           "name": "Catherine Wood"
+        }
+      ]
+    },
+    {
+      "ticker": "ZTS",
+      "name": "Zoetis Inc.",
+      "logo": null,
+      "investorCount": 8,
+      "totalValue": 426548578,
+      "investors": [
+        {
+          "slug": "davis",
+          "name": "Christopher Davis"
+        },
+        {
+          "slug": "firsteagle",
+          "name": "First Eagle Investment Management"
+        },
+        {
+          "slug": "ketterer",
+          "name": "Sarah Ketterer"
         }
       ]
     }
@@ -138,20 +138,62 @@
       "ticker": "MSFT",
       "name": "Microsoft Corporation",
       "logo": "/logos/msft.png",
-      "investorCount": 4,
-      "totalValue": 1137534241,
+      "investorCount": 16,
+      "totalValue": 2839081171,
       "investors": [
         {
           "slug": "ackman",
           "name": "Bill Ackman"
         },
         {
-          "slug": "soros",
-          "name": "George Soros"
+          "slug": "viking",
+          "name": "Ole Andreas Halvorsen"
         },
         {
-          "slug": "rolfe",
-          "name": "David Rolfe"
+          "slug": "smith",
+          "name": "Terry Smith"
+        }
+      ]
+    },
+    {
+      "ticker": "META",
+      "name": "Meta Platforms, Inc.",
+      "logo": "/logos/meta.png",
+      "investorCount": 12,
+      "totalValue": 2002591007,
+      "investors": [
+        {
+          "slug": "viking",
+          "name": "Ole Andreas Halvorsen"
+        },
+        {
+          "slug": "coleman",
+          "name": "Chase Coleman (Tiger Global Management)"
+        },
+        {
+          "slug": "smith",
+          "name": "Terry Smith"
+        }
+      ]
+    },
+    {
+      "ticker": "GOOGL",
+      "name": "Alphabet Inc.",
+      "logo": "/logos/googl.png",
+      "investorCount": 11,
+      "totalValue": 2041362370,
+      "investors": [
+        {
+          "slug": "coleman",
+          "name": "Chase Coleman (Tiger Global Management)"
+        },
+        {
+          "slug": "dalio",
+          "name": "Ray Dalio"
+        },
+        {
+          "slug": "loeb",
+          "name": "Daniel Loeb"
         }
       ]
     },
@@ -159,9 +201,13 @@
       "ticker": "GOOG",
       "name": "Alphabet Inc.",
       "logo": "/logos/goog.png",
-      "investorCount": 4,
-      "totalValue": 1007982827,
+      "investorCount": 10,
+      "totalValue": 2074594781,
       "investors": [
+        {
+          "slug": "armitage",
+          "name": "John Armitage"
+        },
         {
           "slug": "soros",
           "name": "George Soros"
@@ -169,107 +215,71 @@
         {
           "slug": "dodgecox",
           "name": "Van Duyn Dodge & E. Morris Cox"
-        },
-        {
-          "slug": "tepper",
-          "name": "David Tepper"
         }
       ]
     },
     {
-      "ticker": "AMD",
-      "name": "Advanced Micro Devices, Inc.",
-      "logo": null,
-      "investorCount": 4,
-      "totalValue": 656429437,
+      "ticker": "AAPL",
+      "name": "Apple Inc.",
+      "logo": "/logos/aapl.png",
+      "investorCount": 9,
+      "totalValue": 2213855789,
       "investors": [
         {
-          "slug": "ark_investment_management",
-          "name": "Catherine Wood"
+          "slug": "duan",
+          "name": "Duan Yongping"
         },
         {
-          "slug": "tepper",
-          "name": "David Tepper"
+          "slug": "jensen",
+          "name": "Jensen Investment Management"
+        },
+        {
+          "slug": "mairspower",
+          "name": "Mairs & Power Inc"
+        }
+      ]
+    },
+    {
+      "ticker": "V",
+      "name": "Visa Inc.",
+      "logo": "/logos/v.png",
+      "investorCount": 9,
+      "totalValue": 1569939884,
+      "investors": [
+        {
+          "slug": "viking",
+          "name": "Ole Andreas Halvorsen"
         },
         {
           "slug": "ainslie",
           "name": "Lee Ainslie"
-        }
-      ]
-    },
-    {
-      "ticker": "SNOW",
-      "name": "Snowflake Inc.",
-      "logo": null,
-      "investorCount": 4,
-      "totalValue": 181625154,
-      "investors": [
-        {
-          "slug": "ainslie",
-          "name": "Lee Ainslie"
         },
         {
-          "slug": "ark_investment_management",
-          "name": "Catherine Wood"
-        },
-        {
-          "slug": "soros",
-          "name": "George Soros"
-        }
-      ]
-    },
-    {
-      "ticker": "NUE",
-      "name": "Nucor Corporation",
-      "logo": null,
-      "investorCount": 3,
-      "totalValue": 924277651,
-      "investors": [
-        {
-          "slug": "dodgecox",
-          "name": "Van Duyn Dodge & E. Morris Cox"
-        },
-        {
-          "slug": "loeb",
-          "name": "Daniel Loeb"
-        },
-        {
-          "slug": "buffett",
-          "name": "Warren Buffett"
-        }
-      ]
-    },
-    {
-      "ticker": "ADM",
-      "name": "Archer-Daniels-Midland Company",
-      "logo": null,
-      "investorCount": 3,
-      "totalValue": 724183210,
-      "investors": [
-        {
-          "slug": "dodgecox",
-          "name": "Van Duyn Dodge & E. Morris Cox"
-        },
-        {
-          "slug": "soros",
-          "name": "George Soros"
-        },
-        {
-          "slug": "fisher",
-          "name": "Ken Fisher"
+          "slug": "polen",
+          "name": "Polen Capital Management"
         }
       ]
     }
   ],
   "biggestNewPositions": [
     {
-      "ticker": "PS",
-      "name": "Pershing Square Inc.",
-      "logo": null,
-      "value": 10309165762,
+      "ticker": "AMZN",
+      "name": "Amazon.com, Inc.",
+      "logo": "/logos/amzn.png",
+      "value": 1394866773,
       "investor": {
-        "slug": "ackman",
-        "name": "Bill Ackman"
+        "slug": "mandel",
+        "name": "Stephen Mandel"
+      }
+    },
+    {
+      "ticker": "DHR",
+      "name": "Danaher Corporation",
+      "logo": "/logos/dhr.png",
+      "value": 1095168397,
+      "investor": {
+        "slug": "mandel",
+        "name": "Stephen Mandel"
       }
     },
     {
@@ -293,33 +303,23 @@
       }
     },
     {
-      "ticker": "DHR",
-      "name": "Danaher Corporation",
-      "logo": "/logos/dhr.png",
-      "value": 490296132,
-      "investor": {
-        "slug": "ainslie",
-        "name": "Lee Ainslie"
-      }
-    },
-    {
       "ticker": "META",
       "name": "Meta Platforms, Inc.",
       "logo": "/logos/meta.png",
-      "value": 474992900,
+      "value": 908445314,
       "investor": {
-        "slug": "loeb",
-        "name": "Daniel Loeb"
+        "slug": "mandel",
+        "name": "Stephen Mandel"
       }
     },
     {
-      "ticker": "UNM",
-      "name": "Unum Group",
+      "ticker": "SE",
+      "name": "Sea Limited",
       "logo": null,
-      "value": 438650000,
+      "value": 894313630,
       "investor": {
-        "slug": "loeb",
-        "name": "Daniel Loeb"
+        "slug": "ketterer",
+        "name": "Sarah Ketterer"
       }
     }
   ]
