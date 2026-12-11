@@ -9,8 +9,10 @@ import { getCIK, getXbrlUrl } from './cikMapping'
 // Mapped standardisierte US-GAAP XBRL-Tags auf lesbare Feldnamen.
 // Manche Konzepte haben sich über die Jahre geändert – Fallbacks sind definiert.
 
-const XBRL_CONCEPTS: Record<string, { primary: string; fallbacks?: string[] }> = {
-  revenue:            { primary: 'Revenues', fallbacks: ['RevenueFromContractWithCustomerExcludingAssessedTax', 'SalesRevenueNet', 'SalesRevenueGoodsNet'] },
+// `latestFilingFirst`: Melden mehrere Tags dieselbe Periode, entscheidet die jüngste
+// Einreichung statt des Tags mit den meisten Jahren (siehe extractConcept).
+const XBRL_CONCEPTS: Record<string, { primary: string; fallbacks?: string[]; latestFilingFirst?: boolean }> = {
+  revenue:            { primary: 'Revenues', fallbacks: ['RevenueFromContractWithCustomerExcludingAssessedTax', 'SalesRevenueNet', 'SalesRevenueGoodsNet'], latestFilingFirst: true },
   netIncome:          { primary: 'NetIncomeLoss' },
   grossProfit:        { primary: 'GrossProfit' },
   operatingIncome:    { primary: 'OperatingIncomeLoss', fallbacks: ['OperatingIncomeLossFromContinuingOperations'] },
@@ -335,6 +337,43 @@ function extractConcept(
   // "SalesRevenueNet", 2017-2025 wieder unter "Revenues". Nur mergen
   // liefert die volle Historie.
   if (candidateMaps.length === 0) return results
+
+  // Umsatz: Die Firmen wechseln das Tag, und dasselbe Tag meint nicht in jedem Jahr
+  // dasselbe. Pfizer führt unter "RevenueFromContractWithCustomer..." bis 2020 den
+  // Gesamtumsatz, ab 2021 nur die Produktumsätze (2023: 50,9 Mrd. $); der Gesamtumsatz
+  // steht seitdem unter "Revenues" (59,6 Mrd. $). Das Tag mit den meisten Jahren war
+  // das erste, die Aktienseite zeigte drei Jahre lang 9 bis 15 % zu wenig Umsatz.
+  // Deshalb zählt hier je Periode:
+  //  1. Die jüngste Einreichung. So wird schon innerhalb eines Tags gewählt, hier gilt
+  //     es auch zwischen den Tags: Spätere Berichte tragen das aktuelle Tag und die
+  //     angepassten Vorjahre.
+  //  2. In derselben Einreichung die Reihenfolge aus XBRL_CONCEPTS (Gesamtumsatz vor
+  //     Teilumsatz). Ein späteres Tag verdrängt ein früheres nur, wenn es mehr Jahre
+  //     abdeckt UND den größeren Wert trägt: General Mills und BlackRock melden unter
+  //     "Revenues" nur einen Teil, der Gesamtumsatz steht im Vertrags-Tag.
+  //     Mehr Jahre allein reichen nicht (Pfizer, Lyft, Honeywell: das Tag mit der
+  //     längeren Reihe ist der Teil), der größere Wert allein auch nicht (Mastercard
+  //     meldet im Vertrags-Tag den Umsatz vor Rabatten, Dominion in manchen Jahren
+  //     mehr Vertragsumsatz als Gesamtumsatz).
+  // Geprüft im Dezember 2026 an 297 Firmen gegen FMP: 55 Jahreswerte besser, 8 schlechter.
+  if (conceptDef.latestFilingFirst) {
+    const coverage = new Map<string, number>()
+    for (const candidate of candidateMaps) {
+      for (const [key, entry] of candidate) {
+        const chosen = results.get(key)
+        const replaces = !chosen
+          || entry.filed > chosen.filed
+          || (entry.filed === chosen.filed
+            && candidate.size > (coverage.get(key) ?? 0)
+            && entry.val > chosen.val)
+        if (replaces) {
+          results.set(key, entry)
+          coverage.set(key, candidate.size)
+        }
+      }
+    }
+    return results
+  }
 
   // Sortiere: meiste Perioden zuerst
   candidateMaps.sort((a, b) => b.size - a.size)
