@@ -624,6 +624,8 @@ export default function PortfolioWorkspace() {
   const [showNameModal, setShowNameModal] = useState(false)
   // Depot, dessen Dialog "Depot teilen" offen ist
   const [shareDepotId, setShareDepotId] = useState<string | null>(null)
+  // Dialog mit Depotauswahl (aus "Alle Depots" geöffnet)
+  const [shareChoice, setShareChoice] = useState(false)
 
   // Cash-Toggle für die Allokation (mit/ohne Cash im Donut)
   const [includeCashInAllocation, setIncludeCashInAllocation] = useState(true)
@@ -734,6 +736,24 @@ export default function PortfolioWorkspace() {
   const openDepotShare = !p.isAllDepotsView && p.portfolio?.id ? depotShares.shares.get(p.portfolio.id) ?? null : null
   const shareDepot = shareDepotId ? p.allPortfolios.find(depot => depot.id === shareDepotId) ?? null : null
   const closeShare = useCallback(() => setShareDepotId(null), [])
+  // Teilen lässt sich jedes eigene Depot, das Beispieldepot nicht
+  const shareableDepots = p.allPortfolios.filter(depot => !isSampleDepot(depot))
+  /** Dialog für genau dieses Depot (Schild am Namen, Menü in "Depots verwalten") */
+  const openShareFor = (depotId: string) => {
+    setShareChoice(false)
+    setShareDepotId(depotId)
+  }
+  /**
+   * "Teilen" in der Kopfleiste: das offene Depot. In "Alle Depots" (und beim Beispieldepot)
+   * steht kein teilbares Depot fest, dann startet der Dialog mit dem Hauptdepot und bietet die Wahl an.
+   */
+  const startShare = () => {
+    const open = !p.isAllDepotsView && !isSampleOpen && p.portfolio?.id ? p.portfolio.id : null
+    const target = open ?? (shareableDepots.find(depot => depot.is_default) ?? shareableDepots[0])?.id
+    if (!target) return
+    setShareChoice(!open)
+    setShareDepotId(target)
+  }
   const loadedDepotName = p.isAllDepotsView
     ? 'Alle Depots'
     : p.portfolio ? depotLabel(p.portfolio) : 'Portfolio'
@@ -896,6 +916,19 @@ export default function PortfolioWorkspace() {
                   Import
                 </button>
               )}
+              {/* Teilen steht in jeder Sicht hier, auch in "Alle Depots" (dort mit Depotauswahl im Dialog) */}
+              {shareableDepots.length > 0 && (
+                <button
+                  type="button"
+                  onClick={startShare}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] text-neutral-400 transition-colors hover:text-white"
+                  title="Depot über einen öffentlichen Link teilen"
+                >
+                  <ShareIcon className="h-3.5 w-3.5" />
+                  Teilen
+                  {depotShares.shares.size > 0 && <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-label="Es gibt einen öffentlichen Link" />}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={p.exportToCSV}
@@ -989,28 +1022,28 @@ export default function PortfolioWorkspace() {
                   </button>
                 )}
                 {/* Öffentlicher Link: als Schild sichtbar, solange er aktiv ist, damit ihn niemand vergisst */}
-                {!p.isAllDepotsView && !isSwitchingDepot && !isSampleOpen && p.portfolio?.id && (
-                  openDepotShare ? (
-                    <button
-                      type="button"
-                      onClick={() => setShareDepotId(p.portfolio!.id)}
-                      className="inline-flex items-center gap-1.5 self-center rounded-md bg-emerald-500/10 px-1.5 py-1 text-[11px] font-medium leading-none transition-colors hover:bg-emerald-500/20 text-emerald-400"
-                      title="Dieses Depot hat einen öffentlichen Link"
-                    >
-                      <ShareIcon className="h-3 w-3" />
-                      Öffentlich
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setShareDepotId(p.portfolio!.id)}
-                      className="inline-flex items-center gap-1 self-center rounded-lg px-1.5 py-1 text-[12px] text-neutral-500 transition-colors hover:bg-white/[0.06] hover:text-white"
-                      title="Depot über einen öffentlichen Link teilen"
-                    >
-                      <ShareIcon className="h-3.5 w-3.5" />
-                      Teilen
-                    </button>
-                  )
+                {!isSwitchingDepot && openDepotShare && p.portfolio?.id && (
+                  <button
+                    type="button"
+                    onClick={() => openShareFor(p.portfolio!.id)}
+                    className="inline-flex items-center gap-1.5 self-center rounded-md bg-emerald-500/10 px-1.5 py-1 text-[11px] font-medium leading-none transition-colors hover:bg-emerald-500/20 text-emerald-400"
+                    title="Dieses Depot hat einen öffentlichen Link"
+                  >
+                    <ShareIcon className="h-3 w-3" />
+                    Öffentlich
+                  </button>
+                )}
+                {/* Auf schmalen Bildschirmen fehlen die Knöpfe der Kopfleiste: Teilen steht dann hier */}
+                {!isSwitchingDepot && !openDepotShare && shareableDepots.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={startShare}
+                    className="inline-flex items-center gap-1 self-center rounded-lg px-1.5 py-1 text-[12px] text-neutral-400 transition-colors hover:bg-white/[0.06] hover:text-white md:hidden"
+                    title="Depot über einen öffentlichen Link teilen"
+                  >
+                    <ShareIcon className="h-3.5 w-3.5" />
+                    Teilen
+                  </button>
                 )}
                 {valuesPending ? (
                   <HeaderPlaceholder className="h-4 w-44" animate={p.loading} />
@@ -1294,7 +1327,7 @@ export default function PortfolioWorkspace() {
                 formatCurrency={p.formatCurrency}
                 formatPercentage={p.formatPercentage}
                 shares={depotShares.shares}
-                onShare={setShareDepotId}
+                onShare={openShareFor}
               />
             )}
 
@@ -1474,6 +1507,8 @@ export default function PortfolioWorkspace() {
       <ShareDepotModal
         depot={shareDepot ? { id: shareDepot.id, name: depotLabel(shareDepot) } : null}
         share={shareDepot ? depotShares.shares.get(shareDepot.id) ?? null : null}
+        choices={shareChoice ? shareableDepots.map(depot => ({ id: depot.id, name: depotLabel(depot), shared: depotShares.shares.has(depot.id) })) : undefined}
+        onChoose={setShareDepotId}
         onSave={depotShares.save}
         onClose={closeShare}
       />

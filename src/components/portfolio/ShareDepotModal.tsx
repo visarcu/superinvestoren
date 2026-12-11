@@ -13,6 +13,9 @@ interface ShareDepotModalProps {
   /** Depot, um das es geht; null = Dialog zu */
   depot: { id: string; name: string } | null
   share: DepotShare | null
+  /** Zur Wahl stehende Depots, wenn der Dialog aus "Alle Depots" kommt; ab zwei erscheint die Auswahl */
+  choices?: { id: string; name: string; shared: boolean }[]
+  onChoose?: (depotId: string) => void
   onSave: (change: ShareChange) => Promise<DepotShare | null>
   onClose: () => void
 }
@@ -27,7 +30,7 @@ function shareUrl(token: string): string {
 const VISIBLE = ['Positionen mit Namen', 'Gewichtung in Prozent', 'Überschneidung mit Superinvestoren']
 const HIDDEN = ['Eurobeträge und Depotwert', 'Stückzahlen und Buchungen', 'Bargeld', 'Dein Name und deine E-Mail-Adresse']
 
-export default function ShareDepotModal({ depot, share, onSave, onClose }: ShareDepotModalProps) {
+export default function ShareDepotModal({ depot, share, choices, onChoose, onSave, onClose }: ShareDepotModalProps) {
   const [title, setTitle] = useState('')
   const [showPerformance, setShowPerformance] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -58,6 +61,7 @@ export default function ShareDepotModal({ depot, share, onSave, onClose }: Share
   if (!depot) return null
 
   const url = share ? shareUrl(share.token) : ''
+  const pick = choices && choices.length > 1 && onChoose ? choices : null
   const changed = !!share && ((share.title ?? '') !== title.trim() || share.showPerformance !== showPerformance)
 
   const run = async (change: Omit<ShareChange, 'portfolioId'>) => {
@@ -126,12 +130,36 @@ export default function ShareDepotModal({ depot, share, onSave, onClose }: Share
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 id="share-heading" className="text-sm font-medium text-theme-primary">Depot teilen</h2>
-            <p className="mt-0.5 truncate text-xs text-theme-muted">{depot.name}</p>
+            {!pick && <p className="mt-0.5 truncate text-xs text-theme-muted">{depot.name}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="Schließen" className="rounded-lg p-1 text-theme-muted transition-colors hover:bg-theme-hover hover:text-theme-primary">
             <XMarkIcon className="h-5 w-5" />
           </button>
         </div>
+
+        {/* Aus "Alle Depots" geöffnet: Ein Link zeigt immer genau ein Depot, also erst wählen */}
+        {pick && (
+          <div className="mb-4">
+            <label htmlFor="share-depot" className="mb-1.5 block text-xs text-theme-secondary">
+              Welches Depot?
+            </label>
+            <select
+              id="share-depot"
+              value={depot.id}
+              onChange={e => onChoose?.(e.target.value)}
+              disabled={busy}
+              className="w-full rounded-lg border border-theme bg-theme-input px-3 py-2 text-[13px] text-theme-primary focus:border-transparent focus:ring-2 focus:ring-emerald-400/60 disabled:opacity-50"
+            >
+              {pick.map(choice => (
+                <option key={choice.id} value={choice.id}>
+                  {choice.name}
+                  {choice.shared ? ' (öffentlich)' : ''}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-[11px] text-theme-muted">Ein Link zeigt immer genau ein Depot.</p>
+          </div>
+        )}
 
         {share ? (
           <div className="space-y-4">
