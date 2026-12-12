@@ -2,31 +2,22 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import {
-  LineChart,
-  Line,
-  ResponsiveContainer
-} from 'recharts'
 import { scoreGrade } from '@/lib/scoreGrade'
 import { formatDecimal } from '@/lib/displayFormat'
 
 interface ScoreData {
   altmanZScore: number | null
   piotroskiScore: number | null
-  finclueScore: number
+  /** null, wenn kein Faktor Daten hat */
+  finclueScore: number | null
   breakdown: {
     [key: string]: {
-      score: number
+      /** null: Für diesen Faktor liegen keine Daten vor, er zählt nicht mit */
+      score: number | null
       weight: number
       metrics: any
     }
   }
-  historicalScores: Array<{
-    date: string
-    period: string
-    score: number
-  }>
-  rawData?: any
 }
 
 export default function RatingsClient({ ticker }: { ticker: string }) {
@@ -53,14 +44,14 @@ export default function RatingsClient({ ticker }: { ticker: string }) {
   // Notenskala: lib/scoreGrade, dieselbe wie im Kopf der Aktienseite
   const getGrade = scoreGrade
 
-  // Faktor Labels
-  const factorLabels: Record<string, { name: string; description: string }> = {
-    profitability: { name: 'Profitabilität', description: 'ROE, Margen, Effizienz' },
-    growth: { name: 'Wachstum', description: 'Umsatz- & Gewinnwachstum' },
-    valuation: { name: 'Bewertung', description: 'KGV, KBV, PEG' },
-    momentum: { name: 'Momentum', description: 'Kursentwicklung' },
-    quality: { name: 'Qualität', description: 'FCF, Stabilität' },
-    safety: { name: 'Sicherheit', description: 'Verschuldung' }
+  // Die Faktoren und ihre Gewichte kommen aus /api/scores; hier steht nur,
+  // wie sie heißen und woraus sie gerechnet werden.
+  const factorLabels: Record<string, { name: string; description: string; missing: string }> = {
+    profitability: { name: 'Profitabilität', description: 'Eigenkapitalrendite, Nettomarge', missing: 'keine Daten' },
+    growth: { name: 'Wachstum', description: 'Umsatz gegen das Vorjahr', missing: 'keine Daten' },
+    valuation: { name: 'Bewertung', description: 'Kurs-Gewinn-Verhältnis', missing: 'kein KGV bei Verlust' },
+    stability: { name: 'Stabilität', description: 'Altman Z-Score', missing: 'keine Daten' },
+    quality: { name: 'Qualität', description: 'Piotroski F-Score', missing: 'keine Daten' },
   }
 
   // Loading State - Minimalistisch
@@ -87,20 +78,20 @@ export default function RatingsClient({ ticker }: { ticker: string }) {
   }
 
   // Error State - Clean
-  if (error || !scores) {
+  if (error || !scores || scores.finclueScore == null) {
     return (
       <div className="w-full px-6 lg:px-8 py-8 text-center">
-        <p className="text-neutral-500">Keine Daten verfügbar</p>
+        <p className="text-neutral-500">
+          {error || !scores ? 'Keine Daten verfügbar' : 'Für diese Aktie liegen nicht genug Kennzahlen für einen Score vor.'}
+        </p>
       </div>
     )
   }
 
-  const { grade, label } = getGrade(scores.finclueScore)
-
-  // Trend berechnen
-  const scoreTrend = scores.historicalScores && scores.historicalScores.length >= 2
-    ? scores.finclueScore - scores.historicalScores[scores.historicalScores.length - 2].score
-    : 0
+  const finclueScore = scores.finclueScore
+  const { grade, label } = getGrade(finclueScore)
+  const factorEntries = Object.entries(scores.breakdown ?? {})
+  const missingFactors = factorEntries.filter(([, factor]) => factor.score == null)
 
   return (
     <div className="w-full px-6 lg:px-8 py-8">
@@ -133,11 +124,11 @@ export default function RatingsClient({ ticker }: { ticker: string }) {
               strokeWidth="4"
               fill="none"
               strokeLinecap="round"
-              strokeDasharray={`${(scores.finclueScore / 100) * 226} 226`}
+              strokeDasharray={`${(finclueScore / 100) * 226} 226`}
             />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-xl font-bold text-white">{scores.finclueScore}</span>
+            <span className="text-xl font-bold text-white">{finclueScore}</span>
           </div>
         </div>
 
@@ -147,45 +138,41 @@ export default function RatingsClient({ ticker }: { ticker: string }) {
             <span className="text-2xl font-semibold text-white">{grade}</span>
             <span className="text-neutral-500">• {label}</span>
           </div>
-          <p className="text-sm text-neutral-500">Finclue Score</p>
-          {scoreTrend !== 0 && (
-            <p className={`text-xs mt-1 ${scoreTrend > 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-              {scoreTrend > 0 ? '↗' : '↘'} {formatDecimal(Math.abs(scoreTrend), 1)} vs. Vorquartal
-            </p>
-          )}
+          <p className="text-sm text-neutral-500">Finclue Score, 0 bis 100</p>
         </div>
-
-        {/* Mini Sparkline - keine Box */}
-        {scores.historicalScores && scores.historicalScores.length > 0 && (
-          <div className="w-48 h-12 hidden sm:block">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={scores.historicalScores}>
-                <Line
-                  type="monotone"
-                  dataKey="score"
-                  stroke="#10b981"
-                  strokeWidth={1.5}
-                  dot={false}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        )}
       </div>
 
       {/* ===== FAKTOR-ANALYSE ALS LISTE ===== */}
-      {scores.breakdown && Object.keys(scores.breakdown).length > 0 && (
+      {factorEntries.length > 0 && (
         <div className="mb-8">
           <h3 className="text-sm font-medium text-neutral-400 uppercase tracking-wider mb-4">
             Faktor-Analyse
           </h3>
 
           <div className="space-y-0">
-            {Object.entries(scores.breakdown).map(([key, factor]) => {
-              const factorInfo = { ...(factorLabels[key] || { name: key, description: '' }) }
+            {factorEntries.map(([key, factor]) => {
+              const factorInfo = { ...(factorLabels[key] || { name: key, description: '', missing: 'keine Daten' }) }
               // Bewertung rechnet mit dem bereinigten KGV, sonst wirkte die Aktie zu günstig
-              if (key === 'valuation' && factor.metrics?.peAdjusted) {
+              if (key === 'valuation' && factor.metrics?.peAdjusted && factor.metrics?.pe != null) {
                 factorInfo.description = `KGV ohne Sondererträge: rund ${Math.round(factor.metrics.pe).toLocaleString('de-DE')}`
+              }
+
+              // Ohne Daten zählt der Faktor nicht mit, sein Gewicht verteilt sich auf die übrigen
+              if (factor.score == null) {
+                return (
+                  <div key={key} className="flex items-center py-4 border-b border-neutral-800/50 last:border-b-0 -mx-2 px-2">
+                    <div className="w-40">
+                      <p className="text-sm font-medium text-neutral-500">{factorInfo.name}</p>
+                      <p className="text-xs text-neutral-600">{factorInfo.description}</p>
+                    </div>
+                    <div className="flex-1 mx-6">
+                      <div className="h-1 bg-neutral-800 rounded-full" />
+                    </div>
+                    <div className="flex items-center gap-4 w-32 justify-end">
+                      <span className="text-xs text-neutral-500 whitespace-nowrap">{factorInfo.missing}</span>
+                    </div>
+                  </div>
+                )
               }
               const factorGrade = getGrade(factor.score)
 
@@ -313,9 +300,10 @@ export default function RatingsClient({ ticker }: { ticker: string }) {
         </div>
       </div>
 
-      {/* ===== FUSSZEILE - MINIMALE GEWICHTUNGS-INFO ===== */}
+      {/* ===== FUSSZEILE: Gewichte aus derselben Quelle wie die Zeilen ===== */}
       <p className="text-xs text-neutral-600">
-        Gewichtung: Profitabilität 25% · Wachstum 20% · Bewertung 20% · Momentum 15% · Qualität 10% · Sicherheit 10%
+        Der Score ist das gewichtete Mittel der Faktoren: {factorEntries.map(([key, factor]) => `${factorLabels[key]?.name ?? key} ${factor.weight} %`).join(' · ')}.
+        {missingFactors.length > 0 && ` Ohne Daten: ${missingFactors.map(([key]) => factorLabels[key]?.name ?? key).join(', ')}. Das Gewicht verteilt sich auf die übrigen Faktoren.`}
       </p>
     </div>
   )

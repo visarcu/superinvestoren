@@ -76,7 +76,7 @@ export default function StockLatestNews({ ticker, limit = 5 }: StockLatestNewsPr
           <NewspaperIcon className="w-4 h-4 text-theme-muted" />
           <span className="text-sm font-medium text-theme-primary">Aktuelle News</span>
         </div>
-        <p className="text-sm text-theme-muted">Keine aktuellen News verfügbar.</p>
+        <p className="text-sm text-theme-muted">Zu dieser Aktie liegen derzeit keine Meldungen vor.</p>
       </div>
     )
   }

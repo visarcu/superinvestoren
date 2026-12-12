@@ -48,9 +48,22 @@ export async function GET(request: NextRequest) {
     
     const data: InsiderTransaction[] = await response.json()
     
+    // Die Meldungen enthalten Tippfehler der Melder selbst (Jahr 2028 statt 2026).
+    // Ein Geschäft kann weder in der Zukunft noch nach seiner eigenen Einreichung
+    // liegen; solche Zeilen standen nach Datum sortiert ganz oben.
+    const today = new Date().toISOString().slice(0, 10)
+    const plausibleDate = (t: any): boolean => {
+      const traded = String(t.transactionDate).slice(0, 10)
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(traded)) return false
+      const filed = String(t.filingDate ?? '').slice(0, 10)
+      const latest = /^\d{4}-\d{2}-\d{2}$/.test(filed) && filed < today ? filed : today
+      return traded <= latest
+    }
+
     // Daten verarbeiten und filtern
     const processedData = data
       .filter((t: any) => t.reportingName && t.transactionDate && (symbol ? t.symbol : true))
+      .filter(plausibleDate)
       .sort((a: any, b: any) => 
         new Date(b.transactionDate).getTime() - new Date(a.transactionDate).getTime()
       )

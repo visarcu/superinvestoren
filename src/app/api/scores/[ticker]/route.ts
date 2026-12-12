@@ -62,55 +62,28 @@ export async function GET(request: Request, { params }: RouteParams) {
       }
     }
 
-    // Debug log for development - Enhanced with calculated growth
-    console.log(`🔍 [Rating Debug] ${ticker}:`, {
-      altman: altmanData?.[0]?.altmanZScore,
-      piotroski: piotroskiData?.[0]?.piotroskiScore,
-      roe: ratiosData?.[0]?.returnOnEquity,
-      pe_annual: ratiosData?.[0]?.priceEarningsRatio,
-      pe_current: quoteData?.[0]?.pe,
-      margin: ratiosData?.[0]?.netProfitMargin,
-      revenueGrowth: revenueGrowth,
-      epsGrowth: epsGrowth
-    })
-
-    // Enhanced scoring with calculated growth metrics
-    const finclueScore = calculateRealisticFinclueScore({
+    const factors = scoreFactors({
       altman: altmanData?.[0],
       piotroski: piotroskiData?.[0],
       ratios: ratiosData?.[0],
       metrics: metricsData?.[0],
       quote: ratedQuote,
-      calculatedGrowth: { revenueGrowth, epsGrowth }
-    })
-
-    const breakdown = calculateRealisticBreakdown({
-      ratios: ratiosData?.[0],
-      metrics: metricsData?.[0],
-      quote: ratedQuote,
       peAdjusted: cleanPe != null,
-      calculatedGrowth: { revenueGrowth, epsGrowth }
+      calculatedGrowth: { revenueGrowth, epsGrowth },
     })
-
-    // Historische Scores basierend auf jährlichen Daten
-    const historicalScores = ratiosData?.slice(0, 3).map((ratio: any, index: number) => ({
-      date: ratio?.date || `${2024 - index}-12-31`,
-      period: `${2024 - index}`,
-      score: calculateRealisticFinclueScore({
-        altman: altmanData?.[0],
-        piotroski: piotroskiData?.[0],
-        ratios: ratio,
-        metrics: metricsData?.[index],
-        quote: ratedQuote
-      })
-    })).reverse() || []
 
     return NextResponse.json({
       altmanZScore: altmanData?.[0]?.altmanZScore ?? null,
       piotroskiScore: piotroskiData?.[0]?.piotroskiScore ?? null,
-      finclueScore,
-      breakdown,
-      historicalScores
+      // null, wenn kein Faktor Daten hat: dann gibt es keinen Score statt einer erfundenen Zahl
+      finclueScore: weightedScore(factors),
+      breakdown: Object.fromEntries(
+        FACTOR_ORDER.map(key => [key, {
+          score: factors[key].score != null ? Math.round(factors[key].score as number) : null,
+          weight: factors[key].weight,
+          metrics: factors[key].metrics,
+        }]),
+      ),
     })
 
   } catch (error) {
@@ -130,225 +103,141 @@ function safeNumber(value: any, defaultValue: number = 0): number {
   return Number(value)
 }
 
-function calculateRealisticFinclueScore(data: any): number {
-  const { altman, piotroski, ratios, metrics, quote } = data || {}
-  
-  let totalScore = 0
-  let totalWeight = 0
+// ── Rechenweg ───────────────────────────────────────────────────────────────
+// Fünf Faktoren mit festen Gewichten. Der Finclue Score ist ihr gewichtetes
+// Mittel; ein Faktor ohne Daten fällt heraus, sein Gewicht verteilt sich auf
+// die übrigen. Der Tab Rating zeigt genau diese Faktoren mit diesen Gewichten.
+//
+// Vorher rechnete der Score mit Stabilität und Qualität, die Aufschlüsselung
+// zeigte stattdessen Momentum und Sicherheit mit anderen Punktekurven, und der
+// Fußtext nannte eine dritte Gewichtung: Die Zeilen ergaben den Score nie.
 
-  // 1. Profitabilität (30%) - REALISTISCHE BENCHMARKS
-  const roe = safeNumber(ratios?.returnOnEquity, 0)
-  const netMargin = safeNumber(ratios?.netProfitMargin, 0)
-  
-  if (roe !== 0 || netMargin !== 0) {
-    // ROE Scoring: 5% = 20pts, 10% = 40pts, 15% = 60pts, 20% = 80pts, 25%+ = 100pts
-    let roeScore = 0
-    if (roe < 0) roeScore = 0
-    else if (roe < 0.05) roeScore = roe * 400  // 0-5% -> 0-20pts
-    else if (roe < 0.10) roeScore = 20 + (roe - 0.05) * 400  // 5-10% -> 20-40pts
-    else if (roe < 0.15) roeScore = 40 + (roe - 0.10) * 400  // 10-15% -> 40-60pts
-    else if (roe < 0.20) roeScore = 60 + (roe - 0.15) * 400  // 15-20% -> 60-80pts
-    else roeScore = Math.min(100, 80 + (roe - 0.20) * 400)  // 20%+ -> 80-100pts
-    
-    // Net Margin Scoring: 2% = 20pts, 5% = 40pts, 10% = 60pts, 15% = 80pts, 20%+ = 100pts
-    let marginScore = 0
-    if (netMargin < 0) marginScore = 0
-    else if (netMargin < 0.02) marginScore = netMargin * 1000  // 0-2% -> 0-20pts
-    else if (netMargin < 0.05) marginScore = 20 + (netMargin - 0.02) * 666  // 2-5% -> 20-40pts
-    else if (netMargin < 0.10) marginScore = 40 + (netMargin - 0.05) * 400  // 5-10% -> 40-60pts
-    else if (netMargin < 0.15) marginScore = 60 + (netMargin - 0.10) * 400  // 10-15% -> 60-80pts
-    else marginScore = Math.min(100, 80 + (netMargin - 0.15) * 400)  // 15%+ -> 80-100pts
-    
-    const profitScore = (roeScore + marginScore) / 2
-    totalScore += profitScore * 0.30
-    totalWeight += 0.30
-  }
+type FactorKey = 'profitability' | 'growth' | 'valuation' | 'stability' | 'quality'
 
-  // 2. Wachstum (25%) - ENHANCED: Use calculated growth from financial statements
-  const calculatedGrowth = data?.calculatedGrowth
-  let revenueGrowthRate = calculatedGrowth?.revenueGrowth || metrics?.revenuePerShareGrowth || 0
-  
-  // Use calculated growth or fallback to metrics
-  if (calculatedGrowth?.revenueGrowth !== null && calculatedGrowth?.revenueGrowth !== undefined) {
-    revenueGrowthRate = calculatedGrowth.revenueGrowth
-  }
-  
-  if (revenueGrowthRate !== null && revenueGrowthRate !== undefined && revenueGrowthRate !== 0) {
-    let growthScore = 0
-    if (revenueGrowthRate < -0.10) growthScore = 0  // -10%+ decline = 0pts
-    else if (revenueGrowthRate < 0) growthScore = 20 + (revenueGrowthRate + 0.10) * 200  // -10% to 0% -> 0-20pts
-    else if (revenueGrowthRate < 0.05) growthScore = 20 + revenueGrowthRate * 600  // 0-5% -> 20-50pts
-    else if (revenueGrowthRate < 0.10) growthScore = 50 + (revenueGrowthRate - 0.05) * 600  // 5-10% -> 50-80pts
-    else if (revenueGrowthRate < 0.20) growthScore = 80 + (revenueGrowthRate - 0.10) * 200  // 10-20% -> 80-100pts
-    else growthScore = Math.min(100, 100)  // 20%+ -> 100pts
-    
-    totalScore += growthScore * 0.25
-    totalWeight += 0.25
-  }
-
-  // 3. Bewertung (25%) - KGV-basiert - Use current P/E from quote for consistency
-  const pe = safeNumber(quote?.pe || ratios?.priceEarningsRatio, 0)
-  if (pe > 0) {
-    let valuationScore = 0
-    if (pe <= 10) valuationScore = 90 + pe  // Very cheap
-    else if (pe <= 15) valuationScore = 90 - (pe - 10) * 4  // Cheap: 90-70pts
-    else if (pe <= 20) valuationScore = 70 - (pe - 15) * 6  // Fair: 70-40pts
-    else if (pe <= 30) valuationScore = 40 - (pe - 20) * 2  // Expensive: 40-20pts
-    else if (pe <= 50) valuationScore = 20 - (pe - 30)  // Very expensive: 20-0pts
-    else valuationScore = 0  // Extremely expensive
-    
-    totalScore += Math.max(0, valuationScore) * 0.25
-    totalWeight += 0.25
-  }
-
-  // 4. Stabilität (10%) - Altman Z-Score
-  const altmanZ = safeNumber(altman?.altmanZScore, 0)
-  if (altmanZ > 0) {
-    let stabilityScore = 0
-    if (altmanZ >= 3.0) stabilityScore = 100
-    else if (altmanZ >= 2.5) stabilityScore = 80
-    else if (altmanZ >= 2.0) stabilityScore = 60
-    else if (altmanZ >= 1.8) stabilityScore = 40
-    else if (altmanZ >= 1.0) stabilityScore = 20
-    else stabilityScore = 0
-    
-    totalScore += stabilityScore * 0.10
-    totalWeight += 0.10
-  }
-
-  // 5. Fundamental Quality (10%) - Piotroski
-  const pScore = safeNumber(piotroski?.piotroskiScore, 0)
-  if (pScore >= 0) {
-    // 9 = 100pts, 8 = 90pts, 7 = 75pts, 6 = 60pts, etc.
-    const fundamentalScore = Math.max(0, (pScore / 9) * 100)
-    totalScore += fundamentalScore * 0.10
-    totalWeight += 0.10
-  }
-
-  // Finale Berechnung - REALISTISCHE VERTEILUNG
-  if (totalWeight === 0) return 30  // Default für fehlende Daten
-
-  let finalScore = (totalScore / totalWeight)
-  
-  // Keine künstlichen Caps - echte Performance-basierte Scores
-  finalScore = Math.min(100, Math.max(0, finalScore))
-  
-  return Math.round(finalScore)
+interface Factor {
+  /** 0 bis 100, null ohne Daten */
+  score: number | null
+  /** Gewicht in Prozent */
+  weight: number
+  metrics: Record<string, unknown>
 }
 
-function calculateRealisticBreakdown(data: any): any {
-  const { ratios, metrics, quote, calculatedGrowth } = data || {}
-  
-  // Profitabilität mit realistischen Benchmarks
+const FACTOR_ORDER: FactorKey[] = ['profitability', 'growth', 'valuation', 'stability', 'quality']
+const FACTOR_WEIGHTS: Record<FactorKey, number> = {
+  profitability: 30,
+  growth: 25,
+  valuation: 25,
+  stability: 10,
+  quality: 10,
+}
+
+function scoreFactors(data: any): Record<FactorKey, Factor> {
+  const { altman, piotroski, ratios, metrics, quote, calculatedGrowth } = data || {}
+
+  // 1. Profitabilität: Eigenkapitalrendite und Nettomarge, je zur Hälfte
   const roe = safeNumber(ratios?.returnOnEquity, 0)
   const netMargin = safeNumber(ratios?.netProfitMargin, 0)
-  
-  let roeScore = 0
-  if (roe < 0) roeScore = 0
-  else if (roe < 0.05) roeScore = roe * 400
-  else if (roe < 0.15) roeScore = 20 + (roe - 0.05) * 800
-  else roeScore = Math.min(100, 80 + (roe - 0.15) * 400)
-  
-  let marginScore = 0
-  if (netMargin < 0) marginScore = 0
-  else if (netMargin < 0.05) marginScore = netMargin * 800
-  else if (netMargin < 0.15) marginScore = 40 + (netMargin - 0.05) * 600
-  else marginScore = Math.min(100, 80 + (netMargin - 0.15) * 400)
+  let profitability: number | null = null
+  if (roe !== 0 || netMargin !== 0) {
+    // 5 % = 20, 10 % = 40, 15 % = 60, 20 % = 80, ab 25 % = 100 Punkte
+    let roeScore = 0
+    if (roe < 0) roeScore = 0
+    else if (roe < 0.05) roeScore = roe * 400
+    else if (roe < 0.10) roeScore = 20 + (roe - 0.05) * 400
+    else if (roe < 0.15) roeScore = 40 + (roe - 0.10) * 400
+    else if (roe < 0.20) roeScore = 60 + (roe - 0.15) * 400
+    else roeScore = Math.min(100, 80 + (roe - 0.20) * 400)
+
+    // 2 % = 20, 5 % = 40, 10 % = 60, 15 % = 80, ab 20 % = 100 Punkte
+    let marginScore = 0
+    if (netMargin < 0) marginScore = 0
+    else if (netMargin < 0.02) marginScore = netMargin * 1000
+    else if (netMargin < 0.05) marginScore = 20 + (netMargin - 0.02) * 666
+    else if (netMargin < 0.10) marginScore = 40 + (netMargin - 0.05) * 400
+    else if (netMargin < 0.15) marginScore = 60 + (netMargin - 0.10) * 400
+    else marginScore = Math.min(100, 80 + (netMargin - 0.15) * 400)
+
+    profitability = (roeScore + marginScore) / 2
+  }
+
+  // 2. Wachstum: Umsatz gegen das Vorjahr aus den Abschlüssen
+  const revenueGrowthRate: number = calculatedGrowth?.revenueGrowth ?? (metrics?.revenuePerShareGrowth || 0)
+  let growth: number | null = null
+  if (Number.isFinite(revenueGrowthRate) && revenueGrowthRate !== 0) {
+    if (revenueGrowthRate < -0.10) growth = 0
+    else if (revenueGrowthRate < 0) growth = 20 + (revenueGrowthRate + 0.10) * 200
+    else if (revenueGrowthRate < 0.05) growth = 20 + revenueGrowthRate * 600
+    else if (revenueGrowthRate < 0.10) growth = 50 + (revenueGrowthRate - 0.05) * 600
+    else if (revenueGrowthRate < 0.20) growth = 80 + (revenueGrowthRate - 0.10) * 200
+    else growth = 100
+  }
+
+  // 3. Bewertung: aktuelles KGV. Bei Verlust gibt es keins, der Faktor entfällt.
+  const pe = safeNumber(quote?.pe || ratios?.priceEarningsRatio, 0)
+  let valuation: number | null = null
+  if (pe > 0) {
+    let valuationScore = 0
+    if (pe <= 10) valuationScore = 90 + pe
+    else if (pe <= 15) valuationScore = 90 - (pe - 10) * 4
+    else if (pe <= 20) valuationScore = 70 - (pe - 15) * 6
+    else if (pe <= 30) valuationScore = 40 - (pe - 20) * 2
+    else if (pe <= 50) valuationScore = 20 - (pe - 30)
+    else valuationScore = 0
+    valuation = Math.max(0, valuationScore)
+  }
+
+  // 4. Stabilität: Altman Z-Score
+  const altmanZ = safeNumber(altman?.altmanZScore, 0)
+  let stability: number | null = null
+  if (altmanZ > 0) {
+    if (altmanZ >= 3.0) stability = 100
+    else if (altmanZ >= 2.5) stability = 80
+    else if (altmanZ >= 2.0) stability = 60
+    else if (altmanZ >= 1.8) stability = 40
+    else if (altmanZ >= 1.0) stability = 20
+    else stability = 0
+  }
+
+  // 5. Qualität: Piotroski F-Score (0 bis 9). Fehlt er, zählt er nicht als null
+  // Punkte (vorher drückte ein fehlender Wert den Score um bis zu ein Zehntel).
+  const pScore = typeof piotroski?.piotroskiScore === 'number' && Number.isFinite(piotroski.piotroskiScore)
+    ? piotroski.piotroskiScore
+    : null
+  const quality = pScore != null ? Math.min(100, Math.max(0, (pScore / 9) * 100)) : null
+
+  const factor = (key: FactorKey, score: number | null, factorMetrics: Record<string, unknown>): Factor => ({
+    score,
+    weight: FACTOR_WEIGHTS[key],
+    metrics: factorMetrics,
+  })
 
   return {
-    profitability: {
-      score: Math.round((roeScore + marginScore) / 2),
-      weight: 30,
-      metrics: {
-        roe: ratios?.returnOnEquity ?? null,
-        netMargin: ratios?.netProfitMargin ?? null,
-        grossMargin: ratios?.grossProfitMargin ?? null
-      }
-    },
-    growth: {
-      score: Math.round((() => {
-        // Enhanced growth calculation using calculated metrics
-        let revenueGrowthRate = calculatedGrowth?.revenueGrowth || metrics?.revenuePerShareGrowth || 0
-        
-        if (calculatedGrowth?.revenueGrowth !== null && calculatedGrowth?.revenueGrowth !== undefined) {
-          revenueGrowthRate = calculatedGrowth.revenueGrowth
-        }
-        
-        if (revenueGrowthRate === null || revenueGrowthRate === undefined || revenueGrowthRate === 0) {
-          return 20 // Default score when no growth data
-        }
-        
-        if (revenueGrowthRate < -0.10) return 0
-        if (revenueGrowthRate < 0) return 20 + (revenueGrowthRate + 0.10) * 200
-        if (revenueGrowthRate < 0.05) return 20 + revenueGrowthRate * 600
-        if (revenueGrowthRate < 0.10) return 50 + (revenueGrowthRate - 0.05) * 600
-        if (revenueGrowthRate < 0.20) return 80 + (revenueGrowthRate - 0.10) * 200
-        return Math.min(100, 100)
-      })()),
-      weight: 25,
-      metrics: {
-        revenueGrowth: calculatedGrowth?.revenueGrowth ?? metrics?.revenuePerShareGrowth ?? null,
-        epsGrowth: calculatedGrowth?.epsGrowth ?? metrics?.epsgrowth ?? null
-      }
-    },
-    valuation: {
-      score: Math.round((() => {
-        const pe = safeNumber(quote?.pe || ratios?.priceEarningsRatio, 0)
-        if (pe <= 0) return 20
-        if (pe <= 10) return 90 + pe
-        if (pe <= 15) return 90 - (pe - 10) * 4
-        if (pe <= 20) return 70 - (pe - 15) * 6
-        if (pe <= 30) return 40 - (pe - 20) * 2
-        if (pe <= 50) return 20 - (pe - 30)
-        return 0
-      })()),
-      weight: 25,
-      metrics: {
-        pe: quote?.pe ?? ratios?.priceEarningsRatio ?? null,
-        peAdjusted: data?.peAdjusted === true,
-        pb: ratios?.priceToBookRatio ?? null,
-        peg: ratios?.priceEarningsToGrowthRatio ?? null
-      }
-    },
-    momentum: {
-      score: Math.round((() => {
-        const change = safeNumber(quote?.changesPercentage, 0)
-        // -20% = 0pts, 0% = 50pts, +20% = 100pts
-        return Math.min(100, Math.max(0, 50 + change * 2.5))
-      })()),
-      weight: 10,
-      metrics: {
-        priceChange: quote?.changesPercentage ?? null,
-        volume: quote?.volume ?? null
-      }
-    },
-    safety: {
-      score: Math.round((() => {
-        const currentRatio = safeNumber(ratios?.currentRatio, 0)
-        const debtEquity = safeNumber(ratios?.debtEquityRatio, 0)
-        
-        let safetyScore = 0
-        // Current Ratio: 1.5+ = good, 2+ = excellent  
-        if (currentRatio >= 2.5) safetyScore += 50
-        else if (currentRatio >= 2.0) safetyScore += 45
-        else if (currentRatio >= 1.5) safetyScore += 35
-        else if (currentRatio >= 1.0) safetyScore += 20
-        else safetyScore += 5
-        
-        // Debt to Equity: <0.3 = excellent, <0.5 = good
-        if (debtEquity <= 0.2) safetyScore += 50
-        else if (debtEquity <= 0.4) safetyScore += 40
-        else if (debtEquity <= 0.6) safetyScore += 30
-        else if (debtEquity <= 1.0) safetyScore += 15
-        else safetyScore += 5
-        
-        return Math.min(100, safetyScore)
-      })()),
-      weight: 10,
-      metrics: {
-        currentRatio: ratios?.currentRatio ?? null,
-        debtToEquity: ratios?.debtEquityRatio ?? null
-      }
-    }
+    profitability: factor('profitability', profitability, {
+      roe: ratios?.returnOnEquity ?? null,
+      netMargin: ratios?.netProfitMargin ?? null,
+    }),
+    growth: factor('growth', growth, {
+      revenueGrowth: calculatedGrowth?.revenueGrowth ?? metrics?.revenuePerShareGrowth ?? null,
+    }),
+    valuation: factor('valuation', valuation, {
+      pe: pe > 0 ? pe : null,
+      peAdjusted: data?.peAdjusted === true,
+    }),
+    stability: factor('stability', stability, { altmanZScore: altman?.altmanZScore ?? null }),
+    quality: factor('quality', quality, { piotroskiScore: pScore }),
   }
+}
+
+/** Gewichtetes Mittel der Faktoren mit Daten; null, wenn keiner Daten hat */
+function weightedScore(factors: Record<FactorKey, Factor>): number | null {
+  let total = 0
+  let weight = 0
+  for (const key of FACTOR_ORDER) {
+    const { score, weight: factorWeight } = factors[key]
+    if (score == null) continue
+    total += score * factorWeight
+    weight += factorWeight
+  }
+  if (weight === 0) return null
+  return Math.round(Math.min(100, Math.max(0, total / weight)))
 }

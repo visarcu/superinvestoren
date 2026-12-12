@@ -95,6 +95,17 @@ function toTime(dateStr: string): number {
 }
 
 function timeAgo(dateStr: string): string {
+  // Analysten-Bewertungen tragen nur den Tag ("2026-12-04"): Stunden wären erfunden
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr || '')) {
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const day = Date.parse(`${dateStr}T00:00:00Z`);
+    const days = Math.round((today - day) / 86400000);
+    if (days <= 0) return 'heute';
+    if (days === 1) return 'gestern';
+    if (days < 7) return `vor ${days} Tagen`;
+    return new Date(day).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  }
   const t = toTime(dateStr);
   if (!isFinite(t)) return '';
   const m = Math.floor((Date.now() - t) / 60000);

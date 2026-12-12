@@ -42,7 +42,9 @@ export default function NewsPage({ params }: { params: { ticker: string } }) {
   const [error, setError] = useState<string | null>(null)
   const [newsData, setNewsData] = useState<NewsArticle[]>([])
   const [currentPage, setCurrentPage] = useState(0)
-  const [totalPages, setTotalPages] = useState(1)
+  const [hasMore, setHasMore] = useState(false)
+  /** 'finclue': Meldungen aus der eigenen Sammlung, weil die Hauptquelle zu dieser Notierung nichts führt */
+  const [newsSource, setNewsSource] = useState<'fmp' | 'finclue'>('fmp')
   const [selectedSource, setSelectedSource] = useState<string>('all')
   const [savedArticles, setSavedArticles] = useState<Set<string>>(new Set())
   const [activeTab, setActiveTab] = useState<'news' | 'social'>('news')
@@ -85,37 +87,39 @@ export default function NewsPage({ params }: { params: { ticker: string } }) {
         if (newsRes.ok) {
           const data = await newsRes.json()
           setNewsData(data.articles || [])
+          setHasMore(Boolean(data.hasMore))
+          setNewsSource(data.source === 'finclue' ? 'finclue' : 'fmp')
         } else {
           setNewsData([])
-          setError('Keine aktuellen Nachrichten verfügbar.')
+          setHasMore(false)
+          setError('Die Nachrichten konnten gerade nicht geladen werden.')
         }
       } catch (error) {
         console.error('Error loading news:', error)
         setError('Fehler beim Laden der Nachrichten')
         setNewsData([])
+        setHasMore(false)
       } finally {
         setLoading(false)
       }
     }
 
-    if (ticker && user !== null) {
+    // Die Route ist offen: nicht auf das Nutzerprofil warten (ohne Anmeldung drehte der Ladekreis sonst endlos)
+    if (ticker) {
       loadNews()
     }
-  }, [ticker, currentPage, user, activeTab])
-
-  useEffect(() => {
-    setTotalPages(Math.max(1, Math.ceil(newsData.length / ARTICLES_PER_PAGE)))
-  }, [newsData])
+  }, [ticker, currentPage, activeTab])
 
   const formatDate = (dateString: string) => {
+    // Nach Kalendertagen am Ort des Lesers: Vorher hieß alles unter 24 Stunden "Heute"
     const date = new Date(dateString)
     const now = new Date()
-    const diffTime = Math.abs(now.getTime() - date.getTime())
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+    const dayOf = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())
+    const diffDays = Math.round((dayOf(now) - dayOf(date)) / (1000 * 60 * 60 * 24))
 
-    if (diffDays === 1) return 'Heute'
-    if (diffDays === 2) return 'Gestern'
-    if (diffDays <= 7) return `vor ${diffDays - 1} Tagen`
+    if (diffDays <= 0) return 'Heute'
+    if (diffDays === 1) return 'Gestern'
+    if (diffDays <= 7) return `vor ${diffDays} Tagen`
 
     return date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })
   }
@@ -302,6 +306,12 @@ export default function NewsPage({ params }: { params: { ticker: string } }) {
                   ))}
                 </div>
 
+                {newsSource === 'finclue' && filteredNews.length > 0 && (
+                  <p className="text-xs text-theme-muted">
+                    Meldungen der letzten 30 Tage aus der Nachrichtensammlung von Finclue (deutsche und internationale Finanzmedien).
+                  </p>
+                )}
+
                 {/* Empty State */}
                 {filteredNews.length === 0 && !error && (
                   <div className="bg-theme-card rounded-xl border border-theme-light p-8 text-center">
@@ -312,8 +322,8 @@ export default function NewsPage({ params }: { params: { ticker: string } }) {
                   </div>
                 )}
 
-                {/* Pagination */}
-                {totalPages > 1 && (
+                {/* Blättern: Die Quelle nennt keine Gesamtzahl, nur ob es weitergeht */}
+                {(currentPage > 0 || hasMore) && (
                   <div className="flex items-center justify-center gap-4">
                     <button
                       onClick={() => setCurrentPage(Math.max(0, currentPage - 1))}
@@ -324,11 +334,11 @@ export default function NewsPage({ params }: { params: { ticker: string } }) {
                       Zurück
                     </button>
                     <span className="text-theme-muted text-sm">
-                      Seite {currentPage + 1} von {totalPages}
+                      Seite {currentPage + 1}
                     </span>
                     <button
-                      onClick={() => setCurrentPage(Math.min(totalPages - 1, currentPage + 1))}
-                      disabled={currentPage >= totalPages - 1}
+                      onClick={() => setCurrentPage(currentPage + 1)}
+                      disabled={!hasMore}
                       className="flex items-center gap-2 px-4 py-2 bg-theme-card border border-theme-light rounded-lg text-sm text-theme-primary hover:border-emerald-500/30 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                       Weiter

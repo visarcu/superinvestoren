@@ -85,35 +85,11 @@ export default function MarketInsightSummary({ ticker }: MarketInsightSummaryPro
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
-  if (loading) {
-    return (
-      <div className="bg-theme-card border border-theme-light rounded-xl p-4">
-        <div className="flex items-center gap-2 mb-3">
-          <SparklesIcon className="w-4 h-4 text-emerald-400" />
-          <span className="text-sm font-medium text-theme-primary">Market Insights</span>
-        </div>
-        <div className="space-y-2">
-          <div className="h-4 bg-theme-hover rounded animate-pulse w-full" />
-          <div className="h-4 bg-theme-hover rounded animate-pulse w-5/6" />
-          <div className="h-4 bg-theme-hover rounded animate-pulse w-4/6" />
-        </div>
-      </div>
-    )
-  }
-
-  if (!data) {
-    return (
-      <div className="bg-theme-card border border-theme-light rounded-xl p-4">
-        <div className="flex items-center gap-2 mb-3">
-          <SparklesIcon className="w-4 h-4 text-emerald-400" />
-          <span className="text-sm font-medium text-theme-primary">Market Insights</span>
-        </div>
-        <p className="text-sm text-theme-muted">
-          Noch keine KI-Analyse für {ticker} verfügbar.
-        </p>
-      </div>
-    )
-  }
+  // Analysen gibt es nur für Aktien mit Quartalsbericht bei der SEC (derzeit 25).
+  // Ohne Analyse erscheint keine Karte: Vorher stand auf fast jeder Aktienseite
+  // ein leerer Kasten "Noch keine KI-Analyse verfügbar". Auch beim Laden bleibt
+  // der Platz frei, damit die Nachbarkarten nicht erst rücken und dann zurück.
+  if (loading || !data) return null
 
   const allParagraphs = paragraphs(data.text)
   const teaserText = allParagraphs[0] ?? data.text

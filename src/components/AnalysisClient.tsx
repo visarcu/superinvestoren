@@ -754,7 +754,8 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
       <div className="st-sechead mt-3">
         <h2>Aktuelles und Einordnung</h2>
       </div>
-      <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-3">
+      {/* Spalten nach Zahl der Karten: Die KI-Analyse gibt es nicht für jede Aktie */}
+      <div className="grid grid-cols-1 items-start gap-3 xl:grid-flow-col xl:auto-cols-fr xl:grid-cols-none">
         <MarketInsightSummary ticker={ticker} />
         <StockLatestNews ticker={ticker} limit={5} />
         <AnalystCard

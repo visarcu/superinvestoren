@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import holdingsHistory from '@/data/holdings'
+import { newYorkTimeToIso } from '@/lib/newYorkTime'
+import { fetchFmpJson } from '@/lib/marketData/fmpRequest'
+import { loadOwnStockNews } from '@/lib/news/ownStockNews'
 
 interface NewsArticle {
   title: string
@@ -96,8 +99,11 @@ export async function GET(
   const { ticker } = params
   const { searchParams } = new URL(request.url)
   
-  const page = parseInt(searchParams.get('page') || '1')
-  const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 50) // Max 50 for security
+  // Seiten zählen ab 0, wie bei FMP
+  const requestedPage = parseInt(searchParams.get('page') || '0', 10)
+  const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 0
+  const requestedLimit = parseInt(searchParams.get('limit') || '20', 10)
+  const limit = Math.min(Number.isFinite(requestedLimit) && requestedLimit > 0 ? requestedLimit : 20, 50) // Max 50 for security
   const includeInvestors = searchParams.get('includeInvestors') === 'true'
   
   // Validate ticker format (security check)
@@ -113,11 +119,13 @@ export async function GET(
 
   try {
     let articles: NewsArticle[] = []
+    let source: 'fmp' | 'finclue' = 'fmp'
+    let hasMore = false
     
     // Primary: FMP Stock News API - ticker-specific
     console.log(`🔍 Fetching stock news for ${ticker}...`)
     const stockNewsRes = await fetch(
-      `https://financialmodelingprep.com/api/v3/stock_news?tickers=${ticker}&limit=${limit}&apikey=${apiKey}`,
+      `https://financialmodelingprep.com/api/v3/stock_news?tickers=${ticker}&page=${page}&limit=${limit}&apikey=${apiKey}`,
       { 
         next: { revalidate: 600 } // Cache for 10 minutes
       }
@@ -126,6 +134,7 @@ export async function GET(
     if (stockNewsRes.ok) {
       const stockNewsJson = await stockNewsRes.json()
       articles = Array.isArray(stockNewsJson) ? stockNewsJson : []
+      hasMore = articles.length === limit
       console.log(`✅ Stock News API successful: ${articles.length} articles for ${ticker}`)
     } else {
       console.warn(`❌ Stock News API failed for ${ticker}:`, stockNewsRes.status)
@@ -162,10 +171,41 @@ export async function GET(
       }
     }
 
+    // Notierungen außerhalb der USA (SAP.DE, SIE.DE, ALV.DE) führt FMP ohne jede
+    // Meldung oder mit wenigen alten (ASML.AS: zwei vom Januar). Dann kommen die
+    // Artikel aus der eigenen Sammlung dazu, in denen der Titel die Firma nennt.
+    if (page === 0 && ticker.includes('.')) {
+      try {
+        const symbol = ticker.toUpperCase()
+        const profile = await fetchFmpJson(
+          `https://financialmodelingprep.com/stable/profile?symbol=${encodeURIComponent(symbol)}&apikey=${apiKey}`
+        )
+        const companyName = Array.isArray(profile.data) && typeof profile.data[0]?.companyName === 'string'
+          ? profile.data[0].companyName
+          : null
+        const own = await loadOwnStockNews(symbol, companyName)
+        if (own.length > 0) {
+          const known = new Set(own.map(article => article.url))
+          const fromFmp = articles
+            .filter(article => article.url && !known.has(article.url))
+            .map(article => ({ ...article, publishedDate: newYorkTimeToIso(article.publishedDate) ?? article.publishedDate }))
+          articles = [...own, ...fromFmp]
+            .sort((a, b) => new Date(b.publishedDate).getTime() - new Date(a.publishedDate).getTime())
+            .slice(0, limit)
+          source = 'finclue'
+          hasMore = false
+        }
+      } catch (error) {
+        console.error(`[stock-news] eigene Sammlung für ${ticker} nicht lesbar:`, error instanceof Error ? error.message : error)
+      }
+    }
+
     // Add ticker to articles for consistency and optionally detect investors
     const articlesWithEnhancement = articles.map(article => {
       const enhancedArticle = {
         ...article,
+        // FMP nennt New Yorker Ortszeit ohne Zeitzone; als ISO-Zeit liest sie jeder Client richtig
+        publishedDate: newYorkTimeToIso(article.publishedDate) ?? article.publishedDate,
         symbol: ticker.toUpperCase()
       }
 
@@ -189,9 +229,10 @@ export async function GET(
 
     return NextResponse.json({
       articles: articlesWithEnhancement,
-      hasMore: articlesWithEnhancement.length === limit,
+      hasMore,
       currentPage: page,
       ticker: ticker.toUpperCase(),
+      source,
       totalFound: articlesWithEnhancement.length,
       ...(includeInvestors && {
         investorContext: {
@@ -202,6 +243,9 @@ export async function GET(
           ).size
         }
       })
+    }, {
+      // Für alle Nutzer gleich: fünf Minuten am Rand halten
+      headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' },
     })
 
   } catch (error) {
