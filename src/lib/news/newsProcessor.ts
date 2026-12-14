@@ -40,60 +40,188 @@ function isSpam(article: RawArticle): boolean {
   return SPAM_PATTERNS.some(p => p.test(article.title))
 }
 
-// ─── Einfaches Ticker-Matching (ohne AI) ─────────────────────────────────────
-// Erkennt Ticker und Firmennamen in Überschriften/Beschreibungen.
+// ─── Ticker-Zuordnung (ohne AI) ──────────────────────────────────────────────
+// Erkennt Firmen in Überschrift und Beschreibung. Es gilt:
+// 1. Namen und Kürzel zählen nur als ganzes Wort. Als Wortteil traf "GS" in
+//    "Earnings", "NKE" in "Banken", "LLY" in "Rally" und "COIN" in "Bitcoin".
+// 2. Kürzel zählen nur in Großschreibung und allein nur, wenn sie mindestens
+//    vier Buchstaben haben und kein Wort sind (NVDA, TSLA). Kurze oder
+//    mehrdeutige (GS, CAT, DIS, V, COIN) zählen nur in der Börsenform
+//    "(NYSE: GS)"; sonst muss der Firmenname im Text stehen.
+// 3. Namen, die auch Alltagswörter sind (Apple, Meta, Visa), zählen nur in der
+//    eingetragenen Schreibweise.
+// Die Kürzel selbst (auch "SAP" ohne und "SIE.DE" mit Endung) bleiben, wie sie
+// in news_articles.tickers schon stehen.
 
-const COMPANY_PATTERNS: [RegExp, string][] = [
+interface CompanyRule {
+  ticker: string
+  /** Schreibweisen des Namens (Regex-Quelltext), Groß- und Kleinschreibung egal; ein Leerzeichen steht auch für den Bindestrich */
+  names?: string[]
+  /** Schreibweisen, die nur genau so zählen: "Apple", nicht "apple" */
+  exact?: string[]
+  /** Kürzel, die allein als großgeschriebenes Wort genügen */
+  bare?: string[]
+  /** Börsenplätze für die Form "(NYSE: GS)" */
+  exchange?: 'us' | 'de'
+  /** Kürzel in der Börsenform, wenn es anders geschrieben wird als der Ticker (Regex-Quelltext) */
+  symbol?: string
+  /** Der Name zählt nicht, wenn das direkt folgt: "Siemens Energy" ist nicht Siemens */
+  notBefore?: string
+  /** Der Name zählt nicht, wenn das direkt davor steht: "Klima-Allianz" ist kein Versicherer */
+  notAfter?: string
+  /** Der Name zählt nur, wenn der Text auch eines dieser Wörter enthält */
+  context?: RegExp
+}
+
+const COMPANY_RULES: CompanyRule[] = [
   // Mega Caps
-  [/\bApple\b|AAPL/i, 'AAPL'], [/\bMicrosoft\b|MSFT/i, 'MSFT'],
-  [/\bNvidia\b|NVDA/i, 'NVDA'], [/\bAlphabet\b|Google|GOOGL/i, 'GOOGL'],
-  [/\bAmazon\b|AMZN/i, 'AMZN'], [/\bMeta\b|META\b|Facebook/i, 'META'],
-  [/\bTesla\b|TSLA/i, 'TSLA'], [/\bNetflix\b|NFLX/i, 'NFLX'],
+  { ticker: 'AAPL', exchange: 'us', exact: ['Apple', 'APPLE'], bare: ['AAPL'] },
+  { ticker: 'MSFT', exchange: 'us', names: ['Microsoft'], bare: ['MSFT'] },
+  { ticker: 'NVDA', exchange: 'us', names: ['Nvidia'], bare: ['NVDA'] },
+  { ticker: 'GOOGL', exchange: 'us', symbol: 'GOOGL?', names: ['Google'], exact: ['Alphabet', 'ALPHABET'], bare: ['GOOGL', 'GOOG'] },
+  { ticker: 'AMZN', exchange: 'us', names: ['Amazon'], bare: ['AMZN'] },
+  { ticker: 'META', exchange: 'us', names: ['Facebook'], exact: ['Meta', 'META'], notBefore: '-(?:Analyse|Ebene|Studie|Daten)' },
+  { ticker: 'TSLA', exchange: 'us', names: ['Tesla'], bare: ['TSLA'] },
+  { ticker: 'NFLX', exchange: 'us', names: ['Netflix'], bare: ['NFLX'] },
   // Tech
-  [/\bAMD\b|Advanced Micro/i, 'AMD'], [/\bIntel\b|INTC/i, 'INTC'],
-  [/\bCrowdStrike\b|CRWD/i, 'CRWD'], [/\bPalantir\b|PLTR/i, 'PLTR'],
-  [/\bSnowflake\b|SNOW/i, 'SNOW'], [/\bShopify\b|SHOP/i, 'SHOP'],
-  [/\bSpotify\b|SPOT/i, 'SPOT'], [/\bUber\b|UBER/i, 'UBER'],
-  [/\bAirbnb\b|ABNB/i, 'ABNB'], [/\bCoinbase\b|COIN/i, 'COIN'],
-  [/\bASML\b/i, 'ASML'], [/\bARK\b/i, 'ARKK'],
-  [/\bSalesforce\b|CRM/i, 'CRM'], [/\bAdobe\b|ADBE/i, 'ADBE'],
+  { ticker: 'AMD', exchange: 'us', names: ['Advanced Micro Devices'], exact: ['AMD'] },
+  { ticker: 'INTC', exchange: 'us', exact: ['Intel', 'INTEL'], bare: ['INTC'] },
+  { ticker: 'CRWD', exchange: 'us', names: ['CrowdStrike'], bare: ['CRWD'] },
+  { ticker: 'PLTR', exchange: 'us', names: ['Palantir'], bare: ['PLTR'] },
+  { ticker: 'SNOW', exchange: 'us', exact: ['Snowflake', 'SNOWFLAKE'] },
+  { ticker: 'SHOP', exchange: 'us', names: ['Shopify'] },
+  { ticker: 'SPOT', exchange: 'us', names: ['Spotify'] },
+  { ticker: 'UBER', exchange: 'us', exact: ['Uber', 'UBER'] },
+  { ticker: 'ABNB', exchange: 'us', names: ['Airbnb'], bare: ['ABNB'] },
+  { ticker: 'COIN', exchange: 'us', names: ['Coinbase'] },
+  { ticker: 'ASML', exchange: 'us', exact: ['ASML'] },
+  // "Ark" allein ist auch ein Wort und ein fremder Firmenname ("ARK Capital")
+  { ticker: 'ARKK', exchange: 'us', exact: ['A[Rr][Kk] Invest', 'A[Rr][Kk] Innovation', "Cathie Wood(?:['’]s|s)? Ark"], bare: ['ARKK'] },
+  { ticker: 'CRM', exchange: 'us', exact: ['Salesforce', 'SALESFORCE'] },
+  // "Adobe Stock" steht als Bildnachweis unter fremden Artikeln
+  { ticker: 'ADBE', exchange: 'us', exact: ['Adobe', 'ADOBE'], bare: ['ADBE'], notBefore: '\\s?Stock' },
   // Finance
-  [/\bJPMorgan\b|JPM/i, 'JPM'], [/\bGoldman\sSachs\b|GS\b/i, 'GS'],
-  [/\bVisa\b(?!\s*Free)/i, 'V'], [/\bMastercard\b(?!\s*University)/i, 'MA'],
-  [/\bPayPal\b|PYPL/i, 'PYPL'], [/\bBerkshire\b|BRK/i, 'BRK.B'],
+  { ticker: 'JPM', exchange: 'us', names: ['JPMorgan'] },
+  { ticker: 'GS', exchange: 'us', names: ['Goldman Sachs'] },
+  // "Visa" ist auch die Mehrzahl von Visum und im Englischen das Visum selbst
+  { ticker: 'V', exchange: 'us', exact: ['Visa', 'VISA'], context: /Mastercard|Kreditkarte|Karte|\bcards?\b|PayPal|Zahlung|\bpayments?\b|Aktie|\bInc\b|\bstock|\bshares/i },
+  { ticker: 'MA', exchange: 'us', names: ['Mastercard'], notBefore: '\\s*University' },
+  { ticker: 'PYPL', exchange: 'us', names: ['PayPal'], bare: ['PYPL'] },
+  { ticker: 'BRK.B', exchange: 'us', symbol: 'BRK[.-]?[AB]', names: ['Berkshire'] },
   // Healthcare
-  [/\bPfizer\b|PFE/i, 'PFE'], [/\bEli\sLilly\b|LLY/i, 'LLY'],
-  [/\bNovo\sNordisk\b|NVO/i, 'NVO'], [/\bJohnson\s.*Johnson\b|JNJ/i, 'JNJ'],
+  { ticker: 'PFE', exchange: 'us', names: ['Pfizer'] },
+  { ticker: 'LLY', exchange: 'us', names: ['Eli Lilly'] },
+  { ticker: 'NVO', exchange: 'us', names: ['Novo Nordisk'] },
+  { ticker: 'JNJ', exchange: 'us', names: ['Johnson\\s?(?:&|and|und)\\s?Johnson'] },
   // Consumer
-  [/\bWalmart\b|WMT/i, 'WMT'], [/\bCoca.?Cola\b|KO\b/i, 'KO'],
-  [/\bNike\b|NKE/i, 'NKE'], [/\bDisney\b|DIS/i, 'DIS'],
-  [/\bStarbucks\b|SBUX/i, 'SBUX'], [/\bMcDonald/i, 'MCD'],
+  { ticker: 'WMT', exchange: 'us', names: ['Walmart'] },
+  // Die Abfüller sind eigene Börsenwerte
+  { ticker: 'KO', exchange: 'us', names: ['Coca Cola'], notBefore: '[\\s-](?:Femsa|HBC|Europacific|Consolidated|Icecek|Bottlers)' },
+  { ticker: 'NKE', exchange: 'us', exact: ['Nike', 'NIKE'] },
+  { ticker: 'DIS', exchange: 'us', names: ['Disney'] },
+  { ticker: 'SBUX', exchange: 'us', names: ['Starbucks'], bare: ['SBUX'] },
+  { ticker: 'MCD', exchange: 'us', names: ["McDonald['’]?s"] },
   // Industrial
-  [/\bBoeing\b|BA\b/i, 'BA'], [/\bCaterpillar\b|CAT/i, 'CAT'],
+  { ticker: 'BA', exchange: 'us', names: ['Boeing'] },
+  { ticker: 'CAT', exchange: 'us', exact: ['Caterpillar', 'CATERPILLAR'] },
   // Energy
-  [/\bExxon\b|XOM/i, 'XOM'], [/\bChevron\b|CVX/i, 'CVX'],
+  { ticker: 'XOM', exchange: 'us', names: ['Exxon(?:\\s?Mobil)?'] },
+  { ticker: 'CVX', exchange: 'us', exact: ['Chevron', 'CHEVRON'] },
   // German / DAX
-  [/\bSAP\b(?!\s*Community)/i, 'SAP'], [/\bSiemens\b(?!\s*Energy)/i, 'SIE.DE'],
-  [/\bAllianz\b/i, 'ALV.DE'], [/\bDeutsche\sTelekom\b|Telekom/i, 'DTE.DE'],
-  [/\bBASF\b/i, 'BAS.DE'], [/\bBMW\b/i, 'BMW.DE'],
-  [/\bMercedes\b|Daimler/i, 'MBG.DE'], [/\bAdidas\b/i, 'ADS.DE'],
-  [/\bVolkswagen\b|VW\b/i, 'VOW3.DE'], [/\bBayer\b(?!\s*München)/i, 'BAYN.DE'],
-  [/\bDeutsche\sBank\b/i, 'DBK.DE'], [/\bDeutsche\sBörse\b/i, 'DB1.DE'],
+  { ticker: 'SAP', exchange: 'de', exact: ['SAP'], notBefore: '\\s*Community' },
+  { ticker: 'SIE.DE', exchange: 'de', names: ['Siemens'], notBefore: '[\\s-](?:Energy|Healthineers|Gamesa)' },
+  // "Allianz" ist auch das Bündnis: "Klima-Allianz", "Neue Allianz gegen Drohnen", "schmiedet Allianz mit"
+  {
+    ticker: 'ALV.DE', exchange: 'de', names: ['Allianz'],
+    notAfter: '-|\\b(?:eine|einer|neue|neuen|neuer|nationale|nationalen|strategische|strategischen|globale|breite|starke|starken|europäische|schmiedet|schmieden)\\s',
+    notBefore: '\\s(?:mit|zur|zum|gegen|zwischen|aus)\\s',
+  },
+  { ticker: 'DTE.DE', exchange: 'de', names: ['Telekom'], notBefore: '\\sAustria|-(?:Unternehmen|Branche|Sektor|Markt|Konzerne|Werte|Riesen)|-\\sund\\b', notAfter: '(?:Magyar|Hrvatski|Slovak)\\s' },
+  { ticker: 'BAS.DE', exchange: 'de', exact: ['BASF'] },
+  { ticker: 'BMW.DE', exchange: 'de', exact: ['BMW'] },
+  // "Daimler" allein meint seit der Umbenennung Daimler Truck
+  { ticker: 'MBG.DE', exchange: 'de', names: ['Mercedes'] },
+  { ticker: 'ADS.DE', exchange: 'de', names: ['Adidas'] },
+  { ticker: 'VOW3.DE', exchange: 'de', names: ['Volkswagen'], exact: ['VW'] },
+  { ticker: 'BAYN.DE', exchange: 'de', exact: ['Bayer', 'BAYER'], notBefore: '[\\s-](?:Leverkusen|München|04|Uerdingen)' },
+  // "Deutsche Bank Research" ist das Analystenhaus in fremden Meldungen
+  { ticker: 'DBK.DE', exchange: 'de', names: ['Deutschen? Bank'], notBefore: '\\sResearch' },
+  { ticker: 'DB1.DE', exchange: 'de', names: ['Deutschen? B(?:ö|oe)rse'] },
   // Crypto
-  [/\bBitcoin\b|BTC/i, 'BTC'], [/\bEthereum\b|ETH/i, 'ETH'],
+  { ticker: 'BTC', names: ['Bitcoin'] },
+  { ticker: 'ETH', names: ['Ethereum'], exact: ['Ether'] },
   // Indices (nicht als Ticker, aber als Kontext)
-  [/\bS&P\s?500\b|SPX/i, 'SPX'], [/\bNasdaq\s?100\b|QQQ/i, 'QQQ'],
-  [/\bDAX\b/i, 'DAX'], [/\bDow\sJones\b|DJIA/i, 'DJI'],
+  { ticker: 'SPX', names: ['S&P[\\s-]?500'] },
+  { ticker: 'QQQ', names: ['Nasdaq[\\s-]?100'] },
+  { ticker: 'DAX', names: ['DAX'] },
+  // "DOW JONES--" und "Dow Jones Newswires" nennen die Agentur, nicht den Index
+  { ticker: 'DJI', exact: ['Dow Jones'], bare: ['DJIA'], notBefore: '\\)?\\s?--|[\\s-]Newswires' },
 ]
 
-function matchTickers(text: string): string[] {
-  const matched = new Set<string>()
-  for (const [pattern, ticker] of COMPANY_PATTERNS) {
-    if (pattern.test(text)) {
-      matched.add(ticker)
-    }
+// Wortgrenzen, die auch Umlaute und Ziffern kennen (\b kennt nur ASCII)
+const WORD_START = '(?<![\\p{L}\\p{N}])'
+const WORD_END = '(?![\\p{L}\\p{N}])'
+const EXCHANGES = { us: 'NYSE|NASDAQ|Nasdaq|NasdaqGS', de: 'XETRA|Xetra|ETR|FRA|FWB' }
+
+interface CompiledRule {
+  ticker: string
+  tests: RegExp[]
+  nameTests: RegExp[]
+  context?: RegExp
+}
+
+function compileRule(rule: CompanyRule): CompiledRule {
+  // Name als ganzes Wort, auch im Genitiv ("Nvidias", "Apple's")
+  const namePattern = (variants: string[]) =>
+    (rule.notAfter ? `(?<!${rule.notAfter})` : '') +
+    `${WORD_START}(?:${variants.map(v => v.replace(/ /g, '[\\s-]+')).join('|')})(?:['’]?s)?${WORD_END}` +
+    (rule.notBefore ? `(?!${rule.notBefore})` : '')
+
+  const nameTests: RegExp[] = []
+  if (rule.names?.length) nameTests.push(new RegExp(namePattern(rule.names), 'iu'))
+  if (rule.exact?.length) nameTests.push(new RegExp(namePattern(rule.exact), 'u'))
+
+  const tests: RegExp[] = []
+  if (rule.bare?.length) tests.push(new RegExp(`${WORD_START}(?:${rule.bare.join('|')})${WORD_END}`, 'u'))
+  if (rule.exchange) {
+    const symbol = rule.symbol ?? rule.ticker.replace(/\.DE$/, '').replace(/[.]/g, '\\.')
+    tests.push(new RegExp(`${WORD_START}(?:${EXCHANGES[rule.exchange]})\\s?:\\s?(?:${symbol})${WORD_END}`, 'u'))
   }
-  return Array.from(matched)
+  return { ticker: rule.ticker, tests, nameTests, context: rule.context }
+}
+
+const COMPILED_RULES = COMPANY_RULES.map(compileRule)
+
+// Analystenstimmen der Agenturen: "JPMORGAN stuft SAP auf 'Overweight'" und
+// "ANALYSE-FLASH: Goldman senkt Deutsche Telekom auf 'Neutral'". Vorn steht das
+// Analystenhaus, die Meldung handelt von der Firma dahinter. Die Beschreibung
+// nennt das Haus noch einmal und oft weitere Firmen der Branche, deshalb zählt
+// bei diesen Meldungen nur der Titel hinter dem Verb.
+const ANALYST_NOTE = /^(?:[\p{Lu}\p{N}&.'’+/-]+\s)+stuft\s+(.+)$/u
+const ANALYST_FLASH = /^ANALYSE-FLASH:\s*.+?\s(?:stuft|setzt|senkt|hebt|startet|belässt|streicht|nimmt)\s+(.+)$/u
+
+const ENTITIES: Record<string, string> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ' }
+
+/** Titel und Beschreibungen kommen mit Entities ("S&amp;P 500") und teils mit HTML samt Bildadressen */
+function plainText(text: string): string {
+  return text
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
+    .replace(/&([a-z]+);/gi, (match, name) => ENTITIES[name.toLowerCase()] ?? match)
+    .replace(/<[^>]+>/g, ' ')
+}
+
+export function matchTickers(title: string, description: string): string[] {
+  const cleanTitle = plainText(title).trim()
+  const subject = (ANALYST_NOTE.exec(cleanTitle) ?? ANALYST_FLASH.exec(cleanTitle))?.[1]
+  const text = subject ?? `${cleanTitle} ${plainText(description)}`
+
+  const matched: string[] = []
+  for (const rule of COMPILED_RULES) {
+    const named = rule.nameTests.some(test => test.test(text)) && (!rule.context || rule.context.test(text))
+    if (named || rule.tests.some(test => test.test(text))) matched.push(rule.ticker)
+  }
+  return matched
 }
 
 // ─── Kategorie-Erkennung ─────────────────────────────────────────────────────
@@ -143,7 +271,7 @@ export function processArticles(rawArticles: RawArticle[]): ProcessedArticle[] {
 
   return filtered.map(article => {
     const fullText = `${article.title} ${article.description}`
-    const tickers = matchTickers(fullText)
+    const tickers = matchTickers(article.title, article.description)
     const category = detectCategory(fullText)
     const relevance = calculateRelevance(article, tickers, category)
 

@@ -1,8 +1,11 @@
 // src/lib/ai/data/news.ts
 // Server-only: Nachrichten aus der eigenen Sammlung (news_articles, rund 1.400
 // neue Artikel am Tag), ergänzt um FMP, wenn zu einer Aktie wenig da ist.
+// Notierungen außerhalb der USA (SIE.DE, ALV.DE, ASML.AS) laufen zusätzlich über
+// loadOwnStockNews: Dort entscheidet der Firmenname im Titel, nicht die Spalte tickers.
 
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
+import { companyPhrase, loadOwnStockNews } from '@/lib/news/ownStockNews'
 import { fmpList } from './fmp'
 
 export interface NewsItem {
@@ -82,6 +85,58 @@ export function mentions(title: string, name: string, symbol: string): boolean {
   return [...words(name)].some(w => !GENERIC_NAME.has(w) && t.includes(w))
 }
 
+/** Börsenendung wie .DE, .AS oder .PA; "BRK.B" ist eine Aktiengattung und keine Endung */
+const EXCHANGE_SUFFIX = /\.[A-Z]{1,3}$/
+const SHARE_CLASS = /^[A-Z]+[.-][AB]$/
+/** So weit reicht loadOwnStockNews zurück */
+const OWN_NEWS_DAYS = 30
+/** Eigene Meldungen tragen keine Bewertung; sie nennen die Firma im Titel und liegen damit im oberen Mittelfeld */
+const OWN_NEWS_RELEVANCE = 0.6
+
+/**
+ * Schreibweisen eines Kürzels in news_articles.tickers: deutsche Werte mit Endung
+ * ("SIE.DE"), SAP und ASML ohne ("SAP", "ASML"), Berkshire als "BRK.B" (FMP: "BRK-B").
+ */
+function tickerLabels(symbol: string, foreign: boolean): string[] {
+  const labels = new Set([symbol])
+  if (SHARE_CLASS.test(symbol)) labels.add(symbol.replace('-', '.'))
+  if (foreign) labels.add(symbol.replace(EXCHANGE_SUFFIX, ''))
+  return [...labels]
+}
+
+async function profileName(symbol: string): Promise<string | null> {
+  const profile = (await fmpList('/stable/profile', { symbol }, { revalidate: 86400 }))[0]
+  return typeof profile?.companyName === 'string' && profile.companyName.trim() ? profile.companyName.trim() : null
+}
+
+function isRolling(title: string, source: string | null): boolean {
+  return ROLLING.test(title) || (source === 'Bloomberg' && ROLLING_BLOOMBERG.test(title))
+}
+
+/** Prüft, ob ein Titel den Firmennamen als ganzes Wort nennt ("SAP SE" → "SAP", "BAE Systems plc" → "BAE Systems") */
+function titleNames(companyName: string | null): ((title: string) => boolean) | null {
+  const phrase = companyName ? companyPhrase(companyName) : null
+  if (!phrase) return null
+  const pattern = phrase.split(/[\s-]+/).map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s-]+')
+  const test = new RegExp(`(?<![\\p{L}\\p{N}])${pattern}(?![\\p{L}\\p{N}])`, 'iu')
+  return title => test.test(title)
+}
+
+// Pflichtmitteilungen kommen in Serie ("EQS-DD: SAP SE: …, Erhalt von 444 SAP-Aktien",
+// fünfzehn davon binnen einer Stunde). Je Art und Tag bleibt die jüngste.
+const REGULATORY = /^(?:EQS|PTA|DGAP)-\p{L}+/iu
+function withoutRegulatorySeries(items: NewsItem[]): NewsItem[] {
+  const seen = new Set<string>()
+  return [...items].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).filter(item => {
+    const kind = REGULATORY.exec(item.title)?.[0].toUpperCase()
+    if (!kind) return true
+    const key = `${kind}|${item.publishedAt.slice(0, 10)}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
 export async function loadNews(opts: {
   symbol?: string | null
   /** Firmenname: Artikel, die ihn im Titel nennen, werden bevorzugt */
@@ -92,34 +147,74 @@ export async function loadNews(opts: {
   limit: number
   minRelevance?: number
 }): Promise<{ items: NewsItem[]; total: number; all: NewsItem[] }> {
+  const symbol = opts.symbol || null
+  const foreign = !!symbol && EXCHANGE_SUFFIX.test(symbol) && !SHARE_CLASS.test(symbol)
+  const search = opts.search ? opts.search.replace(/[%_,()]/g, ' ').trim() : ''
+  // Ohne Firmennamen findet loadOwnStockNews nur, was die Sammlung selbst zugeordnet hat
+  const name = opts.name?.trim() || (foreign && symbol ? await profileName(symbol) : null)
+
   let query = supabaseAdmin
     .from('news_articles')
-    .select('title, summary_de, summary_en, source_name, url, published_at, relevance_score', { count: 'planned' })
+    .select('title, summary_de, summary_en, source_name, url, published_at, relevance_score, tickers', { count: 'planned' })
     .gte('published_at', opts.from.toISOString())
     .lte('published_at', opts.to.toISOString())
     .order('published_at', { ascending: false })
-    .limit(opts.symbol ? 300 : 120)
-  if (opts.symbol) query = query.contains('tickers', [opts.symbol.replace(/\.(DE|F|PA|AS|L|SW|MI|MC)$/, '')])
-  if (opts.search) query = query.ilike('title', `%${opts.search.replace(/[%_,()]/g, ' ').trim()}%`)
+    .limit(symbol ? 300 : 120)
+  if (symbol) query = query.overlaps('tickers', tickerLabels(symbol, foreign))
+  if (search) query = query.ilike('title', `%${search}%`)
   if (opts.minRelevance) query = query.gte('relevance_score', opts.minRelevance)
 
-  const { data } = await query
-  let items: NewsItem[] = (data ?? []).map((row: any) => {
+  const ownReach = Date.now() - OWN_NEWS_DAYS * 86_400_000
+  const [{ data }, own] = await Promise.all([
+    query,
+    foreign && symbol && opts.to.getTime() > ownReach
+      ? loadOwnStockNews(symbol, name).catch(error => {
+          console.error('[loadNews] eigene Meldungen nicht geladen:', error instanceof Error ? error.message : error)
+          return []
+        })
+      : Promise.resolve([]),
+  ])
+
+  let items: NewsItem[] = []
+  const namesCompany = foreign ? titleNames(name) : null
+  for (const row of (data ?? []) as any[]) {
     const title = decodeEntities(row.title ?? '')
+    // Das Kürzel ohne Endung kann einer anderen Firma gehören ("BA" ist Boeing, BA.L ist BAE Systems):
+    // Solche Artikel zählen nur, wenn der Titel den Firmennamen nennt
+    const exactLabel = !foreign || (Array.isArray(row.tickers) && row.tickers.includes(symbol))
+    if (!exactLabel && !namesCompany?.(title)) continue
     const summary = row.summary_de || row.summary_en
-    return {
+    items.push({
       title,
       summary: summary ? decodeEntities(summary).slice(0, 260) : null,
       source: row.source_name ?? 'Nachricht',
       url: row.url ?? null,
       publishedAt: row.published_at,
       relevance: Number(row.relevance_score) || 0,
-      rolling: ROLLING.test(title) || (row.source_name === 'Bloomberg' && ROLLING_BLOOMBERG.test(title)),
-    }
-  })
+      rolling: isRolling(title, row.source_name),
+    })
+  }
 
-  if (opts.symbol && items.length < 8) {
-    const extra = await fmpList('/stable/news/stock', { symbols: opts.symbol, limit: 30 }, { revalidate: 600 })
+  // Meldungen, die die Firma im Titel nennen, auch wenn die Sammlung sie keinem Kürzel zugeordnet hat
+  const known = new Set(items.map(i => i.url))
+  const needle = search.toLowerCase()
+  for (const article of own) {
+    const published = Date.parse(article.publishedDate)
+    if (known.has(article.url) || published < opts.from.getTime() || published > opts.to.getTime()) continue
+    if (needle && !article.title.toLowerCase().includes(needle)) continue
+    items.push({
+      title: article.title,
+      summary: article.text ? article.text.slice(0, 260) : null,
+      source: article.site,
+      url: article.url,
+      publishedAt: article.publishedDate,
+      relevance: OWN_NEWS_RELEVANCE,
+      rolling: isRolling(article.title, article.site),
+    })
+  }
+
+  if (symbol && items.length < 8) {
+    const extra = await fmpList('/stable/news/stock', { symbols: symbol, limit: 30 }, { revalidate: 600 })
     for (const row of extra) {
       const published = typeof row.publishedDate === 'string' ? new Date(`${row.publishedDate.replace(' ', 'T')}-05:00`) : null
       if (!published || Number.isNaN(published.getTime()) || published < opts.from || published > opts.to) continue
@@ -131,9 +226,11 @@ export async function loadNews(opts: {
   }
 
   items = items.filter(i => i.title && !NOISE.test(i.title))
+  // Zu einer einzelnen Aktie; im Marktüberblick stammen gleichartige Mitteilungen von verschiedenen Firmen
+  if (symbol) items = withoutRegulatorySeries(items)
   const total = items.length
   // Wichtiges zuerst auswählen, danach zeitlich sortieren
-  const weight = (i: NewsItem) => i.relevance - (opts.symbol && opts.name && !mentions(i.title, opts.name, opts.symbol) ? 0.35 : 0)
+  const weight = (i: NewsItem) => i.relevance - (symbol && name && !mentions(i.title, name, symbol) ? 0.35 : 0)
   const ranked = dedupe([...items].sort((a, b) => weight(b) - weight(a) || b.publishedAt.localeCompare(a.publishedAt))).slice(0, opts.limit)
   return { items: ranked.sort((a, b) => a.publishedAt.localeCompare(b.publishedAt)), total, all: items }
 }

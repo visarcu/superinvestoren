@@ -121,6 +121,8 @@ export async function GET(
     let articles: NewsArticle[] = []
     let source: 'fmp' | 'finclue' = 'fmp'
     let hasMore = false
+    // true, wenn die eigene Sammlung wegen einer Störung nicht gefragt werden konnte
+    let ownNewsUnavailable = false
     
     // Primary: FMP Stock News API - ticker-specific
     console.log(`🔍 Fetching stock news for ${ticker}...`)
@@ -180,6 +182,10 @@ export async function GET(
         const profile = await fetchFmpJson(
           `https://financialmodelingprep.com/stable/profile?symbol=${encodeURIComponent(symbol)}&apikey=${apiKey}`
         )
+        // Ohne Firmennamen findet die Sammlung fast nichts: Die Antwort gilt dann als
+        // unvollständig und wird nicht zwischengespeichert (sonst stünde die leere
+        // Liste fünf Minuten lang für alle da).
+        if (profile.outage) ownNewsUnavailable = true
         const companyName = Array.isArray(profile.data) && typeof profile.data[0]?.companyName === 'string'
           ? profile.data[0].companyName
           : null
@@ -196,6 +202,7 @@ export async function GET(
           hasMore = false
         }
       } catch (error) {
+        ownNewsUnavailable = true
         console.error(`[stock-news] eigene Sammlung für ${ticker} nicht lesbar:`, error instanceof Error ? error.message : error)
       }
     }
@@ -244,8 +251,12 @@ export async function GET(
         }
       })
     }, {
-      // Für alle Nutzer gleich: fünf Minuten am Rand halten
-      headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' },
+      // Für alle Nutzer gleich: fünf Minuten am Rand halten, außer die Antwort ist unvollständig
+      headers: {
+        'Cache-Control': ownNewsUnavailable && source === 'fmp'
+          ? 'no-store'
+          : 'public, s-maxage=300, stale-while-revalidate=600',
+      },
     })
 
   } catch (error) {
