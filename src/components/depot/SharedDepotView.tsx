@@ -11,7 +11,7 @@ import QuarterMark from '@/components/landing/QuarterMark'
 import { DISPLAY, MONO, landingFontVars } from '@/components/landing/landingFonts'
 import { WORKSPACE_PATH } from '@/lib/depotRoutes'
 import { SHARE_DEFAULT_TITLE } from '@/lib/depotShare'
-import type { SharedDepot, SharedPosition } from '@/lib/depotShareServer'
+import type { SharedDepot, SharedPerformance, SharedPosition } from '@/lib/depotShareServer'
 import { formatDecimal, formatIsoDate, joinGerman } from '@/lib/displayFormat'
 import { IMPORT_BROKERS } from '@/lib/importBrokerConfig'
 
@@ -34,6 +34,18 @@ const toneOnDark = (value: number) => (value >= 0 ? 'text-emerald-400' : 'text-r
 
 function monthYear(isoDate: string): string {
   return new Date(`${isoDate.slice(0, 10)}T00:00:00Z`).toLocaleDateString('de-DE', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+}
+
+/**
+ * Was die beiden Renditen messen. Ohne Erklärung lasen sich "+17,8 % seit August 2022"
+ * und "+13,7 % pro Jahr" wie ein Widerspruch: Bei laufenden Einzahlungen liegt der
+ * Gewinn auf das eingesetzte Kapital weit unter der Jahresrendite mal den Jahren.
+ */
+function performanceNote(performance: SharedPerformance): string {
+  const since = performance.since ? ` seit ${monthYear(performance.since)}` : ''
+  const gain = `Gewinn${since} im Verhältnis zu allem, was je in Wertpapiere geflossen ist`
+  if (performance.xirrPercent === null) return `${gain}, nach Gebühren und Zinsen.`
+  return `${gain}. Die Rendite pro Jahr zählt jeden Euro erst ab dem Tag, an dem er investiert wurde. Beides nach Gebühren und Zinsen.`
 }
 
 function quotedLabel(iso: string): string {
@@ -171,9 +183,10 @@ export default function SharedDepotView({ depot }: { depot: SharedDepot }) {
           )}
 
           {performance && (
+            <>
             <dl className="mt-7 flex flex-wrap gap-x-10 gap-y-4 lg:mt-[clamp(1rem,3vh,1.75rem)]">
               <div>
-                <dt className="text-xs text-[#4B4D46]">Gesamtrendite{performance.since ? ` seit ${monthYear(performance.since)}` : ''}</dt>
+                <dt className="text-xs text-[#4B4D46]">Gewinn auf eingesetztes Kapital</dt>
                 <dd className={`mt-1 text-3xl font-medium tabular-nums ${toneOnLight(performance.totalReturnPercent)}`} style={MONO}>
                   {signed(performance.totalReturnPercent)}
                 </dd>
@@ -193,6 +206,8 @@ export default function SharedDepotView({ depot }: { depot: SharedDepot }) {
                 </dd>
               </div>
             </dl>
+            <p className="mt-3 max-w-xl text-xs leading-relaxed text-[#4B4D46] lg:max-w-[30rem]">{performanceNote(performance)}</p>
+            </>
           )}
 
           <div className="mt-9 flex max-w-xl flex-wrap items-center gap-3 lg:mt-[clamp(1.1rem,3.6vh,2.25rem)]">

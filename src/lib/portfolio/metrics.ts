@@ -599,7 +599,7 @@ export function calculateDepotXirr(enrichedPerformanceTransactions: Transaction[
   const cashflows: Cashflow[] = []
 
   if (enrichedPerformanceTransactions.length > 0) {
-    // Alle Buy/Sell/Dividend-Transaktionen als Cashflows.
+    // Alle Buy/Sell/Dividend-Transaktionen und die Kosten-Kontobewegungen als Cashflows.
     // Depotüberträge (transfer_in/out) werden als fiktive Käufe/Verkäufe zur
     // damaligen Kostenbasis eingerechnet — sonst fehlt der Anfangskapital-Fluss
     // und XIRR explodiert (Beispiel ING: zeigte +1000% p.a. statt realistischer
@@ -631,8 +631,15 @@ export function calculateDepotXirr(enrichedPerformanceTransactions: Transaction[
         // geschätzte Ø-Kostenbasis (Näherung, s. estimateValuelessTransferOuts)
         const outAmount = amount > 0 ? amount : (transferOutEstimates.get(tx.id) || 0)
         if (outAmount > 0) cashflows.push({ amount: outAmount, date: txDate })
+      } else if (isCashFlow(tx) && cashFlowKind(tx) !== 'external') {
+        // Zinsen (auch Kreditzinsen), Gebühren außerhalb von Orders, Steuerbuchungen
+        // und zurückgebuchte Dividenden zählen wie in der Gesamtrendite
+        // (calculateDepotReturn). Ohne sie lag die Rendite pro Jahr bei einem
+        // Scalable-Depot mit Wertpapierkredit 0,5 Punkte über der Wirklichkeit.
+        const signed = signedCashAmount(tx)
+        if (signed !== 0) cashflows.push({ amount: signed, date: txDate })
       }
-      // cash_deposit/cash_withdrawal ignorieren (externe Geldbewegungen)
+      // Ein- und Auszahlungen vom Bankkonto sind kein Ertrag und bleiben draußen
     })
 
     // Terminal: aktueller Aktienwert
