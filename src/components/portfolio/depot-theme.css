@@ -83,6 +83,13 @@
   --depot-tooltip-text: #111210;
   --depot-cursor: rgba(17, 18, 16, 0.06);
 
+  /* Klassen im Vermögen (geprüft auf Unterscheidbarkeit, auch bei Farbfehlsichtigkeit) */
+  --wealth-depots: #0d9a86;
+  --wealth-konten: #2f62e8;
+  --wealth-sachwerte: #c97a0a;
+  --wealth-alternativ: #c0347f;
+  --wealth-schulden: #7c7f76;
+
   background-color: var(--color-bg-primary);
   color: var(--color-text-primary);
 }

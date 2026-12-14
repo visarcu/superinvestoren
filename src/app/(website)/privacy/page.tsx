@@ -170,6 +170,12 @@ export default function Page() {
               Notizen und Einstellungen. Hochgeladene Dateien Ihres Brokers (CSV, PDF, Excel) werten wir
               aus. Gespeichert werden die darin enthaltenen Buchungen, nicht die Dateien selbst.
             </p>
+            <p>
+              Kontoumsätze können Sie aus einer CSV-Datei Ihrer Bank übernehmen. Die Datei wird in Ihrem
+              Browser gelesen und nicht an uns übertragen. Gespeichert werden die Buchungen mit Datum,
+              Betrag, Empfänger oder Absender, Verwendungszweck und Kategorie. Einen Zugang zu Ihrem
+              Bankkonto erhalten wir dabei nicht.
+            </p>
             <Sub title="Broker-Anbindung (Beta)">
               <p>
                 <strong className="text-white font-medium">Trading 212:</strong> Verbinden Sie Ihr Konto,
@@ -373,7 +379,7 @@ export default function Page() {
                   <p>
                     <strong className="text-white font-medium">OpenAI:</strong> Die bisherige KI im Terminal und
                     in der App, die KI-Analyse des Depots, die Aktiensuche per Text, die Texteingabe von
-                    Käufen, Konten und Vermögenswerten sowie Zusammenfassungen nutzen Modelle von OpenAI
+                    Käufen sowie Zusammenfassungen nutzen Modelle von OpenAI
                     Ireland Ltd., 1st Floor, The Liffey Trust Centre, 117-126 Sheriff Street Upper, Dublin 1,
                     Irland. Übermittelt wird der eingegebene Text. Bei Fragen zum eigenen Depot und bei der
                     KI-Analyse, die Sie selbst starten, kommen Positionen mit Stückzahl, Wert, Kaufkurs,

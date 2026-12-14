@@ -16,9 +16,8 @@ import DepotManager from '@/components/portfolio/DepotManager'
 import TransactionsList from '@/components/portfolio/TransactionsList'
 import AnalysisTab from '@/components/portfolio/AnalysisTab'
 import FundamentalTab from '@/components/portfolio/FundamentalTab'
-import AssetsTab from '@/components/portfolio/AssetsTab'
-import AccountsTab from '@/components/portfolio/AccountsTab'
-import CashflowTab from '@/components/portfolio/CashflowTab'
+import WealthWorkspace, { WEALTH_VIEWS, type WealthView } from '@/components/portfolio/wealth/WealthWorkspace'
+import type { WealthDepot } from '@/components/portfolio/wealth/model'
 import QuickTradeEntry from '@/components/portfolio/QuickTradeEntry'
 import EarningsRadar from '@/components/portfolio/EarningsRadar'
 import UpcomingDividendsPreview from '@/components/portfolio/UpcomingDividendsPreview'
@@ -137,9 +136,9 @@ const PORTFOLIO_NAV_ITEMS: PortfolioNavItem[] = [
   { key: 'realized', view: 'realized', group: 'depot', label: 'Realisierte Gewinne', description: 'Verkäufe nach Jahren', icon: ChartBarIcon },
   { key: 'taxes', view: 'taxes', group: 'depot', label: 'Steuern', description: 'Freibetrag und Verlusttöpfe', icon: ReceiptPercentIcon },
   { key: 'ai', view: 'ai', group: 'depot', label: 'KI-Analyse', description: 'Portfolio-Check', icon: CpuChipIcon, premium: true },
-  { key: 'assets', view: 'assets', group: 'wealth', label: 'Vermögen', description: 'Depot + manuelle Vermögenswerte', icon: WalletIcon },
-  { key: 'accounts', view: 'accounts', group: 'wealth', label: 'Konten', description: 'Salden und Buchungen per Eingabe', icon: CreditCardIcon },
-  { key: 'cashflow', view: 'cashflow', group: 'wealth', label: 'Cashflow', description: 'Einnahmen und Ausgaben aus Buchungen', icon: ArrowsRightLeftIcon },
+  { key: 'assets', view: 'assets', group: 'wealth', label: 'Vermögen', description: 'Nettovermögen aus Depots, Konten und Sachwerten', icon: WalletIcon },
+  { key: 'accounts', view: 'accounts', group: 'wealth', label: 'Konten', description: 'Kontostände, Umsätze und Daueraufträge', icon: CreditCardIcon },
+  { key: 'cashflow', view: 'cashflow', group: 'wealth', label: 'Cashflow', description: 'Einnahmen, Ausgaben und Sparquote', icon: ArrowsRightLeftIcon },
 ]
 
 const NAV_GROUPS: Array<{ key: PortfolioNavItem['group']; label: string }> = [
@@ -607,8 +606,12 @@ export default function PortfolioWorkspace() {
   // Depot und Ansicht stehen im Pfad (/analyse/portfolio/<depot>/<ansicht>).
   // ?depot=/?view= nur noch als Rückfall für alte Links innerhalb der App.
   const route = useMemo(() => parseWorkspacePathname(pathname ?? ''), [pathname])
-  const routeDepotKey = route.depotKey !== 'all' ? route.depotKey : (searchParams.get('depot') ?? 'all')
   const activeView: WorkspaceView = route.view !== 'overview' ? route.view : parseViewKey(searchParams.get('view'))
+  // Vermögen, Konten und Cashflow gelten immer für alle Depots zusammen
+  const isWealthView = WEALTH_VIEWS.includes(activeView)
+  const routeDepotKey = isWealthView
+    ? 'all'
+    : route.depotKey !== 'all' ? route.depotKey : (searchParams.get('depot') ?? 'all')
 
   const p = usePortfolio(routeDepotKey)
   const aiAccess = useAiAccess()
@@ -769,6 +772,29 @@ export default function PortfolioWorkspace() {
     [p.holdings]
   )
 
+  // Das Beispieldepot ist kein Vermögen, auch wenn es das einzige Depot ist
+  const wealthDepots = useMemo(
+    (): WealthDepot[] =>
+      p.allPortfolios.filter(depot => !isSampleDepot(depot)).map(depot => {
+        const summary = p.isAllDepotsView ? p.depotSummaries.get(depot.id) : undefined
+        return {
+          id: depot.id,
+          label: depotLabel(depot),
+          portfolio: depot,
+          securities: p.isAllDepotsView ? summary?.stockValue ?? 0 : stockValue,
+          cash: (p.isAllDepotsView ? depot.cash_position : p.cashPosition) || 0,
+          credit: Math.abs(depot.broker_credit || 0),
+          positions: p.isAllDepotsView ? summary?.positions ?? 0 : p.holdings.length,
+          dayGain: p.isAllDepotsView ? summary?.dayGainLoss ?? null : p.dayGainLoss,
+        }
+      }),
+    [p.allPortfolios, p.isAllDepotsView, p.depotSummaries, p.cashPosition, p.holdings.length, p.dayGainLoss, stockValue],
+  )
+  const wealthHoldings = useMemo(() => {
+    const own = new Set(wealthDepots.map(depot => depot.id))
+    return p.holdings.filter(holding => own.has(holding.portfolio_id ?? p.portfolio?.id ?? ''))
+  }, [p.holdings, p.portfolio?.id, wealthDepots])
+
   // Depot- und Ansichtswechsel sind eigene Einträge im Verlauf, damit die
   // Zurück-Taste zur vorherigen Ansicht führt und nicht aus dem Depot heraus
   const goTo = (href: string) => {
@@ -777,8 +803,16 @@ export default function PortfolioWorkspace() {
   }
 
   const openDepot = (depotId: string) => {
-    goTo(buildHref(depotId, activeView))
+    goTo(buildHref(depotId, isWealthView ? 'overview' : activeView))
   }
+
+  // Aus dem Vermögen zurück in eine Depotansicht: wieder das Depot von vorher
+  const lastDepotId = useRef('all')
+  useEffect(() => {
+    if (!isWealthView) lastDepotId.current = selectedDepotId
+    // Der Aktivitäts-Dialog hängt hier aus, sonst ginge er beim Zurückkommen von selbst auf
+    else setActivityDialogTrigger(0)
+  }, [isWealthView, selectedDepotId])
 
   // Unverändertes Beispieldepot: nur die angelegten Käufe und Dividenden (gleiche
   // Regel wie serverseitig in /api/portfolio-history). Dort sind die
@@ -805,7 +839,7 @@ export default function PortfolioWorkspace() {
       setShowPremiumModal(true)
       return
     }
-    goTo(buildHref(selectedDepotId, view))
+    goTo(buildHref(WEALTH_VIEWS.includes(view) ? 'all' : isWealthView ? lastDepotId.current : selectedDepotId, view))
   }
 
   // Gesperrte View per Deep-Link geöffnet (Free-User): Inhalt nicht rendern
@@ -852,8 +886,8 @@ export default function PortfolioWorkspace() {
   }
   // Noch kein Depot angelegt → gleiches Onboarding wie im Dashboard
   if (p.hasNoDepots) return <DepotOnboarding />
-  // Konten und Cashflow hängen nicht am gewählten Depot
-  const contentPending = valuesPending && !['accounts', 'cashflow'].includes(activeView)
+  // Die Vermögensansichten zeigen ihren Ladezustand selbst
+  const contentPending = valuesPending && !isWealthView
 
   return (
     <div className={`depot-surface ${landingFontVars} min-h-screen bg-theme-primary text-theme-primary`}>
@@ -883,7 +917,7 @@ export default function PortfolioWorkspace() {
               <div className="lg:hidden">
                 <DepotSwitcher
                   portfolios={p.allPortfolios}
-                  selectedDepotId={selectedDepotId}
+                  selectedDepotId={isWealthView ? '' : selectedDepotId}
                   selectedDepotName={selectedDepotName}
                   onSelectDepot={openDepot}
                   depotValues={depotValues}
@@ -905,7 +939,8 @@ export default function PortfolioWorkspace() {
               >
                 <ArrowPathIcon className={`h-4 w-4 ${p.refreshing ? 'animate-spin' : ''}`} />
               </button>
-              {!p.isAllDepotsView && (
+              {/* Import, Teilen, Export und Aktivität gelten dem Depot. Die Vermögensansichten haben eigene Knöpfe. */}
+              {!isWealthView && !p.isAllDepotsView && (
                 <button
                   type="button"
                   onClick={() => setShowCSVImport(true)}
@@ -917,7 +952,7 @@ export default function PortfolioWorkspace() {
                 </button>
               )}
               {/* Teilen steht in jeder Sicht hier, auch in "Alle Depots" (dort mit Depotauswahl im Dialog) */}
-              {shareableDepots.length > 0 && (
+              {!isWealthView && shareableDepots.length > 0 && (
                 <button
                   type="button"
                   onClick={startShare}
@@ -929,6 +964,8 @@ export default function PortfolioWorkspace() {
                   {depotShares.shares.size > 0 && <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-label="Es gibt einen öffentlichen Link" />}
                 </button>
               )}
+              {!isWealthView && (
+              <>
               <button
                 type="button"
                 onClick={p.exportToCSV}
@@ -945,6 +982,8 @@ export default function PortfolioWorkspace() {
                 <PlusIcon className="h-3.5 w-3.5" />
                 Aktivität
               </button>
+              </>
+              )}
             </div>
             <DepotAccountMenu isPremium={p.isPremium} />
           </div>
@@ -960,7 +999,7 @@ export default function PortfolioWorkspace() {
           depotList={
             <DepotSidebarList
               depots={p.allPortfolios}
-              selectedId={selectedDepotId}
+              selectedId={isWealthView ? '' : selectedDepotId}
               values={depotValues}
               onSelect={openDepot}
               formatCurrency={p.formatCurrency}
@@ -997,6 +1036,8 @@ export default function PortfolioWorkspace() {
           </div>
         )}
 
+        {!isWealthView && (
+        <>
         <DepotCards
           depots={p.allPortfolios}
           selectedId={selectedDepotId}
@@ -1105,6 +1146,8 @@ export default function PortfolioWorkspace() {
             }}
           />
         )}
+        </>
+        )}
 
         <PortfolioNavigation activeView={activeView} onOpenView={openView} isViewLocked={isViewLocked} aiAccess={!!aiAccess} compact />
 
@@ -1117,11 +1160,10 @@ export default function PortfolioWorkspace() {
           </div>
         )}
         <div className={contentPending ? 'invisible' : undefined}>
-        {/* Vermögen/Konten/Cashflow funktionieren auch ohne Depot-Positionen.
-            Ein Depot ohne offene Positionen, aber mit Buchungen (alles verkauft)
+        {/* Ein Depot ohne offene Positionen, aber mit Buchungen (alles verkauft)
             zeigt seine Ansichten: Vorher verdeckte die Leerkarte Transaktionen,
             realisierte Gewinne und Dividenden und bat erneut um einen Upload. */}
-        {p.holdings.length === 0 && p.transactions.length === 0 && !['assets', 'accounts', 'cashflow'].includes(activeView) ? (
+        {p.holdings.length === 0 && p.transactions.length === 0 && !isWealthView ? (
           p.loading ? <ContentSkeleton /> : (
             <div className="space-y-4">
               {activeView === 'overview' && depotOverview}
@@ -1331,22 +1373,16 @@ export default function PortfolioWorkspace() {
               />
             )}
 
-            {activeView === 'assets' && (
-              <AssetsTab
-                securitiesValue={stockValue}
-                cashPosition={p.cashPosition}
+            {isWealthView && (
+              <WealthWorkspace
+                view={activeView as WealthView}
+                depots={wealthDepots}
+                holdings={wealthHoldings}
+                depotsReady={!valuesPending}
+                sampleExcluded={wealthDepots.length === 0 && p.allPortfolios.length > 0}
                 formatCurrency={p.formatCurrency}
-              />
-            )}
-
-            {activeView === 'accounts' && (
-              <AccountsTab formatCurrency={p.formatCurrency} />
-            )}
-
-            {activeView === 'cashflow' && (
-              <CashflowTab
-                formatCurrency={p.formatCurrency}
-                portfolioIds={p.countedPortfolios.map(depot => depot.id)}
+                onOpenView={openView}
+                onOpenDepot={openDepot}
               />
             )}
 
@@ -1531,7 +1567,7 @@ export default function PortfolioWorkspace() {
       />
 
       {/* FAB - Aktivität hinzufügen */}
-      <AddActivityFAB
+      {!isWealthView && <AddActivityFAB
         portfolioId={p.portfolio?.id || ''}
         holdings={p.holdings}
         isPremium={p.isPremium}
@@ -1552,7 +1588,7 @@ export default function PortfolioWorkspace() {
         onPremiumRequired={handlePremiumRequired}
         openTrigger={activityDialogTrigger}
         onPickDepot={openDepot}
-      />
+      />}
     </div>
   )
 }
