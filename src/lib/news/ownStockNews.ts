@@ -41,9 +41,23 @@ const LONGER_NAMES = [
 /** Sammelklage-Werbung, dazu Werbetexte für Nebenwerte, die bekannte Namen nur aufzählen ("… spottbillig! … jubelt! Rheinmetall, Airbus, …") */
 const NOISE = /class action|law offices|shareholder alert|deadline alert|investors? (?:with|who) loss|rosen law|pomerantz|!.*!/i
 
-// Analystenstimmen der Agenturen: "JPMORGAN stuft MERCK KGAA auf 'Overweight'".
+// Analystenstimmen der Agentur kommen in zwei festen Formen:
+//   "JPMORGAN stuft MERCK KGAA auf 'Overweight'"
+//   "ANALYSE-FLASH: Jefferies hebt Ziel für Continental auf 89 Euro - 'Buy'"
 // Vorn steht das Analystenhaus, die Meldung gehört zur Firma dahinter.
-const ANALYST_NOTE = /^[\p{Lu}\p{N} &.'-]+\s(?:stuft|belässt|senkt|hebt|startet)\s+(.+)$/u
+// Die erste Form endet immer mit dem Rating in Anführung und kennt nur "stuft".
+// Andere Verben hinter einem großgeschriebenen Namen sind gewöhnliche Meldungen
+// der Firma selbst ("BMW startet im Januar weiteren Aktienrückkauf", "HORNBACH
+// hebt Jahresprognose an") und bleiben deshalb ganz.
+const ANALYST_NOTE = /^[\p{Lu}\p{N} &.'’+/-]+\sstuft\s+(.+?)\s+auf\s+['‘"„“][^'‘’"„“”]+['’"“”]$/u
+// Haus = großgeschriebene Wörter, danach das erste kleingeschriebene Wort als Verb
+// (hebt, senkt, belässt, nimmt, startet, setzt, streicht, dreht)
+const ANALYST_FLASH = /^ANALYSE-FLASH:\s*(?:[\p{Lu}\p{N}]\S*\s+)+?\p{Ll}\S*\s+(.+)$/u
+
+/** Der Teil des Titels, der die gemeinte Firma nennt: bei Analystenstimmen der hinter dem Analystenhaus */
+function subjectOf(title: string): string {
+  return (ANALYST_NOTE.exec(title) ?? ANALYST_FLASH.exec(title))?.[1] ?? title
+}
 
 // Pflichtmitteilungen kommen in Serie ("EQS-DD: SAP SE: …, Erhalt von 444 SAP-Aktien",
 // am 11.12.2026 fünfzehn davon binnen einer Stunde). Je Art und Tag bleibt die jüngste.
@@ -92,6 +106,17 @@ const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'
 /** Muster für den Namen als ganzes Wort, Leerzeichen und Bindestrich gelten gleich */
 function phrasePattern(phrase: string): string {
   return phrase.split(/[\s-]+/).map(escapeRegex).join('[\\s-]+')
+}
+
+/**
+ * Derselbe Name als ILIKE-Muster, ein grober Vorfilter für die Datenbank. Den
+ * regulären Ausdruck allein prüft Postgres bei dreiteiligen Namen sehr langsam
+ * ("Bayerische Motoren Werke": 2,4 s über 34.000 Titel, mit Vorfilter 0,13 s);
+ * unter Last lief die Abfrage in den Zeitabbruch und die Seite blieb ohne Meldungen.
+ * Das Muster darf mehr treffen als der Ausdruck, nie weniger.
+ */
+function phraseLike(phrase: string): string {
+  return `%${phrase.split(/[\s-]+/).map(part => part.replace(/\\/g, '_')).join('%')}%`
 }
 
 function normalize(title: string): string {
@@ -150,7 +175,9 @@ export async function loadOwnStockNews(symbol: string, companyName: string | nul
   // Zwei Wege zum Artikel: die Zuordnung der Sammlung und der Name im Titel
   const [tagged, named] = await Promise.all([
     base().contains('tickers', [symbol]),
-    phrase ? base().filter('title', 'imatch', `\\m${phrasePattern(phrase)}\\M`) : Promise.resolve({ data: [], error: null }),
+    phrase
+      ? base().ilike('title', phraseLike(phrase)).filter('title', 'imatch', `\\m${phrasePattern(phrase)}\\M`)
+      : Promise.resolve({ data: [], error: null }),
   ])
   if (tagged.error) throw new Error(`news_articles: ${tagged.error.message}`)
   if (named.error) throw new Error(`news_articles: ${named.error.message}`)
@@ -170,7 +197,7 @@ export async function loadOwnStockNews(symbol: string, companyName: string | nul
     if (NOISE.test(title)) continue
     if (GERMAN_ARTICLES_ONLY.has(symbol) && row.language !== 'de' && !/kgaa/i.test(title)) continue
 
-    const cleaned = withoutLongerNames(ANALYST_NOTE.exec(title)?.[1] ?? title, phrase)
+    const cleaned = withoutLongerNames(subjectOf(title), phrase)
     const isTagged = Array.isArray(row.tickers) && row.tickers.includes(symbol)
     const namesCompany =
       (phraseTest?.test(cleaned) ?? false) ||
