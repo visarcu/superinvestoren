@@ -211,6 +211,16 @@ export type FinderStock = {
 
 const finite = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null)
 const positive = (value: number | null): number | null => (value != null && value > 0 ? value : null)
+
+/**
+ * Obergrenze der Dividendenrendite in Prozentpunkten. Darüber steht kein Wert:
+ * Solche Renditen entstehen aus einem eingebrochenen Kurs oder aus einmaligen
+ * Ausschüttungen (Vistance Networks 392 %, Net Lease Office Properties 247 %,
+ * Arbor Realty 102 %) und sagen nichts über die laufende Ausschüttung. Nach
+ * Dividendenrendite sortiert standen sie ganz oben. Entscheidung des Nutzers
+ * vom 2026-12-15.
+ */
+export const MAX_DIVIDEND_YIELD = 30
 const rounded = (value: number, digits: number): number => Number(value.toFixed(digits))
 
 // Bei Banken, Brokern und Hypothekenfinanzierern zählt FMP die Zinserträge zum
@@ -240,7 +250,11 @@ export function buildFinderStock(row: ScreenerStock, live: LiveQuote): FinderSto
     const base = positive(finite(value))
     return base != null && scaled ? rounded(base * scale, 3) : null
   }
-  const dividendYield = finite(row.dividendYield)
+  const rawDividendYield = finite(row.dividendYield)
+  const liveDividendYield =
+    rawDividendYield == null || rawDividendYield < 0 ? null
+      : rawDividendYield === 0 ? 0
+        : scaled ? rounded(rawDividendYield / scale, 4) : null
   // Negatives Eigenkapital (hohe Rückkäufe, aufgelaufene Verluste) kehrt die Eigenkapitalrendite um:
   // Aus einem Gewinn wird eine negative Rendite, aus einem Verlust eine positive. Beides führt in die Irre.
   const negativeEquity = (finite(row.priceToBook) ?? 0) < 0 || (finite(row.debtToEquity) ?? 0) < 0
@@ -259,7 +273,7 @@ export function buildFinderStock(row: ScreenerStock, live: LiveQuote): FinderSto
     pe: multiple(row.pe),
     priceToBook: multiple(row.priceToBook),
     priceToSales: lender ? null : multiple(row.priceToSales),
-    dividendYield: dividendYield == null || dividendYield < 0 ? null : dividendYield === 0 ? 0 : scaled ? rounded(dividendYield / scale, 4) : null,
+    dividendYield: liveDividendYield != null && liveDividendYield > MAX_DIVIDEND_YIELD ? null : liveDividendYield,
     roe: negativeEquity ? null : finite(row.roe),
     // Bei Banken und Versicherern gehören Schulden und Einlagen zum Geschäft:
     // Bruttomarge, Kapitalrendite und Verschuldung sagen dort nichts (lib/lenderIndustry)
