@@ -119,10 +119,19 @@ export default function AnalysisTab({
     // Herfindahl-Index für Diversifikation (0–10000, niedriger = diversifizierter)
     const hhi = sorted.reduce((s, h) => s + Math.pow((h.value / stockValue) * 100, 2), 0)
     // Score 0–100 für UI: ≤1000 = perfekt diversifiziert, ≥5000 = stark konzentriert
-    const diversificationScore = Math.max(0, Math.min(100, 100 - (hhi - 1000) / 50))
+    const hhiScore = Math.max(0, Math.min(100, 100 - (hhi - 1000) / 50))
+    // Der Index allein übersieht einen einzelnen Klumpen: zehn Aktien mit 29 % in
+    // einer Position kamen auf rund 90 von 100 ("gut diversifiziert"), direkt neben
+    // der Warnung vor genau dieser Position. Deshalb deckelt die größte Position den
+    // Wert: ab 10 % Gewicht 3 Punkte je Prozentpunkt (20 % → höchstens 70, 30 % →
+    // höchstens 40). Es zählt der schwächere der beiden Werte.
+    const top1Percent = (top1 / stockValue) * 100
+    const top1Cap = Math.max(0, Math.min(100, 100 - (top1Percent - 10) * 3))
+    const diversificationScore = Math.min(hhiScore, top1Cap)
 
     return {
-      top1Percent: (top1 / stockValue) * 100,
+      top1Percent,
+      cappedByTop1: top1Cap < hhiScore,
       top1Symbol: sorted[0]?.symbol || '',
       top3Percent: (top3 / stockValue) * 100,
       top5Percent: (top5 / stockValue) * 100,
@@ -204,8 +213,10 @@ export default function AnalysisTab({
     return {
       topPct: sortedByPct.slice(0, 5),
       worstPct: [...sortedByPct].reverse().slice(0, 5),
-      topAbs: sortedByAbs.slice(0, 5),
-      worstAbs: [...sortedByAbs].reverse().slice(0, 5),
+      // Unter "Gewinner" und "Verluste" in Euro steht nur, was wirklich im Plus
+      // oder Minus liegt: ohne Position im Minus standen dort die kleinsten Gewinne.
+      topAbs: sortedByAbs.filter(h => h.gain_loss > 0).slice(0, 5),
+      worstAbs: [...sortedByAbs].reverse().filter(h => h.gain_loss < 0).slice(0, 5),
     }
   }, [holdings])
 
@@ -260,6 +271,9 @@ export default function AnalysisTab({
                 {concentration.diversificationScore >= 70 ? 'gut diversifiziert'
                   : concentration.diversificationScore >= 40 ? 'mäßig diversifiziert'
                   : 'stark konzentriert'}
+                {concentration.cappedByTop1 && concentration.diversificationScore < 70
+                  ? ` · größte Position ${formatDecimal(concentration.top1Percent, 1)} %`
+                  : ''}
               </p>
             </div>
           </div>
@@ -267,7 +281,9 @@ export default function AnalysisTab({
           {/* Erklärung */}
           <p className="text-[11px] text-neutral-500 leading-relaxed">
             Diversifikations-Score basiert auf dem Herfindahl-Hirschman-Index (HHI) der Wertanteile.
-            Höher = breiter gestreut, niedriger = konzentriert auf wenige Positionen.
+            Höher = breiter gestreut, niedriger = konzentriert auf wenige Positionen. Eine einzelne
+            Position über 10 % deckelt den Wert zusätzlich: bei 20 % sind höchstens 70 Punkte möglich,
+            bei 30 % höchstens 40.
           </p>
         </div>
       )}
@@ -359,7 +375,9 @@ export default function AnalysisTab({
             <p className="text-[11px] text-neutral-500 mt-0.5">Absoluter Kursgewinn in EUR</p>
           </div>
           <div>
-            {performers.topAbs.map(h => (
+            {performers.topAbs.length === 0 ? (
+              <p className="px-5 py-6 text-[12px] text-neutral-500 text-center">Keine Position im Plus</p>
+            ) : performers.topAbs.map(h => (
               <PerformerRow key={h.id} holding={h} formatCurrency={formatCurrency} mode="abs" portfolioId={portfolioId} />
             ))}
           </div>
@@ -371,7 +389,9 @@ export default function AnalysisTab({
             <p className="text-[11px] text-neutral-500 mt-0.5">Absoluter Kursverlust in EUR</p>
           </div>
           <div>
-            {performers.worstAbs.map(h => (
+            {performers.worstAbs.length === 0 ? (
+              <p className="px-5 py-6 text-[12px] text-neutral-500 text-center">Keine Position im Minus</p>
+            ) : performers.worstAbs.map(h => (
               <PerformerRow key={h.id} holding={h} formatCurrency={formatCurrency} mode="abs" portfolioId={portfolioId} />
             ))}
           </div>

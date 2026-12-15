@@ -173,8 +173,33 @@ function processOwnershipDataProfessional(
     return 'Other Institutions'
   }
 
+  // FMP führt Melder weiter, die seit Jahren nichts mehr gemeldet haben: "BlackRock Inc."
+  // (letzte Meldung 30.06.2024) steht neben "BlackRock, Inc." (30.09.2026), "VANGUARD GROUP
+  // INC" (31.12.2025) neben den beiden Gesellschaften, die seither an ihrer Stelle melden.
+  // Solche Altzeilen zählten doppelt: derselbe Halter stand mehrfach in der Liste, und bei
+  // Apple kamen so 91 % institutioneller Besitz zusammen. Es zählt deshalb nur, wer zum
+  // Stichtag der meisten Meldungen oder höchstens ein Quartal davor gemeldet hat.
+  const reportDay = (h: any): string | null => {
+    const day = String(h?.dateReported ?? '').slice(0, 10)
+    return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null
+  }
+  const rowsPerDay = new Map<string, number>()
+  for (const h of institutional) {
+    const day = reportDay(h)
+    if (day) rowsPerDay.set(day, (rowsPerDay.get(day) ?? 0) + 1)
+  }
+  const mainDay = [...rowsPerDay.entries()].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]))[0]?.[0] ?? null
+  const cutoff = mainDay ? new Date(Date.parse(mainDay) - 100 * 86400000).toISOString().slice(0, 10) : null
+  // Ohne ein einziges Meldedatum lässt sich das Alter nicht beurteilen: dann bleibt alles stehen
+  const currentHoldings = cutoff
+    ? institutional.filter((h: any) => {
+        const day = reportDay(h)
+        return day !== null && day >= cutoff
+      })
+    : institutional
+
   // 📊 PROCESS INSTITUTIONAL HOLDINGS
-  const validHoldings = institutional
+  const validHoldings = currentHoldings
     .filter((h: any) => {
       const shares = getSharesValue(h)
       return shares && shares > 0

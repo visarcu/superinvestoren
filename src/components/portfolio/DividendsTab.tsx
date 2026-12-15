@@ -21,6 +21,7 @@ import {
 import Link from 'next/link'
 import { formatDecimal } from '@/lib/displayFormat'
 import { leaveDepotHref } from '@/lib/siteHosts'
+import { dividendFrequencyLabel } from '@/lib/dividendFrequency'
 
 interface UpcomingDividend {
   ticker: string
@@ -234,7 +235,7 @@ export default function DividendsTab({
         <div className="bg-theme-card border border-theme rounded-xl p-5">
           <div className="mb-4">
             <h3 className="text-sm font-medium text-white">Anstehende Dividenden</h3>
-            <p className="text-[11px] text-neutral-500 mt-0.5">Aus deinen aktuellen Positionen</p>
+            <p className="text-[11px] text-neutral-500 mt-0.5">Aus deinen aktuellen Positionen · vor Steuern</p>
           </div>
           {upcomingLoading ? (
             <LoadingRows count={3} />
@@ -416,7 +417,9 @@ export default function DividendsTab({
       <div className="bg-theme-card border border-theme rounded-xl p-5">
         <div className="mb-4">
           <h3 className="text-sm font-medium text-white">Anstehende Zahlungen</h3>
-          <p className="text-[11px] text-neutral-500 mt-0.5">Aus deinen aktuellen Positionen</p>
+          {/* Die Beträge sind Stückdividende mal Bestand, also vor Steuern; die
+              Historie darüber zeigt, was nach Steuern gebucht wurde. */}
+          <p className="text-[11px] text-neutral-500 mt-0.5">Aus deinen aktuellen Positionen · vor Steuern</p>
         </div>
         {upcomingLoading ? (
           <LoadingRows count={3} />
@@ -610,6 +613,7 @@ function UpcomingDividendsList({
           new Date(value).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' })
         const paymentLabel = div.paymentDate ? fmtDate(div.paymentDate) : null
         const exLabel = div.date ? fmtDate(div.date) : null
+        const frequency = dividendFrequencyLabel(div.frequency)
         // In "Alle Depots" zählt der Bestand über alle Depots, nicht nur das erste
         const matching = holdings.filter(h => h.symbol === div.ticker)
         const holding = matching[0]
@@ -636,7 +640,8 @@ function UpcomingDividendsList({
                 </div>
                 <p className="text-[10px] text-neutral-500 mt-0.5">
                   {paymentLabel ? `Zahltag: ${paymentLabel}` : `Ex-Datum: ${exLabel}`}
-                  {paymentLabel && exLabel ? ` · Ex: ${exLabel}` : ''} · {div.frequency}
+                  {paymentLabel && exLabel ? ` · Ex: ${exLabel}` : ''}
+                  {frequency ? ` · ${frequency}` : ''}
                 </p>
               </div>
             </div>

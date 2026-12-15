@@ -10,6 +10,7 @@ import Logo from '@/components/Logo'
 import Link from 'next/link'
 import { formatDecimal } from '@/lib/displayFormat'
 import { leaveDepotHref } from '@/lib/siteHosts'
+import { dividendFrequencyLabel } from '@/lib/dividendFrequency'
 
 interface DividendEvent {
   ticker: string
@@ -30,13 +31,6 @@ interface UpcomingDividendsPreviewProps {
   /** Wechsel in den Dividenden-Tab (dort läuft die Premium-Prüfung) */
   onShowAll?: () => void
   limit?: number
-}
-
-const FREQUENCY_LABELS: Record<string, string> = {
-  Monthly: 'Monatlich',
-  Quarterly: 'Quartalsweise',
-  'Semi-Annual': 'Halbjährlich',
-  Annual: 'Jährlich',
 }
 
 const todayISO = () => {
@@ -208,7 +202,7 @@ export default function UpcomingDividendsPreview({
           // multipliziert werden — das Portfolio rechnet durchgängig in EUR.
           const perShareEur = typeof div.dividendEur === 'number' ? div.dividendEur : null
           const expected = position && perShareEur !== null ? position.quantity * perShareEur : 0
-          const frequency = FREQUENCY_LABELS[div.frequency] || ''
+          const frequency = dividendFrequencyLabel(div.frequency)
 
           return (
             <Link

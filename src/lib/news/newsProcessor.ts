@@ -198,7 +198,7 @@ const COMPILED_RULES = COMPANY_RULES.map(compileRule)
 // nennt das Haus noch einmal und oft weitere Firmen der Branche, deshalb zählt
 // bei diesen Meldungen nur der Titel hinter dem Verb.
 const ANALYST_NOTE = /^(?:[\p{Lu}\p{N}&.'’+/-]+\s)+stuft\s+(.+)$/u
-const ANALYST_FLASH = /^ANALYSE-FLASH:\s*.+?\s(?:stuft|setzt|senkt|hebt|startet|belässt|streicht|nimmt)\s+(.+)$/u
+const ANALYST_FLASH = /^ANALYSE-FLASH:\s*.+?\s(?:stuft|setzt|senkt|hebt|startet|belässt|streicht|nimmt|dreht)\s+(.+)$/u
 
 const ENTITIES: Record<string, string> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ' }
 

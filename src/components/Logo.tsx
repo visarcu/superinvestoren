@@ -29,6 +29,9 @@ const LOCAL_SVG_LOGOS = new Set([
   'AAPL', 'MSFT', 'GOOGL', 'GOOG', 'AMZN', 'TSLA', 'META', 'NVDA',
   'V', 'MA', 'CVX', 'BAC', 'KO', 'DIS', 'NKE', 'NFLX', 'AMD'
 ])
+// Einfarbig schwarze Zeichen ohne eigenen Hintergrund: auf dunklem Grund waren sie
+// unsichtbar (Apple im Depot). Sie bekommen eine helle Kachel wie die Logos von logo.dev.
+const DARK_ON_TRANSPARENT_SVG_LOGOS = new Set(['AAPL', 'AMD', 'MA', 'TSLA', 'V', 'NKE'])
 // Quadratische Bildzeichen (.png):
 const LOCAL_PNG_LOGOS = new Set([
   'AAPL', 'MSFT', 'GOOGL', 'GOOG', 'AMZN', 'TSLA', 'META', 'NVDA',
@@ -135,6 +138,10 @@ export default function Logo({
   }
 
   const logoUrl = getLogoUrl()
+  const needsLightTile =
+    !!upperTicker &&
+    DARK_ON_TRANSPARENT_SVG_LOGOS.has(upperTicker) &&
+    logoUrl === `/logos/${upperTicker.toLowerCase()}.svg`
 
   // Initialen als finaler Fallback
   if (!logoUrl && upperTicker) {
@@ -161,6 +168,7 @@ export default function Logo({
       className={`
         relative
         overflow-hidden
+        ${needsLightTile ? 'rounded-md bg-white' : ''}
         ${className ?? ''}
       `}
     >
@@ -168,7 +176,7 @@ export default function Logo({
         src={logoUrl || '/logos/default.svg'}
         alt={alt}
         fill
-        className="object-contain"
+        className={needsLightTile ? 'object-contain p-[14%]' : 'object-contain'}
         onError={() => setFallbackStage(prev => prev + 1)}
         unoptimized={!logoUrl?.startsWith('/')}
       />

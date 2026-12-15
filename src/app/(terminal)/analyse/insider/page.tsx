@@ -114,6 +114,19 @@ const getTransactionCategory = (transactionType: string, acquiredDisposedCode: s
     }
   }
   
+  // Schenkungen sind kein Verkauf: Es fließt kein Geld, und über die Einschätzung
+  // des Insiders sagen sie nichts. Bisher zählten sie bei den Verkäufen mit.
+  if (type.includes('G-GIFT') || type === 'G' || type.includes('GIFT')) {
+    return {
+      type: 'neutral',
+      label: 'Schenkung',
+      color: 'text-yellow-400',
+      bgColor: 'bg-yellow-500/20',
+      icon: 'minus',
+      isPositive: false
+    }
+  }
+
   // Negative Transaktionen - BEARISH
   if (type.includes('D-RETURN') || type.includes('E-EXPIRE') ||
       type.includes('G-GIFT') || type === 'D' || type === 'E' || type === 'G' ||
@@ -204,7 +217,7 @@ const getTransactionTypeLabel = (apiType: string): string => {
     'J-OTHER': 'J-Other (Sonstige)',
     'E-EXPIRE': 'E-Expire (Verfall)',
     'C-CONVERSION': 'C-Conversion (Umwandlung)',
-    'G-GIFT': 'G-Gift (Geschenk)',
+    'G-GIFT': 'G-Gift (Schenkung)',
     'UNKNOWN': 'Unbekannt'
   }
   
@@ -342,6 +355,7 @@ export default function InsiderTradingPage() {
     
     let totalVolume = 0
     let positiveTransactions = 0
+    let negativeTransactions = 0
     let netShares = 0
     
     const typeBreakdown = new Map<string, { count: number, volume: number, shares: number }>()
@@ -354,10 +368,13 @@ export default function InsiderTradingPage() {
       categories[category.type]++
       totalVolume += volume
       
-      if (category.isPositive) {
+      // Stimmung nur aus echten Käufen und Verkäufen: Zuteilungen, Optionsausübungen,
+      // Schenkungen und Umbuchungen sagen nichts über die Einschätzung des Insiders.
+      if (category.type === 'purchase') {
         positiveTransactions++
         netShares += shares
-      } else {
+      } else if (category.type === 'sale') {
+        negativeTransactions++
         netShares -= shares
       }
       
@@ -372,6 +389,7 @@ export default function InsiderTradingPage() {
     })
     
     const total = transactions.length
+    const decided = positiveTransactions + negativeTransactions
     
     return {
       totalTransactions: total,
@@ -380,10 +398,10 @@ export default function InsiderTradingPage() {
       netShares,
       sentiment: {
         positive: positiveTransactions,
-        negative: total - positiveTransactions,
-        positivePercentage: Math.round((positiveTransactions / Math.max(1, total)) * 100),
-        negativePercentage: Math.round(((total - positiveTransactions) / Math.max(1, total)) * 100),
-        netSentiment: netShares >= 0 ? 'Bullish' : 'Bearish'
+        negative: negativeTransactions,
+        positivePercentage: Math.round((positiveTransactions / Math.max(1, decided)) * 100),
+        negativePercentage: Math.round((negativeTransactions / Math.max(1, decided)) * 100),
+        netSentiment: decided === 0 ? 'Neutral' : netShares >= 0 ? 'Bullish' : 'Bearish'
       },
       typeBreakdown: Array.from(typeBreakdown.entries())
         .map(([type, data]) => ({
@@ -576,7 +594,9 @@ export default function InsiderTradingPage() {
                 {extendedStats.sentiment.netSentiment}
               </p>
               <p className="text-xs text-theme-muted">
-                {extendedStats.sentiment.positivePercentage}% positiv
+                {extendedStats.sentiment.positive + extendedStats.sentiment.negative === 0
+                  ? 'keine Käufe oder Verkäufe'
+                  : `${extendedStats.sentiment.positivePercentage}% Käufe, ${extendedStats.sentiment.negativePercentage}% Verkäufe`}
               </p>
             </div>
             <CalendarIcon className="w-6 h-6 text-indigo-500" />

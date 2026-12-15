@@ -10,6 +10,7 @@ import {
 } from '@heroicons/react/24/outline'
 import Logo from '@/components/Logo'
 import { supabase } from '@/lib/supabaseClient'
+import { dividendFrequencyLabel } from '@/lib/dividendFrequency'
 
 // Types
 interface DividendEvent {
@@ -1056,7 +1057,7 @@ function YearViewDividendItem({
             )}
             <div className="flex justify-between">
               <span className="text-theme-muted">Intervall</span>
-              <span className="text-theme-primary">{event.frequency}</span>
+              <span className="text-theme-primary">{dividendFrequencyLabel(event.frequency) || 'unbekannt'}</span>
             </div>
             {event.yield && (
               <div className="flex justify-between">
@@ -1108,7 +1109,7 @@ function DividendItem({
             {event.ticker}
           </span>
           <span className="text-[10px] text-theme-muted truncate">
-            {frequencyLabels[event.frequency] || event.frequency}
+            {frequencyLabels[event.frequency] || dividendFrequencyLabel(event.frequency)}
           </span>
         </div>
         {/* Show quantity for portfolio items */}

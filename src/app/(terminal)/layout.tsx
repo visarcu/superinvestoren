@@ -353,7 +353,7 @@ const CommandPalette = React.memo(({
       { id: 'nav-dcf', title: 'DCF Calculator', subtitle: 'Aktien bewerten', icon: CalculatorIcon, href: '/analyse/dcf', category: 'navigation' },
       { id: 'nav-simulator', title: 'Aktien-Simulator', subtitle: 'Wie viele Aktien brauchst du?', icon: BeakerIcon, href: '/tools/aktien-simulator', category: 'navigation' },
       { id: 'nav-insider', title: 'Insider Trading', subtitle: 'Aktuelle Insider-Aktivitäten', icon: EyeIcon, href: '/analyse/insider', category: 'navigation' },
-      { id: 'nav-earnings', title: 'Earnings Kalender', subtitle: 'Anstehende Termine', icon: CalendarIcon, href: '/analyse/earnings', category: 'navigation' },
+      { id: 'nav-earnings', title: 'Earnings Kalender', subtitle: 'Anstehende Termine', icon: CalendarIcon, href: '/analyse/calendar', category: 'navigation' },
       { id: 'nav-dividends', title: 'Dividenden Kalender', subtitle: 'Dividenden-Termine', icon: CurrencyDollarIcon, href: '/analyse/dividends', category: 'navigation' },
       { id: 'nav-ai', title: 'Finclue AI', subtitle: 'KI-gestützte Analyse', icon: SparklesIcon, href: '/analyse/finclue-ai', category: 'navigation' },
       { id: 'nav-profile', title: 'Profil', subtitle: 'Account verwalten', icon: UserCircleIcon, href: '/profile', category: 'settings' },

@@ -102,7 +102,10 @@ export default function FreshMoneyCard({ transactions, formatCurrency }: FreshMo
           hint="Käufe − Verkäufe"
         />
       </div>
-      {stats.externallyFinanced > 0 && (
+      {/* Ohne eine einzige gebuchte Einzahlung führt das Depot kein Konto mit: die
+          Käufe wirken dann vollständig "fremdfinanziert", obwohl nur die
+          Einzahlungen fehlen. Der Hinweis gilt nur für Depots mit Einzahlungen. */}
+      {stats.externallyFinanced > 0 && stats.depositsIn > 0 && (
         <p className="mt-3 text-[11px] text-amber-400/80 leading-relaxed">
           Du hast netto {formatCurrency(stats.netInvested)} investiert, aber nur{' '}
           {formatCurrency(stats.netDeposits)} eingezahlt. Die Differenz von{' '}

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getRequestUser, unauthorizedResponse } from '@/lib/apiAuth'
+import { newYorkTimeToIso } from '@/lib/newYorkTime'
 
 interface NewsArticle {
   symbol: string
@@ -53,8 +54,10 @@ export async function POST(request: NextRequest) {
         if (response.ok) {
           const news = await response.json()
           if (Array.isArray(news)) {
+            // FMP nennt die Zeit als New Yorker Ortszeit ohne Zeitzone
             allNews.push(...news.map((item: any) => ({
               ...item,
+              publishedDate: newYorkTimeToIso(item?.publishedDate) ?? item?.publishedDate,
               symbol: symbol
             })))
           }

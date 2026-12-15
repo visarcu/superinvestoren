@@ -72,10 +72,16 @@ const getTransactionCategory = (transactionType: string, acquiredDisposedCode: s
     return { type: 'option', label: 'Option', color: 'text-purple-400', bgColor: 'bg-purple-500/10', icon: 'circle', isPositive: false }
   }
 
-  if (type.includes('D-RETURN') || type.includes('E-EXPIRE') || type.includes('G-GIFT') || type === 'D' || type === 'E' || type === 'G') {
+  // Schenkungen sind kein Verkauf: Es fließt kein Geld, und über die Einschätzung
+  // des Insiders sagen sie nichts. Bisher zählten sie bei den Verkäufen mit.
+  if (type.includes('G-GIFT') || type === 'G') {
+    return { type: 'neutral', label: 'Schenkung', color: 'text-yellow-400', bgColor: 'bg-yellow-500/10', icon: 'minus', isPositive: false }
+  }
+
+  if (type.includes('D-RETURN') || type.includes('E-EXPIRE') || type === 'D' || type === 'E') {
     return {
       type: 'sale',
-      label: type.includes('GIFT') ? 'Geschenk' : type.includes('RETURN') ? 'Rückgabe' : type.includes('EXPIRE') ? 'Verfall' : 'Abgabe',
+      label: type.includes('RETURN') ? 'Rückgabe' : type.includes('EXPIRE') ? 'Verfall' : 'Abgabe',
       color: 'text-red-400', bgColor: 'bg-red-500/10', icon: 'down', isPositive: false
     }
   }
@@ -101,7 +107,7 @@ const getTransactionTypeLabel = (apiType: string): string => {
     'J-OTHER': 'Sonstige',
     'E-EXPIRE': 'Verfall',
     'C-CONVERSION': 'Umwandlung',
-    'G-GIFT': 'Geschenk'
+    'G-GIFT': 'Schenkung'
   }
   return translations[apiType?.toUpperCase()] || apiType || 'Unbekannt'
 }
@@ -201,6 +207,7 @@ export default function TickerInsiderPage() {
     const categories = { purchase: 0, sale: 0, award: 0, option: 0, neutral: 0, other: 0 }
     let totalVolume = 0
     let positiveTransactions = 0
+    let negativeTransactions = 0
     let netShares = 0
     const typeBreakdown = new Map<string, { count: number, volume: number }>()
 
@@ -212,10 +219,13 @@ export default function TickerInsiderPage() {
       categories[category.type]++
       totalVolume += volume
 
-      if (category.isPositive) {
+      // Stimmung nur aus echten Käufen und Verkäufen: Zuteilungen, Optionsausübungen,
+      // Schenkungen und Umbuchungen sagen nichts über die Einschätzung des Insiders.
+      if (category.type === 'purchase') {
         positiveTransactions++
         netShares += shares
-      } else {
+      } else if (category.type === 'sale') {
+        negativeTransactions++
         netShares -= shares
       }
 
@@ -233,10 +243,10 @@ export default function TickerInsiderPage() {
       netShares,
       sentiment: {
         positive: positiveTransactions,
-        negative: filteredTransactions.length - positiveTransactions,
-        positivePercentage: Math.round((positiveTransactions / Math.max(1, filteredTransactions.length)) * 100),
-        negativePercentage: Math.round(((filteredTransactions.length - positiveTransactions) / Math.max(1, filteredTransactions.length)) * 100),
-        netSentiment: netShares >= 0 ? 'Bullish' : 'Bearish'
+        negative: negativeTransactions,
+        positivePercentage: Math.round((positiveTransactions / Math.max(1, positiveTransactions + negativeTransactions)) * 100),
+        negativePercentage: Math.round((negativeTransactions / Math.max(1, positiveTransactions + negativeTransactions)) * 100),
+        netSentiment: positiveTransactions + negativeTransactions === 0 ? 'Neutral' : netShares >= 0 ? 'Bullish' : 'Bearish'
       },
       typeBreakdown: Array.from(typeBreakdown.entries())
         .map(([type, data]) => ({ type, count: data.count, volume: data.volume, percentage: Math.round((data.count / Math.max(1, filteredTransactions.length)) * 100), label: getTransactionTypeLabel(type) }))
@@ -376,11 +386,11 @@ export default function TickerInsiderPage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               <div className="text-center">
                 <p className="text-2xl font-semibold text-emerald-400">{stats.sentiment.positivePercentage}%</p>
-                <p className="text-xs text-theme-muted mt-1">Positiv</p>
+                <p className="text-xs text-theme-muted mt-1">Käufe</p>
               </div>
               <div className="text-center">
                 <p className="text-2xl font-semibold text-red-400">{stats.sentiment.negativePercentage}%</p>
-                <p className="text-xs text-theme-muted mt-1">Negativ/Neutral</p>
+                <p className="text-xs text-theme-muted mt-1">Verkäufe</p>
               </div>
               <div className="text-center">
                 <p className={`text-2xl font-semibold ${stats.netShares >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>

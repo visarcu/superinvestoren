@@ -647,11 +647,18 @@ export default function AnalysisClient({ ticker }: { ticker: string }) {
     { key: 'cap', label: 'Marktkap.', value: liveMarketCap != null ? big(liveMarketCap, symbol) : null, sub: shares ? big(shares, 'Aktien') : null },
     {
       key: 'pe', label: 'KGV', locked: !premium,
-      value: peTTM != null ? num(peTTM, 1) : null,
-      sub: cleanPe != null ? `bereinigt rund ${num(cleanPe, 0)}` : 'letzte 12 Monate',
+      // Bei Verlust gibt es kein KGV: Rivian stand hier mit "−5,3", der Tab Bewertung
+      // zeigte für dieselbe Aktie richtig keinen Wert.
+      value: peTTM != null && peTTM > 0 ? num(peTTM, 1) : null,
+      sub: peTTM != null && peTTM < 0 ? 'Verlust in den letzten 12 Monaten'
+        : cleanPe != null ? `bereinigt rund ${num(cleanPe, 0)}` : 'letzte 12 Monate',
       title: peNote ? `${peNote.label}: ${peNote.short}` : undefined,
     },
-    { key: 'fpe', label: 'KGV erwartet', locked: !premium, value: forwardPE != null ? num(forwardPE, 1) : null, sub: 'laut Analysten' },
+    {
+      key: 'fpe', label: 'KGV erwartet', locked: !premium,
+      value: forwardPE != null && forwardPE > 0 ? num(forwardPE, 1) : null,
+      sub: forwardPE != null && forwardPE < 0 ? 'Analysten erwarten Verlust' : 'laut Analysten',
+    },
     lender
       ? { key: 'pb', label: 'KBV', locked: !premium, value: pbTTM != null && pbTTM > 0 ? num(pbTTM, 2) : null, sub: 'Kurs zu Buchwert' }
       : {
