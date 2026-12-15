@@ -15,6 +15,7 @@ import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import { countedDepots } from '@/lib/sampleDepotShared'
 import { getInstrumentsForSymbols } from '@/lib/marketData/instrumentStore'
 import { classifyAll } from '@/lib/ai/depot/classify'
+import { loadFundYearPrices } from '@/lib/portfolio/fundYearPrices'
 import {
   computeTaxReport,
   taxClassFor,
@@ -104,7 +105,7 @@ export async function GET(request: Request) {
     const throughYear = berlinYear()
 
     if (depots.length === 0) {
-      return NextResponse.json({ depots: [], years: [throughYear], rows: [], privateLots: [], sales: [], classes: [], settings })
+      return NextResponse.json({ depots: [], years: [throughYear], rows: [], privateLots: [], sales: [], advances: [], classes: [], settings })
     }
 
     const ids = depots.map(depot => depot.id)
@@ -124,10 +125,13 @@ export async function GET(request: Request) {
       return { symbol, name: names.get(symbol) ?? symbol, isin: instrument?.isin, type: instrument?.type, instrumentName: instrument?.name }
     }))
     const taxClasses = new Map<string, TaxClass>()
-    for (const symbol of symbols) taxClasses.set(symbol, taxClassFor(symbol, securityClasses.get(symbol)))
+    for (const symbol of symbols) taxClasses.set(symbol, taxClassFor(symbol, securityClasses.get(symbol), names.get(symbol)))
     const classOf = (symbol: string) => taxClasses.get(symbol.toUpperCase()) ?? taxClassFor(symbol, null)
 
-    const report = computeTaxReport(transactions, classOf, ids, throughYear)
+    // Vorabpauschale: Die Bank bucht dazu nur die Steuer und bei aktivem
+    // Freistellungsauftrag nichts, deshalb aus Jahresanfangs- und Jahresendkurs
+    const fundYear = await loadFundYearPrices(transactions, classOf, instruments, throughYear)
+    const report = computeTaxReport(transactions, classOf, ids, throughYear, { fundYear, churchTax: settings.churchTax })
 
     // Nur geschätzte Einordnungen zeigt die Oberfläche als Hinweis
     const classes = symbols
@@ -140,6 +144,7 @@ export async function GET(request: Request) {
       rows: report.rows,
       privateLots: report.privateLots,
       sales: report.sales,
+      advances: report.advances,
       classes,
       settings,
     })

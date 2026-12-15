@@ -14,6 +14,7 @@
     "test:tour": "tsx --test src/lib/tourConfig.test.ts",
     "test:wealth": "tsx --test src/lib/wealth/wealth.test.ts",
     "test:ing": "tsx --test src/lib/ingPDFParser.test.ts",
+    "test:taxes": "tsx --test src/lib/portfolio/taxes.test.ts",
     "check:isin": "tsx scripts/checkIsinIntegrity.ts",
     "splits:check": "tsx scripts/applySplits.ts",
     "audit:portfolios": "tsx scripts/auditPortfolios.ts",

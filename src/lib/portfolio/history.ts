@@ -462,6 +462,70 @@ async function fetchHistoricalPrices(
   return (await fetchHistoricalSeries(symbol, fromDate, toDate, adjusted, instrument)).points
 }
 
+/**
+ * Schlusskurse eines Papiers in Euro, aufsteigend. Für Auswertungen außerhalb
+ * des Wertverlaufs (Vorabpauschale in der Steuer-Ansicht), mit derselben
+ * Quellenkette und derselben Währungsregel wie im Verlauf. null, wenn Kurs
+ * oder Wechselkurs fehlen: Eine Steuerschätzung rechnet nicht mit Näherungsraten.
+ */
+export async function fetchEurCloses(
+  symbol: string,
+  fromDate: string,
+  toDate: string,
+  instrument: Instrument | null = null
+): Promise<HistoricalDataPoint[] | null> {
+  let series = await fetchHistoricalSeries(symbol, fromDate, toDate)
+  let viaInstrument = false
+  if (instrument && (series.points.length === 0 || endsEarly(series.points, toDate))) {
+    const alternative = await fetchHistoricalSeries(symbol, fromDate, toDate, false, instrument)
+    viaInstrument = series.points.length === 0 && alternative.points.length > 0
+    if (alternative.points.length > 0) series = alternative
+  }
+  if (series.points.length === 0) return null
+
+  // Währung wie seriesCurrency in computePortfolioHistory: Angabe der Quelle
+  // vor dem Stammsatz (nur unter dessen Notierung), sonst das Suffix
+  let currency = series.currency
+  if (!currency) {
+    const instrumentCurrency = sourceCurrency(instrument?.currency)
+    const listing = yahooSymbolFromEodhd(instrument?.eodhdSymbol)?.toUpperCase()
+    const underListing = !!listing && series.sourceSymbol?.toUpperCase() === listing
+    if (instrumentCurrency && (viaInstrument || underListing)) currency = instrumentCurrency
+  }
+  currency = currency || suffixCurrency(symbol)
+  // Die Quellen liefern teils über das Enddatum hinaus
+  const points = [...series.points]
+    .filter(point => point.close > 0 && point.date >= fromDate && point.date <= toDate)
+    .sort((a, b) => a.date.localeCompare(b.date))
+  if (points.length === 0) return null
+  if (currency === 'EUR') return points
+
+  let rates: Array<[string, number]>
+  let scale = 1
+  if (currency === 'GBX' || currency === 'GBP') {
+    rates = await loadGbpEurRates(fromDate, toDate)
+    if (currency === 'GBX') scale = 0.01
+  } else {
+    const direct = await fetchHistoricalPrices(`${currency}EUR`, fromDate, toDate)
+    const pairs: Array<[string, number]> = direct.length > 0
+      ? direct.filter(day => day.close > 0).map(day => [day.date, day.close])
+      : (await fetchHistoricalPrices(`EUR${currency}`, fromDate, toDate)).filter(day => day.close > 0).map(day => [day.date, 1 / day.close])
+    rates = pairs.sort((a, b) => a[0].localeCompare(b[0]))
+  }
+  if (rates.length === 0) return null
+
+  // Wechselkurs des Handelstags, bei Lücken der letzte davor
+  let index = 0
+  const converted: HistoricalDataPoint[] = []
+  for (const point of points) {
+    while (index + 1 < rates.length && rates[index + 1][0] <= point.date) index++
+    // Vor dem ersten Wechselkurs gibt es keinen belastbaren Wert
+    if (rates[index][0] > point.date && Date.parse(rates[index][0]) - Date.parse(point.date) > 7 * 86400000) continue
+    converted.push({ date: point.date, close: point.close * scale * rates[index][1] })
+  }
+  return converted.length > 0 ? converted : null
+}
+
 interface CorporateActionReference {
   /** Split-bereinigte Schlusskurse (Yahoo bereinigt Spin-offs durchgehend) */
   closes: Map<string, number>

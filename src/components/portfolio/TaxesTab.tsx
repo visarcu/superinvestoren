@@ -1,6 +1,7 @@
 // src/components/portfolio/TaxesTab.tsx
 // Workspace-Ansicht "Steuern": Sparerpauschbetrag, Freistellungsauftrag je
-// Bank, Verlusttöpfe und Krypto-Haltefrist, geschätzt aus den Buchungen.
+// Bank, Verlusttöpfe, Vorabpauschale und Krypto-Haltefrist, geschätzt aus den
+// Buchungen.
 //
 // Steuern gelten je Bank, deshalb zeigt die Ansicht immer alle Depots. Die
 // Zahlen bis vor den Freibetrag kommen von /api/portfolio/taxes (FIFO,
@@ -19,6 +20,7 @@ import {
   summarizeTaxYear,
   type DepotTaxYear,
   type PrivateLot,
+  type TaxReportAdvance,
   type TaxReportSale,
   type TaxSettings,
 } from '@/lib/portfolio/taxes'
@@ -44,6 +46,7 @@ interface TaxData {
   rows: DepotTaxYear[]
   privateLots: PrivateLot[]
   sales: TaxReportSale[]
+  advances: TaxReportAdvance[]
   classes: TaxClassNote[]
   settings: TaxSettings
 }
@@ -99,7 +102,7 @@ export default function TaxesTab({ holdings, allPortfolios, currentPortfolioId, 
       const response = await fetch('/api/portfolio/taxes', { headers: await authHeaders(), cache: 'no-store' })
       const json = await response.json().catch(() => null)
       if (!response.ok || !json) throw new Error(json?.error || 'Steuerübersicht nicht verfügbar')
-      const next = json as TaxData
+      const next = { ...json, advances: Array.isArray(json.advances) ? json.advances : [] } as TaxData
       setData(next)
       setDraft(next.settings)
       setOrderInputs(Object.fromEntries(Object.entries(next.settings.exemptionOrders).map(([id, value]) => [id, String(value)])))
@@ -163,9 +166,12 @@ export default function TaxesTab({ holdings, allPortfolios, currentPortfolioId, 
       })
       const json = await response.json().catch(() => null)
       if (!response.ok || !json?.settings) throw new Error(json?.error || 'Speichern fehlgeschlagen')
+      const churchChanged = data?.settings.churchTax !== json.settings.churchTax
       setData(prev => (prev ? { ...prev, settings: json.settings } : prev))
       setDraft(json.settings)
       setSaveState('saved')
+      // Der Abgleich mit den Steuerabzügen der Bank rechnet auf dem Server mit dem Steuersatz
+      if (churchChanged) load()
     } catch {
       setSaveState('error')
     }
@@ -235,6 +241,14 @@ export default function TaxesTab({ holdings, allPortfolios, currentPortfolioId, 
   const showCrypto = data.privateLots.length > 0 || Math.abs(summary.privateShortTerm) > 0.005 || Math.abs(summary.privateLongTerm) > 0.005
 
   const yearSales = data.sales.filter(sale => sale.year === selectedYear)
+  const yearAdvances = data.advances.filter(advance => advance.year === selectedYear)
+  const advancesWithoutPrice = yearAdvances.filter(advance => advance.amount === null).length
+  const taxHint =
+    summary.foreignTaxCredit > 0.005
+      ? `Quellensteuer mindert um ${formatCurrency(summary.foreignTaxCredit)}`
+      : draft.churchTax
+        ? `mit ${draft.churchTax} % Kirchensteuer`
+        : 'mit Soli'
 
   return (
     <div className="space-y-4">
@@ -288,7 +302,7 @@ export default function TaxesTab({ holdings, allPortfolios, currentPortfolioId, 
             hint={summary.unassigned > 0.005 ? `${formatCurrency(summary.unassigned)} nicht verteilt` : undefined}
           />
           <Metric label="Über Freibetrag" value={formatCurrency(summary.taxable)} valueClass={summary.taxable > 0.005 ? 'text-amber-400' : undefined} />
-          <Metric label="Steuer geschätzt" value={formatCurrency(summary.tax)} hint={draft.churchTax ? `mit ${draft.churchTax} % Kirchensteuer` : 'mit Soli'} />
+          <Metric label="Steuer geschätzt" value={formatCurrency(summary.tax)} hint={taxHint} />
           <Metric label="Verlusttopf Aktien" value={formatCurrency(summary.carryOutStock)} valueClass={summary.carryOutStock > 0.005 ? 'text-red-400' : undefined} />
           <Metric label="Verlusttopf allgemein" value={formatCurrency(summary.carryOutOther)} valueClass={summary.carryOutOther > 0.005 ? 'text-red-400' : undefined} />
         </div>
@@ -339,7 +353,7 @@ export default function TaxesTab({ holdings, allPortfolios, currentPortfolioId, 
             <thead>
               <tr className="text-[10px] uppercase tracking-[0.12em] text-theme-muted">
                 <th className="px-5 py-2 text-left font-medium">Depot</th>
-                <th className="px-3 py-2 text-right font-medium" title="Gewinne, Dividenden und Zinsen nach Verrechnung mit Verlusten">Erträge</th>
+                <th className="px-3 py-2 text-right font-medium" title="Gewinne, Dividenden, Zinsen und Vorabpauschale nach Verrechnung mit Verlusten">Erträge</th>
                 <th className="px-3 py-2 text-right font-medium">Freistellung</th>
                 <th className="px-3 py-2 text-right font-medium">Genutzt</th>
                 <th className="px-3 py-2 text-right font-medium">Noch frei</th>
@@ -386,6 +400,8 @@ export default function TaxesTab({ holdings, allPortfolios, currentPortfolioId, 
                           <DepotBreakdown
                             row={row}
                             sales={yearSales.filter(sale => sale.portfolioId === depot.id)}
+                            advances={yearAdvances.filter(advance => advance.portfolioId === depot.id)}
+                            foreignTaxCredit={result.foreignTaxCredit}
                             formatCurrency={formatCurrency}
                           />
                         </td>
@@ -401,6 +417,12 @@ export default function TaxesTab({ holdings, allPortfolios, currentPortfolioId, 
           <p className="flex items-start gap-1.5 border-t border-theme px-5 py-2.5 text-[11px] text-amber-400">
             <ExclamationTriangleIcon className="mt-px h-3.5 w-3.5 shrink-0" />
             Bei {incomplete} {incomplete === 1 ? 'Verkauf fehlt' : 'Verkäufen fehlt'} der Kauf oder der Einstand in den Buchungen. Der Gewinn dazu ist nicht oder nur teilweise enthalten.
+          </p>
+        )}
+        {advancesWithoutPrice > 0 && (
+          <p className="flex items-start gap-1.5 border-t border-theme px-5 py-2.5 text-[11px] text-amber-400">
+            <ExclamationTriangleIcon className="mt-px h-3.5 w-3.5 shrink-0" />
+            Für {advancesWithoutPrice} Fonds fehlt uns der Kurs zum Jahreswechsel. Die Vorabpauschale dazu ist nicht enthalten.
           </p>
         )}
       </div>
@@ -559,8 +581,17 @@ export default function TaxesTab({ holdings, allPortfolios, currentPortfolioId, 
         </p>
         <p>
           Verkäufe nach FIFO je Depot, wie es die Banken tun. Aktienverluste verrechnen wir nur mit Aktiengewinnen, alle anderen Verluste mit allem. Bei Aktien-ETFs und
-          Aktienfonds sind 30 % steuerfrei (Teilfreistellung), Aktien aus der Zeit vor 2009 ganz. Dividenden zählen brutto vor Quellensteuer. Verlusttöpfe laufen ins nächste
-          Jahr weiter, als hättest du keine Verlustbescheinigung beantragt. Nicht enthalten sind die Vorabpauschale, die Anrechnung der Quellensteuer und Mischfonds.
+          Aktienfonds sind 30 % steuerfrei (Teilfreistellung), bei Immobilien-ETFs nichts, Aktien aus der Zeit vor 2009 ganz. Verlusttöpfe laufen ins nächste Jahr weiter, als
+          hättest du keine Verlustbescheinigung beantragt.
+        </p>
+        <p className="mt-2">
+          Die Vorabpauschale thesaurierender Fonds rechnen wir selbst aus Kurs und Basiszins, weil die Bank dazu nur die Steuer bucht und bei ausreichendem Freistellungsauftrag
+          gar nichts. Sie zählt am Jahresanfang für das Vorjahr und mindert später den Gewinn beim Verkauf. Zieht die Bank bei einem Verkauf Steuer ab, richten wir Gewinn und
+          Verlusttopf daran aus, etwa wenn steuerfreie Ausschüttungen den Einstand gesenkt haben oder der Einstand übertragener Stücke fehlt.
+        </p>
+        <p className="mt-2">
+          Dividenden zählen brutto vor Quellensteuer und verbrauchen den Freibetrag in voller Höhe. Ausländische Quellensteuer rechnen wir bis 15 % auf die geschätzte Steuer
+          an. Nicht enthalten sind Mischfonds und offene Immobilienfonds mit ihrer eigenen Teilfreistellung.
         </p>
         {data.classes.length > 0 && (
           <p className="mt-2">
@@ -574,7 +605,20 @@ export default function TaxesTab({ holdings, allPortfolios, currentPortfolioId, 
   )
 }
 
-function DepotBreakdown({ row, sales, formatCurrency }: { row: DepotTaxYear; sales: TaxReportSale[]; formatCurrency: (v: number) => string }) {
+function DepotBreakdown({
+  row,
+  sales,
+  advances,
+  foreignTaxCredit,
+  formatCurrency,
+}: {
+  row: DepotTaxYear
+  sales: TaxReportSale[]
+  advances: TaxReportAdvance[]
+  foreignTaxCredit: number
+  formatCurrency: (v: number) => string
+}) {
+  const bankAdjust = row.bankAdjustStock + row.bankAdjustOther
   const lines: Array<[string, number, string?]> = [
     ['Aktiengewinne', row.stockGains],
     ['Aktienverluste', -row.stockLosses],
@@ -582,8 +626,10 @@ function DepotBreakdown({ row, sales, formatCurrency }: { row: DepotTaxYear; sal
     ['Andere Verluste', -row.otherLosses],
     ['Dividenden und Ausschüttungen', row.dividends],
     ['Zinsen', row.interest],
+    [`Vorabpauschale für ${row.year - 1}`, row.advanceLumpSum],
     ['Verlusttopf Aktien aus dem Vorjahr', -row.carryInStock],
     ['Verlusttopf allgemein aus dem Vorjahr', -row.carryInOther],
+    ['Abgleich mit den Steuerabzügen der Bank', bankAdjust],
   ]
   const free: Array<[string, number]> = [
     ['Teilfreistellung', row.exempted],
@@ -610,7 +656,44 @@ function DepotBreakdown({ row, sales, formatCurrency }: { row: DepotTaxYear; sal
               <dd>{formatCurrency(value)}</dd>
             </div>
           ))}
+          {row.foreignTax > 0.005 && (
+            <div className="flex justify-between gap-3 tabular-nums text-theme-muted">
+              <dt>Ausländische Quellensteuer{foreignTaxCredit > 0.005 ? `, mindert die Steuer um ${formatCurrency(foreignTaxCredit)}` : ''}</dt>
+              <dd>{formatCurrency(row.foreignTax)}</dd>
+            </div>
+          )}
         </dl>
+        {Math.abs(bankAdjust) > 0.005 && (
+          <p className="mt-2 text-[11px] leading-relaxed text-theme-muted">
+            Abgleich: Die Bank hat bei Verkäufen {bankAdjust > 0 ? 'mehr' : 'weniger'} versteuert, als sich aus deinen Buchungen ergibt, zum Beispiel weil ihr Verlusttopf{' '}
+            {bankAdjust > 0 ? 'kleiner' : 'größer'} war oder ein Einstand anders lag. Wir übernehmen ihren Stand.
+          </p>
+        )}
+        {advances.length > 0 && (
+          <div className="mt-4">
+            <p className="mb-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-theme-muted">Vorabpauschale für {row.year - 1}</p>
+            <div className="space-y-1">
+              {advances.map(advance => (
+                <div key={`${advance.symbol}-${advance.forYear}`} className="flex items-center justify-between gap-3 tabular-nums">
+                  <p className="min-w-0 truncate text-theme-secondary">{advance.name}</p>
+                  {advance.amount === null || advance.taxable === null ? (
+                    <p className="shrink-0 text-amber-400">Kurs fehlt</p>
+                  ) : (
+                    <div className="shrink-0 text-right">
+                      <p className="text-theme-primary">{formatCurrency(advance.taxable)}</p>
+                      {Math.abs(advance.amount - advance.taxable) > 0.005 && (
+                        <p className="text-[10px] text-theme-muted">vor Teilfreistellung {formatCurrency(advance.amount)}</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-[11px] leading-relaxed text-theme-muted">
+              Selbst gerechnet aus dem Kurs zum Jahreswechsel und dem Basiszins. Die Bank bucht dazu im Januar nur die Steuer.
+            </p>
+          </div>
+        )}
       </div>
       <div>
         <p className="mb-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-theme-muted">Verkäufe ({sales.length})</p>
@@ -630,12 +713,13 @@ function DepotBreakdown({ row, sales, formatCurrency }: { row: DepotTaxYear; sal
                   {sale.gain === null ? (
                     <p className="text-amber-400">Einstand fehlt</p>
                   ) : (
-                    <>
-                      <p className={sale.gain >= 0 ? 'text-emerald-400' : 'text-red-400'}>{`${sale.gain > 0 ? '+' : ''}${formatCurrency(sale.gain)}`}</p>
-                      {sale.taxableGain !== null && Math.abs(sale.taxableGain - sale.gain) > 0.005 && (
-                        <p className="text-[10px] text-theme-muted">steuerlich {formatCurrency(sale.taxableGain)}</p>
-                      )}
-                    </>
+                    <p className={sale.gain >= 0 ? 'text-emerald-400' : 'text-red-400'}>{`${sale.gain > 0 ? '+' : ''}${formatCurrency(sale.gain)}`}</p>
+                  )}
+                  {sale.taxableGain !== null && (sale.gain === null || Math.abs(sale.taxableGain - sale.gain) > 0.005) && (
+                    <p className="text-[10px] text-theme-muted">
+                      steuerlich {formatCurrency(sale.taxableGain)}
+                      {sale.bankAligned ? ' laut Steuerabzug der Bank' : ''}
+                    </p>
                   )}
                 </div>
               </div>
@@ -652,7 +736,7 @@ function Metric({ label, value, valueClass, hint }: { label: string; value: stri
     <div className="min-w-0">
       <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-theme-muted">{label}</p>
       <p className={`mt-1 truncate text-[15px] font-semibold tabular-nums ${valueClass ?? 'text-theme-primary'}`}>{value}</p>
-      {hint && <p className="mt-0.5 truncate text-[10px] text-theme-muted">{hint}</p>}
+      {hint && <p className="mt-0.5 text-[10px] leading-snug text-theme-muted">{hint}</p>}
     </div>
   )
 }
