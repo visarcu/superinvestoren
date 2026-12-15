@@ -154,8 +154,18 @@ const COMPANY_RULES: CompanyRule[] = [
   { ticker: 'SPX', names: ['S&P[\\s-]?500'] },
   { ticker: 'QQQ', names: ['Nasdaq[\\s-]?100'] },
   { ticker: 'DAX', names: ['DAX'] },
-  // "DOW JONES--" und "Dow Jones Newswires" nennen die Agentur, nicht den Index
-  { ticker: 'DJI', exact: ['Dow Jones'], bare: ['DJIA'], notBefore: '\\)?\\s?--|[\\s-]Newswires' },
+  // "Dow Jones" meint nicht immer den Index: die Agentur ("DOW JONES--", "Dow Jones
+  // Newswires", "Dow Jones Market Data"), den Verlag als Arbeitgeber oder Sparte
+  // ("... at Dow Jones, says", "Dow Jones segment"), den Indexanbieter ("S&P Dow
+  // Jones Indices"), die Kolumnistin "Mrs. Dow Jones" und andere Indizes und Fonds
+  // mit dem Namen ("Dow Jones Internet", "Dow Jones Transportation Average").
+  // "at Dow Jones" gilt nur vor einem Satzzeichen als Arbeitgeber ("a look at Dow
+  // Jones futures" bleibt Index), und "bei Dow Jones und S&P 500" meint den Index.
+  {
+    ticker: 'DJI', exact: ['Dow Jones'], bare: ['DJIA'],
+    notAfter: 'S&P[\\s-]|Mrs\\.\\s|(?<![\\p{L}\\p{N}])at\\s(?=Dow[\\s-]+Jones(?:[,.;:]|\\s*$))',
+    notBefore: '\\)?\\s?--|[\\s-](?:Newswires|Market Data|segment|Internet|International|REIT|Best-in-Class|Transportation)',
+  },
 ]
 
 // Wortgrenzen, die auch Umlaute und Ziffern kennen (\b kennt nur ASCII)
