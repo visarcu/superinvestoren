@@ -191,6 +191,52 @@ export function sanitizeSort(input: unknown): FinderSort {
   return { key, dir }
 }
 
+// ── Filter im Link ──────────────────────────────────────────────────────────
+// /analyse/finder?sector=Technology&industry=Semiconductors&peMax=25&sort=dividendYield&dir=desc
+// Branchen stehen als wiederholter Parameter, weil manche Namen Kommas enthalten.
+
+/** Suchteil eines Finder-Links (ohne "?"); leer ohne Filter und mit Standard-Sortierung */
+export function finderSearchParams(filters: FinderFilters, sort: FinderSort = DEFAULT_SORT): string {
+  const params = new URLSearchParams()
+  if (filters.sector) params.set('sector', filters.sector)
+  for (const industry of filters.industries ?? []) params.append('industry', industry)
+  if (filters.country) params.set('country', filters.country)
+  if (filters.exchange) params.set('exchange', filters.exchange)
+  if (filters.nameContains) params.set('name', filters.nameContains)
+  for (const key of METRIC_KEYS) {
+    for (const bound of ['Min', 'Max'] as const) {
+      const value = filters[`${key}${bound}`]
+      if (value != null) params.set(`${key}${bound}`, String(value))
+    }
+  }
+  if (sort.key !== DEFAULT_SORT.key || sort.dir !== DEFAULT_SORT.dir) {
+    params.set('sort', sort.key)
+    params.set('dir', sort.dir)
+  }
+  return params.toString()
+}
+
+/** Gegenstück zu finderSearchParams. Die Werte laufen durch dieselbe Prüfung wie jede andere Eingabe. */
+export function filtersFromSearchParams(params: URLSearchParams): { filters: FinderFilters; sort: FinderSort } {
+  const raw: Record<string, unknown> = {
+    sector: params.get('sector') ?? undefined,
+    industries: params.getAll('industry'),
+    country: params.get('country') ?? undefined,
+    exchange: params.get('exchange') ?? undefined,
+    nameContains: params.get('name') ?? undefined,
+  }
+  for (const key of METRIC_KEYS) {
+    for (const bound of ['Min', 'Max'] as const) {
+      const text = params.get(`${key}${bound}`)
+      if (text != null && text.trim() !== '') raw[`${key}${bound}`] = Number(text)
+    }
+  }
+  return {
+    filters: sanitizeFilters(raw),
+    sort: params.has('sort') ? sanitizeSort({ key: params.get('sort'), dir: params.get('dir') }) : DEFAULT_SORT,
+  }
+}
+
 // ── Zeile der Trefferliste ──────────────────────────────────────────────────
 
 export interface LiveQuote {

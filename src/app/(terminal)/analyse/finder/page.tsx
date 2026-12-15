@@ -16,6 +16,8 @@ import {
   DEFAULT_SORT,
   FINDER_METRICS,
   FINDER_SECTORS,
+  filtersFromSearchParams,
+  finderSearchParams,
   hasAnyFilter,
   metricDef,
   sectorLabel,
@@ -215,6 +217,7 @@ export default function StockFinderPage() {
     if (!hasAnyFilter(nextFilters)) {
       setResult(null)
       setPhase('idle')
+      if (window.location.search) window.history.replaceState(window.history.state, '', window.location.pathname)
       return
     }
     setPhase('loading')
@@ -224,6 +227,9 @@ export default function StockFinderPage() {
       // Die Marken zeigen, was wirklich angewendet wurde, nicht was angefragt war
       setFilters(data.filters)
       setResult(data)
+      // Die Suche steht im Link: Neu laden und Weitergeben behalten die Filter
+      const search = finderSearchParams(data.filters, nextSort)
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${search ? `?${search}` : ''}`)
       setMeta({ universe: data.universe, minMarketCap: data.minMarketCap, asOf: data.asOf })
       setPhase('ready')
     } catch (err) {
@@ -233,6 +239,12 @@ export default function StockFinderPage() {
       setPhase('idle')
     }
   }, [fetchPage])
+
+  // Filter aus dem Link, zum Beispiel aus einer Antwort der Finclue AI
+  useEffect(() => {
+    const fromLink = filtersFromSearchParams(new URLSearchParams(window.location.search))
+    if (hasAnyFilter(fromLink.filters)) runSearch(fromLink.filters, fromLink.sort)
+  }, [runSearch])
 
   const submitQuery = useCallback(async () => {
     const text = query.trim()
