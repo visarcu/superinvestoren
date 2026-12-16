@@ -164,7 +164,8 @@ export async function GET(request: NextRequest) {
           call_time: parseCallTime(r.time),
           market_cap: parseMarketCap(r.marketCap),
           is_upcoming: isUpcoming,
-          confirmed: true,
+          // confirmed bewusst nicht setzen: sonst tauchen überholte Termine, die
+          // NASDAQ noch listet, bis zur Markierung am Ende wieder auf.
           source: 'nasdaq-public',
           updated_at: nowIso,
         }

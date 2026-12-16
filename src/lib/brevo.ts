@@ -7,6 +7,7 @@
 // Rate-Limit und läuft in Sekunden durch.
 
 const BREVO_IMPORT_URL = 'https://api.brevo.com/v3/contacts/import'
+const BREVO_CONTACTS_URL = 'https://api.brevo.com/v3/contacts'
 const CHUNK_SIZE = 1000 // Kontakte pro Import-Request (Brevo-Body-Limit ~8 MB)
 
 export interface BrevoContact {
@@ -66,4 +67,24 @@ export async function syncContactsToBrevo(
   }
 
   return { ok: errors.length === 0, imported, chunks, errors }
+}
+
+/**
+ * Entfernt einen Kontakt ganz aus Brevo (Kontolöschung, Newsletter-Abmeldung).
+ * true = entfernt oder dort nie vorhanden. Wirft nie: Eine Störung bei Brevo darf
+ * weder Löschung noch Abmeldung aufhalten, der Aufrufer meldet sie nur.
+ */
+export async function deleteBrevoContact(email: string): Promise<boolean> {
+  const apiKey = process.env.BREVO_API_KEY
+  if (!apiKey) return true
+  try {
+    const res = await fetch(`${BREVO_CONTACTS_URL}/${encodeURIComponent(email)}?identifierType=email_id`, {
+      method: 'DELETE',
+      headers: { 'api-key': apiKey, accept: 'application/json' },
+      signal: AbortSignal.timeout(8000),
+    })
+    return res.ok || res.status === 404
+  } catch {
+    return false
+  }
 }

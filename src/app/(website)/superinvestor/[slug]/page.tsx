@@ -7,6 +7,8 @@ import { notFound } from 'next/navigation'
 import holdingsHistory from '@/data/holdings'
 import { investorNames, splitInvestorName } from '@/data/investorNames'
 import { formatIsoDate, formatUsdCompact } from '@/lib/displayFormat'
+import { isAiOpen } from '@/lib/ai/config'
+import { investorSuggestions } from '@/lib/ai/investorSuggestions'
 import { buildInvestorQuarterSummary } from '@/lib/investorQuarterSummary'
 import { buildSkylineInvestor } from '@/lib/skylineInvestor'
 import InvestorQuarterSummary from '@/components/superinvestor/InvestorQuarterSummary'
@@ -65,6 +67,7 @@ export default function InvestorPage({ params }: Props) {
       params={params}
       snapshots={snapshots}
       summary={summary ? <InvestorQuarterSummary name={name} summary={summary} /> : null}
+      ai={{ suggestions: investorSuggestions(name, summary), offen: isAiOpen() }}
       skyline={buildSkylineInvestor(params.slug, snapshots.map(s => s.data))}
     />
   )

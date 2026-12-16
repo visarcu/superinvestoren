@@ -16,6 +16,7 @@ import type { DepotData } from '../depot/access'
 import { companySymbol, loadTheme, MAGNIFICENT_7, THEMES, THEME_IDS, type Theme, type ThemeId } from '../depot/themes'
 import { berlinIsoDay, defineTool, germanDate, ToolError, type ToolContext } from './base'
 import { DEPOT_PROP, depotSchema, depotSource, eur, pct, priceNote, staleNotes } from './depot'
+import { sharedWithInvestor } from './investors'
 import { symbolSchema } from './market'
 
 // ── Rendite und Risiko ──────────────────────────────────────────────────────
@@ -416,14 +417,29 @@ export const depotTermine = defineTool({
 
 export const depotSuperinvestoren = defineTool({
   name: 'depot_superinvestoren',
-  description: 'Welche Superinvestoren dieselben Aktien halten wie der Nutzer und was sie im letzten Quartal damit gemacht haben (13F).',
-  schema: z.object({ depot: depotSchema }),
-  inputSchema: { type: 'object', properties: { depot: DEPOT_PROP }, additionalProperties: false },
-  label: () => 'Mit Superinvestoren vergleichen',
-  async run({ depot }, ctx) {
+  description: 'Welche Superinvestoren dieselben Aktien halten wie der Nutzer und was sie im letzten Quartal damit gemacht haben (13F). Mit investor: nur die gemeinsamen Aktien mit diesem Investor.',
+  schema: z.object({ depot: depotSchema, investor: z.string().trim().min(2).max(60).optional() }),
+  inputSchema: { type: 'object', properties: { depot: DEPOT_PROP, investor: { type: 'string', description: 'Name eines Superinvestors, z. B. Buffett' } }, additionalProperties: false },
+  label: i => (i.investor ? `Mit ${i.investor} vergleichen` : 'Mit Superinvestoren vergleichen'),
+  async run({ depot, investor }, ctx) {
     const d = await ctx.depot.load(depot)
     const stocks = d.positions.filter(p => p.art.art === 'Aktie' && p.value > 0)
     if (stocks.length === 0) throw new ToolError(`Im Depot "${d.label}" sind keine Einzelaktien.`)
+    if (investor) {
+      const shared = await sharedWithInvestor(investor, stocks.map(p => p.symbol))
+      const total = d.stockValue
+      const list = stocks.flatMap(p => {
+        const s = shared.bySymbol.get(p.symbol.toUpperCase())
+        return s ? [{ symbol: p.symbol, name: p.name, eigener_anteil_am_depot_prozent: round((p.value / total) * 100, 1), anteil_beim_investor_prozent: s.anteil_prozent, letztes_quartal: s.letztes_quartal, veraenderung_stueck_prozent: s.veraenderung_stueck_prozent }] : []
+      })
+      return {
+        data: {
+          depot: d.label, investor: shared.investor, quartal: shared.quartal, einzelaktien: stocks.length, gemeinsame_aktien: list.length, liste: list,
+          hinweise: ['ETFs sind nicht durchgerechnet, gezählt sind nur Einzelaktien.', '13F-Meldungen zeigen nur US-gelistete Aktien zum Quartalsende, sie kommen bis zu 45 Tage später. Gründe nennen sie nicht.'],
+        },
+        sources: [{ label: `Dein Depot (${d.label})` }, shared.source],
+      }
+    }
     const { getSuperinvestorActivity } = await import('@/lib/superinvestorMatch')
     const activity = getSuperinvestorActivity(stocks.map(p => p.symbol))
     const perStock = stocks.map(p => ({ p, a: activity[p.symbol.toUpperCase()] })).filter(x => x.a && x.a.count > 0)

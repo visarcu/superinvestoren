@@ -75,7 +75,7 @@ module.exports = {
         4.5: '1.125rem',
       },
       fontFamily: {
-        sans: ['Inter', 'Poppins', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
         orbitron: ['Orbitron', 'sans-serif'],
       },
     },

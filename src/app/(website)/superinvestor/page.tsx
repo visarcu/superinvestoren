@@ -4,6 +4,7 @@
 import type { Metadata } from 'next'
 import highlights from '@/data/homepageHighlights.json'
 import { investors } from '@/data/investors'
+import { isAiOpen } from '@/lib/ai/config'
 import { buildOverviewData } from '@/lib/superinvestorOverview'
 import SuperinvestorOverviewClient, { type SeasonHighlights } from './OverviewClient'
 
@@ -29,5 +30,5 @@ const season: SeasonHighlights = {
 }
 
 export default function SuperinvestorOverviewPage() {
-  return <SuperinvestorOverviewClient data={buildOverviewData()} season={season} />
+  return <SuperinvestorOverviewClient data={buildOverviewData()} season={season} aiOffen={isAiOpen()} />
 }

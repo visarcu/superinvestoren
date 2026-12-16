@@ -157,7 +157,6 @@ async function processDay(date: string, dryRun: boolean): Promise<{ rows: number
         call_time: callTime,
         market_cap: marketCap,
         is_upcoming: isUpcoming,
-        confirmed: true,
         source: 'nasdaq-public',
         updated_at: nowIso,
       }, { onConflict: 'ticker,date' })

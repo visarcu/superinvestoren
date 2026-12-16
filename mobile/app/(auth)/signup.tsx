@@ -24,6 +24,34 @@ const STEPS = [
   'Depot im Blick behalten',
 ];
 
+const BASE_URL = 'https://finclue.de';
+const VERIFICATION_TIMEOUT_MS = 12000;
+
+/**
+ * Finclues eigene Bestätigungsmail (Website: src/lib/emailVerification.ts).
+ * Supabase bestätigt Konten bei der Registrierung selbst und verschickt keine
+ * Mail. Die Route verlangt das Token der frischen Sitzung und schreibt nur an
+ * die Adresse dieses Kontos. true heißt: Die Mail ist wirklich rausgegangen.
+ */
+async function sendVerificationMail(accessToken: string): Promise<boolean> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), VERIFICATION_TIMEOUT_MS);
+  try {
+    const res = await fetch(`${BASE_URL}/api/auth/send-verification`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${accessToken}` },
+      signal: controller.signal,
+    });
+    if (!res.ok) return false;
+    const body = await res.json().catch(() => null);
+    return body?.status === 'sent';
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export default function SignupScreen() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -55,7 +83,7 @@ export default function SignupScreen() {
 
     setLoading(true);
     try {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
@@ -67,12 +95,17 @@ export default function SignupScreen() {
       });
       if (error) throw error;
 
-      // Supabase erzwingt die Bestätigung nicht — der Login funktioniert
-      // sofort. Die E-Mail ist trotzdem wichtig, sonst greift z. B. das
-      // Zurücksetzen des Passworts nicht.
+      // Supabase erzwingt die Bestätigung nicht, die Anmeldung geht sofort.
+      // Die Bestätigungsmail kommt von Finclue und ist freiwillig. Der Text
+      // nennt sie nur, wenn der Server den Versand gemeldet hat.
+      const accessToken = data.session?.access_token;
+      const mailSent = accessToken ? await sendVerificationMail(accessToken) : false;
+
       Alert.alert(
         'Konto erstellt',
-        'Du kannst dich direkt anmelden. Wir haben dir außerdem eine Bestätigungsmail geschickt.',
+        mailSent
+          ? 'Du kannst dich direkt anmelden. Wir haben dir außerdem eine Bestätigungsmail geschickt.'
+          : 'Du kannst dich direkt anmelden. Die Bestätigungsmail konnten wir gerade nicht senden. Du kannst sie später auf finclue.de in deinem Profil anfordern.',
         [{ text: 'Zur Anmeldung', onPress: () => router.replace('/(auth)/login') }],
       );
     } catch (err: any) {

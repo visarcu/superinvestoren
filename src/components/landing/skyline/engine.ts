@@ -532,6 +532,26 @@ export interface SkylineOptions {
   onInteract?: () => void
 }
 
+/**
+ * Regie von außen, etwa aus dem Scroll-Fortschritt einer Seite: Gesetzte Werte ersetzen die
+ * übliche Ansicht, solange `view` an der Szene hängt. Das leichte Schwenken und der Zeiger
+ * wirken weiter obendrauf. Während des Einstiegs (playIntro) bleibt die Regie außen vor.
+ */
+export interface SkylineView {
+  /** Blickrichtung um die Hochachse und Neigung (Bogenmaß) */
+  yaw?: number
+  pitch?: number
+  /** Faktor auf den Abstand, den die Kamera von selbst wählt (1 = unverändert, kleiner = näher) */
+  dist?: number
+  /** Versatz der Stadtmitte im Bild (-1 bis 1); shiftX wirkt nur auf breiten Bildschirmen */
+  shiftX?: number
+  shiftY?: number
+  /** 1 = Abend, 0 = Tag, dazwischen wird überblendet */
+  night?: number
+  /** Sichtbarkeit der Schilder (0 oder 1) */
+  labels?: number
+}
+
 export class Skyline {
   /** false, wenn der Browser kein WebGL 2 hat: dann zeichnet die Klasse nichts */
   readonly ok: boolean
@@ -542,6 +562,8 @@ export class Skyline {
   onFrame: (() => void) | null = null
   /** Oberkante des Umriss-Turms auf dem freien Feld */
   ghostTop = 0
+  /** Regie von außen (siehe SkylineView); null = die Szene führt die Kamera selbst */
+  view: SkylineView | null = null
 
   private o: Required<Omit<SkylineOptions, 'onHover' | 'onClick' | 'onInteract' | 'fitBox'>> & Pick<SkylineOptions, 'onHover' | 'onClick' | 'onInteract' | 'fitBox'>
   private gl!: WebGL2RenderingContext
@@ -908,6 +930,8 @@ export class Skyline {
     }
     this.nightAmt += (this.night - this.nightAmt) * (1 - Math.exp(-dt * 3.2))
     if (Math.abs(this.night - this.nightAmt) < 0.002) this.nightAmt = this.night
+    const v = this.intro ? null : this.view
+    if (v?.night !== undefined) this.nightAmt = clamp(v.night, 0, 1)
     this.pal = mixPal(this.nightAmt)
 
     // Kamera: Abstand so wählen, dass Höhe und Breite der Stadt ins Bild passen.
@@ -916,8 +940,8 @@ export class Skyline {
     const fov = this.o.fov * DEG
     this.tall += (smooth(8, 15, hMax) - this.tall) * (1 - Math.exp(-dt * 2))
     // Auf schmalen Laptops rückt die Stadt etwas weiter nach rechts, weg vom Text
-    const sX = this.wide ? this.o.shiftX + 0.06 * smooth(1.75, 1.45, asp) : 0
-    let sY = (this.wide ? this.o.shiftY : -0.3) - 0.2 * this.tall
+    const sX = this.wide ? (v?.shiftX ?? this.o.shiftX) + 0.06 * smooth(1.75, 1.45, asp) : 0
+    let sY = (v?.shiftY ?? (this.wide ? this.o.shiftY : -0.3)) - 0.2 * this.tall
     const above = (1 - sY) / 2 - (this.wide ? lerp(0.17, 0.13, this.tall) : 0.1)
     const availW = this.wide ? 1 - Math.abs(sX) * 1.15 : 0.94
     let viewH = Math.max((0.94 * hMax + 0.6) / above, (2.75 * rMax) / (availW * asp), 9)
@@ -975,6 +999,13 @@ export class Skyline {
       this.gridAmt = smooth(0.2, 0.7, u)
       this.labelAmt = u > 0.88 ? 1 : 0
       if (u >= 1) this.intro = null
+    }
+    if (v) {
+      // Schwenken und Zeiger stecken schon in yaw und pitch: nur der Grundwert wird ersetzt
+      if (v.yaw !== undefined) yaw += v.yaw - this.o.yaw
+      if (v.pitch !== undefined) pitch = clamp(pitch + v.pitch - this.o.pitch, 0.12, 1.45)
+      if (v.dist !== undefined) dist *= v.dist
+      if (v.labels !== undefined) this.labelAmt = v.labels
     }
     c.dist = dist
 

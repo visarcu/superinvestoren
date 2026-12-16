@@ -73,7 +73,7 @@ export function sharedAnswerKey(question: string, context: AiContext | null, mod
   if (!firstQuestion || mode !== 'standard' || text.length < 8 || text.length > 120 || PERSONAL.test(text)) return null
   // Auf der Depotseite ist im Zweifel das eigene Depot gemeint
   if (context?.depotId) return null
-  return createHash('sha256').update(`v2|${context?.symbol ?? ''}|${context?.depot ? 'd' : ''}|${text}`).digest('hex')
+  return createHash('sha256').update(`v3|${context?.symbol ?? ''}|${context?.investor ?? ''}|${context?.depot ? 'd' : ''}|${text}`).digest('hex')
 }
 
 export async function readSharedAnswer(key: string): Promise<{ content: string; payload: AiMessagePayload; model: string } | null> {

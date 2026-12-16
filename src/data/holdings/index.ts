@@ -895,6 +895,7 @@ import vulcanvalue_2025_Q4 from './vulcanvalue/2025-Q4.json'
 import vulcanvalue_2026_Q1 from './vulcanvalue/2026-Q1.json'
 import vulcanvalue_2026_Q2 from './vulcanvalue/2026-Q2.json'
 import vulcanvalue_2026_Q3 from './vulcanvalue/2026-Q3.json'
+import vulcanvalue_2026_Q4 from './vulcanvalue/2026-Q4.json'
 
 
 
@@ -990,6 +991,8 @@ import cunniff_2024_Q3 from './cunniff/2024-Q3.json'
 import cunniff_2024_Q4 from './cunniff/2024-Q4.json'
 import cunniff_2025_Q1 from './cunniff/2025-Q1.json'
 import cunniff_2025_Q2 from './cunniff/2025-Q2.json'
+import cunniff_2025_Q3 from './cunniff/2025-Q3.json'
+import cunniff_2025_Q4 from './cunniff/2025-Q4.json'
 
 //hawkins
 import hawkins_2024_Q2 from './hawkins/2024-Q2.json'
@@ -1078,6 +1081,7 @@ import spier_2025_Q4 from './spier/2025-Q4.json'
 import spier_2026_Q1 from './spier/2026-Q1.json'
 import spier_2026_Q2 from './spier/2026-Q2.json'
 import spier_2026_Q3 from './spier/2026-Q3.json'
+import spier_2026_Q4 from './spier/2026-Q4.json'
 
 //triplefrond
 import triplefrond_2024_Q2 from './triplefrond/2024-Q2.json'
@@ -1091,6 +1095,7 @@ import triplefrond_2025_Q4 from './triplefrond/2025-Q4.json'
 import triplefrond_2026_Q1 from './triplefrond/2026-Q1.json'
 import triplefrond_2026_Q2 from './triplefrond/2026-Q2.json'
 import triplefrond_2026_Q3 from './triplefrond/2026-Q3.json'
+import triplefrond_2026_Q4 from './triplefrond/2026-Q4.json'
 
 //ubben
 import ubben_2024_Q2 from './ubben/2024-Q2.json'
@@ -1172,7 +1177,8 @@ import greenbrier_2025_Q4 from './greenbrier/2025-Q4.json'
 
 import greenbrier_2026_Q1 from './greenbrier/2026-Q1.json'
 import greenbrier_2026_Q2 from './greenbrier/2026-Q2.json'
-//import greenbrier_2026_Q3 from './greenbrier/2026-Q3.json'
+import greenbrier_2026_Q3 from './greenbrier/2026-Q3.json'
+import greenbrier_2026_Q4 from './greenbrier/2026-Q4.json'
 
 //peltz
 import peltz_2024_Q2 from './peltz/2024-Q2.json'
@@ -2535,6 +2541,7 @@ const holdingsHistory: Record<string, Snapshot[]> = {
     { quarter: '2026-Q1', data: vulcanvalue_2026_Q1},
     { quarter: '2026-Q2', data: vulcanvalue_2026_Q2},
     { quarter: '2026-Q3', data: vulcanvalue_2026_Q3},
+    { quarter: '2026-Q4', data: vulcanvalue_2026_Q4},
    ],
 
    davis: [
@@ -2589,6 +2596,8 @@ const holdingsHistory: Record<string, Snapshot[]> = {
      {quarter: '2024-Q4', data: cunniff_2024_Q4},
      {quarter: '2025-Q1', data: cunniff_2025_Q1},
      {quarter: '2025-Q2', data: cunniff_2025_Q2},
+     {quarter: '2025-Q3', data: cunniff_2025_Q3},
+     {quarter: '2025-Q4', data: cunniff_2025_Q4},
       ],
 
    hawkins: [
@@ -2744,6 +2753,7 @@ const holdingsHistory: Record<string, Snapshot[]> = {
     { quarter: '2026-Q1', data: spier_2026_Q1},
     { quarter: '2026-Q2', data: spier_2026_Q2},
     { quarter: '2026-Q3', data: spier_2026_Q3},
+    { quarter: '2026-Q4', data: spier_2026_Q4},
    ],
 
    triplefrond: [
@@ -2758,6 +2768,7 @@ const holdingsHistory: Record<string, Snapshot[]> = {
     {quarter: '2026-Q1', data: triplefrond_2026_Q1},
     {quarter: '2026-Q2', data: triplefrond_2026_Q2},
     {quarter: '2026-Q3', data: triplefrond_2026_Q3},
+    {quarter: '2026-Q4', data: triplefrond_2026_Q4},
    ],
 
    ubben: [
@@ -2832,7 +2843,8 @@ const holdingsHistory: Record<string, Snapshot[]> = {
 
     {quarter: '2026-Q1', data: greenbrier_2026_Q1},
     {quarter: '2026-Q2', data: greenbrier_2026_Q2},
-   // {quarter: '2026-Q3', data: greenbrier_2026_Q3},
+    {quarter: '2026-Q3', data: greenbrier_2026_Q3},
+    {quarter: '2026-Q4', data: greenbrier_2026_Q4},
    ],
 
    peltz: [

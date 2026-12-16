@@ -3,9 +3,10 @@
 //
 // Quelle ist SecEarningsCalendar (NASDAQ + SEC, täglich von
 // /api/cron/ingest-earnings befüllt, Ist-Zahlen von sync-earnings-results).
-// Bis 2026-11-20 las diese Funktion die Prisma-Tabelle "EarningsCalendar",
-// die seit April 2026 nicht mehr befüllt wird; die Earnings-Mails sind
-// seitdem nicht mehr rausgegangen.
+// Vom 27.04. bis 20.11.2026 las diese Funktion über Prisma die Tabelle
+// "EarningsCalendar". Die Prisma-Verbindung kommt von Vercel aus nicht
+// zustande, deshalb fielen in dieser Zeit die Earnings-Benachrichtigungen aus
+// (die Tabelle selbst wurde zuletzt am 16.01.2026 beschrieben).
 //
 // Unsere Tabelle kennt nur US-Listings. Termine für alle anderen Symbole
 // (z.B. ALV.DE, ULVR.L) ergänzt FMP, damit europäische Positionen ihre

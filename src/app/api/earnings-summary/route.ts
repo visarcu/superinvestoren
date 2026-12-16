@@ -1,13 +1,10 @@
 // app/api/earnings-summary/route.ts
 import { NextRequest, NextResponse } from 'next/server'
-import OpenAI from 'openai'
+import type Anthropic from '@anthropic-ai/sdk'
 import { createClient } from '@supabase/supabase-js'
 import { getAiUser } from '@/lib/ai/auth'
-
-// OpenAI Client
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
-})
+import { getAnthropicClient } from '@/lib/ai/client'
+import { withoutDashes } from '@/lib/ai/webSearch'
 
 // Supabase Client mit Service Role Key (für Schreibrechte)
 const supabaseAdmin = createClient(
@@ -17,17 +14,25 @@ const supabaseAdmin = createClient(
 
 // Eine Generierung über ein vollständiges Transcript dauert ~35s (gemessen: META Q2 2026,
 // 60k Zeichen). Ohne diese Angabe greift der Vercel-Default von 15s und die Generierung
-// läuft in den Timeout, bevor OpenAI antwortet.
+// läuft in den Timeout, bevor das Modell antwortet.
 export const maxDuration = 120
 
-const MODEL = 'gpt-5-mini'
+// Bis Dezember 2026 gpt-5-mini. OpenAI hat das Modell abgeschaltet (404 model_not_found),
+// seit dem 25.11.2026 entstand keine neue Zusammenfassung mehr. Jetzt Claude wie der
+// Marktbericht und die Finclue AI.
+const MODEL = 'claude-sonnet-5-5'
 
 // Version-Tag für Prompt/Preprocessing. Wird zusammen mit dem Modell in der
-// `model`-Spalte gespeichert. Cached Summaries mit einem anderen Tag gelten als
+// `model`-Spalte gespeichert. Cached Summaries mit einer anderen Version gelten als
 // veraltet und werden neu generiert (v2: vollständiges Transcript statt der
-// ersten 10.000 Zeichen — davor fehlten die CFO-Zahlen komplett).
+// ersten 10.000 Zeichen, davor fehlten die CFO-Zahlen komplett). Ein Modellwechsel
+// allein macht fertige Zusammenfassungen nicht ungültig.
 const SUMMARY_VERSION = 'v2'
 const MODEL_TAG = `${MODEL}@${SUMMARY_VERSION}`
+
+function isCurrentVersion(model: string | null | undefined): boolean {
+  return !!model && model.endsWith(`@${SUMMARY_VERSION}`)
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -52,7 +57,7 @@ export async function POST(request: NextRequest) {
       .eq('quarter', quarter)
       .single()
 
-    if (cached && !fetchError && cached.model === MODEL_TAG) {
+    if (cached && !fetchError && isCurrentVersion(cached.model)) {
       console.log('✅ Returning cached summary from Supabase')
       return NextResponse.json({
         summary: cached.summary,
@@ -94,28 +99,50 @@ export async function POST(request: NextRequest) {
     console.log(`📄 Transcript: ${content.length} Zeichen → ${processedContent.length} Zeichen an das Modell`)
 
     // 3. Generate new summary with improved prompt
-    const completion = await openai.chat.completions.create({
-      model: MODEL,
-      messages: [
+    let summary: string
+    try {
+      const started = Date.now()
+      const message = await getAnthropicClient().messages.create(
         {
-          role: "system",
-          content: getImprovedSystemPrompt(ticker)
+          model: MODEL,
+          max_tokens: 4000,
+          system: getImprovedSystemPrompt(ticker),
+          output_config: { effort: 'low' },
+          messages: [
+            {
+              role: 'user',
+              content: `Erstelle eine Zusammenfassung für ${ticker} Q${quarter} ${year} Earnings Call:\n\n${processedContent}`
+            }
+          ],
         },
-        {
-          role: "user",
-          content: `Erstelle eine Zusammenfassung für ${ticker} Q${quarter} ${year} Earnings Call:\n\n${processedContent}`
-        }
-      ],
-      max_completion_tokens: 6000  // GPT-5 braucht mehr Tokens (Reasoning + Output)
-    })
-
-    const summary = completion.choices[0]?.message?.content
-
-    if (!summary) {
-      console.error('❌ No summary in response:', completion)
-      throw new Error('No summary generated')
+        // maxDuration der Route sind 120 s: ein Versuch mit Reserve für Datenbank und Antwort
+        { timeout: 100_000, maxRetries: 1 }
+      )
+      summary = normalizeSummary(
+        message.content
+          .filter((block): block is Anthropic.TextBlock => block.type === 'text')
+          .map(block => block.text)
+          .join('')
+      )
+      if (!summary || message.stop_reason !== 'end_turn') {
+        throw new Error(`unvollständige Antwort (${message.stop_reason})`)
+      }
+      console.log(`✅ Summary mit ${MODEL} in ${Math.round((Date.now() - started) / 1000)} s (${message.usage.input_tokens}/${message.usage.output_tokens} Tokens)`)
+    } catch (generationError) {
+      // Lieber die ältere Fassung zeigen als gar nichts
+      if (cached && !fetchError) {
+        console.error('⚠️ Generierung fehlgeschlagen, liefere ältere Fassung:', generationError)
+        return NextResponse.json({
+          summary: cached.summary,
+          cached: true,
+          source: 'database',
+          created_at: cached.created_at,
+          model: cached.model
+        })
+      }
+      throw generationError
     }
-    
+
     // 4. Post-processing: Validiere kritische Zahlen
     const validatedSummary = validateFinancialNumbers(summary, ticker)
     
@@ -157,13 +184,13 @@ export async function POST(request: NextRequest) {
     console.error('❌ Error in earnings-summary:', error)
     
     // Detaillierte Fehlerbehandlung
-    if (error.code === 'insufficient_quota') {
+    if (error.status === 429 || error.status === 529) {
       return NextResponse.json(
-        { error: 'OpenAI API Quota exceeded. Please check your billing.' },
-        { status: 429 }
+        { error: 'KI gerade ausgelastet, bitte gleich nochmal versuchen.' },
+        { status: 503 }
       )
     }
-    
+
     if (error.code === 'PGRST116') {
       return NextResponse.json(
         { error: 'Database configuration error. Please check Supabase setup.' },
@@ -223,8 +250,12 @@ Gesamtkosten/OpEx und CapEx, jeweils mit YoY-Veränderung]
 💡 FAZIT
 [Prägnante Einschätzung]
 
-WICHTIG: Lieber weniger Zahlen als falsche Zahlen — aber jede Zahl, die klar im Transcript
-steht, gehört auch in die Zusammenfassung.`
+WICHTIG: Lieber weniger Zahlen als falsche Zahlen, aber jede Zahl, die klar im Transcript
+steht, gehört auch in die Zusammenfassung.
+
+Antworte direkt mit dem Format oben, ohne Einleitung. Jede Sektion beginnt mit ihrer
+Emoji-Zeile, darunter Punkte mit •, zwischen den Sektionen genau eine Leerzeile und innerhalb
+einer Sektion keine. Kein Markdown (keine #, kein **), keine Gedankenstriche.`
 }
 
 // ✅ CONTENT PREPROCESSING
@@ -247,6 +278,19 @@ function preprocessTranscript(content: string, ticker: string): string {
     '\n\n[... Teil der Q&A-Session gekürzt ...]\n\n',
     text.substring(text.length - tailSize)
   ].join('')
+}
+
+// EarningsSummary.tsx trennt Sektionen an Leerzeilen und zeigt nur Zeilen mit •.
+// Markdown-Aufzählungen und Fettdruck des Modells werden darauf gebracht.
+function normalizeSummary(text: string): string {
+  return withoutDashes(
+    text
+      .replace(/\*\*/g, '')
+      .replace(/^#+\s*/gm, '')
+      .replace(/^\s*[-*]\s+/gm, '• ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim()
+  )
 }
 
 // ✅ POST-PROCESSING VALIDATION

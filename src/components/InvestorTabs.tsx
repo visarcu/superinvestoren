@@ -66,12 +66,14 @@ export default function InvestorTabs({
   holdings,
   buys,
   sells,
+  aiLabel = 'AI Chat',
 }: {
   tab: Tab
   onTabChange: (t: Tab) => void
   holdings: Position[]
   buys: HistoryGroup[]
   sells: HistoryGroup[]
+  aiLabel?: string
 }) {
   const [transactionFilter, setTransactionFilter] = useState<TransactionFilter>('all')
   const [showAll, setShowAll] = useState(false)
@@ -111,7 +113,7 @@ export default function InvestorTabs({
       },
       { 
         key: 'ai', 
-        label: 'AI Chat', 
+        label: aiLabel,
         icon: SparklesIcon,
         description: 'Intelligente Portfolio-Analyse'
       }

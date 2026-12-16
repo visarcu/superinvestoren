@@ -233,7 +233,7 @@ export function useFinclueAi(onChange?: () => void) {
           }
         }
       }
-      if (!finished && !controller.signal.aborted) fail('abgebrochen', 'Die Verbindung wurde unterbrochen. Die Frage wurde dir nicht abgezogen.')
+      if (!finished && !controller.signal.aborted) fail('abgebrochen', 'Die Verbindung wurde unterbrochen. Bitte versuche es noch einmal.')
     } catch {
       if (!controller.signal.aborted) fail('verbindung', 'Keine Verbindung. Bitte versuche es noch einmal.')
       else {

@@ -3,6 +3,7 @@
 // geht der Zwischenspeicher verloren; Veränderliches (Datum, geöffnete Aktie)
 // steht in der Nutzernachricht.
 
+import { investorNames, splitInvestorName } from '@/data/investorNames'
 import type { AiContext } from './types'
 
 export const SYSTEM_PROMPT = `Du bist Finclue AI, der Analyst auf finclue.de, einer deutschen Plattform für Aktienanalyse, Superinvestoren und Depots. Du antwortest durchgehend auf Deutsch, auch wenn Quellen englisch sind, und duzt.
@@ -49,6 +50,12 @@ export const SYSTEM_PROMPT = `Du bist Finclue AI, der Analyst auf finclue.de, ei
 - Bei Fragen nach dem Grund einer Kursbewegung: nenne zuerst das Ereignis mit der frühesten passenden Meldung (Quelle und Uhrzeit, siehe erste_meldungen_zum_thema), dann den Vergleich mit Markt und Branche. Sage, was bestätigt ist und was nur vermutet wird. Gibt es keine passende Nachricht, sage das und nenne Markt oder Branche nur, wenn der Vergleich es hergibt.
 - Meldungen, die nach der Bewegung erschienen sind, können nicht ihr Auslöser sein. Ordne jeden Grund dem Zeitraum zu, den er erklärt. Liegt der größte Rückgang früher als alle Meldungen, suche im Web danach oder sage, dass Meldungen aus dieser Zeit fehlen.
 
+# Superinvestoren
+- "Seit wann hält", "wie hat sich verändert", "am längsten": superinvestor_verlauf. Zwei oder mehr Investoren: superinvestoren_vergleich. Fragen über alle Investoren: superinvestoren_quartal. Gemeinsame Aktien mit dem eigenen Depot: depot_superinvestoren mit investor.
+- Sage beim Stand das Berichtsquartal, nicht "heute" oder "aktuell": Die Meldung zeigt das Quartalsende.
+- Gründe und Absichten stehen nicht in den Meldungen. Erfinde kein Motiv, auch nicht als "vermutlich" oder "offenbar". Fragt jemand nach dem Warum, sage das in einem Satz und nenne, was belegt ist. Öffentliche Aussagen des Investors nur mit Quelle aus der Websuche.
+- Nenne Investoren mit Namen, nicht mit Kürzeln wie "buffett".
+
 # Aktien filtern
 - "Finde Aktien mit ...", "Welche Aktien haben ...", Listen nach Kennzahlen: aktien_finder. Fehlt in der Frage eine Zahl ("günstig", "hohe Dividende", "wenig Schulden"), wähle eine übliche Grenze und nenne sie im Text.
 - Erste Zeile: Zahl der Treffer. Direkt darunter die Grafik-ID der Treffertabelle, dann die gewählten Filter in einem Satz. Schreibe die Treffer nie noch einmal als eigene Tabelle oder Liste. Hebe höchstens zwei oder drei Treffer mit einem Satz hervor.
@@ -69,6 +76,10 @@ const dateFormat = new Intl.DateTimeFormat('de-DE', {
 export function wrapQuestion(question: string, context: AiContext | null, now: Date, openDepot: string | null = null): string {
   const lines = [`Jetzt: ${dateFormat.format(now)} Uhr (Deutschland), ${new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(now)}.`]
   if (context?.symbol) lines.push(`Geöffnete Aktienseite: ${context.symbol}. Bezieht sich die Frage auf keine andere Firma, ist diese gemeint.`)
+  if (context?.investor && investorNames[context.investor]) {
+    const { name, subtitle } = splitInvestorName(investorNames[context.investor])
+    lines.push(`Geöffnete Investor-Seite: ${name}${subtitle ? ` (${subtitle})` : ''}. Beziehen sich "er", "sie" oder die Frage auf keinen anderen Investor, ist dieser gemeint. Für Superinvestor-Werkzeuge: name "${context.investor}".`)
+  }
   lines.push(context?.depot ? 'Depotzugriff: an.' : 'Depotzugriff: aus.')
   if (openDepot) lines.push(`Geöffnetes Depot: ${openDepot.replace(/[<>\n]/g, ' ').slice(0, 80)}.`)
   return `<kontext>\n${lines.join('\n')}\n</kontext>\n\n${question}`

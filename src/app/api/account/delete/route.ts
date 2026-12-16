@@ -4,6 +4,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import Stripe from 'stripe'
+import { deleteBrevoContact } from '@/lib/brevo'
 
 const supabaseService = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -100,6 +101,12 @@ export async function POST(request: NextRequest) {
         failures.push(table)
       }
     }
+  }
+
+  // Kontakt bei Brevo (Newsletter-Versand) ebenfalls löschen
+  if (email && !(await deleteBrevoContact(email.toLowerCase().trim()))) {
+    console.error('[account/delete] Brevo contact failed')
+    failures.push('brevo')
   }
 
   // 5) Auth-User zuletzt — löst den Cascade für alles Übrige aus.

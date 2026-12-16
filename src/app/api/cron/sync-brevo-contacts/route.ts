@@ -1,8 +1,9 @@
 // src/app/api/cron/sync-brevo-contacts/route.ts
-// Cron: synct alle registrierten Finclue-User + bestätigte Newsletter-Abonnenten
-// nach Brevo (in eine feste Liste). Idempotent — kann beliebig oft laufen:
-// neue User werden automatisch ergänzt, bestehende aktualisiert. Der erste Lauf
-// macht gleich ein Backfill aller Bestandsnutzer.
+// Cron: synct Konten mit Newsletter-Einwilligung und bestätigte Newsletter-
+// Abonnenten nach Brevo (in eine feste Liste). Wer nicht zugestimmt oder sich
+// abgemeldet hat, wird nicht übertragen (DSGVO Art. 6 Abs. 1 lit. a, siehe
+// Datenschutzerklärung). Idempotent, kann beliebig oft laufen. Entfernt wird ein
+// Kontakt bei Abmeldung und Kontolöschung (deleteBrevoContact).
 //
 // Benötigte Env-Vars:
 //   BREVO_API_KEY  — API v3 Key aus Brevo (SMTP & API → API Keys)
@@ -51,7 +52,22 @@ export async function GET(request: Request) {
     // Dedupe per E-Mail — Account-User und Newsletter-Abonnenten können sich überschneiden
     const byEmail = new Map<string, BrevoContact>()
 
-    // 1) Alle Auth-User paginiert laden
+    // Abmeldungen gehen vor: Das Häkchen aus der Registrierung bleibt im Konto
+    // stehen, auch wenn sich jemand später abmeldet.
+    const unsubscribed = new Set<string>()
+    for (let from = 0; ; from += 1000) {
+      const { data: rows, error: unsubError } = await supabase
+        .from('newsletter_subscribers')
+        .select('email')
+        .eq('status', 'unsubscribed')
+        .order('email', { ascending: true })
+        .range(from, from + 999)
+      if (unsubError) throw unsubError
+      for (const row of rows || []) unsubscribed.add((row.email || '').toLowerCase().trim())
+      if (!rows || rows.length < 1000) break
+    }
+
+    // 1) Auth-User paginiert laden, nur mit Newsletter-Einwilligung übernehmen
     const perPage = 1000
     let page = 1
     while (true) {
@@ -63,11 +79,12 @@ export async function GET(request: Request) {
         if (!u.email) continue
         const email = u.email.toLowerCase().trim()
         const meta = (u.user_metadata || {}) as { full_name?: string; newsletter_opt_in?: boolean }
+        if (meta.newsletter_opt_in !== true || unsubscribed.has(email)) continue
         byEmail.set(email, {
           email,
           attributes: {
             ...splitName(meta.full_name),
-            OPT_IN: meta.newsletter_opt_in === true, // Newsletter-Einwilligung als Segment-Flag
+            OPT_IN: true,
             QUELLE: 'account',
           },
         })

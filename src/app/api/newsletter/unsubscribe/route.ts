@@ -1,6 +1,7 @@
 // src/app/api/newsletter/unsubscribe/route.ts - FINALE PRODUKTIONS-VERSION
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin as supabase } from '@/lib/supabaseAdmin'
+import { deleteBrevoContact } from '@/lib/brevo'
 
 export async function POST(request: NextRequest) {
   try {
@@ -58,6 +59,8 @@ export async function POST(request: NextRequest) {
         { status: 500 }
       )
     }
+
+    if (!(await deleteBrevoContact(normalizedEmail))) console.error('[newsletter] Brevo contact not removed')
 
     return NextResponse.json({
       success: true,
@@ -130,6 +133,8 @@ export async function GET(request: NextRequest) {
         headers: { 'Content-Type': 'text/html' }
       })
     }
+
+    if (!(await deleteBrevoContact(normalizedEmail))) console.error('[newsletter] Brevo contact not removed')
 
     // Erfolgs-Seite
     return new Response(generateSuccessPage('Du wurdest erfolgreich vom Newsletter abgemeldet.'), {

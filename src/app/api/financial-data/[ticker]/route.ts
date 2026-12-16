@@ -98,6 +98,8 @@ function secPeriodKey(stmt: any): string | null {
 
 /** Ab dieser Abweichung der Umsatzkosten (in Anteilen vom Umsatz) gilt der SEC-Bruttogewinn als unbrauchbar */
 const MAX_COST_GAP = 0.05
+/** Passen die Kosten nicht, genügt eine Bruttomarge, die höchstens so weit von der FMP-Marge entfernt liegt */
+const MAX_MARGIN_GAP = 0.05
 
 const finite = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 
@@ -116,6 +118,15 @@ const finite = (v: unknown): number | null => (typeof v === 'number' && Number.i
  * mitzählt. Kleine Unterschiede sind Abgrenzung (Caterpillar 1,5 Punkte), die
  * falschen Fälle liegen ab 12 Punkten aufwärts. Ohne Vergleichswert von FMP
  * bleibt es beim SEC-Wert.
+ *
+ * Zweiter Weg über die Marge: Trägt die SEC für ein Jahr die später angepassten
+ * Zahlen (Danaher 2017 nach der Abspaltung von Envista: 15,5 statt 18,3 Mrd. $
+ * Umsatz), dann sind Umsatz und Kosten beide kleiner als bei FMP und der
+ * Kostenvergleich schlägt fehl. Der FMP-Bruttogewinn stünde neben dem SEC-Umsatz
+ * (65,9 % Marge, richtig sind 55,2 %). Deshalb passt der SEC-Bruttogewinn auch
+ * dann, wenn seine Marge (jede Quelle mit ihrem eigenen Umsatz) höchstens 5 Punkte
+ * von der FMP-Marge abweicht. Bei gleichem Umsatz sind beide Wege dieselbe Rechnung,
+ * UnitedHealth und die anderen bleiben also draußen.
  */
 function secGrossProfitFits(stmt: any, o: SecOverride): boolean {
   if (o.grossProfit === undefined) return false
@@ -125,8 +136,11 @@ function secGrossProfitFits(stmt: any, o: SecOverride): boolean {
   const fmpCost = fmpRevenue - fmpGross
   // FMP ohne Umsatzkosten (Bruttogewinn gleich Umsatz) taugt nicht als Maßstab
   if (fmpCost <= 0) return true
-  const secCost = (o.revenue ?? fmpRevenue) - o.grossProfit
-  return Math.abs(secCost - fmpCost) / fmpRevenue <= MAX_COST_GAP
+  const secRevenue = o.revenue ?? fmpRevenue
+  const secCost = secRevenue - o.grossProfit
+  if (Math.abs(secCost - fmpCost) / fmpRevenue <= MAX_COST_GAP) return true
+  if (secRevenue <= 0) return false
+  return Math.abs(o.grossProfit / secRevenue - fmpGross / fmpRevenue) <= MAX_MARGIN_GAP
 }
 
 async function getSecOverrides(

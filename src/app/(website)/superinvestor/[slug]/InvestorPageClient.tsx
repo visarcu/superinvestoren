@@ -30,6 +30,8 @@ import type { Snapshot } from '@/data/holdings'
 import { investorNames, splitInvestorName } from '@/data/investorNames'
 import { stocks } from '@/data/stocks'
 import InvestorTabs, { Tab } from '@/components/InvestorTabs'
+import InvestorAsk, { InvestorAiSignup, InvestorAiView } from '@/components/finclue-ai/InvestorAsk'
+import { useAiAccess } from '@/components/finclue-ai/useAiAccess'
 import LoadingSpinner from '@/components/LoadingSpinner'
 import PortfolioValueChart from '@/components/PortfolioValueChart'
 import InvestorAvatar from '@/components/InvestorAvatar'
@@ -614,12 +616,15 @@ type InvestorPageProps = {
   snapshots: Snapshot[]
   /** Serverseitig gerenderte Quartals-Zusammenfassung (SEO + Einstieg) */
   summary?: React.ReactNode
+  /** Frageleiste der Finclue AI */
+  ai: { suggestions: string[]; offen: boolean }
   /** Das Depot als Stadt über alle Meldungen (Skyline im Hero); null ohne Aktienpositionen */
   skyline: SkylineInvestor | null
 }
 
 // Main Component
-function InvestorPageContent({ params: { slug }, snapshots, summary, skyline }: InvestorPageProps) {
+function InvestorPageContent({ params: { slug }, snapshots, summary, ai, skyline }: InvestorPageProps) {
+  const aiAccess = useAiAccess()
   const router = useRouter()
   const { formatCurrency } = useCurrency()
   const titleFull = investorNames[slug] ?? slug
@@ -911,6 +916,10 @@ function InvestorPageContent({ params: { slug }, snapshots, summary, skyline }: 
       {/* Quartal in Worten und Zahlen (vom Server gerendert) */}
       <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
           {summary}
+
+          <div className="mt-6 empty:hidden">
+            <InvestorAsk slug={slug} name={mainName} suggestions={ai.suggestions} offen={ai.offen} />
+          </div>
       </div>
 
       {/* Main Content */}
@@ -929,6 +938,7 @@ function InvestorPageContent({ params: { slug }, snapshots, summary, skyline }: 
             holdings={holdings}
             buys={buysHistory}
             sells={sellsHistory}
+            aiLabel={aiAccess || ai.offen ? 'Finclue AI' : undefined}
           />
         </div>
 
@@ -1299,7 +1309,11 @@ function InvestorPageContent({ params: { slug }, snapshots, summary, skyline }: 
         {/* AI TAB */}
         {tab === 'ai' && (
           <div className="space-y-8 animate-in fade-in duration-500">
-            {!user || !user.isPremium ? (
+            {aiAccess ? (
+              <InvestorAiView slug={slug} name={mainName} suggestions={ai.suggestions} />
+            ) : ai.offen ? (
+              <InvestorAiSignup name={mainName} />
+            ) : !user || !user.isPremium ? (
               <AISneakPeak
                 investorSlug={slug}
                 investorName={mainName}

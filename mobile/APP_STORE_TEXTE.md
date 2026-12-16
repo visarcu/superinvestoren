@@ -1,6 +1,6 @@
-# App Store Connect: Texte für Finclue 1.0.0
+# App Store Connect: Texte für Finclue 1.0.1
 
-Stand 1. Dezember 2026, passend zur App im neuen Design. Alles zum Kopieren. Die Zeichenzahlen sind Apples harte Grenzen.
+Stand 14. Dezember 2026, passend zur App im neuen Design. Gegenüber 1.0.0 nennt die Beschreibung die Finclue AI nicht mehr (Grund unten bei den Datenschutz-Angaben). Alles zum Kopieren. Die Zeichenzahlen sind Apples harte Grenzen.
 
 ---
 
@@ -86,18 +86,15 @@ Kurs und Chart, Gewinn- und Verlustrechnung, Bilanz und Cashflow über viele Jah
 WATCHLIST, SCREENER, KALENDER
 Beobachte deine Kandidaten, finde neue nach Sektor, Börsenwert, Bewertung oder Dividendenrendite und sieh, wann die nächsten Quartalszahlen anstehen.
 
-FINCLUE AI
-Stell deine Frage zu Aktien, Märkten, ETFs, Superinvestoren oder deinem Depot. Die Antwort kommt aus den Daten von Finclue, mit Grafik, Quelle und einer Prüfung jeder genannten Zahl.
-
 NACHRICHTEN UND BENACHRICHTIGUNGEN
 Meldungen und Analysten-Einstufungen zu großen Aktien. Auf Wunsch meldet sich Finclue, wenn eine Aktie deiner Watchlist deutlich fällt, wenn Quartalszahlen anstehen, wenn Analysten ihre Einstufung ändern oder wenn ein Superinvestor eine neue Meldung abgibt.
 
-Finclue ist kostenlos nutzbar. Einzelne Funktionen sind Finclue Premium vorbehalten: die Zusammenfassungen von Telefonkonferenzen, die Depot-Analyse und ein größeres Kontingent an Fragen bei Finclue AI.
+Finclue ist kostenlos nutzbar. Einzelne Funktionen sind Finclue Premium vorbehalten: die Zusammenfassungen von Telefonkonferenzen und die Depot-Analyse.
 
 Finclue ist ein Informationsangebot und keine Anlageberatung. Kurse und Kennzahlen können verzögert oder fehlerhaft sein. Wertpapiere schwanken im Kurs, Verluste bis zum Totalverlust sind möglich. Anlageentscheidungen triffst du selbst.
 ```
 
-Rund 2.400 Zeichen, bewusst unter der Grenze. Sichtbar sind nur die ersten zwei bis drei Zeilen, bevor jemand "mehr" tippt. Alles Wichtige steht deshalb vorn.
+2.136 Zeichen, bewusst unter der Grenze. Sichtbar sind nur die ersten zwei bis drei Zeilen, bevor jemand "mehr" tippt. Alles Wichtige steht deshalb vorn.
 
 **Zur Premium-Zeile:** Sie sagt ehrlich, dass es kostenpflichtige Funktionen gibt, nennt aber weder Preis noch Kaufweg. Ein Hinweis wie "auf finclue.de erhältlich" wäre ein Verstoß gegen Richtlinie 3.1.1, auch in den Store-Angaben und nicht nur in der App.
 
@@ -109,7 +106,17 @@ Rund 2.400 Zeichen, bewusst unter der Grenze. Sichtbar sind nur die ersten zwei 
 
 ## Neue Funktionen (Versionshinweise)
 
-Für die Erstveröffentlichung:
+Für 1.0.1:
+
+```
+Neu: Nach der Registrierung in der App bekommst du eine Mail, mit der du deine E-Mail-Adresse bestätigen kannst.
+
+Verbessert: Analysten-Einstufungen in den Nachrichten zeigen den Tag (heute, gestern) statt einer Stundenangabe.
+```
+
+Beides ist seit Build 40 dazugekommen: die Bestätigungsmail in `app/(auth)/signup.tsx`, die Tagesangabe in `app/(tabs)/news.tsx`.
+
+Für die Erstveröffentlichung (1.0.0):
 
 ```
 Die erste Version von Finclue für das iPhone.
@@ -156,7 +163,16 @@ Nicht erhoben: Standort, Kontakte, Fotos, Zahlungsdaten, Browserverlauf, Werbeda
 - Finclue AI nennt unter dem Eingabefeld den Empfänger (Anthropic, auch in den USA) und liest das Depot erst nach einer eigenen Einwilligung, die sich jederzeit ausschalten lässt.
 - Die Depot-Analyse nennt vor dem Start, dass Kürzel, Stückzahl und Wert der Positionen an OpenAI gehen.
 
-**Voraussetzung für Finclue AI in der App:** Die App nutzt die neue Finclue AI der Website. Solange sie nur für einzelne Konten offen ist (`AI_BETA_ALLOWLIST`), sehen alle anderen den Menüpunkt nicht. Vor der Einreichung entweder die Beta für alle öffnen (`*`) oder mindestens das Demo-Konto eintragen und den Abschnitt FINCLUE AI aus der Beschreibung nehmen.
+**Finclue AI in der App:** Die App nutzt die neue Finclue AI der Website. Solange sie nur für einzelne Konten offen ist (`AI_BETA_ALLOWLIST`), sehen alle anderen den Menüpunkt nicht. Deshalb steht sie seit 1.0.1 nicht mehr in der Beschreibung, und die Premium-Zeile nennt kein Fragen-Kontingent mehr. Das Demo-Konto bleibt eingetragen. Der Prüfer sieht die Funktion also weiterhin; der Absatz dazu in den Notizen an den Prüfer sollte deshalb bleiben.
+
+Wird die Beta für alle geöffnet (`*`), kommt mit der nächsten Version dieser Abschnitt zurück in die Beschreibung, vor NACHRICHTEN UND BENACHRICHTIGUNGEN:
+
+```
+FINCLUE AI
+Stell deine Frage zu Aktien, Märkten, ETFs, Superinvestoren oder deinem Depot. Die Antwort kommt aus den Daten von Finclue, mit Grafik, Quelle und einer Prüfung jeder genannten Zahl.
+```
+
+Und die Premium-Zeile endet dann wieder mit: "die Zusammenfassungen von Telefonkonferenzen, die Depot-Analyse und ein größeres Kontingent an Fragen bei Finclue AI."
 
 ---
 
@@ -203,5 +219,7 @@ Sechs Bilder liegen fertig in `mobile/store-screenshots/6.9-zoll/` (der Ordner w
 4. `04-aktie.png`: Aktienseite mit Chart und Kennzahlen
 5. `05-finclue-ai.png`: Finclue AI mit Grafik
 6. `06-investoren.png`: Investoren-Übersicht mit der Stadt der meistgehaltenen Aktien und der Aktivitätsliste
+
+**Offen für 1.0.1:** Bild 5 zeigt die Finclue AI, die normale Konten derzeit nicht sehen. Zur Beschreibung ohne Finclue AI passt es nicht mehr. Entweder weglassen (fünf Bilder genügen) oder durch ein anderes ersetzen, etwa Watchlist oder Dividenden.
 
 Die Bilder zeigen das Beispieldepot und öffentliche Daten, keine eigenen Positionen. Aufgenommen sind sie auf dem iPhone 17 Pro (1206 × 2622) und um 9 % auf das Pflichtformat vergrößert; das Seitenverhältnis ist dasselbe. Wer sie ganz scharf will, nimmt sie auf einem iPhone 17 Pro Max neu auf.

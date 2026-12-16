@@ -29,6 +29,11 @@ export const COLUMN_MAPPING_MODEL = 'claude-haiku-5-5'
 export const PREMIUM_QUESTIONS_PER_MONTH = 100
 export const FREE_QUESTIONS_TOTAL = 5
 
+/** Was alle kostenlosen Konten zusammen an einem Tag kosten dürfen, in US-Dollar */
+export const FREE_DAILY_BUDGET_USD = 5
+/** So oft am Tag gibt es die Frage nach einem frühen Abbruch zurück */
+export const MAX_ABORT_REFUNDS_PER_DAY = 3
+
 export const MAX_QUESTION_LENGTH = 1_000
 /** Werkzeugrunden je Frage, danach muss geantwortet werden */
 export const MAX_TOOL_ROUNDS = 6
@@ -47,6 +52,11 @@ export function aiConfigured(): boolean {
 // AI_BETA_ALLOWLIST: kommaseparierte E-Mails ⇒ nur diese Nutzer, '*' ⇒ alle.
 // Nicht gesetzt ⇒ in Produktion geschlossen, damit eine vergessene Variable die
 // Beta nicht für alle öffnet. Lokal ist die KI ohne Variable offen.
+/** Für alle geöffnet? Dann sehen auch Besucher ohne Konto die vorbereiteten Antworten. */
+export function isAiOpen(): boolean {
+  return process.env.AI_BETA_ALLOWLIST?.trim() === '*'
+}
+
 export function isAiBetaUser(email: string | null | undefined): boolean {
   const raw = process.env.AI_BETA_ALLOWLIST?.trim()
   if (!raw) return process.env.NODE_ENV !== 'production'

@@ -19,6 +19,8 @@ import ConsensusSkylineLazy from '@/components/landing/skyline/ConsensusSkylineL
 import { investorNames, splitInvestorName } from '@/data/investorNames'
 import { CurrencyProvider, useCurrency } from '@/lib/CurrencyContext'
 import { formatIsoDate, formatUsdCompact, shortCompanyName } from '@/lib/displayFormat'
+import InvestorAsk from '@/components/finclue-ai/InvestorAsk'
+import { OVERVIEW_SUGGESTIONS } from '@/lib/ai/investorSuggestions'
 
 type RankedStock = { ticker: string; name: string; logo: string | null; investorCount: number }
 type NewPosition = { ticker: string; name: string; logo: string | null; value: number; investor: { slug: string; name: string } }
@@ -94,9 +96,11 @@ function MoveList({ title, unit, items }: { title: string; unit: string; items: 
 function SuperinvestorOverviewContent({
   overviewData,
   season,
+  aiOffen,
 }: {
   overviewData: OverviewData
   season: SeasonHighlights
+  aiOffen: boolean
 }) {
   const { formatCurrency } = useCurrency()
   const { featuredInvestors, consensus, totalInvestors } = overviewData
@@ -147,6 +151,12 @@ function SuperinvestorOverviewContent({
 
         {city && <ConsensusSkylineLazy stocks={city.stocks} tracked={city.tracked} quarter={season.reportQuarter} />}
       </section>
+
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mt-12 max-w-3xl mx-auto empty:hidden">
+          <InvestorAsk name="Superinvestoren" suggestions={OVERVIEW_SUGGESTIONS} offen={aiOffen} />
+        </div>
+      </div>
 
       {/* Depots zum Einstieg: keine Kästen, eine Linie und das Depot als kleine Skyline */}
       <section className="py-20 md:py-24">
@@ -292,10 +302,10 @@ function SuperinvestorOverviewContent({
   )
 }
 
-export default function SuperinvestorOverviewClient({ data, season }: { data: OverviewData; season: SeasonHighlights }) {
+export default function SuperinvestorOverviewClient({ data, season, aiOffen }: { data: OverviewData; season: SeasonHighlights; aiOffen: boolean }) {
   return (
     <CurrencyProvider>
-      <SuperinvestorOverviewContent overviewData={data} season={season} />
+      <SuperinvestorOverviewContent overviewData={data} season={season} aiOffen={aiOffen} />
     </CurrencyProvider>
   )
 }

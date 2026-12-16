@@ -6,6 +6,7 @@ import { FinancialRAGSystem, RAGPromptBuilder } from '@/lib/ragSystem'
 import { formatFinancialMetric } from '@/lib/financialCalculator'
 import { hasPremiumAccess, PREMIUM_PROFILE_SELECT } from '@/lib/premiumAccess'
 import { countedDepots } from '@/lib/sampleDepotShared'
+import { investorNames, splitInvestorName } from '@/data/investorNames'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -49,6 +50,10 @@ const WINDOW_MS = 15 * 60 * 1000
 const trialRateLimiter = new Map<string, { count: number; resetTime: number }>()
 const TRIAL_LIMIT = 1 // Strict 1 query for sneak peak
 const TRIAL_WINDOW_MS = 24 * 60 * 60 * 1000 // 24 hours for trials
+
+// Vorschau je Investor, einmal erzeugt und für alle Besucher gleich
+const trialAnswers = new Map<string, { at: number; response: unknown }>()
+const TRIAL_ANSWER_TTL_MS = 6 * 60 * 60 * 1000
 
 function checkTrialLimit(ip: string): boolean {
   const now = Date.now()
@@ -1412,27 +1417,27 @@ export async function POST(request: NextRequest) {
     }
 
     const body: RequestBody = await request.json()
-    const {
-      message,
-      context,
-      analysisType = 'general',
-      primaryContext = 'general',
-      ticker,
-      investor,
-      portfolioData: fallbackPortfolioData,
-      isTrial = false,
-      contextHints,
-      assumptions
-    } = body
+    const { analysisType = 'general', primaryContext = 'general', investor, isTrial = false } = body
+    // Die Vorschau läuft ohne Anmeldung: Frage und Daten kommen dann vom Server,
+    // sonst wäre sie ein offener Zugang zum Modell.
+    const isInvestorTrial = isTrial && analysisType === 'superinvestor' && typeof investor === 'string' && Object.hasOwn(investorNames, investor)
+    const message = isInvestorTrial
+      ? `Analysiere die neuesten Portfolio-Bewegungen von ${splitInvestorName(investorNames[investor!]).name}. Was sind die wichtigsten Käufe und Verkäufe?`
+      : body.message
+    const context = isInvestorTrial ? [] : body.context
+    const ticker = isInvestorTrial ? undefined : body.ticker
+    const fallbackPortfolioData = isInvestorTrial ? undefined : body.portfolioData
+    const contextHints = isInvestorTrial ? undefined : body.contextHints
+    const assumptions = isInvestorTrial ? undefined : body.assumptions
 
     // Track authenticated user for portfolio queries
     let authenticatedUserId: string | null = null
 
-    // ✅ NEW TRIAL LOGIC: Skip premium check for limited investor sneak peaks
-    const isInvestorTrial = isTrial && analysisType === 'superinvestor' && !!investor
-
     if (isInvestorTrial) {
-      console.log(`🎁 TRIAL: Sneak peak request for ${investor} from ${ip}`)
+      const known = trialAnswers.get(investor!)
+      if (known && Date.now() - known.at < TRIAL_ANSWER_TTL_MS) {
+        return NextResponse.json({ success: true, response: known.response, remaining: 0, ragEnabled: false, ragSourcesCount: 0, analysisType, isHybrid: false })
+      }
       if (!checkTrialLimit(ip)) {
         return NextResponse.json(
           { error: 'Du hast dein kostenloses AI-Guthaben aufgebraucht. Bitte melde dich an für mehr!' },
@@ -1581,8 +1586,9 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    if (typeof isInvestorTrial !== 'undefined' && isInvestorTrial) {
+    if (isInvestorTrial) {
       incrementTrialCount(ip)
+      trialAnswers.set(investor!, { at: Date.now(), response: parsedResponse })
     }
 
     const remaining = RATE_LIMIT - (rateLimiter.get(ip)?.count || 0)

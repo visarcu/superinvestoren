@@ -8,6 +8,8 @@ import { hasPremiumAccess, PREMIUM_PROFILE_SELECT } from '@/lib/premiumAccess'
 export interface AiUser {
   id: string
   email: string | null
+  /** E-Mail bestätigt (oder Anmeldung über Google und andere Anbieter) */
+  confirmed: boolean
   isPremium: boolean
 }
 
@@ -29,6 +31,7 @@ export async function getAiUser(request: Request): Promise<AiUser | null> {
   return {
     id: data.user.id,
     email: data.user.email?.toLowerCase() ?? null,
+    confirmed: !!data.user.email_confirmed_at,
     isPremium: hasPremiumAccess(profile),
   }
 }

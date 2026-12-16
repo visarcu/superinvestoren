@@ -78,6 +78,9 @@ export interface AiQuota {
 /** Woher die Frage kommt, z. B. die geöffnete Aktie oder das geöffnete Depot */
 export interface AiContext {
   symbol?: string | null
+  /** geöffnete Investor-Seite (Slug), der Server prüft ihn */
+  investor?: string | null
+  /** Anzeigename, nur für die Oberfläche */
   name?: string | null
   /** Depotzugriff eingeschaltet (Schalter an der Frageleiste) */
   depot?: boolean
