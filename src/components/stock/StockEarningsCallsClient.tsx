@@ -8,6 +8,9 @@
 // - mittel: Calls als Leiste oben, Transkript und Zusammenfassung nebeneinander,
 //   jede Spalte scrollt für sich
 // - breit: dazu die Calls als Liste links
+// Ab mittlerer Breite lässt sich die Zusammenfassung am Griff zwischen den Spalten
+// nach links breiter ziehen (Doppelklick: zurück auf Standard). Die Breite bleibt im
+// Browser gespeichert, stock.css begrenzt sie, falls das Fenster später schmaler ist.
 //
 // Die Transkripte kommen aus /api/earnings-transcripts (404 heißt: keine vorhanden),
 // die Zusammenfassung erzeugt EarningsSummary über /api/earnings-summary.
@@ -59,6 +62,13 @@ function parseLines(content: string): Line[] {
   return lines
 }
 
+// Breite der Zusammenfassung, wenn sie am Griff verstellt wurde. Die Grenzen müssen zu
+// stock.css passen (.st-eq-grip und die Spalten mit --eq-sum).
+const SUMMARY_WIDTH_KEY = 'finclue:earnings-summary-width'
+const SUMMARY_MIN = 300
+const TRANSCRIPT_MIN = 320
+const KEYBOARD_STEP = 40
+
 const keyOf = (t: Transcript) => `${t.year}-Q${t.quarter}`
 const labelOf = (t: Transcript) => `Q${t.quarter} ${t.year}`
 
@@ -87,6 +97,83 @@ export default function StockEarningsCallsClient({ ticker, name }: { ticker: str
   const switchRef = useRef<HTMLDivElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
   const summaryRef = useRef<HTMLDivElement>(null)
+  const gridRef = useRef<HTMLDivElement>(null)
+  const summaryCardRef = useRef<HTMLElement>(null)
+  const textCardRef = useRef<HTMLElement>(null)
+  // null: Standardbreite aus stock.css
+  const [summaryWidth, setSummaryWidth] = useState<number | null>(null)
+
+  useEffect(() => {
+    const stored = Number(window.localStorage.getItem(SUMMARY_WIDTH_KEY))
+    if (Number.isFinite(stored) && stored >= SUMMARY_MIN) setSummaryWidth(stored)
+  }, [])
+
+  // Die Breite geht als CSS-Variable an das Raster. Beim Ziehen direkt, ohne die
+  // ganze Seite samt Transkript bei jeder Mausbewegung neu zu rendern.
+  const applySummaryWidth = (width: number | null) => {
+    const grid = gridRef.current
+    if (!grid) return
+    if (width == null) grid.style.removeProperty('--eq-sum')
+    else grid.style.setProperty('--eq-sum', `${Math.round(width)}px`)
+  }
+
+  useEffect(() => { applySummaryWidth(summaryWidth) }, [summaryWidth, phase])
+
+  const saveSummaryWidth = (width: number | null) => {
+    const rounded = width == null ? null : Math.round(width)
+    setSummaryWidth(rounded)
+    applySummaryWidth(rounded)
+    try {
+      if (rounded == null) window.localStorage.removeItem(SUMMARY_WIDTH_KEY)
+      else window.localStorage.setItem(SUMMARY_WIDTH_KEY, String(rounded))
+    } catch {
+      // Privater Modus ohne Speicher: gilt dann nur bis zum Neuladen
+    }
+  }
+
+  /** Aktuelle Breite und was zwischen Mindestbreite und Platz fürs Transkript möglich ist */
+  const summaryLimits = () => {
+    const summary = summaryCardRef.current?.getBoundingClientRect().width ?? 0
+    const text = textCardRef.current?.getBoundingClientRect().width ?? 0
+    return { current: summary, min: SUMMARY_MIN, max: Math.max(SUMMARY_MIN, summary + text - TRANSCRIPT_MIN) }
+  }
+
+  const onGripPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return
+    const { current, min, max } = summaryLimits()
+    if (!current) return
+    event.preventDefault()
+    const grip = event.currentTarget
+    const startX = event.clientX
+    let width = current
+    grip.setPointerCapture(event.pointerId)
+    gridRef.current?.setAttribute('data-resizing', '')
+
+    // Griff sitzt links an der Zusammenfassung: nach links ziehen macht sie breiter
+    const move = (e: PointerEvent) => {
+      width = Math.min(max, Math.max(min, current + startX - e.clientX))
+      applySummaryWidth(width)
+    }
+    const end = () => {
+      grip.removeEventListener('pointermove', move)
+      grip.removeEventListener('pointerup', end)
+      grip.removeEventListener('pointercancel', end)
+      gridRef.current?.removeAttribute('data-resizing')
+      if (Math.abs(width - current) >= 1) saveSummaryWidth(width)
+    }
+    grip.addEventListener('pointermove', move)
+    grip.addEventListener('pointerup', end)
+    grip.addEventListener('pointercancel', end)
+  }
+
+  const onGripKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    event.preventDefault()
+    const { current, min, max } = summaryLimits()
+    if (!current) return
+    const step = event.key === 'ArrowLeft' ? KEYBOARD_STEP : -KEYBOARD_STEP
+    saveSummaryWidth(Math.min(max, Math.max(min, current + step)))
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -176,7 +263,7 @@ export default function StockEarningsCallsClient({ ticker, name }: { ticker: str
 
   return (
     <div ref={rootRef} className="stock-ui st-cq h-full overflow-y-auto">
-      <div className="st-eq" data-summary={showSummary ? 'on' : 'off'} data-view={activeView}>
+      <div ref={gridRef} className="st-eq" data-summary={showSummary ? 'on' : 'off'} data-view={activeView}>
         {/* Calls als Leiste: am Handy und in mittlerer Breite */}
         <div className="st-eq-chips" role="group" aria-label="Earnings Call wählen">
           {transcripts.map(t => (
@@ -255,7 +342,22 @@ export default function StockEarningsCallsClient({ ticker, name }: { ticker: str
         </div>
 
         {/* KI-Zusammenfassung: am Handy im Wechsel mit dem Transkript, sonst rechts daneben */}
-        <aside className="st-card st-eq-card st-eq-sum" aria-label="KI-Zusammenfassung">
+        {/* Griff zum Verbreitern der Zusammenfassung, sitzt im Spalt links davon (ab mittlerer Breite) */}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Breite der KI-Zusammenfassung ändern"
+          aria-valuemin={SUMMARY_MIN}
+          aria-valuenow={summaryWidth ?? undefined}
+          tabIndex={0}
+          title="Ziehen, um die Zusammenfassung breiter oder schmaler zu machen. Doppelklick: Standardbreite"
+          className="st-eq-grip"
+          onPointerDown={onGripPointerDown}
+          onKeyDown={onGripKeyDown}
+          onDoubleClick={() => saveSummaryWidth(null)}
+        />
+
+        <aside ref={summaryCardRef} className="st-card st-eq-card st-eq-sum" aria-label="KI-Zusammenfassung">
           <div className="st-eq-cardhead">
             <div className="text-[13px] font-semibold text-theme-primary">KI-Zusammenfassung</div>
             <div className="mt-0.5 text-[11.5px] text-theme-muted">Finclue AI · {labelOf(selected)}</div>
@@ -292,7 +394,7 @@ export default function StockEarningsCallsClient({ ticker, name }: { ticker: str
         </aside>
 
         {/* Transkript */}
-        <section className="st-card st-eq-card st-eq-text" aria-label="Transkript">
+        <section ref={textCardRef} className="st-card st-eq-card st-eq-text" aria-label="Transkript">
           <div className="st-eq-cardhead flex flex-wrap items-baseline gap-x-2">
             <span className="text-[13px] font-semibold text-theme-primary">Transkript</span>
             <span className="text-[11.5px] text-theme-muted">im Original, Englisch</span>

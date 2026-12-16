@@ -382,6 +382,7 @@ table.st-sens td.st-up { color: var(--st-up); }
 .st-eq-body { padding: 14px; }
 .st-eq-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px; }
 .st-eq .st-eq-toggle { display: none; }
+.st-eq-grip { display: none; }
 
 /* Umschalter Zusammenfassung oder Transkript (nur schmal) */
 .st-eq-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 2px; border-radius: 10px; border: 1px solid var(--color-border); }
@@ -419,7 +420,9 @@ table.st-sens td.st-up { color: var(--st-up); }
 }
 
 @container stock (min-width: 900px) {
-  .st-eq { display: grid; height: 100%; padding-bottom: 16px; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: 'chips chips' 'head sum' 'text sum'; }
+  /* --eq-sum: am Griff gezogene Breite der Zusammenfassung (StockEarningsCallsClient). Mindestens
+     300 px, und dem Transkript bleiben immer 320 px, auch wenn das Fenster später schmaler ist. */
+  .st-eq { display: grid; height: 100%; padding-bottom: 16px; grid-template-columns: minmax(0, 1fr) max(300px, min(var(--eq-sum, 360px), calc(100% - 12px - 320px))); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: 'chips chips' 'head sum' 'text sum'; }
   .st-eq[data-summary='off'] { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'chips' 'head' 'text'; }
   .st-eq-switch { display: none; }
   .st-eq[data-view] .st-eq-text, .st-eq[data-view] .st-eq-sum { display: flex; }
@@ -430,9 +433,17 @@ table.st-sens td.st-up { color: var(--st-up); }
   .st-eq-text { grid-area: text; }
   .st-eq-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .st-eq .st-eq-toggle { display: inline-flex; }
+  /* Griff im 12-px-Spalt links der Zusammenfassung, über die ganze Höhe der Spalte */
+  .st-eq-grip { display: block; grid-area: sum; justify-self: start; position: relative; z-index: 1; width: 12px; margin-left: -12px; cursor: col-resize; touch-action: none; outline: none; }
+  .st-eq-grip::before { content: ''; position: absolute; z-index: 1; left: 4px; top: 50%; width: 4px; height: 36px; margin-top: -18px; border-radius: 2px; background: var(--color-border); transition: background-color 0.12s; }
+  .st-eq-grip::after { content: ''; position: absolute; left: 5px; top: 0; bottom: 0; width: 2px; border-radius: 1px; background: transparent; transition: background-color 0.12s; }
+  .st-eq-grip:hover::before, .st-eq-grip:focus-visible::before, .st-eq[data-resizing] .st-eq-grip::before { background: var(--color-text-muted); }
+  .st-eq-grip:hover::after, .st-eq-grip:focus-visible::after, .st-eq[data-resizing] .st-eq-grip::after { background: var(--color-border-light); }
+  .st-eq[data-summary='off'] .st-eq-grip { display: none; }
+  .st-eq[data-resizing] { cursor: col-resize; user-select: none; }
 }
 @container stock (min-width: 1160px) {
-  .st-eq { grid-template-columns: 220px minmax(0, 1fr) 380px; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: 'list head sum' 'list text sum'; }
+  .st-eq { grid-template-columns: 220px minmax(0, 1fr) max(300px, min(var(--eq-sum, 380px), calc(100% - 220px - 24px - 320px))); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: 'list head sum' 'list text sum'; }
   .st-eq[data-summary='off'] { grid-template-columns: 220px minmax(0, 1fr); grid-template-areas: 'list head' 'list text'; }
   .st-eq-chips { display: none; }
   .st-eq-list { display: flex; grid-area: list; }
