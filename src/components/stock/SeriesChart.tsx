@@ -3,7 +3,8 @@
 // Perioden. Eine Sprache für alle Tabs: ein Farbton in drei Helligkeiten,
 // Schätzungen und Annahmen als gestrichelter Umriss, Achse links mit feinem
 // Raster, Werte am Zeiger. Genutzt von den Kennzahlen-Feldern im Überblick
-// (MetricFields), vom Tab Wachstum und vom DCF-Rechner.
+// (MetricFields), vom Tab Wachstum, vom DCF-Rechner und vom Tab Prognosen
+// (dort auch gestapelt und als Ist gegen Erwartung).
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
@@ -56,11 +57,19 @@ export interface TipContent { title: string; value?: string; delta?: Delta | nul
 export interface ChartConfig {
   labels: string[]
   series: Line[]
-  kind: 'bars' | 'lines' | 'grouped'
+  /**
+   * stacked: Reihen je Feld aufeinander (nur positive Werte, z. B. Anteile).
+   * versus: genau zwei Reihen, die erste als Ring (erwartet), die zweite als Punkt
+   * (eingetreten), grün darüber, rot darunter.
+   */
+  kind: 'bars' | 'lines' | 'grouped' | 'stacked' | 'versus'
   unit: Unit
   symbol: string
-  /** Felder nach den Ist-Werten, als gestrichelter Umriss (Schätzung oder eigene Annahme) */
-  estimates: Array<{ label: string; value: number }>
+  /**
+   * Felder nach den Ist-Werten, als gestrichelter Umriss (Schätzung oder eigene Annahme).
+   * Mit low und high steht die Spanne der Schätzungen als feine Linie im Balken.
+   */
+  estimates: Array<{ label: string; value: number; low?: number | null; high?: number | null }>
   /** Mindestens jede wievielte Beschriftung unten steht */
   minEvery: number
   aria: string
@@ -130,9 +139,21 @@ export default function SeriesChart({ config }: { config: ChartConfig }) {
     if (slots === 0) return null
     const clip = config.clip
     const shown = (v: number) => (clip ? clamp(v, clip.min, clip.max) : v)
+    const stacked = config.kind === 'stacked'
     const all: number[] = []
-    for (const s of config.series) for (const v of s.values) if (v != null) all.push(shown(v))
-    for (const e of config.estimates) all.push(e.value)
+    if (stacked) {
+      config.labels.forEach((_, i) => {
+        // Gerundet: drei Anteile ergeben sonst 100,0000001 und die Achse eine Stufe mehr
+        all.push(Number(config.series.reduce((sum, s) => sum + Math.max(0, s.values[i] ?? 0), 0).toPrecision(10)))
+      })
+    } else {
+      for (const s of config.series) for (const v of s.values) if (v != null) all.push(shown(v))
+    }
+    for (const e of config.estimates) {
+      all.push(e.value)
+      if (e.low != null && Number.isFinite(e.low)) all.push(e.low)
+      if (e.high != null && Number.isFinite(e.high)) all.push(e.high)
+    }
     if (all.length === 0) return null
     const scale = axisScale(Math.min(...all), Math.max(...all), config.unit, config.symbol, config.steps ?? 3)
     const tickText = (v: number) => num(v / scale.divisor, scale.digits)
@@ -183,6 +204,47 @@ export default function SeriesChart({ config }: { config: ChartConfig }) {
       ends.sort((a, b) => a.y - b.y)
       for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 11) ends[i].y = ends[i - 1].y + 11
       ends.forEach((e, i) => overlay.push(<text key={`e${i}`} x={width - mr + 9} y={e.y + 3.5} className="st-end">{e.text}</text>))
+    } else if (stacked) {
+      // Ein Balken je Feld, die Reihen von unten nach oben; runde Kante nur ganz oben
+      const bw = Math.min(24, Math.max(3, slot * 0.6))
+      config.labels.forEach((_, i) => {
+        const x0 = cx(i) - bw / 2
+        const parts = config.series.filter(s => (s.values[i] ?? 0) > 0)
+        let sum = 0
+        parts.forEach((s, k) => {
+          const y0 = y(sum)
+          sum += s.values[i] as number
+          const y1 = y(sum)
+          const r = k === parts.length - 1 ? Math.min(3, bw / 2, y0 - y1) : 0
+          marksBySlot[i].push(
+            <path
+              key={`s${k}`}
+              d={`M${x0} ${y0}V${y1 + r}Q${x0} ${y1} ${x0 + r} ${y1}H${x0 + bw - r}Q${x0 + bw} ${y1} ${x0 + bw} ${y1 + r}V${y0}Z`}
+              fill={TONE[s.tone]}
+            />,
+          )
+          // Fuge in der Farbe der Karte zwischen zwei Reihen
+          if (k > 0) marksBySlot[i].push(<line key={`f${k}`} x1={x0} x2={x0 + bw} y1={y0} y2={y0} stroke="var(--color-bg-card)" strokeWidth={1.5} />)
+        })
+      })
+    } else if (config.kind === 'versus') {
+      // Erwartet als Ring, eingetreten als Punkt; der Abstand dazwischen trägt die Farbe
+      const [expected, actual] = config.series
+      config.labels.forEach((_, i) => {
+        const a = expected?.values[i] ?? null
+        const b = actual?.values[i] ?? null
+        const x = cx(i)
+        const tone = a == null || b == null || a === b ? null : b > a ? 'var(--st-up)' : 'var(--st-down)'
+        if (tone && a != null && b != null) {
+          marksBySlot[i].push(<line key="v" x1={x} x2={x} y1={y(a)} y2={y(b)} stroke={tone} strokeWidth={2} strokeOpacity={0.45} />)
+        }
+        if (a != null) {
+          marksBySlot[i].push(<circle key="a" cx={x} cy={y(a)} r={5} fill="var(--color-bg-card)" stroke={TONE[expected.tone]} strokeWidth={1.5} />)
+        }
+        if (b != null) {
+          marksBySlot[i].push(<circle key="b" cx={x} cy={y(b)} r={a != null && a === b ? 3 : 4} fill={tone ?? TONE[actual.tone]} />)
+        }
+      })
     } else {
       const count = config.series.length
       const gap = 2
@@ -217,19 +279,30 @@ export default function SeriesChart({ config }: { config: ChartConfig }) {
           }
         })
       })
-      // Schätzungen: gleiche Form, aber nur als gestrichelter Umriss
+      // Schätzungen: gleiche Form, aber nur als gestrichelter Umriss, bei negativen Werten nach unten
       config.estimates.forEach((e, j) => {
         const i = config.labels.length + j
         const x0 = cx(i) - bw / 2
         const yy = y(e.value)
-        const r = Math.min(4, bw / 2)
-        marksBySlot[i].push(
-          <path
-            key="est"
-            d={`M${x0 + 0.5} ${base}V${yy + r}Q${x0 + 0.5} ${yy + 0.5} ${x0 + r} ${yy + 0.5}H${x0 + bw - r}Q${x0 + bw - 0.5} ${yy + 0.5} ${x0 + bw - 0.5} ${yy + r}V${base}`}
-            fill="none" stroke="var(--st-b)" strokeWidth={1} strokeDasharray="3 2"
-          />,
-        )
+        const r = Math.min(4, bw / 2, Math.abs(base - yy))
+        const d = e.value >= 0
+          ? `M${x0 + 0.5} ${base}V${yy + r}Q${x0 + 0.5} ${yy + 0.5} ${x0 + r} ${yy + 0.5}H${x0 + bw - r}Q${x0 + bw - 0.5} ${yy + 0.5} ${x0 + bw - 0.5} ${yy + r}V${base}`
+          : `M${x0 + 0.5} ${base}V${yy - r}Q${x0 + 0.5} ${yy - 0.5} ${x0 + r} ${yy - 0.5}H${x0 + bw - r}Q${x0 + bw - 0.5} ${yy - 0.5} ${x0 + bw - 0.5} ${yy - r}V${base}`
+        marksBySlot[i].push(<path key="est" d={d} fill="none" stroke="var(--st-b)" strokeWidth={1} strokeDasharray="3 2" />)
+        // Spanne von der tiefsten bis zur höchsten Schätzung
+        if (e.low != null && e.high != null && Number.isFinite(e.low) && Number.isFinite(e.high) && e.high > e.low) {
+          const xm = Math.round(cx(i)) + 0.5
+          const cap = Math.min(4, bw / 3)
+          const yl = y(e.low)
+          const yh = y(e.high)
+          marksBySlot[i].push(
+            <path
+              key="span"
+              d={`M${xm} ${yl}V${yh}M${xm - cap} ${yl}H${xm + cap}M${xm - cap} ${yh}H${xm + cap}`}
+              fill="none" stroke="var(--st-a)" strokeWidth={1.25} strokeLinecap="round"
+            />,
+          )
+        }
       })
     }
     return { back, marksBySlot, overlay, slots, slot, ml, mt, mb, plotH, cx, lines }

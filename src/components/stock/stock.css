@@ -360,6 +360,20 @@ table.st-sens td.st-up { color: var(--st-up); }
 .st-sechead .st-ctrls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
 @container stock (min-width: 760px) { .st-sechead .st-ctrls { margin-left: auto; } }
 
+/* ── Tab Prognosen: Kursziel-Chart links, Empfehlungen und neueste Kursziele rechts (Raster .st-sig).
+   Der Chart füllt die Höhe seiner Spalte; die Zeichenfläche liegt absolut im Kasten, damit sie die
+   Höhe nicht selbst bestimmt. ── */
+.st-tcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px 12px 10px; }
+.st-tplot { position: relative; flex: 1 1 auto; min-height: 236px; max-height: 480px; min-width: 0; }
+.st-tplot > svg { position: absolute; left: 0; top: 0; display: block; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+@container stock (min-width: 620px) {
+  .st-tcol { padding: 14px 16px 12px; }
+  .st-tplot { min-height: 290px; }
+}
+/* Tabelle: kurze Zeilennamen in einer Zeile, auch am Handy; Trennlinie vor dem ersten Prognosejahr */
+table.st-fin.st-fin--est th:first-child, table.st-fin.st-fin--est td:first-child { min-width: 0; max-width: none; white-space: nowrap; }
+table.st-nums .st-est-start { border-left: 1px dashed var(--color-border); }
+
 /* Analysten: Empfehlungen als eine Leiste, Schätzungen als schmale Liste */
 .st-cons { display: flex; gap: 2px; height: 26px; }
 .st-cons div { display: flex; align-items: center; min-width: 0; padding: 0 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
