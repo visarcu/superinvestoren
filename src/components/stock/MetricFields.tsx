@@ -279,7 +279,7 @@ function MetricTable({ slots, frame, period, symbol, segments }: {
   symbol: string
   segments: CardProps['segments']
 }) {
-  const unitName: Record<Unit, string> = { money: `Mrd. ${symbol}`, share: symbol, pct: '%', shares: 'Mrd. Stück', x: '' }
+  const unitName: Record<Unit, string> = { money: `Mrd. ${symbol}`, share: symbol, pct: '%', shares: 'Mrd. Stück', x: '', count: '' }
   const cell = (value: number | null, unit: Unit) => (value == null ? '–' : unit === 'money' || unit === 'shares' ? num(value / 1e9, unit === 'shares' ? 2 : 1) : unit === 'share' ? num(value, 2) : num(value, 1))
   const rows: React.ReactNode[] = []
   for (const id of slots) {

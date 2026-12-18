@@ -61,8 +61,12 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: 'Ungültiges Kürzel' }, { status: 400 })
       }
       const { trades, complete } = await getCongressTradesForTicker(tickerFilter)
+      // Porträt je Abgeordnetem aus dem eigenen Verzeichnis, damit die Aktienseite
+      // das Verzeichnis nicht selbst laden muss
+      const photoBySlug = new Map(loadLocalCongressData().index.map(entry => [entry.slug, entry.photoUrl || null]))
+      const withPhotos = trades.slice(0, limit).map(trade => ({ ...trade, photoUrl: photoBySlug.get(trade.slug) ?? null }))
       return NextResponse.json(
-        { trades: trades.slice(0, limit), ticker: tickerFilter, total: trades.length, source: 'local+fmp', complete },
+        { trades: withPhotos, ticker: tickerFilter, total: trades.length, source: 'local+fmp', complete },
         { headers: cacheHeaders(complete) }
       )
     }

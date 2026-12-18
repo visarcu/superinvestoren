@@ -3,8 +3,9 @@
 // Perioden. Eine Sprache für alle Tabs: ein Farbton in drei Helligkeiten,
 // Schätzungen und Annahmen als gestrichelter Umriss, Achse links mit feinem
 // Raster, Werte am Zeiger. Genutzt von den Kennzahlen-Feldern im Überblick
-// (MetricFields), vom Tab Wachstum, vom DCF-Rechner und vom Tab Prognosen
-// (dort auch gestapelt und als Ist gegen Erwartung).
+// (MetricFields), vom Tab Wachstum, vom DCF-Rechner, vom Tab Prognosen
+// (dort auch gestapelt und als Ist gegen Erwartung) und vom Tab Investoren
+// (Käufe nach oben, Verkäufe nach unten; Quartal per Klick wählbar).
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
@@ -13,11 +14,12 @@ import { Tri } from './Marks'
 import { big, clamp, money, niceTicks, num, pct } from './format'
 import './stock.css'
 
-export type Unit = 'money' | 'share' | 'pct' | 'shares' | 'x'
-export type Tone = 'a' | 'b' | 'c'
+export type Unit = 'money' | 'share' | 'pct' | 'shares' | 'x' | 'count'
+/** a, b, c: der Hauptton in drei Helligkeiten; up und down nur für Käufe und Verkäufe */
+export type Tone = 'a' | 'b' | 'c' | 'up' | 'down'
 export interface Line { name: string; long?: string; tone: Tone; values: Array<number | null> }
 
-export const TONE: Record<Tone, string> = { a: 'var(--st-a)', b: 'var(--st-b)', c: 'var(--st-c)' }
+export const TONE: Record<Tone, string> = { a: 'var(--st-a)', b: 'var(--st-b)', c: 'var(--st-c)', up: 'var(--st-up)', down: 'var(--st-down)' }
 
 export function formatUnit(value: number | null | undefined, unit: Unit, symbol: string): string {
   if (value == null) return '–'
@@ -25,6 +27,7 @@ export function formatUnit(value: number | null | undefined, unit: Unit, symbol:
   if (unit === 'share') return money(value, symbol)
   if (unit === 'pct') return pct(value, 1)
   if (unit === 'shares') return `${num(value / 1e9, 2)} Mrd.`
+  if (unit === 'count') return num(value, 0)
   return num(value, 1)
 }
 
@@ -61,8 +64,10 @@ export interface ChartConfig {
    * stacked: Reihen je Feld aufeinander (nur positive Werte, z. B. Anteile).
    * versus: genau zwei Reihen, die erste als Ring (erwartet), die zweite als Punkt
    * (eingetreten), grün darüber, rot darunter.
+   * diverging: genau zwei Reihen mit positiven Werten, die erste nach oben, die zweite
+   * nach unten im selben Feld (Käufe und Verkäufe).
    */
-  kind: 'bars' | 'lines' | 'grouped' | 'stacked' | 'versus'
+  kind: 'bars' | 'lines' | 'grouped' | 'stacked' | 'versus' | 'diverging'
   unit: Unit
   symbol: string
   /**
@@ -88,6 +93,11 @@ export interface ChartConfig {
    * So macht ein Ausreißer (Gewinn nach einem Fast-Nulljahr) die übrigen Jahre nicht unlesbar.
    */
   clip?: { min: number; max: number }
+  /** Höhe der Zeichenfläche (Vorgabe 160) */
+  height?: number
+  /** Klick auf ein Feld wählt es aus; das gewählte bleibt hervorgehoben */
+  onSelect?: (index: number) => void
+  selected?: number | null
 }
 
 function axisScale(lo: number, hi: number, unit: Unit, symbol: string, steps: number) {
@@ -95,7 +105,13 @@ function axisScale(lo: number, hi: number, unit: Unit, symbol: string, steps: nu
   // Balken stehen auf ihr, und ohne sie fielen Ober- und Untergrenze zusammen.
   const floor = Math.min(0, lo)
   const ceiling = Math.max(0, hi)
-  const nice = niceTicks(floor, ceiling, steps)
+  let nice = niceTicks(floor, ceiling, steps)
+  // Anzahlen: keine halben Stufen
+  if (unit === 'count' && nice.step < 1) {
+    const ticks: number[] = []
+    for (let v = Math.floor(floor); v <= Math.ceil(ceiling); v++) ticks.push(v)
+    nice = { ticks, step: 1 }
+  }
   let top = nice.ticks[nice.ticks.length - 1]
   if (top < ceiling) top += nice.step
   const bottom = nice.ticks[0] > floor ? nice.ticks[0] - nice.step : nice.ticks[0]
@@ -110,6 +126,7 @@ function axisScale(lo: number, hi: number, unit: Unit, symbol: string, steps: nu
   } else if (unit === 'shares') { divisor = 1e9; unitLabel = 'Mrd. Stück' }
   else if (unit === 'share') unitLabel = symbol
   else if (unit === 'pct') unitLabel = '%'
+  else if (unit === 'count') unitLabel = 'Anzahl'
   else unitLabel = 'Vielfaches'
   const scaledStep = nice.step / divisor
   const digits = scaledStep < 1 ? (scaledStep < 0.1 ? 2 : 1) : 0
@@ -131,7 +148,7 @@ export default function SeriesChart({ config }: { config: ChartConfig }) {
     return () => observer.disconnect()
   }, [])
 
-  const H = 160
+  const H = config.height ?? 160
   const scene = useMemo(() => {
     if (width < 80) return null
     const lines = config.kind === 'lines'
@@ -140,12 +157,17 @@ export default function SeriesChart({ config }: { config: ChartConfig }) {
     const clip = config.clip
     const shown = (v: number) => (clip ? clamp(v, clip.min, clip.max) : v)
     const stacked = config.kind === 'stacked'
+    const diverging = config.kind === 'diverging'
     const all: number[] = []
     if (stacked) {
       config.labels.forEach((_, i) => {
         // Gerundet: drei Anteile ergeben sonst 100,0000001 und die Achse eine Stufe mehr
         all.push(Number(config.series.reduce((sum, s) => sum + Math.max(0, s.values[i] ?? 0), 0).toPrecision(10)))
       })
+    } else if (diverging) {
+      config.series[0]?.values.forEach(v => { if (v != null) all.push(v) })
+      config.series[1]?.values.forEach(v => { if (v != null) all.push(-v) })
+      all.push(0)
     } else {
       for (const s of config.series) for (const v of s.values) if (v != null) all.push(shown(v))
     }
@@ -156,7 +178,8 @@ export default function SeriesChart({ config }: { config: ChartConfig }) {
     }
     if (all.length === 0) return null
     const scale = axisScale(Math.min(...all), Math.max(...all), config.unit, config.symbol, config.steps ?? 3)
-    const tickText = (v: number) => num(v / scale.divisor, scale.digits)
+    // Bei Käufen und Verkäufen zählt die Achse nach unten wieder positiv
+    const tickText = (v: number) => num((diverging ? Math.abs(v) : v) / scale.divisor, scale.digits)
     // Linker Rand: 34 px reichen für vier Zeichen, längere Beschriftungen ("1.000") bekommen mehr
     const ml = Math.max(34, Math.max(...scale.ticks.map(v => tickText(v).length)) * 6.4 + 8)
     const mr = lines ? 44 : 4
@@ -246,15 +269,16 @@ export default function SeriesChart({ config }: { config: ChartConfig }) {
         }
       })
     } else {
-      const count = config.series.length
+      const count = diverging ? 1 : config.series.length
       const gap = 2
       const bw = count === 1 ? Math.min(24, Math.max(3, slot * 0.6)) : Math.min(11, Math.max(2.5, (slot * 0.7 - gap * (count - 1)) / count))
       const group = count * bw + (count - 1) * gap
       const base = y(0)
       config.series.forEach((s, si) => {
-        s.values.forEach((v, i) => {
-          if (v == null) return
-          const x0 = cx(i) - group / 2 + si * (bw + gap)
+        s.values.forEach((raw, i) => {
+          if (raw == null || (diverging && raw === 0)) return
+          const v = diverging && si === 1 ? -raw : raw
+          const x0 = diverging ? cx(i) - bw / 2 : cx(i) - group / 2 + si * (bw + gap)
           const drawn = shown(v)
           const cut = drawn !== v
           const yy = y(drawn)
@@ -306,15 +330,22 @@ export default function SeriesChart({ config }: { config: ChartConfig }) {
       })
     }
     return { back, marksBySlot, overlay, slots, slot, ml, mt, mb, plotH, cx, lines }
-  }, [width, config])
+  }, [width, config, H])
 
   return (
     <div ref={hostRef} className="st-mplot">
       {scene ? (
         <svg width={width} height={H} viewBox={`0 0 ${width} ${H}`} role="img" aria-label={config.aria}>
           {scene.back}
+          {config.selected != null && config.selected >= 0 && config.selected < scene.slots && (
+            <rect
+              x={scene.ml + scene.slot * config.selected + 1} y={scene.mt - 6}
+              width={Math.max(0, scene.slot - 2)} height={scene.plotH + 6} rx={4}
+              fill="var(--color-text-primary)" fillOpacity={0.06} pointerEvents="none"
+            />
+          )}
           {scene.marksBySlot.map((marks, i) => (
-            <g key={i} opacity={hover && hover.index !== i ? 0.45 : 1}>{marks}</g>
+            <g key={i} opacity={hover ? (hover.index !== i ? 0.45 : 1) : config.selected != null && config.selected !== i ? 0.7 : 1}>{marks}</g>
           ))}
           {scene.overlay}
           {scene.lines && hover && (
@@ -342,7 +373,11 @@ export default function SeriesChart({ config }: { config: ChartConfig }) {
                 onPointerLeave={() => setHover(null)}
                 onFocus={show}
                 onBlur={() => setHover(null)}
-                style={{ outline: 'none' }}
+                onClick={config.onSelect ? () => config.onSelect?.(i) : undefined}
+                onKeyDown={config.onSelect ? event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); config.onSelect?.(i) } } : undefined}
+                role={config.onSelect ? 'button' : undefined}
+                aria-pressed={config.onSelect ? config.selected === i : undefined}
+                style={{ outline: 'none', cursor: config.onSelect ? 'pointer' : undefined }}
               />
             )
           })}

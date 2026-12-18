@@ -16,13 +16,13 @@
 
 import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { LockClosedIcon } from '@heroicons/react/24/solid'
 import { currencySymbol } from '@/lib/displayFormat'
 import { detectTickerCurrency, fmpPriceToTickerCurrency } from '@/lib/fmp'
 import { buildEstimateRows, type AnnualActual, type EstimateRow } from '@/lib/estimateRows'
 import SeriesChart, { DeltaTag, formatUnit, type ChartConfig, type Unit } from './SeriesChart'
 import StockTargetChart, { type PricePoint, type TargetConsensus, type TargetPoint } from './StockTargetChart'
 import { Tri } from './Marks'
+import { Key, LockedCell, PremiumLink } from './Legend'
 import { big, currencyName, dateDE, dayToIso, isoToDay, MONTHS_LONG, MONTHS_SHORT, money, num, pct } from './format'
 import { usePremium } from './usePremium'
 import './stock.css'
@@ -176,35 +176,6 @@ async function load(ticker: string): Promise<Loaded> {
     history,
   }
 }
-
-/** Kleine Zeichen für die Legenden der Felder */
-function Key({ mark, children }: { mark: 'bar' | 'est' | 'span' | 'ring' | 'dot' | 'b' | 'c' | 'line' | 'dash' | 'thin' | 'pt'; children: React.ReactNode }) {
-  const shape = {
-    bar: <rect x={1} y={1} width={8} height={8} rx={2} fill="var(--st-a)" />,
-    b: <rect x={1} y={1} width={8} height={8} rx={2} fill="var(--st-b)" />,
-    c: <rect x={1} y={1} width={8} height={8} rx={2} fill="var(--st-c)" />,
-    est: <rect x={1.5} y={1.5} width={7} height={7} rx={1.5} fill="none" stroke="var(--st-b)" strokeDasharray="2 1.5" />,
-    span: <path d="M5 1V9M2.5 1H7.5M2.5 9H7.5" fill="none" stroke="var(--st-a)" strokeWidth={1.25} strokeLinecap="round" />,
-    ring: <circle cx={5} cy={5} r={3.5} fill="none" stroke="var(--st-b)" strokeWidth={1.5} />,
-    dot: <circle cx={5} cy={5} r={3.5} fill="var(--st-up)" />,
-    pt: <circle cx={5} cy={5} r={2.75} fill="var(--st-b)" fillOpacity={0.7} />,
-    line: <path d="M0 5H10" stroke="var(--st-a)" strokeWidth={1.75} />,
-    dash: <path d="M0 5H10" stroke="var(--st-a)" strokeWidth={1.5} strokeDasharray="4 2" />,
-    thin: <path d="M0 5H10" stroke="var(--st-c)" strokeWidth={1} strokeDasharray="2.5 2" />,
-  }[mark]
-  return (
-    <span className="st-key">
-      <svg width={10} height={10} viewBox="0 0 10 10" aria-hidden="true" className="flex-none">{shape}</svg>
-      {children}
-    </span>
-  )
-}
-
-const PremiumLink = ({ children }: { children: React.ReactNode }) => (
-  <Link href="/pricing" className="inline-flex items-center gap-1 whitespace-nowrap transition-colors hover:text-theme-primary">
-    <LockClosedIcon className="h-2.5 w-2.5" />{children}
-  </Link>
-)
 
 /** Umsatz oder Gewinn je Aktie: gemeldete Jahre als Balken, offene als Umriss mit Spanne */
 function EstimateCard({ title, metric, unit, rows, raw, locked, symbol }: {
@@ -524,11 +495,7 @@ export default function StockEstimatesClient({ ticker }: { ticker: string }) {
 
   const estimateRows = rows.filter(row => row.kind === 'estimate')
   const firstEstimate = estimateRows[0]?.date
-  const lockedCell = (
-    <Link href="/pricing" title="Mit Premium verfügbar" aria-label="Mit Premium verfügbar" className="inline-flex text-theme-muted transition-colors hover:text-theme-primary">
-      <LockClosedIcon className="h-3 w-3" />
-    </Link>
-  )
+  const lockedCell = <LockedCell />
   const cells = (render: (row: EstimateRow) => React.ReactNode, onlyEstimates = false) =>
     rows.map(row => (
       <td key={row.date} className={row.date === firstEstimate ? 'st-est-start' : undefined}>

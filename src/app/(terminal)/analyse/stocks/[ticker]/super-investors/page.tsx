@@ -1,76 +1,28 @@
-// Optimized Super-Investors page - NO 38MB holdings import
-'use client'
-
-import { hasPremiumAccess } from '@/lib/premiumAccess'
-import React, { useState, useEffect } from 'react'
-import { supabase } from '@/lib/supabaseClient'
-import SuperInvestorsClient from '@/components/SuperInvestorsClient'
-import LoadingSpinner from '@/components/LoadingSpinner'
+// src/app/(terminal)/analyse/stocks/[ticker]/super-investors/page.tsx
+import React from 'react'
 import { stocks } from '@/data/stocks'
+import StockSuperinvestorsClient from '@/components/stock/StockSuperinvestorsClient'
 
-interface User {
-  id: string
-  email: string
-  isPremium: boolean
-}
+export const revalidate = 3600
 
-interface PageProps {
-  params: {
-    ticker: string
-  }
-}
-
-export default function SuperInvestorsPage({ params }: PageProps) {
+export async function generateMetadata({ params }: { params: { ticker: string } }) {
   const ticker = params.ticker.toUpperCase()
-  const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  // Name aus der statischen Liste, falls vorhanden – sonst Ticker als Fallback.
-  // Kein Gate: die eigentliche Validierung passiert in der API-Route.
-  const stock = stocks.find(s => s.ticker.toLowerCase() === ticker.toLowerCase())
-
-  useEffect(() => {
-    async function loadUser() {
-      try {
-        const { data: { session } } = await supabase.auth.getSession()
-
-        if (session?.user) {
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('is_premium, subscription_status, subscription_end_date')
-            .eq('user_id', session.user.id)
-            .maybeSingle()
-
-          setUser({
-            id: session.user.id,
-            email: session.user.email || '',
-            isPremium: hasPremiumAccess(profile)
-          })
-        }
-      } catch (error) {
-        console.error('Error loading user:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    loadUser()
-  }, [])
-
-  if (loading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <LoadingSpinner />
-      </div>
-    )
+  const stock = stocks.find((s) => s.ticker === ticker)
+  const name = stock ? `${stock.name} (${ticker})` : ticker
+  return {
+    title: `${name} - Superinvestoren`,
+    description: `Welche Superinvestoren ${stock ? stock.name : ticker} halten, wer zuletzt gekauft und verkauft hat, laut 13F-Meldungen.`,
   }
+}
 
-  // All heavy processing moved to API route and client component
+// Kein Gate gegen die statische stocks-Liste: der Client lädt live per Ticker.
+export default function StockSuperinvestorsPage({ params }: { params: { ticker: string } }) {
+  const ticker = params.ticker.toUpperCase()
   return (
-    <SuperInvestorsClient
-      ticker={ticker}
-      initialStockName={stock?.name ?? ticker}
-      isPremium={user?.isPremium || false}
-    />
+    <div className="min-h-screen bg-theme-primary">
+      <main className="w-full px-4 py-4 sm:px-6">
+        <StockSuperinvestorsClient ticker={ticker} />
+      </main>
+    </div>
   )
 }

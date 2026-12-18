@@ -36,6 +36,8 @@ export async function GET(
     
     let institutionalHoldings: any[] = []
     let outstandingShares = 0
+    let freeFloat: number | null = null
+    let floatShares: number | null = null
     
     // Institutional Holdings
     if (instRes.ok) {
@@ -51,6 +53,11 @@ export async function GET(
         const sharesData = await sharesRes.json()
         if (Array.isArray(sharesData) && sharesData.length > 0) {
           outstandingShares = sharesData[0]?.outstandingShares || sharesData[0]?.sharesOutstanding || 0
+          // Streubesitz in Prozent und als Stückzahl, soweit FMP ihn kennt
+          const ff = Number(sharesData[0]?.freeFloat)
+          const fs = Number(sharesData[0]?.floatShares)
+          freeFloat = Number.isFinite(ff) && ff > 0 && ff <= 100 ? ff : null
+          floatShares = Number.isFinite(fs) && fs > 0 ? fs : null
           console.log(`📊 [Ownership API] Outstanding Shares from shares-float: ${outstandingShares}`)
         }
       } catch (error) {
@@ -89,7 +96,7 @@ export async function GET(
     
     return NextResponse.json({
       success: true,
-      data: processedData,
+      data: { ...processedData, freeFloat, floatShares },
       debug: {
         institutionalCount: institutionalHoldings.length,
         outstandingShares: outstandingShares,
@@ -265,6 +272,9 @@ function processOwnershipDataProfessional(
 
   return {
     topInstitutional,
+    /** Zahl der Melder mit aktueller Meldung und Stichtag der meisten Meldungen */
+    holderCount: validHoldings.length,
+    reportDate: mainDay,
     categories,
     totalInstitutionalShares,
     outstandingShares,

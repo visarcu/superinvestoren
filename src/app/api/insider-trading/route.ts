@@ -35,18 +35,44 @@ export async function GET(request: NextRequest) {
       apiUrl += `page=${page}&apikey=${process.env.FMP_API_KEY}`
     }
     
-    const response = await fetch(apiUrl, {
+    const fetchPage = (url: string) => fetch(url, {
       headers: {
         'User-Agent': 'SuperInvestor-App/1.0'
       },
       next: { revalidate: symbol ? 1800 : 3600 } // Ticker-specific: 30min, General: 1h Cache
     })
-    
+
+    const response = await fetchPage(apiUrl)
+
     if (!response.ok) {
       throw new Error(`FMP API error: ${response.status}`)
     }
-    
-    const data: InsiderTransaction[] = await response.json()
+
+    let data: InsiderTransaction[] = await response.json()
+
+    // Für eine Aktie optional mehrere Seiten zu je 100 Meldungen (pages=2 bis 5):
+    // Bei Apple reicht eine Seite wegen der vielen Zuteilungen nur acht Monate zurück.
+    const pages = symbol ? Math.min(5, Math.max(1, parseInt(searchParams.get('pages') || '1') || 1)) : 1
+    if (pages > 1 && Array.isArray(data) && data.length > 0) {
+      const first = parseInt(page) || 0
+      const more = await Promise.all(
+        Array.from({ length: pages - 1 }, (_, i) =>
+          fetchPage(apiUrl.replace(`&page=${page}&`, `&page=${first + i + 1}&`))
+            .then(res => (res.ok ? res.json() : []))
+            .catch(() => [])
+        )
+      )
+      // Kommt zwischen zwei Abrufen eine Meldung dazu, verschiebt sich der Seitenrand und
+      // eine Zeile steht doppelt. Gleiche Zeilen innerhalb einer Seite bleiben (Teilverkäufe).
+      const keyOf = (t: any) => [t.link, t.reportingName, t.transactionDate, t.transactionType, t.securitiesTransacted, t.price].join('|')
+      const seen = new Set(data.map(keyOf))
+      for (const rows of more) {
+        if (!Array.isArray(rows)) continue
+        const fresh = rows.filter((t: any) => !seen.has(keyOf(t)))
+        fresh.forEach((t: any) => seen.add(keyOf(t)))
+        data = data.concat(fresh)
+      }
+    }
     
     // Die Meldungen enthalten Tippfehler der Melder selbst (Jahr 2028 statt 2026).
     // Ein Geschäft kann weder in der Zukunft noch nach seiner eigenen Einreichung
