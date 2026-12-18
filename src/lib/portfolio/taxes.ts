@@ -1233,10 +1233,15 @@ export interface AllowanceResult {
 export function applyAllowance(row: DepotTaxYear, order: number, churchTax: 0 | 8 | 9): AllowanceResult {
   const used = Math.min(row.taxableBeforeAllowance, order)
   const taxable = row.taxableBeforeAllowance - used
-  const k = churchTax / 100
   const withoutCredit = taxable * capitalGainsTaxRate(churchTax)
-  const tax = (Math.max(0, taxable - 4 * row.foreignTax) / (4 + k)) * (1 + 0.055 + k)
+  const tax = taxAfterForeignCredit(taxable, row.foreignTax, churchTax)
   return { order, used, left: order - used, taxable, tax, foreignTaxCredit: Math.max(0, withoutCredit - tax) }
+}
+
+/** Kapitalertragsteuer mit Soli und Kirchensteuer nach Anrechnung der Quellensteuer */
+function taxAfterForeignCredit(taxable: number, foreignTax: number, churchTax: 0 | 8 | 9): number {
+  const k = churchTax / 100
+  return (Math.max(0, taxable - 4 * foreignTax) / (4 + k)) * (1 + 0.055 + k)
 }
 
 // ─── Hinweise über alle Banken ────────────────────────────────────────────
@@ -1260,6 +1265,22 @@ export interface ReallocationHint {
   saving: number
 }
 
+/**
+ * Der ganze Sparerpauschbetrag über alle Banken, so wie ihn die
+ * Steuererklärung ansetzt. Gilt unabhängig davon, wie die
+ * Freistellungsaufträge verteilt sind, und ist die Sicht, solange noch keiner
+ * eingetragen ist.
+ */
+export interface CombinedAllowance {
+  /** Erträge aller Banken, jede nach ihrer eigenen Verlustverrechnung */
+  income: number
+  used: number
+  left: number
+  taxable: number
+  tax: number
+  foreignTaxCredit: number
+}
+
 export interface TaxYearSummary {
   allowance: number
   ordersTotal: number
@@ -1275,6 +1296,7 @@ export interface TaxYearSummary {
   carryOutStock: number
   carryOutOther: number
   byDepot: Map<string, AllowanceResult>
+  combined: CombinedAllowance
   lossCertificates: LossCertificateHint[]
   reallocation: ReallocationHint | null
   privateShortTerm: number
@@ -1302,7 +1324,11 @@ export function summarizeTaxYear(
   let carryOutOther = 0
   let privateShortTerm = 0
   let privateLongTerm = 0
+  let income = 0
+  let foreignTax = 0
   for (const row of yearRows) {
+    income += Math.max(0, row.taxableBeforeAllowance)
+    foreignTax += row.foreignTax
     const order = Math.max(0, settings.exemptionOrders[row.portfolioId] || 0)
     const result = applyAllowance(row, order, settings.churchTax)
     byDepot.set(row.portfolioId, result)
@@ -1319,6 +1345,18 @@ export function summarizeTaxYear(
     privateLongTerm += row.privateLongTerm
   }
   const unassigned = Math.max(0, allowance - ordersTotal)
+
+  const combinedUsed = Math.min(income, allowance)
+  const combinedTaxable = income - combinedUsed
+  const combinedTax = taxAfterForeignCredit(combinedTaxable, foreignTax, settings.churchTax)
+  const combined: CombinedAllowance = {
+    income,
+    used: combinedUsed,
+    left: allowance - combinedUsed,
+    taxable: combinedTaxable,
+    tax: combinedTax,
+    foreignTaxCredit: Math.max(0, combinedTaxable * rate - combinedTax),
+  }
 
   // Verlustbescheinigung: Verluste bei Bank A, versteuerte Gewinne bei Bank B.
   // Aktienverluste nur gegen Aktiengewinne der anderen Banken.
@@ -1374,6 +1412,7 @@ export function summarizeTaxYear(
     carryOutStock,
     carryOutOther,
     byDepot,
+    combined,
     lossCertificates,
     reallocation,
     privateShortTerm,

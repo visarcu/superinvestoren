@@ -8,9 +8,17 @@
 // Einordnung der Wertpapiere), den Freibetrag rechnet die Ansicht selbst ein:
 // Eine Änderung am Freistellungsauftrag wirkt sofort, gespeichert wird erst
 // auf Knopfdruck.
+//
+// Solange kein Freistellungsauftrag eingetragen ist, zeigt der Kopf den ganzen
+// Freibetrag über alle Banken (summary.combined). Je Bank gerechnet stünde dort
+// "0 € genutzt" neben voller Steuer, das widerspricht sich.
+//
+// Unter 1280 px stehen die Depots als Karten untereinander. Die Tabelle braucht
+// neben der Seitenleiste rund 820 px, und ihre aufgeklappten Details liefen auf
+// dem Handy seitlich aus dem Bild.
 'use client'
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { authHeaders } from '@/lib/clientAuth'
 import type { Holding, Portfolio } from '@/hooks/usePortfolio'
 import { DepotIcon } from '@/components/portfolio/DepotList'
@@ -18,6 +26,7 @@ import {
   DEFAULT_TAX_SETTINGS,
   saverAllowance,
   summarizeTaxYear,
+  type AllowanceResult,
   type DepotTaxYear,
   type PrivateLot,
   type TaxReportAdvance,
@@ -69,6 +78,24 @@ const formatDate = (iso: string) =>
 /** Hinweise erst ab dieser geschätzten Ersparnis */
 const MIN_HINT_SAVING = 5
 
+/** So viele Verkäufe zeigt ein Depot, bevor "Alle zeigen" nötig ist */
+const SALES_PREVIEW = 8
+
+/** Ab dieser Breite passt die Tabelle neben die Seitenleiste */
+const WIDE_LAYOUT = '(min-width: 1280px)'
+
+function useWideLayout() {
+  const [wide, setWide] = useState(true)
+  useEffect(() => {
+    const query = window.matchMedia(WIDE_LAYOUT)
+    const update = () => setWide(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+  return wide
+}
+
 const joinNames = (names: string[]) =>
   names.length <= 1 ? names[0] ?? '' : `${names.slice(0, -1).join(', ')} und ${names[names.length - 1]}`
 
@@ -95,6 +122,8 @@ export default function TaxesTab({ holdings, allPortfolios, currentPortfolioId, 
   const [orderInputs, setOrderInputs] = useState<Record<string, string>>({})
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [expanded, setExpanded] = useState<string | null>(null)
+  const ordersRef = useRef<HTMLDivElement>(null)
+  const wide = useWideLayout()
 
   const load = useCallback(async () => {
     setError(null)
@@ -243,12 +272,35 @@ export default function TaxesTab({ holdings, allPortfolios, currentPortfolioId, 
   const yearSales = data.sales.filter(sale => sale.year === selectedYear)
   const yearAdvances = data.advances.filter(advance => advance.year === selectedYear)
   const advancesWithoutPrice = yearAdvances.filter(advance => advance.amount === null).length
+  // Ohne Freistellungsauftrag: der ganze Freibetrag über alle Banken
+  const combined = summary.combined
+  const coveredPct = allowance > 0 ? Math.min(100, (combined.used / allowance) * 100) : 0
+  const foreignTaxCredit = noOrders ? combined.foreignTaxCredit : summary.foreignTaxCredit
   const taxHint =
-    summary.foreignTaxCredit > 0.005
-      ? `Quellensteuer mindert um ${formatCurrency(summary.foreignTaxCredit)}`
+    foreignTaxCredit > 0.005
+      ? `Quellensteuer mindert um ${formatCurrency(foreignTaxCredit)}`
       : draft.churchTax
         ? `mit ${draft.churchTax} % Kirchensteuer`
         : 'mit Soli'
+
+  const depotEntries = data.depots.flatMap(depot => {
+    const row = yearRows.find(r => r.portfolioId === depot.id)
+    const result = summary.byDepot.get(depot.id)
+    return row && result ? [{ depot, row, result }] : []
+  })
+  const breakdownFor = (id: string, row: DepotTaxYear, result: AllowanceResult) => (
+    <DepotBreakdown
+      row={row}
+      sales={yearSales.filter(sale => sale.portfolioId === id)}
+      advances={yearAdvances.filter(advance => advance.portfolioId === id)}
+      foreignTaxCredit={result.foreignTaxCredit}
+      formatCurrency={formatCurrency}
+    />
+  )
+  const focusOrders = () => {
+    ordersRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    ordersRef.current?.querySelector('input')?.focus({ preventScroll: true })
+  }
 
   return (
     <div className="space-y-4">
@@ -281,41 +333,77 @@ export default function TaxesTab({ holdings, allPortfolios, currentPortfolioId, 
             Sparerpauschbetrag <span className="font-semibold tabular-nums text-theme-primary">{formatCurrency(allowance)}</span>
             {draft.joint ? ' (zusammen veranlagt)' : ''}
           </span>
-          <span className="tabular-nums text-theme-muted">{formatCurrency(summary.used)} genutzt</span>
+          <span className="tabular-nums text-theme-muted">
+            {noOrders ? `${formatCurrency(combined.income)} Erträge` : `${formatCurrency(summary.used)} genutzt`}
+          </span>
         </div>
         <div className="flex h-2 overflow-hidden rounded-full bg-theme-secondary" aria-hidden="true">
-          <div className="h-full bg-emerald-500" style={{ width: `${usedPct}%` }} />
-          <div className="h-full bg-emerald-500/25" style={{ width: `${leftPct}%` }} />
+          <div className="h-full bg-emerald-500" style={{ width: `${noOrders ? coveredPct : usedPct}%` }} />
+          {!noOrders && <div className="h-full bg-emerald-500/25" style={{ width: `${leftPct}%` }} />}
         </div>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-theme-muted">
-          <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" />genutzt</span>
-          <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500/25" />frei per Freistellungsauftrag</span>
-          <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-theme-secondary ring-1 ring-theme" />nicht verteilt</span>
+          {noOrders ? (
+            <>
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" />durch Erträge ausgeschöpft</span>
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-theme-secondary ring-1 ring-theme" />noch frei</span>
+            </>
+          ) : (
+            <>
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" />genutzt</span>
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500/25" />frei per Freistellungsauftrag</span>
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-theme-secondary ring-1 ring-theme" />nicht verteilt</span>
+            </>
+          )}
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-6">
-          <Metric label="Genutzt" value={formatCurrency(summary.used)} />
-          <Metric
-            label="Noch frei"
-            value={formatCurrency(summary.left + summary.unassigned)}
-            valueClass="text-emerald-400"
-            hint={summary.unassigned > 0.005 ? `${formatCurrency(summary.unassigned)} nicht verteilt` : undefined}
-          />
-          <Metric label="Über Freibetrag" value={formatCurrency(summary.taxable)} valueClass={summary.taxable > 0.005 ? 'text-amber-400' : undefined} />
-          <Metric label="Steuer geschätzt" value={formatCurrency(summary.tax)} hint={taxHint} />
+          {noOrders ? (
+            <>
+              <Metric label="Erträge" value={formatCurrency(combined.income)} hint="nach Verlusten je Bank" />
+              <Metric label="Noch frei" value={formatCurrency(combined.left)} valueClass={combined.left > 0.005 ? 'text-emerald-400' : undefined} />
+              <Metric label="Über Freibetrag" value={formatCurrency(combined.taxable)} valueClass={combined.taxable > 0.005 ? 'text-amber-400' : undefined} />
+              <Metric label="Steuer geschätzt" value={formatCurrency(combined.tax)} hint={taxHint} />
+            </>
+          ) : (
+            <>
+              <Metric label="Genutzt" value={formatCurrency(summary.used)} />
+              <Metric
+                label="Noch frei"
+                value={formatCurrency(summary.left + summary.unassigned)}
+                valueClass={summary.left + summary.unassigned > 0.005 ? 'text-emerald-400' : undefined}
+                hint={summary.unassigned > 0.005 ? `${formatCurrency(summary.unassigned)} nicht verteilt` : undefined}
+              />
+              <Metric label="Über Freibetrag" value={formatCurrency(summary.taxable)} valueClass={summary.taxable > 0.005 ? 'text-amber-400' : undefined} />
+              <Metric label="Steuer geschätzt" value={formatCurrency(summary.tax)} hint={taxHint} />
+            </>
+          )}
           <Metric label="Verlusttopf Aktien" value={formatCurrency(summary.carryOutStock)} valueClass={summary.carryOutStock > 0.005 ? 'text-red-400' : undefined} />
           <Metric label="Verlusttopf allgemein" value={formatCurrency(summary.carryOutOther)} valueClass={summary.carryOutOther > 0.005 ? 'text-red-400' : undefined} />
         </div>
+
+        {noOrders && (
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-theme bg-theme-secondary px-4 py-3">
+            <div className="min-w-0 flex-1 basis-72">
+              <p className="text-xs font-semibold text-theme-primary">Freistellungsaufträge fehlen noch</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-theme-secondary">
+                Bis du sie einträgst, rechnen wir mit dem ganzen Sparerpauschbetrag über alle Banken, so wie ihn die Steuererklärung ansetzt. Eine Bank ohne
+                Freistellungsauftrag zieht erst einmal auf alle Erträge Steuer ab. Mit deinen Angaben sehen wir je Bank, wo der Freibetrag reicht und wo nicht.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={focusOrders}
+              className="shrink-0 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-emerald-600"
+            >
+              Freistellungsaufträge eintragen
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Hinweise fürs laufende Jahr */}
-      {isCurrentYear && (noOrders || overAssigned || showLossHints || reallocation) && (
+      {isCurrentYear && (overAssigned || showLossHints || reallocation) && (
         <div className="space-y-2">
-          {noOrders && (
-            <Hint tone="info" title="Trag deine Freistellungsaufträge ein">
-              Unten bei „Deine Angaben“ trägst du ein, wie viel Freistellungsauftrag du bei welcher Bank erteilt hast. Erst dann sehen wir, wo der Freibetrag noch reicht.
-            </Hint>
-          )}
           {overAssigned && (
             <Hint tone="warn" title="Mehr verteilt als erlaubt">
               Du hast {formatCurrency(summary.ordersTotal)} auf deine Depots verteilt, erlaubt sind {formatCurrency(summary.allowance)}. Die Banken prüfen das nicht gegeneinander, das Finanzamt schon.
@@ -348,71 +436,127 @@ export default function TaxesTab({ holdings, allPortfolios, currentPortfolioId, 
           <h3 className="text-xs font-semibold text-theme-primary">Je Bank</h3>
           <p className="mt-0.5 text-[11px] text-theme-muted">Jede Bank verrechnet nur ihre eigenen Gewinne und Verluste. Klick auf ein Depot zeigt die Zusammensetzung.</p>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-xs">
-            <thead>
-              <tr className="text-[10px] uppercase tracking-[0.12em] text-theme-muted">
-                <th className="px-5 py-2 text-left font-medium">Depot</th>
-                <th className="px-3 py-2 text-right font-medium" title="Gewinne, Dividenden, Zinsen und Vorabpauschale nach Verrechnung mit Verlusten">Erträge</th>
-                <th className="px-3 py-2 text-right font-medium">Freistellung</th>
-                <th className="px-3 py-2 text-right font-medium">Genutzt</th>
-                <th className="px-3 py-2 text-right font-medium">Noch frei</th>
-                <th className="px-3 py-2 text-right font-medium">Darüber</th>
-                <th className="px-3 py-2 text-right font-medium" title="Verlusttopf Aktien / allgemein zum Jahresende">Verlusttöpfe</th>
-                <th className="px-5 py-2 text-right font-medium" title="Abzüge minus Erstattungen laut Buchungen, inklusive Quellensteuer">Laut Bank</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-theme">
-              {data.depots.map(depot => {
-                const row = yearRows.find(r => r.portfolioId === depot.id)
-                const result = summary.byDepot.get(depot.id)
-                if (!row || !result) return null
-                const isOpen = expanded === depot.id
-                const highlighted = currentPortfolioId === depot.id
-                return (
-                  <React.Fragment key={depot.id}>
-                    <tr
-                      onClick={() => setExpanded(isOpen ? null : depot.id)}
-                      className={`cursor-pointer tabular-nums transition-colors hover:bg-theme-hover ${highlighted || isOpen ? 'bg-theme-hover' : ''}`}
-                    >
-                      <td className="px-5 py-2.5">
-                        <div className="flex min-w-0 items-center gap-2.5">
-                          <DepotIcon depot={iconFor(depot.id)} size={24} />
-                          <span className="max-w-[180px] truncate font-medium text-theme-primary">{depot.name}</span>
-                          <ChevronDownIcon className={`h-3.5 w-3.5 shrink-0 text-theme-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-                        </div>
-                      </td>
-                      <td className="px-3 py-2.5 text-right text-theme-primary">{formatCurrency(row.taxableBeforeAllowance)}</td>
-                      <td className="px-3 py-2.5 text-right text-theme-secondary">{result.order > 0 ? formatCurrency(result.order) : '–'}</td>
-                      <td className="px-3 py-2.5 text-right text-theme-secondary">{formatCurrency(result.used)}</td>
-                      <td className={`px-3 py-2.5 text-right ${result.left > 0.005 ? 'text-emerald-400' : 'text-theme-muted'}`}>{formatCurrency(result.left)}</td>
-                      <td className={`px-3 py-2.5 text-right ${result.taxable > 0.005 ? 'font-semibold text-amber-400' : 'text-theme-muted'}`}>{formatCurrency(result.taxable)}</td>
-                      <td className="px-3 py-2.5 text-right text-theme-secondary">
-                        <span className={row.carryOutStock > 0.005 ? 'text-red-400' : ''}>{formatCurrency(row.carryOutStock)}</span>
-                        <span className="text-theme-muted"> / </span>
-                        <span className={row.carryOutOther > 0.005 ? 'text-red-400' : ''}>{formatCurrency(row.carryOutOther)}</span>
-                      </td>
-                      <td className="px-5 py-2.5 text-right text-theme-muted">{Math.abs(row.withheld) > 0.005 ? formatCurrency(row.withheld) : '–'}</td>
-                    </tr>
-                    {isOpen && (
-                      <tr>
-                        <td colSpan={8} className="px-5 py-4">
-                          <DepotBreakdown
-                            row={row}
-                            sales={yearSales.filter(sale => sale.portfolioId === depot.id)}
-                            advances={yearAdvances.filter(advance => advance.portfolioId === depot.id)}
-                            foreignTaxCredit={result.foreignTaxCredit}
-                            formatCurrency={formatCurrency}
-                          />
+        {wide ? (
+          <div className="overflow-x-auto">
+            <table className={`w-full text-xs ${noOrders ? 'min-w-[520px]' : 'min-w-[820px]'}`}>
+              <thead>
+                <tr className="text-[10px] uppercase tracking-[0.12em] text-theme-muted">
+                  <th className="px-5 py-2 text-left font-medium">Depot</th>
+                  <th className="px-3 py-2 text-right font-medium" title="Gewinne, Dividenden, Zinsen und Vorabpauschale nach Verrechnung mit Verlusten">Erträge</th>
+                  {!noOrders && (
+                    <>
+                      <th className="px-3 py-2 text-right font-medium">Freistellung</th>
+                      <th className="px-3 py-2 text-right font-medium">Genutzt</th>
+                      <th className="px-3 py-2 text-right font-medium">Noch frei</th>
+                      <th className="px-3 py-2 text-right font-medium">Darüber</th>
+                    </>
+                  )}
+                  <th className="px-3 py-2 text-right font-medium" title="Verlusttopf Aktien / allgemein zum Jahresende">Verlusttöpfe</th>
+                  <th className="px-5 py-2 text-right font-medium" title="Abzüge minus Erstattungen laut Buchungen, inklusive Quellensteuer">Laut Bank</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-theme">
+                {depotEntries.map(({ depot, row, result }) => {
+                  const isOpen = expanded === depot.id
+                  const highlighted = currentPortfolioId === depot.id
+                  return (
+                    <React.Fragment key={depot.id}>
+                      <tr
+                        onClick={() => setExpanded(isOpen ? null : depot.id)}
+                        className={`cursor-pointer tabular-nums transition-colors hover:bg-theme-hover ${highlighted || isOpen ? 'bg-theme-hover' : ''}`}
+                      >
+                        <td className="px-5 py-2.5">
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <DepotIcon depot={iconFor(depot.id)} size={24} />
+                            <span className="max-w-[180px] truncate font-medium text-theme-primary">{depot.name}</span>
+                            <ChevronDownIcon className={`h-3.5 w-3.5 shrink-0 text-theme-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                          </div>
                         </td>
+                        <td className="px-3 py-2.5 text-right text-theme-primary">{formatCurrency(row.taxableBeforeAllowance)}</td>
+                        {!noOrders && (
+                          <>
+                            <td className="px-3 py-2.5 text-right text-theme-secondary">{result.order > 0 ? formatCurrency(result.order) : '–'}</td>
+                            <td className="px-3 py-2.5 text-right text-theme-secondary">{formatCurrency(result.used)}</td>
+                            <td className={`px-3 py-2.5 text-right ${result.left > 0.005 ? 'text-emerald-400' : 'text-theme-muted'}`}>{formatCurrency(result.left)}</td>
+                            <td className={`px-3 py-2.5 text-right ${result.taxable > 0.005 ? 'font-semibold text-amber-400' : 'text-theme-muted'}`}>{formatCurrency(result.taxable)}</td>
+                          </>
+                        )}
+                        <td className="px-3 py-2.5 text-right text-theme-secondary">
+                          <span className={row.carryOutStock > 0.005 ? 'text-red-400' : ''}>{formatCurrency(row.carryOutStock)}</span>
+                          <span className="text-theme-muted"> / </span>
+                          <span className={row.carryOutOther > 0.005 ? 'text-red-400' : ''}>{formatCurrency(row.carryOutOther)}</span>
+                        </td>
+                        <td className="px-5 py-2.5 text-right text-theme-muted">{Math.abs(row.withheld) > 0.005 ? formatCurrency(row.withheld) : '–'}</td>
                       </tr>
-                    )}
-                  </React.Fragment>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
+                      {isOpen && (
+                        <tr>
+                          <td colSpan={noOrders ? 4 : 8} className="px-5 py-4">
+                            {breakdownFor(depot.id, row, result)}
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="divide-y divide-theme">
+            {depotEntries.map(({ depot, row, result }) => {
+              const isOpen = expanded === depot.id
+              const pots = row.carryOutStock + row.carryOutOther
+              return (
+                <div key={depot.id}>
+                  <button
+                    type="button"
+                    onClick={() => setExpanded(isOpen ? null : depot.id)}
+                    aria-expanded={isOpen}
+                    className={`flex w-full items-center gap-2.5 px-4 py-3 text-left transition-colors hover:bg-theme-hover ${
+                      currentPortfolioId === depot.id || isOpen ? 'bg-theme-hover' : ''
+                    }`}
+                  >
+                    <DepotIcon depot={iconFor(depot.id)} size={24} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-xs font-medium text-theme-primary">{depot.name}</span>
+                      {(!noOrders || pots > 0.005) && (
+                        <span className="mt-0.5 flex flex-wrap gap-x-2 text-[11px] tabular-nums text-theme-muted">
+                          {!noOrders && <span>{result.order > 0 ? `Freistellung ${formatCurrency(result.order)}` : 'Kein Freistellungsauftrag'}</span>}
+                          {!noOrders && result.taxable > 0.005 && <span className="text-amber-400">{formatCurrency(result.taxable)} darüber</span>}
+                          {!noOrders && result.taxable <= 0.005 && result.left > 0.005 && <span className="text-emerald-400">{formatCurrency(result.left)} frei</span>}
+                          {pots > 0.005 && <span className="text-red-400">Verlusttopf {formatCurrency(pots)}</span>}
+                        </span>
+                      )}
+                    </span>
+                    <span className="shrink-0 text-right tabular-nums">
+                      <span className="block text-xs font-medium text-theme-primary">{formatCurrency(row.taxableBeforeAllowance)}</span>
+                      <span className="block text-[10px] text-theme-muted">Erträge</span>
+                    </span>
+                    <ChevronDownIcon className={`h-3.5 w-3.5 shrink-0 text-theme-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {isOpen && (
+                    <div className="space-y-5 border-t border-theme px-4 py-4 text-xs">
+                      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+                        {!noOrders && (
+                          <>
+                            <Fact label="Freistellung" value={result.order > 0 ? formatCurrency(result.order) : '–'} />
+                            <Fact label="Genutzt" value={formatCurrency(result.used)} />
+                            <Fact label="Noch frei" value={formatCurrency(result.left)} valueClass={result.left > 0.005 ? 'text-emerald-400' : undefined} />
+                            <Fact label="Darüber" value={formatCurrency(result.taxable)} valueClass={result.taxable > 0.005 ? 'text-amber-400' : undefined} />
+                          </>
+                        )}
+                        <Fact label="Verlusttopf Aktien" value={formatCurrency(row.carryOutStock)} valueClass={row.carryOutStock > 0.005 ? 'text-red-400' : undefined} />
+                        <Fact label="Verlusttopf allgemein" value={formatCurrency(row.carryOutOther)} valueClass={row.carryOutOther > 0.005 ? 'text-red-400' : undefined} />
+                        <Fact label="Steuerabzug laut Bank" value={Math.abs(row.withheld) > 0.005 ? formatCurrency(row.withheld) : '–'} />
+                      </dl>
+                      {breakdownFor(depot.id, row, result)}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        )}
         {incomplete > 0 && (
           <p className="flex items-start gap-1.5 border-t border-theme px-5 py-2.5 text-[11px] text-amber-400">
             <ExclamationTriangleIcon className="mt-px h-3.5 w-3.5 shrink-0" />
@@ -488,7 +632,7 @@ export default function TaxesTab({ holdings, allPortfolios, currentPortfolioId, 
                 {formatCurrency(summary.ordersTotal)} von {formatCurrency(summary.allowance)} verteilt
               </p>
             </div>
-            <div className="divide-y divide-theme rounded-lg border border-theme">
+            <div ref={ordersRef} className="divide-y divide-theme rounded-lg border border-theme">
               {data.depots.map(depot => (
                 <label key={depot.id} className="flex items-center gap-2.5 px-3 py-2">
                   <DepotIcon depot={iconFor(depot.id)} size={22} />
@@ -618,6 +762,8 @@ function DepotBreakdown({
   foreignTaxCredit: number
   formatCurrency: (v: number) => string
 }) {
+  const [allSales, setAllSales] = useState(false)
+  const shownSales = allSales ? sales : sales.slice(0, SALES_PREVIEW)
   const bankAdjust = row.bankAdjustStock + row.bankAdjustOther
   const lines: Array<[string, number, string?]> = [
     ['Aktiengewinne', row.stockGains],
@@ -636,30 +782,30 @@ function DepotBreakdown({
     ['Altbestand vor 2009', row.grandfathered],
   ]
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
-      <div>
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <div className="min-w-0">
         <p className="mb-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-theme-muted">Zusammensetzung</p>
         <dl className="space-y-1">
           {lines.filter(([, value]) => Math.abs(value) > 0.005).map(([label, value]) => (
             <div key={label} className="flex justify-between gap-3 tabular-nums">
               <dt className="text-theme-secondary">{label}</dt>
-              <dd className={value < 0 ? 'text-red-400' : 'text-theme-primary'}>{formatCurrency(value)}</dd>
+              <dd className={`shrink-0 whitespace-nowrap ${value < 0 ? 'text-red-400' : 'text-theme-primary'}`}>{formatCurrency(value)}</dd>
             </div>
           ))}
           <div className="flex justify-between gap-3 border-t border-theme pt-1 font-semibold tabular-nums">
             <dt className="text-theme-primary">Erträge nach Verrechnung</dt>
-            <dd className="text-theme-primary">{formatCurrency(row.taxableBeforeAllowance)}</dd>
+            <dd className="shrink-0 whitespace-nowrap text-theme-primary">{formatCurrency(row.taxableBeforeAllowance)}</dd>
           </div>
           {free.filter(([, value]) => Math.abs(value) > 0.005).map(([label, value]) => (
             <div key={label} className="flex justify-between gap-3 tabular-nums text-theme-muted">
               <dt>{label} (steuerfrei)</dt>
-              <dd>{formatCurrency(value)}</dd>
+              <dd className="shrink-0 whitespace-nowrap">{formatCurrency(value)}</dd>
             </div>
           ))}
           {row.foreignTax > 0.005 && (
             <div className="flex justify-between gap-3 tabular-nums text-theme-muted">
               <dt>Ausländische Quellensteuer{foreignTaxCredit > 0.005 ? `, mindert die Steuer um ${formatCurrency(foreignTaxCredit)}` : ''}</dt>
-              <dd>{formatCurrency(row.foreignTax)}</dd>
+              <dd className="shrink-0 whitespace-nowrap">{formatCurrency(row.foreignTax)}</dd>
             </div>
           )}
         </dl>
@@ -695,38 +841,61 @@ function DepotBreakdown({
           </div>
         )}
       </div>
-      <div>
+      <div className="min-w-0">
         <p className="mb-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-theme-muted">Verkäufe ({sales.length})</p>
         {sales.length === 0 ? (
           <p className="text-theme-muted">Keine Verkäufe in diesem Jahr.</p>
         ) : (
-          <div className="max-h-56 space-y-1 overflow-y-auto pr-1">
-            {sales.map(sale => (
-              <div key={sale.id} className="flex items-center justify-between gap-3 tabular-nums">
-                <div className="min-w-0">
-                  <p className="truncate text-theme-primary">{sale.name}</p>
-                  <p className="text-[10px] text-theme-muted">
-                    {new Date(`${sale.date}T12:00:00Z`).toLocaleDateString('de-DE')} · {sale.label}
-                  </p>
-                </div>
-                <div className="shrink-0 text-right">
-                  {sale.gain === null ? (
-                    <p className="text-amber-400">Einstand fehlt</p>
-                  ) : (
-                    <p className={sale.gain >= 0 ? 'text-emerald-400' : 'text-red-400'}>{`${sale.gain > 0 ? '+' : ''}${formatCurrency(sale.gain)}`}</p>
-                  )}
-                  {sale.taxableGain !== null && (sale.gain === null || Math.abs(sale.taxableGain - sale.gain) > 0.005) && (
-                    <p className="text-[10px] text-theme-muted">
-                      steuerlich {formatCurrency(sale.taxableGain)}
-                      {sale.bankAligned ? ' laut Steuerabzug der Bank' : ''}
-                    </p>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
+          <>
+            <div className="space-y-1.5">
+              {shownSales.map(sale => {
+                const taxNote = sale.taxableGain !== null && (sale.gain === null || Math.abs(sale.taxableGain - sale.gain) > 0.005)
+                return (
+                  <div key={sale.id} className="tabular-nums">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="min-w-0 truncate text-theme-primary">{sale.name}</p>
+                      {sale.gain === null ? (
+                        <p className="shrink-0 text-amber-400">Einstand fehlt</p>
+                      ) : (
+                        <p className={`shrink-0 whitespace-nowrap ${sale.gain >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>{`${sale.gain > 0 ? '+' : ''}${formatCurrency(sale.gain)}`}</p>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-[10px] text-theme-muted">
+                      <p>
+                        {new Date(`${sale.date}T12:00:00Z`).toLocaleDateString('de-DE')} · {sale.label}
+                      </p>
+                      {taxNote && sale.taxableGain !== null && (
+                        <p className="ml-auto whitespace-nowrap">
+                          steuerlich {formatCurrency(sale.taxableGain)}
+                          {sale.bankAligned ? ' laut Steuerabzug der Bank' : ''}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            {sales.length > SALES_PREVIEW && (
+              <button
+                type="button"
+                onClick={() => setAllSales(value => !value)}
+                className="mt-2.5 text-[11px] font-medium text-theme-secondary underline-offset-2 transition-colors hover:text-theme-primary hover:underline"
+              >
+                {allSales ? 'Weniger zeigen' : `Alle ${sales.length} Verkäufe zeigen`}
+              </button>
+            )}
+          </>
         )}
       </div>
+    </div>
+  )
+}
+
+function Fact({ label, value, valueClass }: { label: string; value: string; valueClass?: string }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[10px] font-medium uppercase tracking-[0.12em] text-theme-muted">{label}</dt>
+      <dd className={`mt-0.5 tabular-nums ${valueClass ?? 'text-theme-primary'}`}>{value}</dd>
     </div>
   )
 }

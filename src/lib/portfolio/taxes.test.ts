@@ -345,3 +345,37 @@ test('Jahressumme: Steuer je Depot nach Quellensteuer zusammengezählt', () => {
   near(summary.tax, 10.55 + 200 * RATE)
   near(summary.foreignTaxCredit, 100 * RATE - 10.55)
 })
+
+test('Ohne Freistellungsauftrag: der ganze Freibetrag über alle Banken', () => {
+  const base = rowOf(computeTaxReport([], classOf, ['a', 'b'], 2026).rows, 2026, 'a')
+  const rows: DepotTaxYear[] = [
+    { ...base, portfolioId: 'a', taxableBeforeAllowance: 1100, foreignTax: 15 },
+    { ...base, portfolioId: 'b', taxableBeforeAllowance: 200, foreignTax: 0 },
+  ]
+  const none = summarizeTaxYear(rows, 2026, { joint: false, churchTax: 0, exemptionOrders: {} })
+  // Je Bank gerechnet wäre nichts genutzt und alles versteuert
+  assert.equal(none.ordersTotal, 0)
+  assert.equal(none.used, 0)
+  assert.equal(none.taxable, 1300)
+  // Über alle Banken: 1.300 € Erträge, 1.000 € Freibetrag, 300 € darüber
+  assert.equal(none.combined.income, 1300)
+  assert.equal(none.combined.used, 1000)
+  assert.equal(none.combined.left, 0)
+  assert.equal(none.combined.taxable, 300)
+  // (300 − 4 × 15) / 4 = 60 € Kapitalertragsteuer, dazu 5,5 % Soli
+  near(none.combined.tax, 63.3)
+  near(none.combined.foreignTaxCredit, 300 * RATE - 63.3)
+
+  // Unter dem Freibetrag bleibt ein Rest frei und es fällt keine Steuer an
+  const small = summarizeTaxYear(rows.map(row => ({ ...row, taxableBeforeAllowance: 300 })), 2026, { joint: false, churchTax: 0, exemptionOrders: {} })
+  assert.equal(small.combined.income, 600)
+  assert.equal(small.combined.left, 400)
+  assert.equal(small.combined.taxable, 0)
+  assert.equal(small.combined.tax, 0)
+
+  // Zusammen veranlagt gilt der doppelte Freibetrag, die Verteilung ändert die Gesamtsicht nicht
+  const joint = summarizeTaxYear(rows, 2026, { joint: true, churchTax: 0, exemptionOrders: { a: 1000 } })
+  assert.equal(joint.combined.used, 1300)
+  assert.equal(joint.combined.left, 700)
+  assert.equal(joint.combined.tax, 0)
+})
