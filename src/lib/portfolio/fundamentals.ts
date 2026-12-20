@@ -361,8 +361,9 @@ export function computePositionFundamentals(
   // und FCF ist für die Frage "wie schnell wäre die Schuld getilgt" ohnehin ehrlicher.
   //
   // Fehlender Debt-Tag trotz nachweislich geladener Bilanz gilt als schuldenfrei
-  // (totalDebt = 0) — aber nur bei US-GAAP-Filern: dort ist der LongTermDebt-Tag
-  // gemappt und sein Fehlen aussagekräftig. Für IFRS-20-F-Filer mappt der Parser
+  // (totalDebt = 0) — aber nur bei US-GAAP-Filern: dort entsteht totalDebt aus den
+  // Schuldenposten der Bilanz (secFinancialService, totalDebtOf), und fehlen sie
+  // alle, ist das aussagekräftig. Für IFRS-20-F-Filer mappt der Parser
   // totalDebt nie, für manuelle DAX-Daten hieße Fehlen nur "noch nicht eingepflegt".
   const domesticSecFiler = source === 'sec-xbrl' && base.priceCurrencyOk
   const balanceSheetLoaded = isFinite(latest.totalAssets) && isFinite(latest.totalLiabilities)

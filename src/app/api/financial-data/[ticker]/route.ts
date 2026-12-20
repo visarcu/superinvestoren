@@ -65,7 +65,6 @@ interface SecOverride {
   cashAndShortTermInvestments?: number
   cashAndCashEquivalents?: number
   longTermDebt?: number
-  totalDebt?: number
   inventory?: number
   netReceivables?: number
   accountPayables?: number
@@ -184,7 +183,11 @@ async function getSecOverrides(
       if (p.shareholdersEquity !== null) o.stockholdersEquity = p.shareholdersEquity
       if (p.cash !== null) { o.cashAndShortTermInvestments = p.cash; o.cashAndCashEquivalents = p.cash }
       if (p.longTermDebt !== null) o.longTermDebt = p.longTermDebt
-      if (p.totalDebt !== null) o.totalDebt = p.totalDebt
+      // Keine Gesamtschulden aus SEC. FMP rechnet die Leasingverbindlichkeiten mit, die
+      // Bilanzposten der SEC nicht, und der SEC-Wert lag nur für einen Teil der Jahre vor.
+      // Jahr für Jahr gemischt sprang die Reihe: Pfizer zeigte 2020 4,0 Mrd. $ zwischen
+      // 50,8 und 37,0, Coca-Cola bis 2023 rund 6 Mrd. $ weniger als danach. Aus einer
+      // Quelle passt totalDebt auch zu netDebt und den Kennzahlen, die von FMP kommen.
       if (p.inventory !== null) o.inventory = p.inventory
       if (p.accountsReceivable !== null) o.netReceivables = p.accountsReceivable
       if (p.accountsPayable !== null) o.accountPayables = p.accountsPayable
@@ -364,7 +367,6 @@ export async function GET(
           ...(o.cashAndCashEquivalents !== undefined && { cashAndCashEquivalents: o.cashAndCashEquivalents }),
           ...(o.cashAndShortTermInvestments !== undefined && { cashAndShortTermInvestments: o.cashAndShortTermInvestments }),
           ...(o.longTermDebt !== undefined && { longTermDebt: o.longTermDebt }),
-          ...(o.totalDebt !== undefined && { totalDebt: o.totalDebt }),
           ...(o.inventory !== undefined && { inventory: o.inventory }),
           ...(o.netReceivables !== undefined && { netReceivables: o.netReceivables }),
           ...(o.accountPayables !== undefined && { accountPayables: o.accountPayables }),

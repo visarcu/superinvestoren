@@ -27,7 +27,7 @@ const XBRL_CONCEPTS: Record<string, { primary: string; fallbacks?: string[]; lat
   cash:               { primary: 'CashAndCashEquivalentsAtCarryingValue', fallbacks: ['CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents'] },
   longTermDebt:       { primary: 'LongTermDebtNoncurrent', fallbacks: ['LongTermDebt'] },
   shortTermDebt:      { primary: 'LongTermDebtCurrent' },
-  totalDebt:          { primary: 'LongTermDebt', fallbacks: ['DebtInstrumentCarryingAmount'] },
+  // totalDebt hat kein eigenes Tag, es entsteht aus den Bilanzposten (siehe totalDebtOf)
   operatingCashFlow:  { primary: 'NetCashProvidedByUsedInOperatingActivities', fallbacks: ['NetCashProvidedByUsedInOperatingActivitiesContinuingOperations'] },
   capex:              { primary: 'PaymentsToAcquirePropertyPlantAndEquipment', fallbacks: ['PaymentsToAcquireProductiveAssets', 'CapitalExpenditures'] },
   dividendPerShare:   { primary: 'CommonStockDividendsPerShareDeclared', fallbacks: ['CommonStockDividendsPerShareCashPaid'] },
@@ -245,12 +245,138 @@ const IFRS_MAP: Record<string, string[]> = {
   shareRepurchase: ['PurchaseOfTreasuryShares'],
 }
 
+// ─── Finanzschulden ──────────────────────────────────────────────────────────
+// Ein Tag für die gesamten Finanzschulden meldet kaum eine Firma. Bis Dezember 2026
+// stand hier `LongTermDebt` mit `DebtInstrumentCarryingAmount` als Ersatz, und das
+// ging dreifach schief:
+//  - Viele Firmen melden `LongTermDebt` gar nicht oder nur in manchen Jahren
+//    (Verizon, UnitedHealth, Procter & Gamble, Merck nie; Pfizer in zwei von zehn
+//    Jahren, davon 2020 mit 4,0 statt 39,8 Mrd. $). Wer den fehlenden Wert als
+//    "keine Schulden" liest, hält Verizon für schuldenfrei.
+//  - Wo das Tag steht, fehlen die kurzfristigen Kredite: Apple 2025 ohne 8 Mrd. $
+//    Commercial Paper, Honeywell ohne 5,9 Mrd. $.
+//  - `DebtInstrumentCarryingAmount` gehört zu einzelnen Anleihen, nicht zur Bilanz.
+// Deshalb wird aus den Bilanzposten gerechnet: langfristiger Teil plus kurzfristiger
+// Teil. Leasingverbindlichkeiten zählen nur mit, wo die Firma sie im selben Posten
+// ausweist; FMP rechnet sie immer dazu und liegt dort entsprechend höher.
+//
+// Geprüft im Dezember 2026 an 162 Firmen und 1568 Jahreswerten gegen die
+// Gesamtschulden von FMP (mit und ohne Leasing, 10 % Abstand): vorher 1024 Werte,
+// davon 827 passend; jetzt 1458 Werte, davon 1352 passend. Im jüngsten Jahr fehlte
+// der Wert bei 51 Firmen, jetzt bei 10.
+
+/** Die Bilanzposten, jeder für sich: Sie vertreten einander nicht, sie addieren sich */
+const DEBT_TAGS = [
+  // langfristiger Teil
+  'LongTermDebtNoncurrent',
+  'LongTermDebtAndCapitalLeaseObligations',
+  // fälliger Anteil der langfristigen Schulden
+  'LongTermDebtCurrent',
+  'LongTermDebtAndCapitalLeaseObligationsCurrent',
+  // kurzfristige Kredite
+  'ShortTermBorrowings',
+  'CommercialPaper',
+  'OtherShortTermBorrowings',
+  // kurzfristige Schulden insgesamt (Kredite samt fälligem Anteil)
+  'DebtCurrent',
+  // langfristige Schulden samt fälligem Anteil
+  'LongTermDebt',
+  'LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities',
+  // alle Schulden in einer Zahl
+  'DebtLongtermAndShorttermCombinedAmount',
+  'DebtAndCapitalLeaseObligations',
+  // Wandelanleihen und unbesicherte Anleihen, wenn eine Firma nur diese ausweist
+  'ConvertibleDebtNoncurrent',
+  'ConvertibleLongTermNotesPayable',
+  'UnsecuredLongTermDebt',
+  'ConvertibleDebtCurrent',
+  'ConvertibleNotesPayableCurrent',
+  'UnsecuredDebtCurrent',
+]
+
+type ConceptDef = { primary: string; fallbacks?: string[]; latestFilingFirst?: boolean; noQuarterDiff?: boolean }
+
+/** Definition zu einem Feldnamen aus XBRL_CONCEPTS oder zu einem einzelnen Schulden-Tag */
+function conceptDefOf(conceptKey: string): ConceptDef | undefined {
+  return XBRL_CONCEPTS[conceptKey] ?? (DEBT_TAGS.includes(conceptKey) ? { primary: conceptKey } : undefined)
+}
+
+/**
+ * Finanzschulden einer Periode aus ihren Bilanzposten. `tag` liefert den Wert eines
+ * Tags zum Stichtag oder null. Ohne einen dieser Posten bleibt das Ergebnis null.
+ *
+ *  1. Langfristiger Teil plus kurzfristiger Teil. Für den kurzfristigen gilt
+ *     `DebtCurrent` (die Bilanzzeile "kurzfristige Schulden einschließlich fälliger
+ *     Anteile"), sonst die Summe aus fälligem Anteil der langfristigen Schulden und
+ *     kurzfristigen Krediten.
+ *  2. Ohne langfristigen Posten `LongTermDebt` plus kurzfristiger Teil. Das Tag meint
+ *     laut Taxonomie die langfristigen Schulden samt fälligem Anteil, Tesla und Adobe
+ *     führen darunter aber nur den langfristigen Teil und daneben `DebtCurrent`.
+ *     Als Untergrenze neben Schritt 1 taugt es nicht: Roblox meldet darunter die
+ *     künftigen Zahlungen samt Zinsen (1,17 statt 0,99 Mrd. $), Pfizer 2020 eine
+ *     einzelne Emission.
+ *  3. Ohne beides die Wandelanleihen und unbesicherten Anleihen (ServiceNow, Datadog,
+ *     Cloudflare, Palo Alto Networks weisen nur diese aus).
+ *  4. Ein Tag für alle Schulden in einer Zahl, wenn es mehr ausweist als die Summe
+ *     oder die Summe fehlt (Air Products meldet nur dieses). Mehr deshalb, weil
+ *     Honeywell darunter die Anleihen ohne Commercial Paper führt (28,7 statt 34,6
+ *     Mrd. $).
+ *
+ * Grenzen: Die SEC liefert hier nur Fakten ohne Segment. Caterpillar, Deere, Ford und
+ * General Motors melden die Schulden getrennt nach Sparten, sie fehlen ganz oder zum
+ * Teil (Caterpillar 36,2 statt 43,3 Mrd. $). Chevron führt unter `DebtCurrent` den
+ * Betrag vor Umgliederung in die langfristigen Schulden, dort ist die Summe rund ein
+ * Viertel zu hoch. Banken, Berkshire Hathaway und Realty Income weisen ihre
+ * Schulden in eigenen Posten aus, die hier nicht vorkommen.
+ */
+function totalDebtOf(tag: (name: string) => number | null): number | null {
+  const first = (...names: string[]): number | null => {
+    for (const name of names) {
+      const value = tag(name)
+      if (value !== null) return value
+    }
+    return null
+  }
+  const sum = (a: number | null, b: number | null): number | null =>
+    a === null && b === null ? null : (a ?? 0) + (b ?? 0)
+  const larger = (a: number | null, b: number | null): number | null =>
+    a === null ? b : b === null ? a : Math.max(a, b)
+
+  const noncurrent = first('LongTermDebtNoncurrent', 'LongTermDebtAndCapitalLeaseObligations')
+  const currentMaturities = first('LongTermDebtCurrent', 'LongTermDebtAndCapitalLeaseObligationsCurrent')
+  const borrowings = tag('ShortTermBorrowings') ?? sum(tag('CommercialPaper'), tag('OtherShortTermBorrowings'))
+  const debtCurrent = tag('DebtCurrent')
+  const longTermDebt = first('LongTermDebt', 'LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities')
+
+  // Die Sammelzeile kann nicht kleiner sein als der fällige Anteil, den sie enthält
+  // (Dollar Tree 2025: DebtCurrent 0 neben 1,0 Mrd. $ fälligem Anteil)
+  const dueWithinYear = debtCurrent !== null
+    ? Math.max(debtCurrent, tag('LongTermDebtCurrent') ?? 0)
+    : sum(currentMaturities, borrowings)
+
+  let total: number | null = null
+  if (noncurrent !== null) {
+    total = noncurrent + (dueWithinYear ?? 0)
+  } else if (longTermDebt !== null) {
+    total = longTermDebt + (debtCurrent ?? borrowings ?? 0)
+  } else {
+    const notes = sum(
+      first('ConvertibleDebtNoncurrent', 'ConvertibleLongTermNotesPayable', 'UnsecuredLongTermDebt'),
+      first('ConvertibleDebtCurrent', 'ConvertibleNotesPayableCurrent', 'UnsecuredDebtCurrent')
+    )
+    if (notes !== null) total = notes + (borrowings ?? 0)
+  }
+
+  const combined = larger(tag('DebtLongtermAndShorttermCombinedAmount'), tag('DebtAndCapitalLeaseObligations'))
+  return larger(total, combined)
+}
+
 /** Die Tags eines Konzepts in beiden Taxonomien, in der Reihenfolge ihrer Geltung */
 function conceptSources(
   facts: XbrlCompanyFacts,
   conceptKey: string
 ): { source: Record<string, any>; conceptNames: string[] }[] {
-  const conceptDef = XBRL_CONCEPTS[conceptKey]
+  const conceptDef = conceptDefOf(conceptKey)
   if (!conceptDef) return []
 
   const gaap = facts.facts['us-gaap']
@@ -735,7 +861,7 @@ function extractConcept(
   conceptKey: string,
   formFilter: 'annual' | 'quarterly'
 ): Map<string, XbrlFactEntry> {
-  const conceptDef = XBRL_CONCEPTS[conceptKey]
+  const conceptDef = conceptDefOf(conceptKey)
   if (!conceptDef) return new Map()
 
   // Bestimme welche Taxonomie(n) vorhanden sind
@@ -974,6 +1100,11 @@ export async function getSecFinancials(
   for (const key of Object.keys(XBRL_CONCEPTS)) {
     conceptData[key] = extractConcept(facts, key, formFilter)
   }
+  // Schuldenposten einzeln, nur für die Summe (siehe totalDebtOf)
+  const debtData: Record<string, Map<string, XbrlFactEntry>> = {}
+  for (const tag of DEBT_TAGS) {
+    debtData[tag] = extractConcept(facts, tag, formFilter)
+  }
 
   // Perioden aufbauen (basierend auf Revenue als Anchor)
   const periodKeys = buildPeriodKeys(facts, period, years)
@@ -1041,7 +1172,7 @@ export async function getSecFinancials(
       cash: getValue('cash'),
       longTermDebt: getValue('longTermDebt'),
       shortTermDebt: getValue('shortTermDebt'),
-      totalDebt: getValue('totalDebt'),
+      totalDebt: totalDebtOf(tag => debtData[tag]?.get(key)?.val ?? null),
       inventory: getValue('inventory'),
       accountsReceivable: getValue('accountsReceivable'),
       accountsPayable: getValue('accountsPayable'),
@@ -1063,7 +1194,7 @@ export async function getSecFinancials(
   })
 
   // Verfügbare Metriken ermitteln
-  const availableMetrics = Object.keys(XBRL_CONCEPTS).filter(key =>
+  const availableMetrics = [...Object.keys(XBRL_CONCEPTS), 'totalDebt'].filter(key =>
     periods.some(p => (p as any)[key] !== null)
   )
 
