@@ -1,9 +1,9 @@
-// src/app/analyse/compare/page.tsx
+// src/app/(terminal)/analyse/compare/page.tsx
 import ChartBuilder from '@/components/chart-builder/ChartBuilder'
 
 export const metadata = {
-  title: 'Chart Builder',
-  description: 'Erstelle benutzerdefinierte Charts mit mehreren Kennzahlen und Metriken',
+  title: 'Aktienvergleich',
+  description: 'Umsatz, Margen, Cashflow und Bewertung mehrerer Aktien über die Jahre oder Quartale vergleichen',
 }
 
 export default function ComparePage() {

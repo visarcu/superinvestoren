@@ -1,178 +1,101 @@
 // src/components/chart-builder/useChartBuilderData.ts
+// Lädt je Aktie die Abschlüsse (jährlich oder quartalsweise; Q-TTM rechnet aus
+// den Quartalen, braucht also keinen eigenen Abruf) und bei Bedarf den
+// Kursverlauf. Zwischengespeichert wird 30 Minuten, ein Wechsel der Ansicht
+// verwirft nichts.
 'use client'
 
-import { useCallback, useEffect, useRef } from 'react'
-import { ChartBuilderState, ChartBuilderAction, StockFinancialData, Granularity } from './types'
+import { useEffect, useRef } from 'react'
+import { fmpPriceToTickerCurrency } from '@/lib/fmp'
+import { finKey, yearsToLoad } from './dataProcessing'
+import type { ChartBuilderAction, ChartBuilderState, FinancialSet, PricePoint } from './types'
 
-const PRICE_PERIODS: Record<string, number> = {
-  '1Y': 365,
-  '3Y': 1095,
-  '5Y': 1825,
-  '10Y': 3650,
-  'MAX': 7300,
+const FRESH_MS = 30 * 60 * 1000
+/** Hängt ein Abruf (Netz, FMP), soll die Ladeanzeige nicht ewig stehen */
+const TIMEOUT_MS = 90 * 1000
+
+function fetchWithTimeout(url: string): Promise<Response> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+  return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timer))
 }
 
-function getYearsForRange(timeRange: string): number {
-  const map: Record<string, number> = { '1Y': 2, '3Y': 4, '5Y': 6, '10Y': 11, 'MAX': 20 }
-  return map[timeRange] || 5
+async function loadFinancials(ticker: string, period: 'annual' | 'quarterly', years: number): Promise<FinancialSet> {
+  const res = await fetchWithTimeout(`/api/financial-data/${encodeURIComponent(ticker)}?years=${years}&period=${period}`)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const json = await res.json()
+  return {
+    incomeStatements: Array.isArray(json?.incomeStatements) ? json.incomeStatements : [],
+    cashFlows: Array.isArray(json?.cashFlows) ? json.cashFlows : [],
+    balanceSheets: Array.isArray(json?.balanceSheets) ? json.balanceSheets : [],
+    keyMetrics: Array.isArray(json?.keyMetrics) ? json.keyMetrics : [],
+    currency: typeof json?._currency?.currency === 'string' ? json._currency.currency : null,
+    years,
+    fetchedAt: Date.now(),
+  }
 }
 
-function getPeriodParam(granularity: Granularity): string {
-  return granularity === 'annual' ? 'annual' : 'quarterly'
+async function loadPrices(ticker: string, years: number): Promise<PricePoint[]> {
+  const from = new Date()
+  from.setUTCDate(from.getUTCDate() - Math.round(years * 365.25) - 120)
+  const res = await fetchWithTimeout(`/api/historical/${encodeURIComponent(ticker)}?from=${from.toISOString().slice(0, 10)}`)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const json = await res.json()
+  const rows: any[] = Array.isArray(json?.historical) ? json.historical : []
+  return rows
+    .filter(h => typeof h?.date === 'string' && typeof h?.close === 'number' && Number.isFinite(h.close))
+    .map(h => ({ date: String(h.date).slice(0, 10), close: fmpPriceToTickerCurrency(ticker, h.close) }))
+    .sort((a, b) => a.date.localeCompare(b.date))
 }
 
-export function useChartBuilderData(
-  state: ChartBuilderState,
-  dispatch: React.Dispatch<ChartBuilderAction>
-) {
-  const fetchingRef = useRef<Set<string>>(new Set())
+export function useChartBuilderData(state: ChartBuilderState, dispatch: React.Dispatch<ChartBuilderAction>) {
+  const inFlight = useRef<Set<string>>(new Set())
+  const { stocks, granularity, timeRange, activeMetrics, financials, prices } = state
 
-  // Fetch price data separately and merge into existing cache
-  const fetchPriceData = useCallback(async (ticker: string) => {
-    const priceCacheKey = `${ticker}_price`
-    if (fetchingRef.current.has(priceCacheKey)) return
-    fetchingRef.current.add(priceCacheKey)
-
-    try {
-      const priceData = await fetch(`/api/historical/${ticker}`).then(r => r.json())
-      if (!priceData?.historical) return
-
-      const days = PRICE_PERIODS[state.timeRange] || 1825
-      const cutoffDate = new Date()
-      cutoffDate.setDate(cutoffDate.getDate() - days)
-
-      const historicalPrices = priceData.historical
-        .filter((d: any) => new Date(d.date) >= cutoffDate)
-        .map((d: any) => ({ date: d.date, close: d.close }))
-        .reverse()
-
-      // Merge price data into existing cache
-      const cached = state.dataCache[ticker]
-      if (cached) {
-        const updatedData: StockFinancialData = {
-          ...cached,
-          historicalPrices,
-        }
-        dispatch({ type: 'CACHE_DATA', ticker, data: updatedData })
-      }
-    } catch (error) {
-      console.error(`Failed to fetch price data for ${ticker}:`, error)
-    } finally {
-      fetchingRef.current.delete(priceCacheKey)
-    }
-  }, [state.timeRange, state.dataCache, dispatch])
-
-  const fetchStockData = useCallback(async (ticker: string) => {
-    const cacheKey = `${ticker}_${state.granularity}_${state.timeRange}`
-
-    // Check if already fetching or cached
-    if (fetchingRef.current.has(cacheKey)) return
-    const cached = state.dataCache[ticker]
-    const years = getYearsForRange(state.timeRange)
-    if (cached && cached.granularity === state.granularity && cached.yearsLoaded >= years && Date.now() - cached.fetchedAt < 30 * 60 * 1000) {
-      return
-    }
-
-    fetchingRef.current.add(cacheKey)
-    dispatch({ type: 'SET_LOADING', loading: true })
-
-    try {
-      const period = getPeriodParam(state.granularity)
-
-      // Check if we need price data
-      const needsPrice = state.activeMetrics.some(
-        m => m.stockTicker === ticker && m.metricKey === 'stockPrice'
-      )
-
-      // Fetch financial data and optionally price data in parallel
-      const fetches: Promise<any>[] = [
-        fetch(`/api/financial-data/${ticker}?years=${years}&period=${period}`).then(r => r.json()),
-      ]
-
-      if (needsPrice) {
-        fetches.push(
-          fetch(`/api/historical/${ticker}`).then(r => r.json())
-        )
-      }
-
-      const results = await Promise.all(fetches)
-      const financialData = results[0]
-      const priceData = results[1]
-
-      // Process price data
-      let historicalPrices: { date: string; close: number }[] | undefined
-      if (priceData?.historical) {
-        const days = PRICE_PERIODS[state.timeRange] || 1825
-        const cutoffDate = new Date()
-        cutoffDate.setDate(cutoffDate.getDate() - days)
-
-        historicalPrices = priceData.historical
-          .filter((d: any) => new Date(d.date) >= cutoffDate)
-          .map((d: any) => ({ date: d.date, close: d.close }))
-          .reverse()
-      }
-
-      const stockData: StockFinancialData = {
-        ticker,
-        name: state.stockNames[ticker] || ticker,
-        incomeStatements: financialData.incomeStatements || [],
-        keyMetrics: financialData.keyMetrics || [],
-        cashFlows: financialData.cashFlows || [],
-        balanceSheets: financialData.balanceSheets || [],
-        historicalPrices,
-        fetchedAt: Date.now(),
-        granularity: state.granularity,
-        yearsLoaded: years,
-      }
-
-      dispatch({ type: 'CACHE_DATA', ticker, data: stockData })
-    } catch (error) {
-      console.error(`Failed to fetch data for ${ticker}:`, error)
-    } finally {
-      fetchingRef.current.delete(cacheKey)
-      dispatch({ type: 'SET_LOADING', loading: false })
-    }
-  }, [state.granularity, state.timeRange, state.activeMetrics, state.dataCache, state.stockNames, dispatch])
-
-  // Fetch data for all stocks that need it
-  const fetchAllData = useCallback(async () => {
-    const years = getYearsForRange(state.timeRange)
-    const tickersToFetch = state.stocks.filter(ticker => {
-      const cached = state.dataCache[ticker]
-      if (!cached) return true
-      if (cached.granularity !== state.granularity) return true
-      if (cached.yearsLoaded < years) return true
-      if (Date.now() - cached.fetchedAt > 30 * 60 * 1000) return true
-      return false
-    })
-
-    if (tickersToFetch.length === 0) return
-
-    dispatch({ type: 'SET_LOADING', loading: true })
-
-    try {
-      await Promise.all(tickersToFetch.map(fetchStockData))
-    } finally {
-      dispatch({ type: 'SET_LOADING', loading: false })
-    }
-  }, [state.stocks, state.dataCache, state.granularity, state.timeRange, fetchStockData, dispatch])
-
-  // Auto-fetch when stocks, granularity, or time range changes
   useEffect(() => {
-    if (state.stocks.length === 0) return
-    fetchAllData()
-  }, [state.stocks.length, state.granularity, state.timeRange]) // eslint-disable-line react-hooks/exhaustive-deps
+    const years = yearsToLoad(timeRange)
+    const period = granularity === 'annual' ? 'annual' : 'quarterly'
+    const needsFundamentals = new Set(
+      activeMetrics.filter(m => m.metricKey !== 'stockPrice').map(m => m.stockTicker)
+    )
+    const needsPrice = new Set(activeMetrics.filter(m => m.metricKey === 'stockPrice').map(m => m.stockTicker))
 
-  // Fetch price data when a price metric is added but cache doesn't have prices
-  useEffect(() => {
-    const priceMetrics = state.activeMetrics.filter(m => m.metricKey === 'stockPrice')
-    for (const metric of priceMetrics) {
-      const cached = state.dataCache[metric.stockTicker]
-      if (cached && !cached.historicalPrices) {
-        fetchPriceData(metric.stockTicker)
+    for (const ticker of stocks) {
+      // Abschlüsse auch für reine Kursreihen, damit der Kurs am Stichtag der Firma steht
+      const key = finKey(ticker, granularity)
+      const cached = financials[key]
+      const stale = !cached || cached.years < years || Date.now() - cached.fetchedAt > FRESH_MS
+      const wanted = needsFundamentals.has(ticker) || needsPrice.has(ticker) || activeMetrics.length === 0
+      if (stale && wanted && !inFlight.current.has(key)) {
+        inFlight.current.add(key)
+        dispatch({ type: 'FETCH_START', key })
+        loadFinancials(ticker, period, years)
+          .then(data => {
+            dispatch({ type: 'CACHE_FINANCIALS', key, data })
+            const empty = data.incomeStatements.length === 0
+            dispatch({ type: 'SET_ERROR', ticker, message: empty ? 'Für diese Aktie liegen keine Abschlüsse vor.' : null })
+          })
+          .catch(() => dispatch({ type: 'SET_ERROR', ticker, message: 'Abschlüsse konnten nicht geladen werden.' }))
+          .finally(() => {
+            inFlight.current.delete(key)
+            dispatch({ type: 'FETCH_END', key })
+          })
+      }
+
+      const priceKey = `${ticker}:price`
+      const cachedPrices = prices[ticker]
+      const priceStale = !cachedPrices || cachedPrices.years < years || Date.now() - cachedPrices.fetchedAt > FRESH_MS
+      if (needsPrice.has(ticker) && priceStale && !inFlight.current.has(priceKey)) {
+        inFlight.current.add(priceKey)
+        dispatch({ type: 'FETCH_START', key: priceKey })
+        loadPrices(ticker, years)
+          .then(points => dispatch({ type: 'CACHE_PRICES', ticker, data: { points, years, fetchedAt: Date.now() } }))
+          .catch(() => dispatch({ type: 'CACHE_PRICES', ticker, data: { points: [], years, fetchedAt: Date.now() } }))
+          .finally(() => {
+            inFlight.current.delete(priceKey)
+            dispatch({ type: 'FETCH_END', key: priceKey })
+          })
       }
     }
-  }, [state.activeMetrics]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  return { fetchAllData, fetchStockData }
+  }, [stocks, granularity, timeRange, activeMetrics, financials, prices, dispatch])
 }

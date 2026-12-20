@@ -1,11 +1,53 @@
 // src/components/chart-builder/types.ts
 
 export type MetricCategory = 'valuation' | 'profitability' | 'financial' | 'price'
-export type MetricUnit = 'ratio' | 'percent' | 'currency' | 'number' | 'multiple'
-export type MetricSource = 'key-metrics' | 'income-statement' | 'cash-flow-statement' | 'calculated' | 'historical-price'
+/**
+ * money: große Beträge (Umsatz, Cashflow), perShare: Beträge je Aktie (EPS), price: Aktienkurs
+ * (eigenes Feld, sonst schrumpft der Gewinn je Aktie neben dem Kurs zur Linie am Boden),
+ * pct: Prozent (Margen, Renditen), multiple: Vielfaches (KGV), shares: Stückzahl.
+ * Kennzahlen gleicher Einheit teilen sich ein Chartfeld; jede Einheit bekommt ihr eigenes.
+ */
+export type MetricUnit = 'money' | 'perShare' | 'price' | 'pct' | 'multiple' | 'shares'
+/** quarterly_ttm: je Quartal die Summe der letzten vier Quartale */
 export type Granularity = 'annual' | 'quarterly' | 'quarterly_ttm'
-export type TimeRange = '1Y' | '3Y' | '5Y' | '10Y' | 'MAX' | 'custom'
-export type ViewMode = 'normal' | 'indexed' | 'percent_change' | 'log'
+export type TimeRange = '1Y' | '3Y' | '5Y' | '10Y' | 'MAX'
+/** change: Veränderung seit dem ersten Wert im Zeitraum in Prozent */
+export type ViewMode = 'normal' | 'change' | 'log'
+
+/** Ströme über einen Zeitraum (Quartal, Geschäftsjahr oder vier Quartale) */
+export interface Flows {
+  revenue: number | null
+  grossProfit: number | null
+  operatingIncome: number | null
+  netIncome: number | null
+  ebitda: number | null
+  eps: number | null
+  incomeTax: number | null
+  pretaxIncome: number | null
+  operatingCashFlow: number | null
+  freeCashFlow: number | null
+  capex: number | null
+}
+
+/** Bestände zum Stichtag */
+export interface Balance {
+  equity: number | null
+  totalAssets: number | null
+  totalDebt: number | null
+  cash: number | null
+  shares: number | null
+  marketCap: number | null
+  enterpriseValue: number | null
+}
+
+/** Was eine Kennzahl zum Rechnen bekommt */
+export interface MetricInput {
+  /** Ströme der gewählten Periode (Jahr, Quartal oder vier Quartale) */
+  flow: Flows | null
+  /** Ströme über zwölf Monate (Jahr oder vier Quartale), Grundlage für Bewertung und Renditen */
+  year: Flows | null
+  balance: Balance
+}
 
 export interface MetricDefinition {
   key: string
@@ -13,92 +55,80 @@ export interface MetricDefinition {
   category: MetricCategory
   unit: MetricUnit
   description: string
-  source: MetricSource
-  field: string
-  /** For calculated metrics that need multiple fields */
-  calculatedFrom?: { numerator: { source: MetricSource; field: string }; denominator: { source: MetricSource; field: string } }
-  /** Whether this metric is a flow metric (can be summed for TTM) vs. a point-in-time metric */
-  isFlowMetric?: boolean
-  /** Take absolute value of the raw field (e.g. capitalExpenditure is negative in FMP) */
-  absValue?: boolean
-  /** Preferred chart type: 'bar' for absolute values (revenue, FCF, etc.), 'line' for ratios/percentages */
-  preferredChartType?: 'bar' | 'line'
+  chart: 'bar' | 'line'
+  /** Leer für den Aktienkurs, der aus dem Kursverlauf kommt */
+  compute?: (input: MetricInput) => number | null
 }
 
 export interface ActiveMetric {
   id: string
   metricKey: string
   stockTicker: string
-  color: string
   visible: boolean
-  yAxisSide: 'left' | 'right'
 }
 
-export interface StockFinancialData {
-  ticker: string
-  name: string
+export interface PricePoint {
+  date: string
+  close: number
+}
+
+/** Abschlüsse einer Aktie für annual oder quarterly (Q-TTM rechnet aus den Quartalen) */
+export interface FinancialSet {
   incomeStatements: Record<string, any>[]
-  keyMetrics: Record<string, any>[]
   cashFlows: Record<string, any>[]
   balanceSheets: Record<string, any>[]
-  historicalPrices?: { date: string; close: number }[]
+  keyMetrics: Record<string, any>[]
+  currency: string | null
+  years: number
   fetchedAt: number
-  granularity: Granularity
-  yearsLoaded: number
 }
 
-export interface ChartDataPoint {
-  date: string
-  [seriesKey: string]: number | string | undefined
-}
-
-export interface YAxisConfig {
-  id: string
-  side: 'left' | 'right'
-  unit: MetricUnit
-  label: string
+export interface PriceSet {
+  points: PricePoint[]
+  years: number
+  fetchedAt: number
 }
 
 export interface ChartBuilderPreset {
   id: string
   name: string
-  category: 'valuation' | 'profitability' | 'financial' | 'custom'
+  category: 'valuation' | 'profitability' | 'financial'
   description: string
   metrics: string[]
   granularity?: Granularity
-  timeRange?: TimeRange
 }
 
 export interface ChartBuilderState {
   stocks: string[]
   stockNames: Record<string, string>
+  /** Farbplatz je Aktie, fest ab dem Hinzufügen (die Farbe folgt der Aktie, nicht der Reihenfolge) */
+  stockColors: Record<string, number>
   activeMetrics: ActiveMetric[]
   granularity: Granularity
   timeRange: TimeRange
-  customDateRange?: { start: string; end: string }
   viewMode: ViewMode
-  title: string
-  description: string
-  loading: boolean
-  dataCache: Record<string, StockFinancialData>
+  /** Schlüssel `${ticker}:annual` bzw. `${ticker}:quarterly` */
+  financials: Record<string, FinancialSet>
+  prices: Record<string, PriceSet>
+  /** Laufende Abrufe, für die Ladeanzeige */
+  pending: string[]
+  errors: Record<string, string>
 }
 
 export type ChartBuilderAction =
   | { type: 'ADD_STOCK'; ticker: string; name: string }
   | { type: 'REMOVE_STOCK'; ticker: string }
-  | { type: 'ADD_METRIC'; metric: ActiveMetric }
-  | { type: 'ADD_METRICS_BULK'; metrics: ActiveMetric[] }
-  | { type: 'REMOVE_METRIC'; id: string }
-  | { type: 'TOGGLE_METRIC_VISIBILITY'; id: string }
-  | { type: 'SET_METRIC_COLOR'; id: string; color: string }
+  | { type: 'ADD_METRIC'; metricKey: string }
+  | { type: 'REMOVE_METRIC'; metricKey: string }
+  | { type: 'REMOVE_SERIES'; id: string }
+  | { type: 'TOGGLE_SERIES'; id: string }
   | { type: 'SET_GRANULARITY'; granularity: Granularity }
   | { type: 'SET_TIME_RANGE'; timeRange: TimeRange }
-  | { type: 'SET_CUSTOM_DATE_RANGE'; range: { start: string; end: string } }
   | { type: 'SET_VIEW_MODE'; viewMode: ViewMode }
-  | { type: 'SET_TITLE'; title: string }
-  | { type: 'SET_DESCRIPTION'; description: string }
-  | { type: 'SET_LOADING'; loading: boolean }
-  | { type: 'CACHE_DATA'; ticker: string; data: StockFinancialData }
   | { type: 'LOAD_PRESET'; preset: ChartBuilderPreset }
-  | { type: 'CLEAR_METRICS' }
-  | { type: 'RESET' }
+  | { type: 'LOAD_STATE'; stocks: Array<{ ticker: string; name: string }>; metrics: string[]; granularity?: Granularity; timeRange?: TimeRange; viewMode?: ViewMode }
+  | { type: 'FETCH_START'; key: string }
+  | { type: 'FETCH_END'; key: string }
+  | { type: 'CACHE_FINANCIALS'; key: string; data: FinancialSet }
+  | { type: 'CACHE_PRICES'; ticker: string; data: PriceSet }
+  | { type: 'SET_ERROR'; ticker: string; message: string | null }

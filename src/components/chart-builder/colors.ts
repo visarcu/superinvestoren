@@ -1,25 +1,13 @@
 // src/components/chart-builder/colors.ts
+// Acht Farben in fester Reihenfolge, je eine pro Aktie. Die Werte stehen als
+// Variablen --cmp-1 bis --cmp-8 in compare.css, hell und dunkel getrennt
+// gewählt und auf Farbfehlsichtigkeit geprüft (benachbarte Paare). Mehr als acht
+// Aktien gibt es deshalb nicht.
 
-export const CHART_COLORS = [
-  '#2962FF', // Blue
-  '#FF6B35', // Orange
-  '#00C853', // Green
-  '#FF9800', // Amber
-  '#9C27B0', // Purple
-  '#00BCD4', // Cyan
-  '#E91E63', // Pink
-  '#607D8B', // Blue Grey
-  '#FF5252', // Red
-  '#7C4DFF', // Deep Purple
-  '#00E676', // Light Green
-  '#FF6E40', // Deep Orange
-  '#448AFF', // Light Blue
-  '#E040FB', // Fuchsia
-  '#64FFDA', // Teal
-  '#FFD740', // Yellow
-]
+export const COLOR_SLOTS = 8
 
-export function getNextColor(usedColors: string[]): string {
-  const available = CHART_COLORS.find(c => !usedColors.includes(c))
-  return available || CHART_COLORS[usedColors.length % CHART_COLORS.length]
-}
+export const slotColor = (slot: number): string => `var(--cmp-${(slot % COLOR_SLOTS) + 1})`
+
+/** Mehrere Kennzahlen derselben Aktie in einem Feld: Helligkeit bei Balken, Strichart bei Linien */
+export const BAR_OPACITY = [1, 0.62, 0.38, 0.2]
+export const LINE_DASH = ['', '6 4', '1.5 3.5', '10 3 2 3']

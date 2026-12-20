@@ -1,146 +1,80 @@
 // src/components/chart-builder/PresetModal.tsx
+// Vorlagen: fertige Kennzahl-Zusammenstellungen für die gewählten Aktien.
+// Liegt außerhalb des Kastens mit container-type (sonst wäre position: fixed
+// auf ihn bezogen).
 'use client'
 
-import { useState, useMemo } from 'react'
-import { XMarkIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline'
-import { ChartBuilderPreset, ChartBuilderAction } from './types'
-import { BUILT_IN_PRESETS, getPresetsByCategory } from './presets'
+import React, { useEffect, useRef } from 'react'
+import { XMarkIcon } from '@heroicons/react/24/outline'
+import { BUILT_IN_PRESETS } from './presets'
 import { getMetricDefinition } from './metricRegistry'
+import { GRANULARITY_LABEL } from './dataProcessing'
+import type { ChartBuilderAction, ChartBuilderPreset } from './types'
 
-interface PresetModalProps {
-  isOpen: boolean
-  onClose: () => void
-  dispatch: React.Dispatch<ChartBuilderAction>
-  hasStocks: boolean
-}
-
-const PRESET_CATEGORIES = [
-  { key: 'all', label: 'Alle' },
+const GROUPS: Array<{ key: ChartBuilderPreset['category']; label: string }> = [
   { key: 'valuation', label: 'Bewertung' },
   { key: 'profitability', label: 'Profitabilität' },
   { key: 'financial', label: 'Finanzen' },
 ]
 
-export default function PresetModal({ isOpen, onClose, dispatch, hasStocks }: PresetModalProps) {
-  const [search, setSearch] = useState('')
-  const [activeCategory, setActiveCategory] = useState('all')
+interface Props {
+  isOpen: boolean
+  onClose: () => void
+  dispatch: React.Dispatch<ChartBuilderAction>
+  hasStocks: boolean
+  maxMetrics: number
+}
 
-  const filteredPresets = useMemo(() => {
-    let presets = activeCategory === 'all'
-      ? BUILT_IN_PRESETS
-      : getPresetsByCategory(activeCategory)
+export default function PresetModal({ isOpen, onClose, dispatch, hasStocks, maxMetrics }: Props) {
+  const closeRef = useRef<HTMLButtonElement>(null)
 
-    if (search.trim()) {
-      const q = search.toLowerCase()
-      presets = presets.filter(
-        p => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)
-      )
-    }
-
-    return presets
-  }, [search, activeCategory])
-
-  const applyPreset = (preset: ChartBuilderPreset) => {
-    dispatch({ type: 'LOAD_PRESET', preset })
-    onClose()
-  }
+  useEffect(() => {
+    if (!isOpen) return
+    closeRef.current?.focus()
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [isOpen, onClose])
 
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center" onClick={onClose}>
-      <div
-        className="w-full max-w-lg bg-theme-card border border-white/[0.08] rounded-xl shadow-2xl overflow-hidden"
-        onClick={e => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
-          <h2 className="text-sm font-semibold text-theme-primary">Vorlagen</h2>
-          <button onClick={onClose} className="p-1 hover:bg-white/[0.06] rounded-lg transition-colors">
-            <XMarkIcon className="w-5 h-5 text-theme-muted" />
+    <div className="stock-ui cmp-modal" onClick={onClose}>
+      <div className="cmp-dialog st-card" role="dialog" aria-modal="true" aria-label="Vorlagen" onClick={e => e.stopPropagation()}>
+        <header>
+          <h2>Vorlagen</h2>
+          <button ref={closeRef} type="button" className="cmp-x" aria-label="Schließen" onClick={onClose}>
+            <XMarkIcon />
           </button>
-        </div>
-
-        {/* Search */}
-        <div className="px-5 pt-4">
-          <div className="relative">
-            <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-theme-muted" />
-            <input
-              type="text"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Vorlage suchen..."
-              className="w-full pl-9 pr-3 py-2 bg-white/[0.04] border border-white/[0.08] rounded-lg text-xs text-theme-primary placeholder-theme-muted focus:border-brand/50 focus:outline-none transition-colors"
-              autoFocus
-            />
-          </div>
-        </div>
-
-        {/* Category Tabs */}
-        <div className="flex gap-1 px-5 pt-3">
-          {PRESET_CATEGORIES.map(cat => (
-            <button
-              key={cat.key}
-              onClick={() => setActiveCategory(cat.key)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
-                activeCategory === cat.key
-                  ? 'bg-brand/20 text-brand-light'
-                  : 'text-theme-muted hover:text-theme-secondary hover:bg-white/[0.04]'
-              }`}
-            >
-              {cat.label}
-            </button>
+        </header>
+        {!hasStocks && <p className="cmp-hint" style={{ margin: '-4px 16px 8px' }}>Zuerst eine Aktie wählen, dann eine Vorlage.</p>}
+        <div className="cmp-presets">
+          {GROUPS.map(group => (
+            <div key={group.key} style={{ marginBottom: 6 }}>
+              <div className="cmp-hint" style={{ margin: '6px 8px 2px', fontWeight: 600 }}>{group.label}</div>
+              {BUILT_IN_PRESETS.filter(p => p.category === group.key).map(preset => {
+                const tooMany = preset.metrics.length > maxMetrics
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className="cmp-preset"
+                    disabled={!hasStocks || tooMany}
+                    onClick={() => { dispatch({ type: 'LOAD_PRESET', preset }); onClose() }}
+                  >
+                    <b>{preset.name}</b>
+                    <span>{preset.description}</span>
+                    <em>
+                      {preset.metrics.map(k => getMetricDefinition(k)?.label ?? k).join(' · ')}
+                      {preset.granularity ? ` · ${GRANULARITY_LABEL[preset.granularity]}` : ''}
+                      {tooMany ? ' · mit Premium' : ''}
+                    </em>
+                  </button>
+                )
+              })}
+            </div>
           ))}
         </div>
-
-        {/* Preset List */}
-        <div className="px-5 py-4 max-h-80 overflow-y-auto space-y-2">
-          {filteredPresets.length === 0 ? (
-            <p className="text-xs text-theme-muted text-center py-8">Keine Vorlagen gefunden</p>
-          ) : (
-            filteredPresets.map(preset => (
-              <button
-                key={preset.id}
-                onClick={() => applyPreset(preset)}
-                disabled={!hasStocks}
-                className={`w-full text-left p-3 rounded-lg border transition-all ${
-                  hasStocks
-                    ? 'border-white/[0.06] hover:border-brand/30 hover:bg-white/[0.03]'
-                    : 'border-white/[0.04] opacity-40 cursor-not-allowed'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-medium text-theme-primary">{preset.name}</h3>
-                    <p className="text-[11px] text-theme-muted mt-0.5">{preset.description}</p>
-                    <div className="flex flex-wrap gap-1 mt-2">
-                      {preset.metrics.map(metricKey => {
-                        const def = getMetricDefinition(metricKey)
-                        return (
-                          <span
-                            key={metricKey}
-                            className="text-[9px] px-1.5 py-0.5 bg-white/[0.06] text-theme-secondary rounded"
-                          >
-                            {def?.label || metricKey}
-                          </span>
-                        )
-                      })}
-                    </div>
-                  </div>
-                </div>
-              </button>
-            ))
-          )}
-        </div>
-
-        {/* Footer hint */}
-        {!hasStocks && (
-          <div className="px-5 pb-4">
-            <p className="text-[10px] text-theme-muted text-center">
-              Füge zuerst eine Aktie hinzu, um eine Vorlage anzuwenden.
-            </p>
-          </div>
-        )}
       </div>
     </div>
   )

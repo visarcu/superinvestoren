@@ -2,203 +2,149 @@
 'use client'
 
 import { useReducer } from 'react'
-import { ChartBuilderState, ChartBuilderAction, ActiveMetric } from './types'
-import { getNextColor } from './colors'
+import { ActiveMetric, ChartBuilderAction, ChartBuilderState } from './types'
 import { getMetricDefinition } from './metricRegistry'
+import { metricOrder } from './dataProcessing'
+import { COLOR_SLOTS } from './colors'
 
-const initialState: ChartBuilderState = {
+export const initialState: ChartBuilderState = {
   stocks: [],
   stockNames: {},
+  stockColors: {},
   activeMetrics: [],
   granularity: 'annual',
   timeRange: '5Y',
   viewMode: 'normal',
-  title: '',
-  description: '',
-  loading: false,
-  dataCache: {},
+  financials: {},
+  prices: {},
+  pending: [],
+  errors: {},
+}
+
+let serial = 0
+const seriesId = (ticker: string, metricKey: string) => `${ticker}_${metricKey}_${++serial}`
+
+/** Erster freier Farbplatz; die Farbe bleibt an der Aktie, auch wenn andere entfernt werden */
+function freeSlot(colors: Record<string, number>): number {
+  const used = new Set(Object.values(colors))
+  for (let slot = 0; slot < COLOR_SLOTS; slot++) if (!used.has(slot)) return slot
+  return Object.keys(colors).length % COLOR_SLOTS
+}
+
+function withStock(state: ChartBuilderState, ticker: string, name: string): ChartBuilderState {
+  if (state.stocks.includes(ticker)) return state
+  const metrics: ActiveMetric[] = metricOrder(state.activeMetrics).map(metricKey => ({
+    id: seriesId(ticker, metricKey),
+    metricKey,
+    stockTicker: ticker,
+    visible: true,
+  }))
+  return {
+    ...state,
+    stocks: [...state.stocks, ticker],
+    stockNames: { ...state.stockNames, [ticker]: name },
+    stockColors: { ...state.stockColors, [ticker]: freeSlot(state.stockColors) },
+    activeMetrics: [...state.activeMetrics, ...metrics],
+  }
+}
+
+function withMetric(state: ChartBuilderState, metricKey: string): ChartBuilderState {
+  if (!getMetricDefinition(metricKey)) return state
+  const added = state.stocks
+    .filter(ticker => !state.activeMetrics.some(m => m.metricKey === metricKey && m.stockTicker === ticker))
+    .map(ticker => ({ id: seriesId(ticker, metricKey), metricKey, stockTicker: ticker, visible: true }))
+  return added.length ? { ...state, activeMetrics: [...state.activeMetrics, ...added] } : state
 }
 
 function chartBuilderReducer(state: ChartBuilderState, action: ChartBuilderAction): ChartBuilderState {
   switch (action.type) {
-    case 'ADD_STOCK': {
-      if (state.stocks.includes(action.ticker)) return state
-      // Auto-apply all currently active metric keys to the new stock
-      const existingMetricKeys = [...new Set(state.activeMetrics.map(m => m.metricKey))]
-      const usedColors = state.activeMetrics.map(m => m.color)
-      const newMetrics: ActiveMetric[] = []
-      for (const metricKey of existingMetricKeys) {
-        const def = getMetricDefinition(metricKey)
-        if (!def) continue
-        const color = getNextColor([...usedColors, ...newMetrics.map(m => m.color)])
-        newMetrics.push({
-          id: `${action.ticker}_${metricKey}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-          metricKey,
-          stockTicker: action.ticker,
-          color,
-          visible: true,
-          yAxisSide: determineYAxisSide(def.unit, [...state.activeMetrics, ...newMetrics]),
-        })
-      }
-      return {
-        ...state,
-        stocks: [...state.stocks, action.ticker],
-        stockNames: { ...state.stockNames, [action.ticker]: action.name },
-        activeMetrics: [...state.activeMetrics, ...newMetrics],
-      }
-    }
+    case 'ADD_STOCK':
+      return withStock(state, action.ticker, action.name)
 
     case 'REMOVE_STOCK': {
-      const newStockNames = { ...state.stockNames }
-      delete newStockNames[action.ticker]
-      const newDataCache = { ...state.dataCache }
-      delete newDataCache[action.ticker]
+      const strip = <T,>(record: Record<string, T>) => {
+        const next = { ...record }
+        delete next[action.ticker]
+        return next
+      }
       return {
         ...state,
         stocks: state.stocks.filter(s => s !== action.ticker),
-        stockNames: newStockNames,
+        stockNames: strip(state.stockNames),
+        stockColors: strip(state.stockColors),
         activeMetrics: state.activeMetrics.filter(m => m.stockTicker !== action.ticker),
-        dataCache: newDataCache,
+        errors: strip(state.errors),
       }
     }
 
-    case 'ADD_METRIC': {
-      // Prevent duplicates
-      const exists = state.activeMetrics.some(
-        m => m.metricKey === action.metric.metricKey && m.stockTicker === action.metric.stockTicker
-      )
-      if (exists) return state
-      return {
-        ...state,
-        activeMetrics: [...state.activeMetrics, action.metric],
-      }
-    }
-
-    case 'ADD_METRICS_BULK': {
-      const newMetrics = action.metrics.filter(
-        newM => !state.activeMetrics.some(
-          existing => existing.metricKey === newM.metricKey && existing.stockTicker === newM.stockTicker
-        )
-      )
-      if (newMetrics.length === 0) return state
-      return {
-        ...state,
-        activeMetrics: [...state.activeMetrics, ...newMetrics],
-      }
-    }
+    case 'ADD_METRIC':
+      return withMetric(state, action.metricKey)
 
     case 'REMOVE_METRIC':
-      return {
-        ...state,
-        activeMetrics: state.activeMetrics.filter(m => m.id !== action.id),
-      }
+      return { ...state, activeMetrics: state.activeMetrics.filter(m => m.metricKey !== action.metricKey) }
 
-    case 'TOGGLE_METRIC_VISIBILITY':
-      return {
-        ...state,
-        activeMetrics: state.activeMetrics.map(m =>
-          m.id === action.id ? { ...m, visible: !m.visible } : m
-        ),
-      }
+    case 'REMOVE_SERIES':
+      return { ...state, activeMetrics: state.activeMetrics.filter(m => m.id !== action.id) }
 
-    case 'SET_METRIC_COLOR':
+    case 'TOGGLE_SERIES':
       return {
         ...state,
-        activeMetrics: state.activeMetrics.map(m =>
-          m.id === action.id ? { ...m, color: action.color } : m
-        ),
+        activeMetrics: state.activeMetrics.map(m => (m.id === action.id ? { ...m, visible: !m.visible } : m)),
       }
 
     case 'SET_GRANULARITY':
-      return { ...state, granularity: action.granularity, dataCache: {} }
+      return { ...state, granularity: action.granularity }
 
     case 'SET_TIME_RANGE':
       return { ...state, timeRange: action.timeRange }
 
-    case 'SET_CUSTOM_DATE_RANGE':
-      return { ...state, timeRange: 'custom', customDateRange: action.range }
-
     case 'SET_VIEW_MODE':
       return { ...state, viewMode: action.viewMode }
 
-    case 'SET_TITLE':
-      return { ...state, title: action.title }
-
-    case 'SET_DESCRIPTION':
-      return { ...state, description: action.description }
-
-    case 'SET_LOADING':
-      return { ...state, loading: action.loading }
-
-    case 'CACHE_DATA':
-      return {
-        ...state,
-        dataCache: { ...state.dataCache, [action.ticker]: action.data },
-      }
-
     case 'LOAD_PRESET': {
-      // Clear existing metrics and add preset metrics for all stocks
-      const usedColors: string[] = []
-      const newMetrics: ActiveMetric[] = []
-
-      for (const stock of state.stocks) {
-        for (const metricKey of action.preset.metrics) {
-          const def = getMetricDefinition(metricKey)
-          if (!def) continue
-          const color = getNextColor(usedColors)
-          usedColors.push(color)
-          newMetrics.push({
-            id: `${stock}_${metricKey}_${Date.now()}`,
-            metricKey,
-            stockTicker: stock,
-            color,
-            visible: true,
-            yAxisSide: determineYAxisSide(def.unit, newMetrics),
-          })
-        }
-      }
-
-      return {
-        ...state,
-        activeMetrics: newMetrics,
-        granularity: action.preset.granularity || state.granularity,
-        timeRange: action.preset.timeRange || state.timeRange,
-        title: state.stocks.length === 1
-          ? `${state.stocks[0]} - ${action.preset.name}`
-          : action.preset.name,
-      }
+      let next: ChartBuilderState = { ...state, activeMetrics: [] }
+      for (const key of action.preset.metrics) next = withMetric(next, key)
+      return { ...next, granularity: action.preset.granularity ?? state.granularity }
     }
 
-    case 'CLEAR_METRICS':
-      return { ...state, activeMetrics: [] }
+    case 'LOAD_STATE': {
+      let next: ChartBuilderState = {
+        ...initialState,
+        financials: state.financials,
+        prices: state.prices,
+        granularity: action.granularity ?? state.granularity,
+        timeRange: action.timeRange ?? state.timeRange,
+        viewMode: action.viewMode ?? state.viewMode,
+      }
+      for (const { ticker, name } of action.stocks) next = withStock(next, ticker, name)
+      for (const key of action.metrics) next = withMetric(next, key)
+      return next
+    }
 
-    case 'RESET':
-      return initialState
+    case 'FETCH_START':
+      return state.pending.includes(action.key) ? state : { ...state, pending: [...state.pending, action.key] }
+
+    case 'FETCH_END':
+      return { ...state, pending: state.pending.filter(k => k !== action.key) }
+
+    case 'CACHE_FINANCIALS':
+      return { ...state, financials: { ...state.financials, [action.key]: action.data } }
+
+    case 'CACHE_PRICES':
+      return { ...state, prices: { ...state.prices, [action.ticker]: action.data } }
+
+    case 'SET_ERROR': {
+      const errors = { ...state.errors }
+      if (action.message) errors[action.ticker] = action.message
+      else delete errors[action.ticker]
+      return { ...state, errors }
+    }
 
     default:
       return state
   }
 }
 
-function determineYAxisSide(unit: string, existingMetrics: ActiveMetric[]): 'left' | 'right' {
-  if (existingMetrics.length === 0) return 'left'
-  // Check what units are already on the left
-  const leftUnits = new Set<string>()
-  for (const m of existingMetrics) {
-    if (m.yAxisSide === 'left') {
-      const def = getMetricDefinition(m.metricKey)
-      if (def) leftUnits.add(def.unit)
-    }
-  }
-  // If this unit is already on the left, keep it there
-  if (leftUnits.has(unit)) return 'left'
-  // If left has a different unit, put this on the right
-  if (leftUnits.size > 0) return 'right'
-  return 'left'
-}
-
 export function useChartBuilderReducer() {
   return useReducer(chartBuilderReducer, initialState)
 }
-
-export { initialState }

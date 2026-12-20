@@ -6,56 +6,59 @@ export const BUILT_IN_PRESETS: ChartBuilderPreset[] = [
   // Bewertung
   {
     id: 'valuation-overview',
-    name: 'Bewertungs-Überblick',
+    name: 'Bewertung',
     category: 'valuation',
-    description: 'KGV, KUV und P/FCF im Vergleich',
+    description: 'KGV, KUV und KFCV auf Basis der letzten zwölf Monate',
     metrics: ['peRatio', 'priceToSalesRatio', 'pfcfRatio'],
+    granularity: 'quarterly_ttm',
   },
   {
     id: 'ev-multiples',
-    name: 'EV-Multiplikatoren',
+    name: 'Unternehmenswert',
     category: 'valuation',
-    description: 'EV/EBITDA und EV/Umsatz',
+    description: 'EV/EBITDA und EV/Umsatz, Schulden eingerechnet',
     metrics: ['evToEbitda', 'evToRevenue'],
+    granularity: 'quarterly_ttm',
   },
   {
-    id: 'price-ratios',
-    name: 'Kurs-Verhältnisse',
+    id: 'price-vs-earnings',
+    name: 'Kurs und Gewinn',
     category: 'valuation',
-    description: 'KGV, KBV und PEG-Ratio',
-    metrics: ['peRatio', 'pbRatio', 'pegRatio'],
+    description: 'Aktienkurs neben dem Gewinn je Aktie',
+    metrics: ['eps', 'stockPrice'],
+    granularity: 'quarterly_ttm',
   },
 
   // Profitabilität
   {
     id: 'margins-stack',
-    name: 'Margen-Vergleich',
+    name: 'Margen',
     category: 'profitability',
-    description: 'Brutto-, Betriebs- und Nettomarge im Zeitverlauf',
+    description: 'Brutto-, operative und Nettomarge im Verlauf',
     metrics: ['grossMargin', 'operatingMargin', 'netMargin'],
   },
   {
     id: 'returns',
     name: 'Kapitalrenditen',
     category: 'profitability',
-    description: 'ROE, ROA und ROIC im Vergleich',
+    description: 'Eigenkapitalrendite, Gesamtkapitalrendite und ROIC',
     metrics: ['roe', 'roa', 'roic'],
   },
   {
     id: 'growth-quality',
     name: 'Wachstumsqualität',
     category: 'profitability',
-    description: 'Umsatzwachstum zusammen mit operativer Marge',
+    description: 'Umsatz zusammen mit der operativen Marge',
     metrics: ['revenue', 'operatingMargin'],
   },
 
   // Finanzen
   {
     id: 'cash-flow-health',
-    name: 'Cashflow-Gesundheit',
+    name: 'Cashflow',
     category: 'financial',
-    description: 'Operativer Cashflow und Free Cashflow',
-    metrics: ['operatingCashFlow', 'freeCashFlow'],
+    description: 'Operativer Cashflow, Investitionen und Free Cashflow',
+    metrics: ['operatingCashFlow', 'capex', 'freeCashFlow'],
   },
   {
     id: 'earnings-power',
@@ -66,14 +69,9 @@ export const BUILT_IN_PRESETS: ChartBuilderPreset[] = [
   },
   {
     id: 'per-share',
-    name: 'Pro-Aktie-Kennzahlen',
+    name: 'Je Aktie',
     category: 'financial',
-    description: 'EPS und Aktien im Umlauf',
+    description: 'Gewinn je Aktie und Zahl der Aktien (Rückkäufe, Verwässerung)',
     metrics: ['eps', 'sharesOutstanding'],
   },
 ]
-
-export function getPresetsByCategory(category: string): ChartBuilderPreset[] {
-  if (category === 'all') return BUILT_IN_PRESETS
-  return BUILT_IN_PRESETS.filter(p => p.category === category)
-}
