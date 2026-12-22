@@ -462,3 +462,65 @@ table.st-nums .st-est-start { border-left: 1px dashed var(--color-border); }
   .st-eq-chips { display: none; }
   .st-eq-list { display: flex; grid-area: list; }
 }
+
+/* ── Tab News, Ansicht Nachrichten: Liste nach Tagen, Quellenfilter rechts.
+   Schmal steht der Filter als Leiste zum Wischen über der Liste, ab 960 px als
+   Spalte rechts. Die ganze Zeile ist Link (die Überschrift spannt sich darüber). ── */
+.st-news { display: grid; grid-template-columns: minmax(0, 1fr); }
+.st-news-main { min-width: 0; }
+.st-news-side { min-width: 0; padding: 10px 12px; border-bottom: 1px solid var(--color-border); }
+.st-news-side-in > :first-child, .st-news-note { display: none; }
+.st-news-src { display: flex; gap: 6px; margin: 0 -12px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; }
+.st-news-src::-webkit-scrollbar { display: none; }
+.st-news-src button { display: inline-flex; flex: none; align-items: center; gap: 7px; height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--color-border); font-size: 12px; font-weight: 500; white-space: nowrap; color: var(--color-text-secondary); transition: color 0.12s, background-color 0.12s, border-color 0.12s; }
+.st-news-src button:hover { color: var(--color-text-primary); }
+.st-news-src button .st-num { font-size: 11px; color: var(--color-text-muted); }
+.st-news-src button[aria-pressed='true'] { border-color: transparent; background: var(--color-bg-tertiary); color: var(--color-text-primary); }
+.st-news-note { margin-top: 8px; font-size: 11.5px; color: var(--color-text-muted); }
+
+.st-news-group + .st-news-group .st-news-day { border-top: 1px solid var(--color-border); }
+/* Tageskopf haftet beim Scrollen oben, damit Datum und Kursveränderung sichtbar bleiben */
+.st-news-day { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 10px 16px 7px; background: var(--color-bg-card); font-size: 12px; font-weight: 600; color: var(--color-text-primary); }
+.st-news-group:first-child .st-news-day { border-top-left-radius: 12px; border-top-right-radius: 12px; }
+.st-news-chg { display: inline-flex; align-items: baseline; gap: 6px; margin-left: auto; font-size: 12px; font-weight: 500; }
+
+.st-news-row { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 14px; align-items: start; padding: 11px 16px 12px; border-top: 1px solid var(--color-border-light, var(--color-border)); transition: background-color 0.12s; }
+.st-news-row:hover { background: var(--color-bg-hover); }
+.st-news-time { padding-top: 2px; font-size: 12px; color: var(--color-text-muted); }
+.st-news-title { display: block; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--color-text-primary); overflow-wrap: anywhere; }
+.st-news-title::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.st-news-title:focus-visible { outline: none; }
+.st-news-title:focus-visible::after { border-radius: 4px; box-shadow: inset 0 0 0 2px var(--color-text-muted); }
+.st-news-row:hover .st-news-title { text-decoration: underline; text-decoration-color: var(--color-border); text-underline-offset: 3px; }
+.st-news-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 3px; font-size: 12.5px; line-height: 1.5; color: var(--color-text-secondary); }
+.st-news-meta { display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: 5px; font-size: 11.5px; color: var(--color-text-muted); }
+.st-news-mtime { display: none; }
+.st-news-img { width: 112px; height: 72px; border-radius: 8px; border: 1px solid var(--color-border); object-fit: cover; background: var(--color-bg-tertiary); }
+
+.st-news-foot { display: flex; justify-content: center; padding: 12px 16px 14px; border-top: 1px solid var(--color-border); }
+.st-news-more { height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--color-border); font-size: 12.5px; font-weight: 500; color: var(--color-text-secondary); transition: color 0.12s, border-color 0.12s; }
+.st-news-more:hover:not(:disabled) { color: var(--color-text-primary); border-color: var(--color-text-muted); }
+.st-news-more:disabled { opacity: 0.6; cursor: progress; }
+
+/* Am Handy: Uhrzeit in die Zeile der Quelle, kleines Bild, kein Vorspann */
+@container stock (max-width: 559px) {
+  .st-news-row { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 11px 12px 12px; }
+  .st-news-day { padding: 10px 12px 7px; }
+  .st-news-time, .st-news-text { display: none; }
+  .st-news-mtime { display: inline; }
+  .st-news-mtime::after { content: '·'; margin-left: 6px; }
+  .st-news-title { font-size: 13.5px; }
+  .st-news-img { width: 72px; height: 54px; border-radius: 6px; }
+}
+@container stock (min-width: 960px) {
+  .st-news { grid-template-columns: minmax(0, 1fr) 248px; }
+  .st-news-main { grid-column: 1; grid-row: 1; }
+  .st-news-side { grid-column: 2; grid-row: 1; padding: 0; border-bottom: 0; border-left: 1px solid var(--color-border); }
+  .st-news-side-in { position: sticky; top: 0; padding: 14px 16px; }
+  .st-news-side-in > :first-child { display: flex; }
+  .st-news-note { display: block; }
+  .st-news-src { flex-direction: column; gap: 1px; margin: 8px -8px 0; padding: 0; overflow: visible; }
+  .st-news-src button { justify-content: space-between; gap: 10px; height: 30px; padding: 0 8px; border: 0; border-radius: 6px; }
+  .st-news-src button > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .st-news-src button:hover { background: var(--color-bg-hover); }
+}

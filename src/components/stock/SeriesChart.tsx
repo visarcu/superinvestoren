@@ -77,6 +77,8 @@ export interface ChartConfig {
   estimates: Array<{ label: string; value: number; low?: number | null; high?: number | null }>
   /** Mindestens jede wievielte Beschriftung unten steht */
   minEvery: number
+  /** Beschriftung unten nur an diesen Feldern (etwa Tagesbeginn bei Stundenwerten), statt in festen Abständen */
+  labelAt?: (index: number) => boolean
   aria: string
   ariaFor: (index: number) => string
   tipFor: (index: number) => TipContent
@@ -201,11 +203,24 @@ export default function SeriesChart({ config }: { config: ChartConfig }) {
     const labels = config.labels.concat(config.estimates.map(e => e.label))
     const labelWidth = Math.max(...labels.map(l => l.length)) * 6.4 + 8
     const every = Math.max(config.minEvery, Math.ceil(labelWidth / slot))
-    labels.forEach((label, i) => {
-      if ((labels.length - 1 - i) % every !== 0) return
-      const w = label.length * 6.4
-      back.push(<text key={`x${i}`} x={clamp(cx(i), w / 2, width - w / 2)} y={H - 6} textAnchor="middle">{label}</text>)
-    })
+    if (config.labelAt) {
+      // Nur an den genannten Feldern, vom jüngsten rückwärts; was zu dicht folgt, entfällt
+      let lastLeft = Infinity
+      for (let i = labels.length - 1; i >= 0; i--) {
+        if (!config.labelAt(i)) continue
+        const w = labels[i].length * 6.4
+        const x = clamp(cx(i), w / 2, width - w / 2)
+        if (x + w / 2 + 8 > lastLeft) continue
+        back.push(<text key={`x${i}`} x={x} y={H - 6} textAnchor="middle">{labels[i]}</text>)
+        lastLeft = x - w / 2
+      }
+    } else {
+      labels.forEach((label, i) => {
+        if ((labels.length - 1 - i) % every !== 0) return
+        const w = label.length * 6.4
+        back.push(<text key={`x${i}`} x={clamp(cx(i), w / 2, width - w / 2)} y={H - 6} textAnchor="middle">{label}</text>)
+      })
+    }
 
     const marksBySlot: React.ReactNode[][] = Array.from({ length: slots }, () => [])
     const overlay: React.ReactNode[] = []

@@ -210,7 +210,12 @@ const STOCK_TAB_GROUPS: StockTabGroup[] = [
       { id: 'ownership', label: 'Eigentümer', href: '/ownership' },
     ],
   },
-  { id: 'news', label: 'News', views: [{ id: 'news', label: 'Nachrichten', href: '/news' }] },
+  {
+    id: 'news', label: 'News', views: [
+      { id: 'news', label: 'Nachrichten', href: '/news' },
+      { id: 'social', label: 'Stimmung', href: '/social' },
+    ],
+  },
 ]
 
 // ===== HOOKS =====
